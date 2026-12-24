@@ -1,4 +1,4 @@
-# BlotStudio
+# <img src="docs/images/logo.svg" alt="" width="36" height="36" align="absmiddle"> BlotStudio
 
 <!-- Logo: the header image goes here, directly under the title. -->
 

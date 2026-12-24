@@ -3,3 +3,9 @@ declare module '*.html?raw' {
   const content: string
   export default content
 }
+
+// Wave 296 P304 (LG): electron-vite's `?asset` import - the path of a file copied next to the main bundle.
+declare module '*?asset' {
+  const path: string
+  export default path
+}
