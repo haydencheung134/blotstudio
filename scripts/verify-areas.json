@@ -134,6 +134,9 @@
     ],
     "display": [
       "scan-saturation",
+      "detector-clipping",
+      "clipping-button",
+      "clipping-quant",
       "lane-copy",
       "visual-quantify-keys",
       "display-engine",

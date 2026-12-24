@@ -405,13 +405,45 @@ export function applyClippingOverlay(
   params: Pick<DisplayParams, 'min' | 'max'>,
   saturationValue: number | null,
   rgba: Uint8ClampedArray | Uint8Array,
-  colours: ClipColours = OVERLAY_COLOURS
+  colours: ClipColours = OVERLAY_COLOURS,
+  saturatedMask: SaturatedMask | null = null
 ): void {
   const pixels = rgba.length / 4
+  const at = saturatedMask ? maskSampler(saturatedMask, width, pixels / Math.max(1, width)) : null
   for (let p = 0; p < pixels; p++) {
     const value = channels === 1 ? src[p] : Math.max(src[p * 3], src[p * 3 + 1], src[p * 3 + 2])
-    paintClipClass(classifyClipping(value, params.min, params.max, saturationValue), p, width, rgba, colours)
+    // Prompt 301 (DC-1): with a full-resolution mask the magenta comes from it (the detector analysis), the window classes from these samples
+    const cls = at ? (at(p) ? CLIP_SATURATED : classifyClipping(value, params.min, params.max, null)) : classifyClipping(value, params.min, params.max, saturationValue)
+    paintClipClass(cls, p, width, rgba, colours)
   }
+}
+// Prompt 301 (DC-1): the detector analysis's mask on some grid (1 = clipped at the detector), read by nearest sample onto another grid of the same picture
+export interface SaturatedMask {
+  data: Uint8Array
+  width: number
+  height: number
+}
+export function maskSampler(mask: SaturatedMask, gridWidth: number, gridHeight: number): (p: number) => boolean {
+  if (mask.width === gridWidth && mask.height === gridHeight) return (p) => mask.data[p] === 1
+  const xs = new Int32Array(gridWidth)
+  for (let x = 0; x < gridWidth; x++) xs[x] = Math.min(mask.width - 1, Math.floor(((x + 0.5) * mask.width) / gridWidth))
+  return (p) => {
+    const y = Math.floor(p / gridWidth)
+    const sy = Math.min(mask.height - 1, Math.floor(((y + 0.5) * mask.height) / gridHeight))
+    return mask.data[sy * mask.width + xs[p - y * gridWidth]] === 1
+  }
+}
+// the pixels of each class an overlay painted (for the DC-4 legend chip)
+export function countClipClasses(classes: Uint8Array): { saturated: number; high: number; low: number } {
+  let saturated = 0
+  let high = 0
+  let low = 0
+  for (let p = 0; p < classes.length; p++) {
+    if (classes[p] === CLIP_SATURATED) saturated++
+    else if (classes[p] === CLIP_HIGH) high++
+    else if (classes[p] === CLIP_LOW) low++
+  }
+  return { saturated, high, low }
 }
 // paints one pixel's class (the colours and hatching of the overlay); shared by the lone-image pass and the set pass below
 function paintClipClass(cls: ClipClass, p: number, width: number, rgba: Uint8ClampedArray | Uint8Array, colours: ClipColours): void {
@@ -443,6 +475,7 @@ export interface ClipChannel {
   min: number
   max: number
   saturationValue: number | null
+  saturatedMask?: SaturatedMask | null // Prompt 301 (DC-1): the channel's full-resolution detector mask (replaces saturationValue when given)
 }
 export function compositeClipClasses(layers: readonly ClipChannel[], gridWidth: number, gridHeight: number): Uint8Array {
   const out = new Uint8Array(gridWidth * gridHeight)
@@ -451,13 +484,14 @@ export function compositeClipClasses(layers: readonly ClipChannel[], gridWidth: 
   for (const layer of layers) {
     const xs = new Int32Array(gridWidth)
     for (let x = 0; x < gridWidth; x++) xs[x] = Math.min(layer.width - 1, Math.floor(((x + 0.5) * layer.width) / gridWidth))
+    const masked = layer.saturatedMask ? maskSampler(layer.saturatedMask, gridWidth, gridHeight) : null
     for (let y = 0; y < gridHeight; y++) {
       const sy = Math.min(layer.height - 1, Math.floor(((y + 0.5) * layer.height) / gridHeight))
       const row = sy * layer.width
       for (let x = 0; x < gridWidth; x++) {
         const s = row + xs[x]
         const value = layer.channels === 1 ? layer.src[s] : Math.max(layer.src[s * 3], layer.src[s * 3 + 1], layer.src[s * 3 + 2])
-        const cls = classifyClipping(value, layer.min, layer.max, layer.saturationValue)
+        const cls = masked ? (masked(y * gridWidth + x) ? CLIP_SATURATED : classifyClipping(value, layer.min, layer.max, null)) : classifyClipping(value, layer.min, layer.max, layer.saturationValue)
         const p = y * gridWidth + x
         if (cls === CLIP_SATURATED) out[p] = CLIP_SATURATED
         else if (cls === CLIP_HIGH) {

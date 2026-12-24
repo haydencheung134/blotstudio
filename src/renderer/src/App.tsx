@@ -26,6 +26,7 @@ import { useAnnotations } from './components/canvas/useAnnotations'
 import CropCard from './components/canvas/CropCard'
 import UpgradeNotice from './components/common/UpgradeNotice'
 import AdjustmentsPanel from './components/adjustments/AdjustmentsPanel'
+import { useRegionDetectorClipped } from './components/adjustments/useDetectorClipping'
 import ResolutionModal from './components/resolution/ResolutionModal'
 import ChannelsPanel from './components/channels/ChannelsPanel'
 import { useChannelComposite } from './components/channels/useChannelComposite'
@@ -383,6 +384,8 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
     layerImageIds: showAllLayers ? pagerList.map((channel) => channel.id) : [],
     onEngageLayer: engageLayer
   })
+  // Prompt 301 (DC-5): the regions' full-resolution detector-clipped pixels (the table's warning glyph and its Copy table column), only while Quantify is on
+  const quantDetectorClipped = useRegionDetectorClipped(anno.activeTool === 'quantify' ? quantImageId : null, quant.results)
 
   // Prompt 195 (KB-2, user 2026-12-09): Alt+1 brings up Quantify on the open image and makes the Region tool ready to draw. Anywhere in the
   // main window (a text field too: Alt+1 types nothing), but not while a modal is open. Pressed again it stays on and re-arms the tool; it never
@@ -662,6 +665,8 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
                     native={presentedCanvas.native}
                     display={presentedCanvas.display}
                     showClipping={showClipping}
+                    stats={presentedCanvas.composite ? null : openImage.stats}
+                    setClipLegend={presentedCanvas.composite ? composite.clipLegend : null}
                     dragging={openImage.gesturing || composite.gesturing}
                     liveSource={presentedCanvas.composite ? composite.liveSource : null}
                     displayDataUrl={presentedCanvas.displayDataUrl}
@@ -763,6 +768,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
                     onReorder={(ids) => void quant.reorder(ids)}
                     onCopyRegions={(ids) => quant.copySelected(ids)}
                     explore={quant.exploring ? { authorResults: quant.authorResults, editedIds: quant.editedIds } : undefined}
+                    detectorClipped={quantDetectorClipped}
                     headerExtra={
                       showPager(pagerList) ? <QuantChannelPager channels={pagerList} activeId={quantImageId} onSelect={engageLayer} /> : undefined
                     }

@@ -54,7 +54,7 @@ assert(params > 0 && actions > params, 'the action row comes after the Min / Max
 const row = ctl.slice(actions, ctl.indexOf('</div>', actions))
 const order = [row.indexOf('<AutoMenu'), row.indexOf('aria-label="Invert"'), row.indexOf('aria-label="Show clipped pixels"'), row.indexOf('aria-label="Reset Min / Max / Gamma"')]
 assert(order[0] >= 0 && order[1] > order[0] && order[2] > order[1] && order[3] > order[2], 'action row order: Auto, Invert, Clipping, Reset (DP-25, Prompt 157)')
-assert(/aria-pressed=\{params\.inverted\}/.test(row) && /aria-pressed=\{showClipping === true\}/.test(row) && /title="Show clipped pixels"/.test(row), 'Invert and Clipping are toggle buttons with aria-pressed; Clipping has the tooltip `Show clipped pixels`')
+assert(/aria-pressed=\{params\.inverted\}/.test(row) && /aria-pressed=\{showClipping === true\}/.test(row) && /title=\{clippingTitle\}/.test(row) && /'Show clipped pixels'/.test(ctl), 'Invert and Clipping are toggle buttons with aria-pressed; Clipping has the tooltip `Show clipped pixels` (Prompt 301: plus the DC-3 line when the image has detector-clipped pixels)')
 // Prompt 278 (BTN-1/BTN-3): the 24 px height moved from the component rule to the shared small size `bs-btn--sm` (styles/buttons.css, min-height 24px)
 const rowButtonClasses = [...row.matchAll(/className=\{?[`"]([^`"]*bs-adjustments-reset[^`"]*)[`"]/g), ...ctl.matchAll(/className="([^"]*bs-display-auto__(?:main|arrow)[^"]*)"/g)].map((m) => m[1])
 const btnCss = readFileSync('src/renderer/src/styles/buttons.css', 'utf8')

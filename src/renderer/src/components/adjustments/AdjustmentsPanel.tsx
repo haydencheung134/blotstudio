@@ -13,6 +13,7 @@ import ViewOnlyFieldset from '../common/ViewOnlyFieldset'
 import { exploreImage, exploredFields, useExploreVersion, type ExploreField } from '../../state/exploreDisplay'
 import { useImageLocks } from '../locks/useImageLocks'
 import { useFileMaxSaturation } from './useFileMaxSaturation'
+import { useDetectorClipping } from './useDetectorClipping'
 import type { NativeDisplayBuffer } from '../../../../shared/imageTypes'
 import './AdjustmentsPanel.css'
 
@@ -58,6 +59,7 @@ export function formatOfRow(row: Pick<ImageRow, 'pixel_format' | 'nominal_max'> 
 function AdjustmentsPanel({ image, display, stats, imageId, disabled, onDisplayChange, onGestureBegin, onGestureEnd, onToggleInvert, onApplyRange, onReset, showClipping, onShowClipping, canTint, authorImage, native = null }: AdjustmentsPanelProps): JSX.Element {
   const viewOnly = useViewOnly()
   const fileMaxSaturation = useFileMaxSaturation(image, native)
+  const detectorClipping = useDetectorClipping(image) // Prompt 301 (DC-1): counted on the full-resolution samples in main
   useExploreVersion()
   useExploreQuantVersion() // UI-27: the Tint swatches follow an explored Bands value
   const explored = viewOnly ? exploredSummary(image?.id) : ''
@@ -120,6 +122,7 @@ function AdjustmentsPanel({ image, display, stats, imageId, disabled, onDisplayC
           nominalMax={image?.nominal_max ?? null}
           saturationValue={image?.saturation_value ?? null}
           fileMaxSaturation={fileMaxSaturation}
+          detectorClipping={detectorClipping}
           disabled={disabled || lockedTip !== null}
           onChange={onDisplayChange}
           onGestureBegin={onGestureBegin}

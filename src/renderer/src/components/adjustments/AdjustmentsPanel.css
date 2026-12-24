@@ -267,6 +267,17 @@
 .bs-display-actions .bs-display-reset {
   margin-left: auto;
 }
+/* Prompt 301 (DC-4): the image has pixels clipped at the detector - a small dot in the saturation colour (never orange) on the Clipping icon; the tooltip gives the line */
+.bs-display-icon__clipdot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bs-saturation);
+  pointer-events: none;
+}
 /* a mixed Invert across the targeted channels: a small dot on the icon (the tooltip says so) */
 .bs-display-icon__mixed {
   position: absolute;

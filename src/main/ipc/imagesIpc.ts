@@ -6,11 +6,16 @@ import { dismissDisplayMigrationNotice } from '../db/displayMigration'
 import { applyImageOrientation, countFigureCropsAffectedByFlip } from '../db/imageOrientationRepository'
 import { setImageQuantInverted, setQuantControl } from '../db/quantificationRepository'
 import { ensureImageStats, toStatsDto } from '../import/imageStats'
+import { detectorClippedPerRegion, detectorClippingMask, detectorClippingSummary } from '../display/detectorClippingCache'
 import type { OrientationRequest } from '../../shared/imageOrientation'
 import type { DisplayNumbers, ImageStatsDto, ResolutionUpdate } from '../../shared/imageTypes'
 
 export function registerImagesIpc(): void {
   ipcMain.handle('images:get', (_event, id: string) => getImage(getProjectDb(), id))
+  // Prompt 301 (DC-1 / DC-5): detector-level clipping from the full-resolution samples (decoded here, cached in memory; the renderer never counts)
+  ipcMain.handle('images:detectorClipping', (_event, id: string) => detectorClippingSummary(getProjectDb(), getProjectRoot(), id))
+  ipcMain.handle('images:detectorClippingMask', (_event, id: string, gridWidth: number, gridHeight: number) => detectorClippingMask(getProjectDb(), getProjectRoot(), id, gridWidth, gridHeight))
+  ipcMain.handle('images:detectorClippedPerRegion', (_event, id: string) => detectorClippedPerRegion(getProjectDb(), getProjectRoot(), id))
 
   ipcMain.handle('images:getDisplayImage', (_event, id: string, orientation?: number) => getDisplayImageDataUrl(getProjectDb(), getProjectRoot(), id, orientation))
   // §6.6 — editor rendering path's own rendition (preview.jpg, distinct from display.jpg above).

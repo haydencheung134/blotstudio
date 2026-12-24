@@ -8,6 +8,7 @@
 
 import type { CropFrame } from '../figureCellFrame'
 import type { ImageReplacementRecord } from '../replaceImageTypes'
+import type { DetectorClippingRecord } from '../detectorClipping'
 
 export const PASSPORT_VERSION = 1
 export const PASSPORT_APP_NAME = 'BlotStudio'
@@ -156,6 +157,9 @@ export interface PassportPanel {
   decoder?: PassportDecoder
   // Prompt 191 (AB-5): the antibody record of the crop this panel shows; ABSENT when the crop has none. A record, not a file: Verify does not compare it, and an older reader ignores it.
   antibody?: { antibody: string; productCode: string; dilution: string; supplier: string }
+  // Prompt 301 (DC-5): pixels clipped at the detector, counted at export from the full-resolution samples inside the crop's frame (a rotated crop by its polygon);
+  // ABSENT in older passports and when nothing was counted (Copy legend text, a crop whose pixels could not be read). The saturation fields above stay as they were.
+  detectorClipping?: DetectorClippingRecord
 }
 
 export interface PassportDecoder {

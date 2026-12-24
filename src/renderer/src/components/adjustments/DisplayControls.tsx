@@ -11,6 +11,8 @@ import { autoOptions, changedFlags, commitMax, commitMin, fieldScale, formatFiel
 import type { PixelFormat } from '../../../../shared/floatWindow'
 import type { ImageStatsDto } from '../../../../shared/imageTypes'
 import type { MixedFlags } from '../../../../shared/channelTarget'
+import { DETECTOR_COUNTING_TEXT, detectorClippingLine } from '../../../../shared/detectorClipping'
+import type { DetectorClippingState } from './useDetectorClipping'
 import './SliderRow.css'
 
 // §8.6B - the display-range tool shared by the Adjustments panel (a lone image) and the Channels panel strip (the targeted channels). ONE layout (DP-19, Prompt 157): every row spans
@@ -26,6 +28,9 @@ export interface DisplayControlsProps {
   saturationValue: number | null
   // K-7 (Prompt 285): no stated value - the pixels at the file's maximum value, counted from the decoded picture (useFileMaxSaturation); null = none to show
   fileMaxSaturation?: { value: number; count: number } | null
+  // Prompt 301 (DC-1 / DC-3): the detector-level clipping counted on the full-resolution samples; when given it replaces the K-7 / stated saturation line and badge
+  // (`Counting…` until main answers). undefined = the old behaviour (fileMaxSaturation / the stored statistics).
+  detectorClipping?: DetectorClippingState | null
   disabled: boolean
   // DP-28: the statistics / numbers shown belong to the previous target while the new ones load - shown unchanged (no collapse, no dimming) but every edit is refused until fresh
   stale?: boolean
@@ -51,6 +56,20 @@ export interface DisplayControlsProps {
 }
 
 const MIXED_TOOLTIP = 'The selected channels hold different values; this shows the first one. An edit sets the same value on all of them.'
+
+// Prompt 301 (DC-3): the details lines with the detector line in place of P285's saturation line (or added after the display lines; null = no line)
+const OLD_SATURATION_LINE = /^(Detector saturation: |At the file's maximum value: )/
+function withDetectorLine(lines: string[], detectorLine: string | null): string[] {
+  const kept = lines.filter((line) => !OLD_SATURATION_LINE.test(line))
+  if (detectorLine === null || lines.length === 0) return kept
+  const at = kept.findIndex((line) => line.startsWith('Non-finite pixels: '))
+  return at < 0 ? [...kept, detectorLine] : [...kept.slice(0, at), detectorLine, ...kept.slice(at)]
+}
+function detectorTooltip(kind: string): string {
+  if (kind === 'plateau') return 'The brightest value of this image forms a flat top, as when a detector clips: these pixels are likely clipped and their true intensity is unknown. Clipped bands cannot be quantified.'
+  if (kind === 'file-max') return "These pixels are at the largest value the file can hold, so they are likely saturated in the scan and their true intensity is unknown. Saturated bands cannot be quantified."
+  return 'These pixels reached the detector maximum, so their true intensity is unknown. Saturated bands cannot be quantified.'
+}
 const MixedMark = (): JSX.Element => (
   <span className="bs-display-mixed" title={MIXED_TOOLTIP}>
     mixed
@@ -211,7 +230,7 @@ function AutoMenu({ options, disabled, onPick }: { options: AutoOption[]; disabl
   )
 }
 
-function DisplayControls({ format, params, stats, nominalMax, saturationValue, fileMaxSaturation = null, disabled, stale = false, onChange, onGestureBegin, onGestureEnd, onToggleInvert, onApplyRange, onReset, instrument, showClipping, onShowClipping, fileName, mixed, overlays }: DisplayControlsProps): JSX.Element {
+function DisplayControls({ format, params, stats, nominalMax, saturationValue, fileMaxSaturation = null, detectorClipping, disabled, stale = false, onChange, onGestureBegin, onGestureEnd, onToggleInvert, onApplyRange, onReset, instrument, showClipping, onShowClipping, fileName, mixed, overlays }: DisplayControlsProps): JSX.Element {
   const showDetails = useShowDisplayDetails()
   const sections = useDisplaySections()
   const [zoom, setZoom] = useState(false)
@@ -239,7 +258,14 @@ function DisplayControls({ format, params, stats, nominalMax, saturationValue, f
   const fileMax = saturationValue === null ? fileMaxSaturation : null
   const badge = fileMax ? saturationBadge(fileMax.count, true) : saturationBadge(stats?.nAtSaturation)
   const lineStats = fileMax && stats ? { ...stats, nAtSaturation: fileMax.count } : stats
-  const lines = showDetails ? disclosureLines({ pixelFormat: format, min: params.min, max: params.max, gamma: params.gamma, inverted: params.inverted, nominalMax, saturationValue: fileMax ? fileMax.value : saturationValue, saturationStated: fileMax === null }, lineStats) : []
+  const oldLines = showDetails ? disclosureLines({ pixelFormat: format, min: params.min, max: params.max, gamma: params.gamma, inverted: params.inverted, nominalMax, saturationValue: fileMax ? fileMax.value : saturationValue, saturationStated: fileMax === null }, lineStats) : []
+  // DC-3: the full-resolution line replaces P285's `Detector saturation: ...` / `At the file's maximum value: ...` (same place: after the display lines)
+  const detectorLine = detectorClipping === undefined ? undefined : detectorClipping === null ? null : detectorClipping.status === 'counting' ? DETECTOR_COUNTING_TEXT : detectorClippingLine(detectorClipping.summary)
+  const lines = detectorLine === undefined ? oldLines : withDetectorLine(oldLines, detectorLine)
+  const detectorBadge = detectorClipping?.status === 'done' && detectorClipping.summary.count > 0 ? { text: detectorLine as string, tooltip: detectorTooltip(detectorClipping.summary.kind) } : null
+  const shownBadge = detectorClipping === undefined ? badge : detectorBadge
+  const clippingTitle = detectorClipping?.status === 'done' && detectorClipping.summary.count > 0 ? `Show clipped pixels\n${detectorLine as string}` : 'Show clipped pixels'
+  const clippingDot = detectorClipping?.status === 'done' && detectorClipping.summary.count > 0
   const slidersDisabled = disabled || stats === null
   const sliderProps = { params, dataRange, epsilon: scale.epsilon, disabled: slidersDisabled, onChange: change, onGestureBegin: begin, onGestureEnd }
   const bcSliders = (['brightness', 'contrast'] as const).map((which) => <BcSlider key={which} which={which} mixed={mixed?.min === true || mixed?.max === true} {...sliderProps} />)
@@ -268,9 +294,9 @@ function DisplayControls({ format, params, stats, nominalMax, saturationValue, f
           )}
         </>
       )}
-      {badge && (
-        <div className="bs-display-saturation" title={badge.tooltip}>
-          {badge.text}
+      {shownBadge && (
+        <div className="bs-display-saturation" title={shownBadge.tooltip} data-detector-kind={detectorClipping?.status === 'done' ? detectorClipping.summary.kind : undefined}>
+          {shownBadge.text}
         </div>
       )}
       {sections.histogram ? (
@@ -360,9 +386,11 @@ function DisplayControls({ format, params, stats, nominalMax, saturationValue, f
             aria-label="Show clipped pixels"
             disabled={disabled}
             onClick={() => onShowClipping(showClipping !== true)}
-            title="Show clipped pixels"
+            title={clippingTitle}
+            data-detector-clipped={clippingDot ? 'true' : undefined}
           >
             <ClippingIcon />
+            {clippingDot && <span className="bs-display-icon__clipdot" aria-hidden="true" />}
           </button>
         )}
         <button type="button" className="bs-btn bs-btn--sm bs-btn--icon bs-adjustments-reset bs-display-icon bs-display-reset" disabled={disabled} onClick={() => !stale && onReset()} aria-label="Reset Min / Max / Gamma" title="Reset Min / Max / Gamma">

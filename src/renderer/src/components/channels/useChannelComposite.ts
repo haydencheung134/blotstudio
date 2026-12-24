@@ -4,7 +4,8 @@ import { buildDisplayLUT, clampGamma } from '../../../../shared/displayModel'
 import { buildFineLut, downsampleNative, packTable, previewSize, renderDisplay, renderDisplayFine } from '../../../../shared/displayRender'
 import { compositeChannelLayers, loneTintTable, type ChannelLayer } from '../../../../shared/channelBlend'
 import { isHeatmapTint } from '../../../../shared/channelColors'
-import { clipColoursFor, compositeClipClasses, GREY_RAMP, OVERLAY_COLOURS, paintClipClasses, type ClipChannel } from '../../../../shared/displayHistogram'
+import { clipColoursFor, compositeClipClasses, countClipClasses, GREY_RAMP, OVERLAY_COLOURS, paintClipClasses, type ClipChannel } from '../../../../shared/displayHistogram'
+import { useSetDetectorMasks } from '../adjustments/useDetectorClipping'
 import type { ImageRow, ImageStatsDto, NativeDisplayBuffer } from '../../../../shared/imageTypes'
 import { pruneTarget, selectAll, selectOnly, toggleTarget } from '../../../../shared/channelTarget'
 import { DisplayEditSession } from '../../../../shared/displayEditSession'
@@ -47,6 +48,8 @@ export interface ChannelComposite {
   endChannelGesture: (cancel?: boolean) => void
   // K-7 (Prompt 285): the decoded member pictures already in memory (native depth), by image id: the display panel counts the pixels at the file's maximum from them
   memberNatives: Record<string, NativeDisplayBuffer>
+  // Prompt 301 (DC-4): with the overlay on, the legend chip's counts (magenta: the visible channels' full-resolution detector counts; red / blue: composite pixels painted)
+  clipLegend: { saturated: number; high: number; low: number } | null
 }
 
 // §8.7, extracted 2026-08-26 so the composite (members/bitmaps/blend) is computed exactly ONCE
@@ -342,6 +345,11 @@ export function useChannelComposite(setId: string | null, showClipping: boolean 
   // and the lag-free presented picture read it) is made only when no gesture is open.
   const rafRef = useRef<number | null>(null)
   const exploreQuantVersion = useExploreQuantVersion() // UI-27: an explored Bands value (review package) re-tints the composite
+  // Prompt 301 (CH-8 + DC-1): each visible channel's full-resolution detector mask on its own working picture's grid (only while the overlay is on)
+  const visibleMembers = useMemo(() => members.filter((m) => m.channel_slot !== null && enabledIds.has(m.id)), [members, enabledIds])
+  const grids = useMemo(() => Object.fromEntries(Object.entries(bitmaps).map(([id, b]) => [id, { width: b.width, height: b.height }])), [bitmaps])
+  const setMasks = useSetDetectorMasks(visibleMembers, grids, showClipping)
+  const [clipLegend, setClipLegend] = useState<{ saturated: number; high: number; low: number } | null>(null)
   useEffect(() => {
     if (!leadMember || !leadBitmap) {
       setCompositeDataUrl(null)
@@ -387,13 +395,30 @@ export function useChannelComposite(setId: string | null, showClipping: boolean 
           const min = m.display_min ?? stats?.dataMin
           const max = m.display_max ?? stats?.dataMax
           if (!native || min === undefined || max === undefined) continue
-          channels.push({ src: native.data, channels: native.channels, width: native.width, height: native.height, min, max: max > min ? max : min + 1, saturationValue: saturationPaintValue(scanSaturationOfRow(m)) }) // K-7 (Prompt 285): stated, or the file's maximum value
+          const counted = setMasks.done[m.id] === true // Prompt 301: once counted at full resolution, the mask paints the magenta (null mask = none clipped)
+          const mask = setMasks.masks[m.id]
+          channels.push({
+            src: native.data,
+            channels: native.channels,
+            width: native.width,
+            height: native.height,
+            min,
+            max: max > min ? max : min + 1,
+            saturationValue: counted ? null : saturationPaintValue(scanSaturationOfRow(m)), // K-7 (Prompt 285): stated, or the file's maximum value
+            saturatedMask: counted && mask ? { data: mask, width: native.width, height: native.height } : null
+          })
         }
         // colours that stay readable on the tints on show (every visible channel's tint table; the usual colours when none is tinted) - user feedback 2026-12-05
         const tinted = enabledMembers.filter((m) => m.channel_tint_off !== 1 && m.channel_color)
         const palettes = tinted.length === 0 ? [] : enabledMembers.map((m) => (m.channel_tint_off !== 1 && m.channel_color ? loneTintTable({ colorHex: m.channel_color, inverted: tintInvertedOf(m, m.inverted === 1) }) : GREY_RAMP))
         const overlay = composite.slice()
-        paintClipClasses(compositeClipClasses(channels, width, height), width, overlay, tinted.length === 0 ? OVERLAY_COLOURS : clipColoursFor(palettes))
+        const classes = compositeClipClasses(channels, width, height)
+        paintClipClasses(classes, width, overlay, tinted.length === 0 ? OVERLAY_COLOURS : clipColoursFor(palettes))
+        const painted = countClipClasses(classes)
+        const allCounted = enabledMembers.every((m) => setMasks.done[m.id] === true)
+        const saturated = allCounted ? enabledMembers.reduce((sum, m) => sum + (setMasks.counts[m.id] ?? 0), 0) : painted.saturated
+        const next = { saturated, high: painted.high, low: painted.low }
+        setClipLegend((prev) => (prev && prev.saturated === next.saturated && prev.high === next.high && prev.low === next.low ? prev : next))
         let clip = clipCanvasRef.current
         if (!clip) {
           clip = document.createElement('canvas')
@@ -407,7 +432,7 @@ export function useChannelComposite(setId: string | null, showClipping: boolean 
       setLiveSource((previous) => ({ canvas: shown, version: (previous?.version ?? 0) + 1 }))
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [members, enabledIds, bitmaps, memberStats, leadMember, leadBitmap, exploreQuantVersion, gesturing, showClipping])
+  }, [members, enabledIds, bitmaps, memberStats, leadMember, leadBitmap, exploreQuantVersion, gesturing, showClipping, setMasks])
   useEffect(
     () => () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
@@ -440,6 +465,7 @@ export function useChannelComposite(setId: string | null, showClipping: boolean 
     setChannelAdjustment,
     beginChannelGesture,
     endChannelGesture,
-    memberNatives: bitmaps
+    memberNatives: bitmaps,
+    clipLegend: showClipping ? clipLegend : null
   }
 }

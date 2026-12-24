@@ -9,6 +9,7 @@ import { disclosureLines, type DisclosureStats } from '../displayModel'
 import type { PixelFormat } from '../floatWindow'
 import { isEmptyAntibody, type AntibodyRecord } from '../antibodyTypes'
 import { buildLegend } from './legendText'
+import type { DetectorClippingRecord } from '../detectorClipping'
 import {
   PASSPORT_APP_NAME,
   PASSPORT_VERSION,
@@ -73,6 +74,7 @@ export interface PassportCellFacts {
 export interface PassportCropFacts {
   cropPixels: PassportCropPixels | null
   withinCropBox: number | null
+  detectorClipping?: DetectorClippingRecord | null // Prompt 301 (DC-5): counted at export (collectFacts); absent = not counted
 }
 
 export interface BuildPassportInput {
@@ -235,7 +237,8 @@ export function buildPassport(input: BuildPassportInput): PassportJson {
       quantificationRegions: image.quantificationRegions,
       ...(image.replacements && image.replacements.length > 0 ? { replacements: image.replacements.map((r) => ({ ...r })) } : {}),
       ...(image.decoder ? { decoder: { ...image.decoder } } : {}), // IR-4 (Prompt 239)
-      ...(cell.antibody && !isEmptyAntibody(cell.antibody) ? { antibody: { ...cell.antibody } } : {}) // AB-5: ABSENT when the crop has none (an optional field - passportVersion stays 1)
+      ...(cell.antibody && !isEmptyAntibody(cell.antibody) ? { antibody: { ...cell.antibody } } : {}), // AB-5: ABSENT when the crop has none (an optional field - passportVersion stays 1)
+      ...(crop.detectorClipping ? { detectorClipping: { ...crop.detectorClipping } } : {}) // Prompt 301 (DC-5): ABSENT when not counted (an optional field - passportVersion stays 1)
     }
   })
   const sources: PassportSource[] = input.sources.map((s) => ({ ...s, panels: panels.filter((p) => p.image.id === s.imageId).map((p) => p.panel) }))

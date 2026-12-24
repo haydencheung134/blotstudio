@@ -5,6 +5,36 @@
   overflow: hidden;
 }
 
+/* Prompt 301 (DC-4): the Clipping overlay's legend chip, bottom-left corner of the canvas (not exported; clicks pass through to the canvas) */
+.bs-clip-legend {
+  position: absolute;
+  left: var(--bs-space-8);
+  bottom: var(--bs-space-8);
+  z-index: 2;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-bg-panel);
+  color: var(--bs-fg);
+  box-shadow: var(--bs-shadow-raised);
+  font-size: var(--bs-font-12);
+  line-height: 1.5;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.bs-clip-legend__row {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+}
+.bs-clip-legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--bs-border-strong);
+  flex: none;
+}
+
 .bs-image-canvas-scroll {
   height: 100%;
   width: 100%;
