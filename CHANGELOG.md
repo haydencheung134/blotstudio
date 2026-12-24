@@ -2,6 +2,18 @@
 
 All notable changes to BlotStudio are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are the day the installer was built; where a version's boundary is unclear the date is marked `(approximate)`.
 
+## [0.3.8] - 2026-12-24
+
+### Added
+- Open Blot package: `Export Open Blot package` in the Finish menu writes a figure as one `.openblot.zip` for a data repository. It holds the figure, each panel's picture, the recipe that rebuilds it, the measurements, the source images and a README, and a short dialog asks for Title, Creators (with ORCID iD), Description, Licence and Keywords. The format is written up as a draft standard in docs/openblot/SPEC.md, with schemas in schemas/.
+- Signing: Settings > Signing creates an Ed25519 signing key. Exported figures, sidecars and packages can be signed (`Sign everything I export`, or `Sign this package` in the dialog), and Verify shows whether the signature is valid and who signed.
+- Interactive figure: `Export interactive figure (HTML)` writes one HTML file that opens offline in any browser, shows the figure and its panels, rebuilds each panel from its source and checks the measurements. A separate offline verifier page checks an Open Blot package. Verify in the app also accepts a `.openblot.zip`.
+- Detector-level clipping: the Clipping overlay and the quantification now check every pixel of the full-resolution image for values stuck at the detector's limit, including a flat plateau below the file's maximum, and paint them magenta. The result is shown as a line and badge, and it goes into the passport and the figure legend.
+- Duplicate image: an image (with its crops and their settings) can be duplicated from the canvas or crop card right-click menu, and an import that finds a duplicate can bring it in as a copy. The library schema is now version 34; the copy records which image it came from.
+
+### Changed
+- New BlotStudio logo (lanes of bands on a blue tile) for the app and window icon, the installer, the README and the interactive figure and verifier pages.
+
 ## [0.3.7] - 2026-12-24
 
 ### Changed
