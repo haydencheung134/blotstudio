@@ -1,6 +1,9 @@
 // §8.9.15 - the Quantify chart strip's actions on the active channel's bar graph: `Add to figure` (the figure chooser, which appends a bottom row),
 // `Copy as image` (a PNG of the shared chart layout on the clipboard) and `Save as new figure` (a new figure whose text lives in cells).
-import { buildChartModel } from '../figures/chartDraw'
+import { buildChartModel, makeChartMeasurer } from '../figures/chartDraw'
+import { BRACKET_ROW, layoutChart } from '../../../../shared/chartLayout'
+import { entryColour } from '../../../../shared/chartTypes'
+import { bracketLayout, groupChartInput, type QuantStatistics, type QuantStatsViewSettings } from '../../../../shared/quantStats'
 import { drawChartCanvas } from '../figures/chartDraw'
 import { defaultChartSize } from '../../../../shared/chartLayout'
 import { defaultChartSettings, type ChartBarData, type ChartSettings, type ChartValueKind } from '../../../../shared/chartTypes'
@@ -23,6 +26,8 @@ export interface QuantChartSource {
   results: readonly QuantResultRow[]
   // The Value the bar graph is showing (null = the automatic default).
   choice: ValueKind | null
+  // Prompt 305 (RS-4): the chart shows Groups (the Statistics); Copy as image then copies that chart
+  groups?: { stats: QuantStatistics; view: QuantStatsViewSettings; yTitle: string } | null
 }
 
 export interface QuantChartData {
@@ -74,6 +79,7 @@ const COPY_SCALE = 3
 
 // MOT-5 (Prompt 280): true when the picture is on the clipboard; the button then says `Copied` on itself (the `Copied` toast is dropped). Errors still toast.
 export async function copyChartAsImage(source: QuantChartSource): Promise<boolean> {
+  if (source.groups) return copyGroupChartAsImage(source.groups)
   const data = chartDataFor(source.results, source.choice)
   if (data.bars.length === 0) {
     showToast(NO_SIGNAL_REASON, 'error')
@@ -84,6 +90,45 @@ export async function copyChartAsImage(source: QuantChartSource): Promise<boolea
     const style = { ...DEFAULT_PANEL_SHAPE_STYLE, textFontFamily: FIGURE_DEFAULT_FONT_FAMILY, textFontSize: CHART_FONT_SIZE, borderColor: FIGURE_DEFAULT_BORDER_COLOUR, borderThickness: FIGURE_DEFAULT_BORDER_THICKNESS, textColor: FIGURE_DEFAULT_TEXT_COLOUR }
     const model = buildChartModel(shape, style, { lanePlotWidth: null })
     const canvas = new OffscreenCanvas(Math.round(shape.width * COPY_SCALE), Math.round(shape.height * COPY_SCALE))
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('No 2D context')
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.scale(COPY_SCALE, COPY_SCALE)
+    drawChartCanvas(ctx, shape, model, style, false)
+    await window.api.export.copyImageToClipboard(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer())
+    return true
+  } catch (error) {
+    showToast(userErrorText(error) ?? 'Could not copy.', 'error')
+    return false
+  }
+}
+
+// Prompt 305 (RS-4): the Groups chart as a PNG - the shared layout drawn with the figure rules (white, the figure font and colours, never the app theme)
+async function copyGroupChartAsImage(groups: NonNullable<QuantChartSource['groups']>): Promise<boolean> {
+  try {
+    const size = defaultChartSize(groups.stats.groups.length, CHART_FONT_SIZE)
+    const levels = bracketLayout(groups.stats, groups.view.showNs).reduce((m, b) => Math.max(m, b.level + 1), 0)
+    const height = size.height + levels * BRACKET_ROW(CHART_FONT_SIZE)
+    const shape = { x: 0, y: 0, width: size.width, height, rotation_deg: 0 }
+    const style = { ...DEFAULT_PANEL_SHAPE_STYLE, textFontFamily: FIGURE_DEFAULT_FONT_FAMILY, textFontSize: CHART_FONT_SIZE, borderColor: FIGURE_DEFAULT_BORDER_COLOUR, borderThickness: FIGURE_DEFAULT_BORDER_THICKNESS, textColor: FIGURE_DEFAULT_TEXT_COLOUR }
+    const input = {
+      width: size.width,
+      height,
+      bars: [],
+      yTitle: groups.yTitle,
+      fontSize: CHART_FONT_SIZE,
+      textColour: FIGURE_DEFAULT_TEXT_COLOUR,
+      lineColour: FIGURE_DEFAULT_BORDER_COLOUR,
+      lineThickness: FIGURE_DEFAULT_BORDER_THICKNESS,
+      barWidthPct: 60,
+      valueLabels: false,
+      startAtZero: true,
+      measure: makeChartMeasurer(FIGURE_DEFAULT_FONT_FAMILY),
+      groups: groupChartInput(groups.stats, groups.view.errorBars, groups.view.showNs, (_name, i) => entryColour(i))
+    }
+    const model = { kind: 'chart' as const, width: size.width, height, layout: layoutChart(input), input, fontFamily: FIGURE_DEFAULT_FONT_FAMILY, notice: null }
+    const canvas = new OffscreenCanvas(Math.round(size.width * COPY_SCALE), Math.round(height * COPY_SCALE))
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('No 2D context')
     ctx.fillStyle = '#ffffff'

@@ -49,6 +49,15 @@ export const BASE_COLUMNS: Column[] = [
   { key: 'type', header: 'Type', align: 'left', render: (r) => ROLE_LABEL[r.role], copyValue: (r) => ROLE_LABEL[r.role] }
 ]
 
+// Prompt 305 (spec Rev 338 RS-1): the replicate group of a Signal entry, right after Entry; empty for Background rows and entries with no group
+export const GROUP_COLUMN: Column = {
+  key: 'group',
+  header: 'Group',
+  align: 'left',
+  render: (r) => (r.role === 'signal' ? (r.groupName ?? '') : ''),
+  copyValue: (r) => (r.role === 'signal' ? (r.groupName ?? '') : '')
+}
+
 export const CHANNEL_COLUMN: Column = {
   key: 'channel',
   header: 'Channel',
@@ -142,7 +151,9 @@ export function buildQuantColumns(results: readonly QuantResultRow[]): Column[] 
   const showChannelColumn = results.some((r) => r.channelLabel !== null)
   const showNormalisation = results.some((r) => r.normalisation !== undefined)
   return [
-    ...BASE_COLUMNS,
+    BASE_COLUMNS[0],
+    GROUP_COLUMN,
+    ...BASE_COLUMNS.slice(1),
     ...(showChannelColumn ? [CHANNEL_COLUMN] : []),
     AREA_COLUMN,
     ...VALUE_COLUMNS,

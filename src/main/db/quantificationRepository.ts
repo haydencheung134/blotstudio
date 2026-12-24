@@ -19,6 +19,8 @@ import type {
   QuantResultRow
 } from '../../shared/quantificationTypes'
 import { assertQuantUnlocked, lockedFiguresChartingImages, lockedTooltip } from './lockGate'
+import { computeQuantStatistics, groupKey, type QuantStatistics, type QuantStatsValue } from '../../shared/quantStats'
+import type { QuantGroupSuggestions, QuantifiedImage } from '../../shared/quantificationTypes'
 
 // Prompt 178: the images of regions (for the lock check) and of a set
 function regionImageIds(db: Database.Database, ids: readonly string[]): string[] {
@@ -517,7 +519,8 @@ async function buildResultRows(db: Database.Database, projectRoot: string, image
       ...((region.non_finite_count ?? 0) > 0 ? { nonFiniteCount: region.non_finite_count } : {}),
       rawIntegratedDensity: region.raw_integrated_density,
       meanPerPixel: region.mean_per_pixel,
-      backgroundSubtractedValue
+      backgroundSubtractedValue,
+      groupName: region.group_name ?? null
     }
   })
 }
@@ -642,4 +645,89 @@ export async function getQuantProfilesExplored(
   if (!stored) throw new Error(`Image not found: ${imageId}`)
   const image: ImageRow = { ...stored, quant_inverted: quantInverted ? 1 : 0 }
   return computeProfilesForGeometry(projectRoot, image, tool, geometry, await measureOptsFor(db, projectRoot, image), 1)
+}
+
+// ---- Prompt 305 (spec Rev 338 RS-1 / RS-2): replicate groups and the statistics ----------------------------------------------------------------------------------
+
+// RS-1: set (or clear: null / blank) the group of several Signal entries in ONE mutateMany() = one undo step (history name `Set group`). Background rows and rows
+// already carrying that name are skipped; the cached measurements are untouched (a group is not a geometry change).
+export function setQuantGroups(db: Database.Database, regionIds: readonly string[], groupName: string | null): void {
+  const name = groupName === null || groupName.trim() === '' ? null : groupName.trim()
+  const rows = regionIds.map((id) => row(db, id)).filter((r): r is QuantRegionRow => r !== undefined && r.role === 'signal' && (r.group_name ?? null) !== name)
+  if (rows.length === 0) return
+  assertQuantUnlocked(db, [...new Set(rows.map((r) => r.image_id))])
+  const at = nowIso()
+  mutateMany(
+    db,
+    rows.map((r) => ({
+      tableName: 'quantification_regions',
+      entityId: r.id,
+      updateFn: () => {
+        db.prepare('UPDATE quantification_regions SET group_name = ?, last_edited_at = ? WHERE id = ?').run(name, at, r.id)
+      }
+    }))
+  )
+}
+
+// RS-1 suggestions: the names on this image first (entry order), then the rest of the library (case-insensitive unique, sorted)
+export function quantGroupSuggestions(db: Database.Database, imageId: string): QuantGroupSuggestions {
+  const here = db
+    .prepare("SELECT group_name AS g FROM quantification_regions WHERE image_id = ? AND role = 'signal' AND group_name IS NOT NULL AND TRIM(group_name) <> '' ORDER BY entry_number")
+    .all(imageId) as Array<{ g: string }>
+  const seen = new Set<string>()
+  const image: string[] = []
+  for (const { g } of here) {
+    if (seen.has(groupKey(g))) continue
+    seen.add(groupKey(g))
+    image.push(g.trim())
+  }
+  const all = db.prepare("SELECT DISTINCT group_name AS g FROM quantification_regions WHERE role = 'signal' AND group_name IS NOT NULL AND TRIM(group_name) <> ''").all() as Array<{ g: string }>
+  const library: string[] = []
+  for (const { g } of all) {
+    if (seen.has(groupKey(g))) continue
+    seen.add(groupKey(g))
+    library.push(g.trim())
+  }
+  library.sort((a, b) => a.localeCompare(b))
+  return { image, library }
+}
+
+// RS-2: the library's images with Signal entries (not archived), for `Add another blot…`
+export function listQuantifiedImages(db: Database.Database): QuantifiedImage[] {
+  const rows = db
+    .prepare(
+      `SELECT q.image_id AS imageId, f.name AS name, COUNT(*) AS signalCount,
+              SUM(CASE WHEN q.group_name IS NOT NULL AND TRIM(q.group_name) <> '' THEN 1 ELSE 0 END) AS groupedCount
+       FROM quantification_regions q JOIN filesystem_items f ON f.id = q.image_id
+       WHERE q.role = 'signal' AND f.is_archived = 0
+       GROUP BY q.image_id, f.name ORDER BY f.name`
+    )
+    .all() as QuantifiedImage[]
+  return rows.map((r) => ({ ...r, signalCount: Number(r.signalCount), groupedCount: Number(r.groupedCount) }))
+}
+
+// RS-2: the table's FINAL value of a Signal row: normalised to the loading control when the set has one (the row then carries `normalisation`), else background-corrected
+// DEFAULTED (Prompt 305): an image with no Background region has no background-subtracted value; it uses Raw integrated density, as the chart does (8.9.15)
+export function quantFinalValue(row: QuantResultRow, hasBackground = true): number | null {
+  if (row.role !== 'signal') return null
+  if (row.normalisation !== undefined) return row.normalisation.normalised
+  return hasBackground ? row.backgroundSubtractedValue : row.rawIntegratedDensity
+}
+
+// RS-2 / RS-3: the values of the given images' grouped Signal entries (the first image is the open one; the others are the pooled blots), then the statistics
+export async function quantStatisticsValues(db: Database.Database, projectRoot: string, imageIds: readonly string[]): Promise<QuantStatsValue[]> {
+  const values: QuantStatsValue[] = []
+  for (const imageId of [...new Set(imageIds)]) {
+    const rows = await getQuantResults(db, projectRoot, imageId)
+    const hasBackground = rows.some((r) => r.role === 'background')
+    for (const r of rows) {
+      const v = quantFinalValue(r, hasBackground)
+      if (r.role === 'signal' && r.groupName && r.groupName.trim() !== '' && v !== null && Number.isFinite(v)) values.push({ group: r.groupName, value: v, imageId })
+    }
+  }
+  return values
+}
+
+export async function getQuantStatistics(db: Database.Database, projectRoot: string, imageIds: readonly string[], controlGroup: string | null): Promise<QuantStatistics> {
+  return computeQuantStatistics(await quantStatisticsValues(db, projectRoot, imageIds), controlGroup)
 }

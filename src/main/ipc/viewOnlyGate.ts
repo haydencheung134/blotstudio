@@ -140,6 +140,7 @@ export const VIEW_ONLY_REFUSED: Readonly<Record<string, string>> = {
   'quantification:deleteMany': 'quantification_regions',
   'quantification:moveMany': 'quantification_regions',
   'quantification:reorder': 'quantification_regions',
+  'quantification:setGroup': 'quantification_regions (group_name)',
   'quantification:setRole': 'quantification_regions',
   'quantification:updateGeometry': 'quantification_regions',
   'replaceImage:replace': 'images, annotations, mw_marks, figure_cells, image_replacements + an original',

@@ -5,6 +5,10 @@ import { buildQuantColumns, detectorClippedColumn, rowsToTsv, tableToTsvWithClip
 import { regionClippedTooltip } from '../../../../shared/detectorClipping'
 import { exploreColumns, exploredTable, exploredTableToTsv, REMOVED_MARK } from '../../../../shared/quantExplore'
 import { CopiedLabel, useCopied } from '../common/CopiedLabel'
+import { statisticsCsvLines } from '../../../../shared/quantStats'
+import { QuantStatisticsPanel, SetGroupDialog } from './QuantStatistics'
+import { useQuantStatistics, useQuantStatsView } from './quantStatsState'
+import { useViewOnly } from '../../state/viewOnly'
 import './QuantificationTable.css'
 
 // Mirrors the same-named helper already duplicated across ImageCanvas.tsx, useCropCanvasInteraction.ts,
@@ -51,6 +55,8 @@ interface QuantificationTableProps {
   // Prompt 301 (DC-5): per region, its full-resolution pixels clipped at the detector (null = not counted yet): the Entry cell's warning glyph and the
   // `Detector-clipped px` column of Copy table / Ctrl+C
   detectorClipped?: Record<string, number> | null
+  // Prompt 305 (spec Rev 338 RS-1..RS-4): the open image (the active channel): `Set group…` on the row menu and the Statistics section under the table
+  imageId?: string | null
 }
 
 async function writeClipboardText(text: string): Promise<boolean> {
@@ -83,8 +89,26 @@ function QuantificationTable({
   headerExtra,
   onCopyRegions,
   explore,
-  detectorClipped = null
+  detectorClipped = null,
+  imageId = null
 }: QuantificationTableProps): JSX.Element {
+  // Prompt 305 (RS-1..RS-4): replicate groups. Not while exploring a review package's measurement (the groups are the author's; Set group writes the library)
+  const viewOnly = useViewOnly()
+  const [groupDialog, setGroupDialog] = useState<{ ids: string[]; current: string } | null>(null)
+  const [statsView, setStatsView] = useQuantStatsView(imageId)
+  const stats = useQuantStatistics(explore ? null : imageId, results, statsView)
+  const groupNames = results.filter((r) => r.role === 'signal' && (r.groupName ?? '').trim() !== '').map((r) => (r.groupName ?? '').trim())
+  const canSetGroup = imageId !== null && !explore && !viewOnly
+  const setGroupEntry = (ids: string[]) => {
+    const signalIds = ids.filter((id) => results.find((r) => r.regionId === id)?.role === 'signal')
+    const currents = [...new Set(signalIds.map((id) => results.find((r) => r.regionId === id)?.groupName ?? ''))]
+    return {
+      label: 'Set group…',
+      disabled: signalIds.length === 0,
+      disabledReason: 'Only Signal entries have a group',
+      onClick: () => setGroupDialog({ ids: signalIds, current: currents.length === 1 ? currents[0] : '' })
+    }
+  }
   const explored = explore ? exploredTable(results, explore.authorResults, explore.editedIds) : null
   const shownRows = explored ? explored.rows : results
   const columns = explored ? exploreColumns(explored.rows, explored.info) : buildQuantColumns(results)
@@ -185,6 +209,7 @@ function QuantificationTable({
     if (selectedIds.has(row.regionId) && selectedIds.size > 1) {
       const ids = [...selectedIds]
       showContextMenu(event.clientX, event.clientY, [
+        ...(canSetGroup ? [setGroupEntry(ids), { divider: true as const }] : []),
         ...(onCopyRegions ? [{ label: `Copy ${ids.length} regions`, inPackage: true, onClick: () => onCopyRegions(ids) }, { divider: true as const }] : []),
         { label: `Delete ${ids.length} regions`, inPackage: true, onClick: () => onDeleteMany(ids) }
       ])
@@ -193,6 +218,7 @@ function QuantificationTable({
     onSelectRegion(row.regionId)
     setAnchorId(row.regionId)
     showContextMenu(event.clientX, event.clientY, [
+      ...(canSetGroup && row.role === 'signal' ? [setGroupEntry([row.regionId]), { divider: true as const }] : []),
       ...(onCopyRegions ? [{ label: 'Copy region', inPackage: true, onClick: () => onCopyRegions([row.regionId]) }, { divider: true as const }] : []),
       { label: 'Delete', inPackage: true, onClick: () => onDeleteRegion(row.regionId) }
     ])
@@ -234,7 +260,9 @@ function QuantificationTable({
   // MOT-5 (Prompt 280): `Copy table` says `Copied` on itself (it said nothing before)
   const { copied: tableCopied, confirm: confirmTableCopied } = useCopied()
   function copyTable(): void {
-    void writeClipboardText(explored ? exploredTableToTsv(explored) : tableToTsvWithClipping(results, detectorClipped)).then((ok) => ok && confirmTableCopied())
+    // RS-5 (Prompt 305): the statistics tables follow the rows (tab-separated like the rows), when there are grouped entries
+    const statsLines = !explored && stats && stats.groups.length > 0 ? `\n${statisticsCsvLines(stats, '\t').join('\n')}` : ''
+    void writeClipboardText(explored ? exploredTableToTsv(explored) : `${tableToTsvWithClipping(results, detectorClipped)}${statsLines}`).then((ok) => ok && confirmTableCopied())
   }
 
   // Native HTML5 DnD, matching ChannelsPanel.tsx's own channel-reorder convention (≡ handle +
@@ -360,7 +388,9 @@ function QuantificationTable({
             })}
           </tbody>
         </table>
+        {imageId !== null && !explore && results.some((r) => r.role === 'signal') && <QuantStatisticsPanel imageId={imageId} stats={stats} view={statsView} onView={setStatsView} groupNames={groupNames} />}
       </div>
+      {groupDialog && imageId !== null && <SetGroupDialog imageId={imageId} regionIds={groupDialog.ids} current={groupDialog.current} onClose={() => setGroupDialog(null)} />}
       {/* Prompt 133: NaN / +-Inf pixels of a float image are not measurements - excluded from the sum and from Area, and reported here. */}
       {results.some((r) => (r.nonFiniteCount ?? 0) > 0) && (
         <div className="bs-quant-table-strip__note" role="note">

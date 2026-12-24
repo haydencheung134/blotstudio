@@ -116,7 +116,7 @@ async function run(): Promise<void> {
   try {
     // ================= 1. the table
     log.push('1. the table and the open-time step')
-    check(SCHEMA_VERSION === 34 && version(db) === 34 && hasTable(db), `a fresh library is v${version(db)} and has crop_antibodies`)
+    check(SCHEMA_VERSION === 35 && version(db) === 35 && hasTable(db), `a fresh library is v${version(db)} and has crop_antibodies`)
     const cols = (db.prepare('PRAGMA table_info(crop_antibodies)').all() as Array<{ name: string; pk: number }>).map((c) => c.name).join(',')
     check(cols === 'annotation_id,antibody,product_code,dilution,supplier,updated_at', `columns: ${cols}`)
     check((db.prepare('PRAGMA foreign_key_list(crop_antibodies)').all() as Array<{ table: string; on_delete: string }>).some((f) => f.table === 'annotations' && f.on_delete === 'CASCADE'), 'annotation_id references annotations ON DELETE CASCADE')

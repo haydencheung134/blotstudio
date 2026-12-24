@@ -23,12 +23,12 @@ const variants: Array<{ name: string; rows: QuantResultRow[]; headers: string[] 
   {
     name: 'plain RGB / standalone image, no control',
     rows: [signal(1, null, 120000.25), signal(2, null, 40000), background(null)],
-    headers: ['Entry', 'Type', 'Area', 'Raw Integrated Density', 'Background Subtracted Value', 'Scaled BS (0-1)']
+    headers: ['Entry', 'Group', 'Type', 'Area', 'Raw Integrated Density', 'Background Subtracted Value', 'Scaled BS (0-1)']
   },
   {
     name: 'one channel of a multi-channel set, no control',
     rows: [signal(1, 'C1', 120000.25), signal(2, 'C1', null), background('C1')],
-    headers: ['Entry', 'Type', 'Channel', 'Area', 'Raw Integrated Density', 'Background Subtracted Value', 'Scaled BS (0-1)']
+    headers: ['Entry', 'Group', 'Type', 'Channel', 'Area', 'Raw Integrated Density', 'Background Subtracted Value', 'Scaled BS (0-1)']
   },
   {
     name: 'a TARGET channel whose set has a loading control (Control value + Normalised)',
@@ -37,7 +37,7 @@ const variants: Array<{ name: string; rows: QuantResultRow[]; headers: string[] 
       signal(2, 'C1', 40000, { normalisation: { controlValue: null, normalised: null, reason: NORM_REASONS.noControlLane } }),
       { ...background('C1'), normalisation: { controlValue: null, normalised: null, reason: NORM_REASONS.background } }
     ],
-    headers: ['Entry', 'Type', 'Channel', 'Area', 'Raw Integrated Density', 'Background Subtracted Value', 'Scaled BS (0-1)', 'Control value', 'Normalised', 'Scaled Normalised (0-1)']
+    headers: ['Entry', 'Group', 'Type', 'Channel', 'Area', 'Raw Integrated Density', 'Background Subtracted Value', 'Scaled BS (0-1)', 'Control value', 'Normalised', 'Scaled Normalised (0-1)']
   },
   {
     name: 'the CONTROL channel itself',
@@ -45,7 +45,7 @@ const variants: Array<{ name: string; rows: QuantResultRow[]; headers: string[] 
       signal(1, 'C2 (LC)', 60000, { normalisation: { controlValue: null, normalised: null, reason: NORM_REASONS.isControl } }),
       { ...background('C2 (LC)'), normalisation: { controlValue: null, normalised: null, reason: NORM_REASONS.background } }
     ],
-    headers: ['Entry', 'Type', 'Channel', 'Area', 'Raw Integrated Density', 'Background Subtracted Value', 'Scaled BS (0-1)', 'Control value', 'Normalised', 'Scaled Normalised (0-1)']
+    headers: ['Entry', 'Group', 'Type', 'Channel', 'Area', 'Raw Integrated Density', 'Background Subtracted Value', 'Scaled BS (0-1)', 'Control value', 'Normalised', 'Scaled Normalised (0-1)']
   }
 ]
 

@@ -52,7 +52,7 @@ function run(): void {
     log.push('1. a fresh library')
     const fresh = lib()
     const f = openOrCreateProjectDatabase(fresh)
-    check(SCHEMA_VERSION === 34 && version(f) === 34 && hasTable(f), `v${version(f)} with the shared_from table`)
+    check(SCHEMA_VERSION === 35 && version(f) === 35 && hasTable(f), `v${version(f)} with the shared_from table`)
     check(!fs.existsSync(`${projectDbPath(fresh)}${PRE_V33_BACKUP_SUFFIX}`) && lastSharedFromBackup === null, 'no backup for a fresh library')
     const cols = (f.prepare('PRAGMA table_info(shared_from)').all() as Array<{ name: string }>).map((c) => c.name).join(',')
     check(cols === 'id,item_id,item_kind,share_id,source_library,shared_at,added_at,original_id,sha256', `columns: ${cols}`)
@@ -67,7 +67,7 @@ function run(): void {
     pre.close()
     const up = openOrCreateProjectDatabase(old)
     const backup = `${projectDbPath(old)}${PRE_V33_BACKUP_SUFFIX}`
-    check(version(up) === 34 && hasTable(up), `v32 -> v${version(up)} with the table`)
+    check(version(up) === 35 && hasTable(up), `v32 -> v${version(up)} with the table`)
     check(fs.existsSync(backup) && lastSharedFromBackup === path.basename(backup), `the backup ${path.basename(backup)} is written`)
     const bak = new Database(backup, { readonly: true })
     check(version(bak) === 32 && !hasTable(bak) && fingerprint(bak) === before, 'the backup is the v32 library as it was')
@@ -79,7 +79,7 @@ function run(): void {
 
     log.push('3. a v33 library opens (a no-op)')
     const again = openOrCreateProjectDatabase(old)
-    check(version(again) === 34 && hasTable(again) && fingerprint(again) === before && lastSharedFromBackup === null, 'opens at v33, nothing changed, no new backup')
+    check(version(again) === 35 && hasTable(again) && fingerprint(again) === before && lastSharedFromBackup === null, 'opens at v33, nothing changed, no new backup')
     again.close()
     check(Buffer.compare(fs.readFileSync(backup), backupBytes) === 0, 'the backup is never overwritten')
 
@@ -87,7 +87,7 @@ function run(): void {
     const cache = lib()
     makeV32(cache)
     const c = openOrCreateProjectDatabase(cache, { backup: false })
-    check(version(c) === 34 && hasTable(c) && !fs.existsSync(`${projectDbPath(cache)}${PRE_V33_BACKUP_SUFFIX}`), 'v33, no backup')
+    check(version(c) === 35 && hasTable(c) && !fs.existsSync(`${projectDbPath(cache)}${PRE_V33_BACKUP_SUFFIX}`), 'v33, no backup')
     c.close()
 
     log.push('5. a v30 library (no v33 backup: its own v31 step decides)')
@@ -97,7 +97,7 @@ function run(): void {
     d.pragma('user_version = 30')
     d.close()
     const o30 = openOrCreateProjectDatabase(v30)
-    check(hasTable(o30) && version(o30) === 34 && !fs.existsSync(`${projectDbPath(v30)}${PRE_V33_BACKUP_SUFFIX}`), `an empty v30 library opens at v${version(o30)} with the table and no pre-v33 backup`)
+    check(hasTable(o30) && version(o30) === 35 && !fs.existsSync(`${projectDbPath(v30)}${PRE_V33_BACKUP_SUFFIX}`), `an empty v30 library opens at v${version(o30)} with the table and no pre-v33 backup`)
     o30.close()
   } finally {
     for (const r of roots) fs.rmSync(r, { recursive: true, force: true })

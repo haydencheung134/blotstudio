@@ -519,8 +519,8 @@ export function createPanelFromSource(db: Database.Database, input: CreatePanelF
       updateFn: () =>
         db
           .prepare(
-            `INSERT INTO figure_panels (id, is_template, column_count, column_widths_json, row_spacing, column_spacing, mw_pointer_width, mw_label_spacing, mw_label_font_size, show_gridlines, export_preference, notes)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            `INSERT INTO figure_panels (id, is_template, column_count, column_widths_json, row_spacing, column_spacing, mw_pointer_width, mw_label_spacing, mw_label_font_size, show_gridlines, export_preference, notes, column_spacings_json)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
           )
           .run(
             newPanelId,
@@ -534,7 +534,8 @@ export function createPanelFromSource(db: Database.Database, input: CreatePanelF
             sourcePanel.mw_label_font_size,
             sourcePanel.show_gridlines,
             sourcePanel.export_preference,
-            input.notes
+            input.notes,
+            sourcePanel.column_spacings_json ?? null
           )
     }
   ]
@@ -1852,6 +1853,23 @@ export function updateRowSpacing(db: Database.Database, panelId: string, rowSpac
 export function updateColumnSpacing(db: Database.Database, panelId: string, columnSpacingPx: number): void {
   assertFigurePanelUnlocked(db, panelId)
   mutate(db, 'figure_panels', panelId, () => db.prepare(`UPDATE figure_panels SET column_spacing = ? WHERE id = ?`).run(columnSpacingPx, panelId), { touchFigureIds: [panelId] })
+}
+
+// schema v35 (Prompt 305; FE-3 is Prompt 308's): the per-gap column spacings. `null` = every gap uses column_spacing (the column NULL); otherwise column_count - 1
+// entries, an entry null = that gap uses column_spacing. One mutate() = one undo step. No UI here.
+export function readColumnSpacings(panel: Pick<FigurePanelRow, 'column_spacings_json'>): Array<number | null> | null {
+  if (panel.column_spacings_json === null || panel.column_spacings_json === undefined) return null
+  try {
+    const parsed = JSON.parse(panel.column_spacings_json) as unknown
+    return Array.isArray(parsed) ? parsed.map((v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)) : null
+  } catch {
+    return null
+  }
+}
+export function updateColumnSpacings(db: Database.Database, panelId: string, spacings: Array<number | null> | null): void {
+  assertFigurePanelUnlocked(db, panelId)
+  const json = spacings === null ? null : JSON.stringify(spacings)
+  mutate(db, 'figure_panels', panelId, () => db.prepare('UPDATE figure_panels SET column_spacings_json = ? WHERE id = ?').run(json, panelId), { touchFigureIds: [panelId] })
 }
 
 // §10.7.2's prose — the per-row power-user escape hatch, reached via a row's right-click menu

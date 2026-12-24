@@ -118,7 +118,7 @@ function cg2AlignmentDragEditsTheCrop(): void {
   lib.panel('P', [100])
   lib.row('r', 'P', 0)
   lib.cropCell('c', 'r', 0, 'A', FRAME_A, 20)
-  assert(lib.version() === 34, 'a new library opens at v33 (the crop-geometry step still ran at v31)')
+  assert(lib.version() === 35, 'a new library opens at v33 (the crop-geometry step still ran at v31)')
   const shown = lib.shown('P', 'c')
   assert(sameFrame(JSON.parse(shown.crop_frame_json!) as CropFrame, FRAME_A) && shown.frame_height_px === 20, 'CG-1: at rest the cell shows its crop (stored numbers kept verbatim)')
   assert(close(shown.crop_aspect!, 40 / 200), 'the read carries the crop aspect')
@@ -274,7 +274,7 @@ function cg6UpgradeAtOpen(): void {
   lib.db.prepare("INSERT INTO history (command_seq, table_name, entity_id, before_json, after_json, created_at) VALUES (9, 'figure_cells', 'c1', NULL, NULL, 'x')").run()
 
   lib.reopen()
-  assert(lib.version() === 34, 'CG-6: v30 -> v31 at open (then v32, v33)')
+  assert(lib.version() === 35, 'CG-6: v30 -> v31 at open (then v32, v33)')
   const backup = `${projectDbPath(lib.root)}${PRE_V31_BACKUP_SUFFIX}`
   assert(fs.existsSync(backup), 'CG-6: project.sqlite.pre-v31.bak was written')
   assert((lib.db.prepare('SELECT COUNT(*) AS n FROM history').get() as { n: number }).n === 0, 'the undo history was cleared behind the backup')
@@ -289,7 +289,7 @@ function cg6UpgradeAtOpen(): void {
   assert(p.crop_aspect !== undefined && p.crop_aspect !== null, 'and they are now read from the crop')
 
   lib.reopen()
-  assert(lib.version() === 34 && !fs.existsSync(path.join(lib.root, UPGRADE_NOTICE_FILENAME)) === false, 'opening again keeps v31 (the earlier notice file is still waiting for the renderer)')
+  assert(lib.version() === 35 && !fs.existsSync(path.join(lib.root, UPGRADE_NOTICE_FILENAME)) === false, 'opening again keeps v31 (the earlier notice file is still waiting for the renderer)')
   fs.rmSync(path.join(lib.root, UPGRADE_NOTICE_FILENAME))
   lib.reopen()
   assert(!fs.existsSync(path.join(lib.root, UPGRADE_NOTICE_FILENAME)), 'the upgrade runs once: no new notice at the next open')
@@ -337,7 +337,7 @@ function cg6BlockedAndFailedLeaveV30(): void {
   assert(badNotice.cropGeometryBlocked?.reason.includes('boom'), 'the notice says the upgrade stopped')
   bad.db.exec('DROP TRIGGER boom')
   bad.reopen()
-  assert(bad.version() === 34, 'once the cause is gone, the next open upgrades')
+  assert(bad.version() === 35, 'once the cause is gone, the next open upgrades')
   bad.close()
 
   // a review package cache copy: upgraded without a backup (RP-7)
@@ -349,7 +349,7 @@ function cg6BlockedAndFailedLeaveV30(): void {
   cache.cropCell('c', 'r', 0, 'A', F(110, 120, 290, 120), 20)
   cache.db.pragma('user_version = 30')
   cache.reopen({ backup: false })
-  assert(cache.version() === 34 && !fs.existsSync(`${projectDbPath(cache.root)}${PRE_V31_BACKUP_SUFFIX}`), 'RP-7: a package cache copy is upgraded with no backup')
+  assert(cache.version() === 35 && !fs.existsSync(`${projectDbPath(cache.root)}${PRE_V31_BACKUP_SUFFIX}`), 'RP-7: a package cache copy is upgraded with no backup')
   cache.close()
 }
 

@@ -2,6 +2,7 @@
 // `recipe.json` (OB-4) and `quantification.json` (OB-5), and the fixed names of the package layout (OB-2). Pure types and constants: the main-process writer
 // (src/main/openblot/buildOpenBlotPackage.ts), the viewer (P299), the in-app export / verify (P300) and the tests share them. Every name and field here is the
 // contract of Rev 337: do not rename or reshape.
+import type { QuantStatisticsRecord } from '../quantStats'
 
 export const OPENBLOT_FORMAT = 'openblot'
 export const OPENBLOT_FORMAT_VERSION = '1.0-draft'
@@ -171,4 +172,5 @@ export interface OpenBlotQuantification {
   regions: OpenBlotQuantRegion[]
   results: Array<Record<string, unknown>>
   rules: OpenBlotQuantRules
+  statistics?: QuantStatisticsRecord // Prompt 305 (RS-5): the passport panel record's `statistics`, same shape; absent when the image has no grouped entries
 }

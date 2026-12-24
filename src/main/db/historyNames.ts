@@ -145,6 +145,7 @@ function nameOne(change: Change, all: Change[]): { name: string; weight: number 
       if (added) return { name: 'Add region', weight: 70 }
       if (removed) return { name: 'Delete region', weight: 70 }
       if (changed.has('geometry_json')) return { name: 'Move or resize region', weight: 50 }
+      if (changed.has('group_name')) return { name: 'Set group', weight: 50 }
       return null // cached results only
     case 'figure_panels':
       if (added) return { name: 'New figure', weight: 100 }
@@ -152,7 +153,7 @@ function nameOne(change: Change, all: Change[]): { name: string; weight: number 
       if (changed.has('locked_at')) return { name: after?.locked_at ? 'Lock figure' : 'Unlock figure', weight: 95 }
       if (changed.has('column_count')) return { name: Number(after?.column_count) > Number(before?.column_count) ? 'Add column' : 'Delete column', weight: 90 }
       if (changed.has('column_widths_json')) return { name: 'Change column width', weight: 50 }
-      if (some(changed, 'row_spacing', 'column_spacing')) return { name: 'Change spacing', weight: 50 }
+      if (some(changed, 'row_spacing', 'column_spacing', 'column_spacings_json')) return { name: 'Change spacing', weight: 50 }
       if (changed.has('notes')) return { name: 'Edit figure notes', weight: 50 }
       if (some(changed, 'mw_pointer_width', 'mw_label_spacing', 'mw_label_font_size')) return { name: 'Change MW labels', weight: 50 }
       if (changed.has('show_gridlines')) return { name: 'Show or hide gridlines', weight: 50 }

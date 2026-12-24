@@ -7,6 +7,7 @@ import { layoutChart, type ChartLayout, type ChartLayoutInput } from '../../../.
 import { cellPixelRect, isLayoutVisible, type FigureLayout } from '../../../../shared/figureLayout'
 import type { CellGroupRow, FigureCellRow, FigureRowRow } from '../../../../shared/figurePanelTypes'
 import { parsePanelShapeStyle, type PanelShapeRow, type PanelShapeStyle } from '../../../../shared/panelShapeTypes'
+import { computeQuantStatistics, groupChartInput } from '../../../../shared/quantStats'
 
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
@@ -56,6 +57,22 @@ export function chartBarsFor(settings: ChartSettings, resolved: ResolvedChart | 
   return null
 }
 
+// Prompt 305 (spec Rev 338 RS-4): the chart object's `Show: Groups` - its own bars' values per replicate group (no control group and no pooled blots: those
+// belong to the Quantify Statistics); null = draw the lanes (`Show: Lanes`, or no group with a name). DEFAULT: Groups when any group has n >= 2.
+export function chartGroupsFor(settings: ChartSettings, bars: readonly ChartBarData[]): ChartLayoutInput['groups'] | null {
+  const grouped = bars.filter((b) => typeof b.group === 'string' && b.group.trim() !== '' && b.value !== null && Number.isFinite(b.value))
+  if (grouped.length === 0 || settings.show === 'lanes') return null
+  // DEFAULTED (Prompt 305): a chart whose text lives in cells (Save as new figure: one label cell per lane) keeps Lanes unless Groups is chosen
+  if (settings.textInCells === true && settings.show !== 'groups') return null
+  const stats = computeQuantStatistics(grouped.map((b) => ({ group: b.group as string, value: b.value as number, imageId: 'chart' })), null)
+  if (settings.show !== 'groups' && !stats.groups.some((g) => g.n >= 2)) return null
+  const firstBar = (name: string): number => bars.findIndex((b) => (b.group ?? '').trim().toLowerCase() === name.trim().toLowerCase())
+  return groupChartInput(stats, settings.errorBars ?? 'sd', settings.showNs === true, (name) => {
+    const i = firstBar(name)
+    return i >= 0 ? chartBarColour(settings, bars[i], i) : '#6b7280'
+  })
+}
+
 function layoutInputFor(
   settings: ChartSettings,
   data: { bars: ChartBarData[]; valueKind: ChartSettings['value']; controlLabel: string | null },
@@ -81,8 +98,14 @@ function layoutInputFor(
     startAtZero: settings.startAtZero,
     lanePlotWidth,
     textInCells: settings.textInCells === true,
-    measure: makeChartMeasurer(fontFamily)
+    measure: makeChartMeasurer(fontFamily),
+    ...(lanePlotWidth === null ? groupsOrNothing(settings, data.bars) : {})
   }
+}
+
+function groupsOrNothing(settings: ChartSettings, bars: readonly ChartBarData[]): Pick<ChartLayoutInput, 'groups'> {
+  const groups = chartGroupsFor(settings, bars)
+  return groups ? { groups } : {}
 }
 
 export function buildChartModel(shape: Pick<PanelShapeRow, 'style_json' | 'width' | 'height'> & { resolvedChart?: ResolvedChart | null }, style: PanelShapeStyle, options: ChartModelOptions): ChartModel {
@@ -175,6 +198,15 @@ function drawModelCanvas(ctx: Ctx2D, model: ChartModel, style: PanelShapeStyle, 
     ctx.lineTo(line.x2, line.y2)
     ctx.stroke()
   }
+  // Prompt 305 (RS-4): the replicate dots (white, outlined in the line colour, so a dot reads on any bar colour)
+  for (const dot of layout.dots) {
+    ctx.beginPath()
+    ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2)
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
+    ctx.lineWidth = Math.max(0.75, input.lineThickness)
+    ctx.stroke()
+  }
   ctx.fillStyle = input.textColour
   ctx.font = chartFont(input.fontSize, fontFamily)
   ctx.textBaseline = 'alphabetic'
@@ -239,6 +271,7 @@ export function drawChartSvg(root: SVGElement, shape: { x: number; y: number; wi
   for (const line of layout.lines) {
     group.append(el('line', { x1: line.x1, y1: line.y1, x2: line.x2, y2: line.y2, stroke: input.lineColour, 'stroke-width': input.lineThickness, 'stroke-linecap': 'butt' }))
   }
+  for (const dot of layout.dots) group.append(el('circle', { cx: dot.x, cy: dot.y, r: dot.r, fill: '#ffffff', stroke: input.lineColour, 'stroke-width': Math.max(0.75, input.lineThickness) }))
   for (const t of layout.texts) {
     const node = el('text', {
       x: t.x,

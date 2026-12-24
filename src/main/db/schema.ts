@@ -21,7 +21,10 @@
 // is copied once to `project.sqlite.pre-v33.bak` first (never overwritten; not for a review package's cache copy or a fresh library).
 // v34 (Prompt 302, spec Rev 337 DU-3): images.duplicate_of_image_id (`Duplicate image` / `Import as a copy`: the image this one was made from; SET NULL when that image is deleted). Additive and
 // idempotent (ALTER TABLE ADD COLUMN when missing), no backup (the v29 / v30 rule for an additive step), no backfill.
-export const SCHEMA_VERSION = 34
+// v35 (Prompt 305, spec Rev 338): quantification_regions.group_name (RS-1: the replicate group of a Signal entry; NULL / empty = not in the statistics) and
+// figure_panels.column_spacings_json (FE-3: JSON array of column_count - 1 gaps, null entries = column_spacing; NULL = every gap uses column_spacing). Additive and idempotent
+// (ALTER TABLE ADD COLUMN when missing), no backup, no backfill.
+export const SCHEMA_VERSION = 35
 
 // SH-6: written ONLY inside the `Add shared <name>` mutateMany() (undo removes the rows with the items). The tag `shared` is an ordinary tag beside it: removing the tag keeps
 // this record. `shared_at` = the share's own `createdAt`; `added_at` = when it was added here (`You added this on <date>`, SH-7). `sha256` = the raw file's (images only).
@@ -292,6 +295,7 @@ CREATE TABLE quantification_regions (
   mean_per_pixel          REAL,
   results_stale           INTEGER NOT NULL DEFAULT 1,
   non_finite_count        INTEGER NOT NULL DEFAULT 0   -- Prompt 133: NaN / +-Inf pixels of a float image inside the region: excluded from the measurement, counted here
+  ,group_name             TEXT                         -- Prompt 305, schema v35 (RS-1): replicate group (Signal only); NULL = not in the statistics
 );
 CREATE INDEX idx_quant_regions_image ON quantification_regions(image_id);
 CREATE UNIQUE INDEX idx_quant_regions_one_background
@@ -504,6 +508,7 @@ CREATE TABLE figure_panels (
                                                     -- annotations.notes (§8.3.8) but for a panel
   locked_at           TEXT,
   lock_snapshot_json  TEXT
+  ,column_spacings_json TEXT            -- Prompt 305, schema v35 (FE-3): JSON array of column_count - 1 gaps (null = column_spacing); NULL = all gaps use column_spacing
 );
 
 CREATE TABLE figure_panel_tags (

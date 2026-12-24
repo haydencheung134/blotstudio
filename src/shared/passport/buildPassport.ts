@@ -2,6 +2,7 @@
 // randomness (the caller passes the id and the time), so the verify scripts can check it on fixtures. Main collects the facts in one read
 // (main/passport/collectFacts.ts); the renderer only measures where each crop was drawn (ExportLayoutRecord).
 
+import type { QuantErrorBars, QuantStatisticsRecord } from '../quantStats'
 import { frameAngle, frameLength, frameToRectangleGeometry, type CropFrame } from '../figureCellFrame'
 import { rectangleCorners } from '../cropGeometry'
 import { decodeOrientation } from '../imageOrientation'
@@ -49,6 +50,7 @@ export interface PassportImageFacts {
   // that part is `not available without opening the figure in BlotStudio`. An export never sets it, so the passport's own text is unchanged.
   missingFacts?: MissingFacts
   decoder?: PassportDecoder // IR-4 (Prompt 239): set by an export (collectFacts); recorded per panel
+  statistics?: { record: QuantStatisticsRecord; errorBars: QuantErrorBars } // Prompt 305 (RS-5): set by collectFacts when the image has grouped Quantify entries
 }
 
 export interface MissingFacts {
@@ -240,7 +242,8 @@ export function buildPassport(input: BuildPassportInput): PassportJson {
       ...(image.decoder ? { decoder: { ...image.decoder } } : {}), // IR-4 (Prompt 239)
       ...(cell.antibody && !isEmptyAntibody(cell.antibody) ? { antibody: { ...cell.antibody } } : {}), // AB-5: ABSENT when the crop has none (an optional field - passportVersion stays 1)
       ...(crop.detectorClipping ? { detectorClipping: { ...crop.detectorClipping } } : {}), // Prompt 301 (DC-5): ABSENT when not counted (an optional field - passportVersion stays 1)
-      ...(cell.duplicateOf ? { duplicateOf: { imageId: cell.duplicateOf.imageId, name: cell.duplicateOf.name, sameOriginal: true as const } } : {}) // DU-3: ABSENT when the image is not a copy
+      ...(cell.duplicateOf ? { duplicateOf: { imageId: cell.duplicateOf.imageId, name: cell.duplicateOf.name, sameOriginal: true as const } } : {}), // DU-3: ABSENT when the image is not a copy
+      ...(image.statistics ? { statistics: structuredCloneRecord(image.statistics.record) } : {}) // RS-5 (Prompt 305): ABSENT when the image has no grouped entries
     }
   })
   const sources: PassportSource[] = input.sources.map((s) => ({ ...s, panels: panels.filter((p) => p.image.id === s.imageId).map((p) => p.panel) }))
@@ -275,6 +278,10 @@ export function embeddedCopy(json: PassportJson): PassportJson {
 
 export function passportJsonText(json: PassportJson): string {
   return `${JSON.stringify(json, null, 2)}\n`
+}
+
+function structuredCloneRecord(r: QuantStatisticsRecord): QuantStatisticsRecord {
+  return { groups: r.groups.map((g) => ({ ...g })), test: r.test, comparisons: r.comparisons.map((c) => ({ ...c })), controlGroup: r.controlGroup, pooledImages: [...r.pooledImages] }
 }
 
 export function legendFileText(json: PassportJson): string {

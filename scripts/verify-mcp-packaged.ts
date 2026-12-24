@@ -56,7 +56,7 @@ async function run(): Promise<boolean> {
     const pkgVersion = (JSON.parse(fs.readFileSync('package.json', 'utf8')) as { version: string }).version
     const info = r.json as J
     check(!r.isError && info?.library?.name?.userText === 'QA blot library', 'packaged: library_info names the --library library', r.text.slice(0, 200))
-    check(info?.appVersion === pkgVersion && info?.schemaVersion === 34, `packaged: app version ${pkgVersion} (package.json read inside app.asar), schema 34`, `${info?.appVersion} ${info?.schemaVersion}`)
+    check(info?.appVersion === pkgVersion && info?.schemaVersion === 35, `packaged: app version ${pkgVersion} (package.json read inside app.asar), schema 35`, `${info?.appVersion} ${info?.schemaVersion}`)
     check(info?.counts?.images === 2, 'packaged: better-sqlite3 loaded from app.asar.unpacked (counts read)', JSON.stringify(info?.counts))
     r = await s.call('get_item', { kind: 'crop', id: fx.crops.phospho })
     check(!r.isError && (r.json as J).antibody?.antibody?.userText === 'anti-ERK1/2', 'packaged: get_item works')

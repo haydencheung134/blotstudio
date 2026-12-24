@@ -25,7 +25,7 @@ import { createReviewPackage } from '../src/main/reviewPackage/createPackage'
 import { readPassportFromPng, readPassportFromSvg } from '../src/shared/passport/embedCodecs'
 import { readPassportFromTiff } from '../src/shared/passport/tiffPassport'
 import { addCrop, importOne, layoutOf, listFiles, makeFloatTiff, makeTiff16, whitePng } from './helpers/passportLibrary'
-import { createQuantRegion } from '../src/main/db/quantificationRepository'
+import { createQuantRegion, setQuantGroups } from '../src/main/db/quantificationRepository'
 import { buildOpenBlotPackage } from '../src/main/openblot/buildOpenBlotPackage'
 
 const SCHEMAS = path.resolve('schemas')
@@ -240,6 +240,11 @@ async function run(): Promise<void> {
     else check(false, 'full copy written')
     // Prompt 297 (OB-6): an Open Blot package of figure 1 (16-bit with a measured region inside crop A, colour, JPEG), before the figure is locked below
     createQuantRegion(db, { imageId: idA, role: 'signal', tool: 'rectangle', geometry: { x: 18, y: 11, width: 8, height: 6, rotationDeg: 0 } })
+    // Prompt 305 (RS-5): three more signals and two replicate groups, so the package's quantification.json and passport carry `statistics`
+    const grouped = [7, 6, 5].map((width) => createQuantRegion(db, { imageId: idA, role: 'signal', tool: 'rectangle', geometry: { x: 18, y: 11, width, height: 6, rotationDeg: 0 } }).region.id)
+    const firstSignal = (db.prepare("SELECT id FROM quantification_regions WHERE image_id = ? AND role = 'signal' ORDER BY entry_number").get(idA) as { id: string }).id
+    setQuantGroups(db, [firstSignal, grouped[0]], 'Control')
+    setQuantGroups(db, [grouped[1], grouped[2]], 'Drug')
     const obZip = path.join(out, 'Fig S.openblot.zip')
     const obLayout = layoutOf(db, fig)
     await buildOpenBlotPackage(db, root, {
@@ -272,6 +277,7 @@ async function run(): Promise<void> {
         signature: 'B'.repeat(86)
       }
     })
+    check(obDocs.some((d) => d.schema === 'openblot-quantification' && typeof (d.json as { statistics?: { test?: unknown } }).statistics?.test === 'string'), 'Prompt 305: quantification.json carries the statistics record')
     check(obDocs.filter((d) => d.schema === 'openblot-recipe').length === 4 && obDocs.some((d) => d.schema === 'openblot-quantification'), `the Open Blot package holds 4 recipes and a quantification.json (${obDocs.map((d) => d.label).join(', ')})`)
 
     // a locked figure: a lock snapshot, and the review package (locks what it packs, writes standard passports and the manifest)
