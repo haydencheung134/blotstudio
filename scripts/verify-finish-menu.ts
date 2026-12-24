@@ -1,7 +1,7 @@
 // Prompt 188 (spec Rev 291 FN-1..FN-5) - `Finish ▾` and saving into the library, on a SYNTHETIC library in temporary folders (never a user library):
 //   the menu entries and what a review package keeps; one label constant; the old Export / Copy buttons and the Verify entry are gone from My Figures; every user-visible `Export` of a
 //   figure now says `Save`; `Save to library` writes <library>/Exports/<name>/<name>.<ext> with the passport folder beside it (by the one existing writer), a clash gets ` (2)` and
-//   never overwrites; the toast has Show in folder / Open passport / Save a copy elsewhere; `Save to another folder` remembers its folder; Verify reads a file inside the library
+//   never overwrites; the toast has Show figure / Show passport / Save a copy elsewhere (Prompt 307 names); `Save to another folder` remembers its folder; Verify reads a file inside the library
 //   and a whole copied library still verifies; a review package cache copy is refused.
 //   npx tsc -p tsconfig.scripts.json && env -u ELECTRON_RUN_AS_NODE npx electron out-scripts/scripts/verify-finish-menu.js
 import { app } from 'electron'
@@ -166,8 +166,9 @@ async function fileChecks(): Promise<void> {
     }
     // figureToasts imports the renderer undo path (needs window.api), so the toast's buttons are checked as source here, as verify-quick-fixes-173 does
     const toastSrc = read('src/renderer/src/components/figures/figureToasts.ts')
-    check(toastSrc.includes("exportToastActions(filePath, outcome, api), { label: 'Save a copy elsewhere', onClick: saveCopyElsewhere }"), 'FN-4: the toast is Show in folder + Open passport (when a report exists) + Save a copy elsewhere')
-    check(toastSrc.includes("label: 'Show in folder'") && toastSrc.includes("label: 'Open passport'") && toastSrc.includes("outcome.state === 'written' && outcome.reportPath"), 'Open passport only appears when a passport was written')
+    check(toastSrc.includes("exportToastActions(filePath, outcome, api), { label: 'Save a copy elsewhere', onClick: saveCopyElsewhere }"), 'FN-4: the toast is Show figure + Show passport (when one was written) + Save a copy elsewhere (Prompt 307 names)')
+    // Prompt 307 (FP-1): the buttons are now `Show figure` / `Show passport` (the passport FOLDER, from the result); `Show passport` only when a passport was written
+    check(toastSrc.includes('label: SHOW_FIGURE_LABEL') && toastSrc.includes('label: SHOW_PASSPORT_LABEL') && toastSrc.includes("outcome.state === 'written' && outcome.passportFolder"), 'Show passport only appears when a passport was written')
 
     log.push('6. Verify reads a file inside the library; a copied library still verifies')
     const v = await verifyPassport(first.target.filePath, { db, projectRoot: root })

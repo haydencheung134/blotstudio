@@ -48,7 +48,9 @@ import fs from 'node:fs'
 import { libraryIndexAtOpen, libraryIndexAtQuit, libraryIndexPending, markLibraryIndexDirty, setLibraryIndexSource } from './storage/libraryIndex'
 import { getProjectDb as currentDb, getProjectRoot as currentRoot, isProjectPaused, onLibraryIndexEdit } from './project/currentProject'
 import { bringMainWindowForward, enqueueOpenedFiles, registerOpenFilesIpc } from './ipc/openFilesIpc'
-import { filesFromCommandLine, filesOfHandoff, type OpenFilesHandoff } from './openFiles/openFileQueue'
+import { filesFromCommandLine, filesOfHandoff, linksOfHandoff, type OpenFilesHandoff } from './openFiles/openFileQueue'
+import { showLinksFromCommandLine } from './protocol/showLink'
+import { enqueueShowLinks, registerShowLinkIpc, registerShowLinkProtocol } from './ipc/showLinkIpc'
 // §8.2.5.3: electron-vite bundles the worker as its own file and gives its path (see electron-vite's `?modulePath`).
 import decodeWorkerPath from './import/decodeWorker?modulePath'
 // Wave 296 P304 (LG): the window icon for dev and unpacked runs; Vite copies the file into out/main (the installed exe takes its icon from build/icon.ico)
@@ -71,15 +73,23 @@ const isFileOnDisk = (p: string): boolean => {
 }
 const commandLineSkip = process.defaultApp ? 2 : 1
 const launchFiles = filesFromCommandLine(process.argv, { workingDirectory: process.cwd(), skip: commandLineSkip, isFile: isFileOnDisk })
-const handoff: OpenFilesHandoff = { files: launchFiles }
+// Prompt 307 (FP-3): a `blotstudio://show` link (from the Library index) comes the same way: on this launch's command line, or handed over by a second launch
+const launchLinks = showLinksFromCommandLine(process.argv.slice(commandLineSkip))
+const handoff: OpenFilesHandoff = { files: launchFiles, links: launchLinks }
 const isPrimaryInstance = app.requestSingleInstanceLock(handoff)
 if (!isPrimaryInstance) {
   app.quit()
 } else {
   enqueueOpenedFiles(launchFiles)
+  enqueueShowLinks(launchLinks)
   app.on('second-instance', (_event, argv, workingDirectory, additionalData) => {
     enqueueOpenedFiles(filesOfHandoff(additionalData) ?? filesFromCommandLine(argv, { workingDirectory, skip: commandLineSkip, isFile: isFileOnDisk }))
+    enqueueShowLinks(linksOfHandoff(additionalData) ?? showLinksFromCommandLine(argv.slice(commandLineSkip)))
     bringMainWindowForward()
+  })
+  app.on('open-url', (event, url) => {
+    event.preventDefault()
+    enqueueShowLinks([url])
   })
 }
 
@@ -198,7 +208,9 @@ app.whenReady().then(async () => {
   registerShapeIconsIpc()
   registerOpenFilesIpc()
   registerTutorialIpc()
+  registerShowLinkProtocol() // Prompt 307 (FP-3): packaged builds only
   await createWindow()
+  registerShowLinkIpc() // FP-3: links waiting since the launch are followed now (the launch flow has opened the library)
   startAutoRelease() // Prompt 258 (OC-4): the idle clock, sleep and the minimised window
 
   app.on('activate', () => {

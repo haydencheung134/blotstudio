@@ -4,12 +4,30 @@ import { showStickyToast, showToast } from '../../state/toast'
 import type { PassportOutcomeDto } from '../../../../shared/passport/passportApi'
 
 const SHOW_AFTER_MS = 700
+
+export type WorkingToast = ReturnType<typeof showStickyToast>
+
+// Prompt 307 (FP-2): the next view first. A Finish action shows its working toast at the click and lets it be drawn (one frame) before the figure is drawn for the file,
+// so the click answers at once however long the drawing takes; the result toast replaces it.
+export async function showWorkingToast(text: string): Promise<WorkingToast> {
+  const toast = showStickyToast(text)
+  await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+  return toast
+}
+
+// Prompt 307 (FP-2): work that may wait (the Figures folder copy after a save) runs when the window is idle, after the result toast and the next step are drawn
+export function whenIdle(work: () => void, timeoutMs = 3000): void {
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number }
+  if (w.requestIdleCallback) w.requestIdleCallback(work, { timeout: timeoutMs })
+  else setTimeout(work, 1000)
+}
 const POLL_MS = 300
 
 // Runs `work` (one passport IPC call). If it takes longer than a moment, a toast shows what main is doing (`Copying source files 45%`) until it finishes.
 // Prompt 300: `label` (e.g. `Writing the package…`) replaces the passport words, the percentage is added when main knows it
-export async function withPassportProgress<T>(jobId: string, work: () => Promise<T>, label?: string): Promise<T> {
-  const shown: { toast: ReturnType<typeof showStickyToast> | null } = { toast: null }
+// Prompt 307 (FP-2): `shown` = a working toast already on show (showWorkingToast): the progress text goes into it, and it is closed at the end
+export async function withPassportProgress<T>(jobId: string, work: () => Promise<T>, label?: string, shownToast?: WorkingToast): Promise<T> {
+  const shown: { toast: WorkingToast | null } = { toast: shownToast ?? null }
   let stopped = false
   const poll = async (): Promise<void> => {
     if (stopped) return

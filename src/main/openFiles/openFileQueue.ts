@@ -15,7 +15,7 @@ export function filesFromCommandLine(argv: readonly string[], options: CommandLi
   const out: string[] = []
   const seen = new Set<string>()
   for (const arg of argv.slice(options.skip)) {
-    if (arg.length === 0 || arg.startsWith('-')) continue
+    if (arg.length === 0 || arg.startsWith('-') || /^blotstudio:/i.test(arg)) continue // Prompt 307: a `blotstudio://show` link is not a file
     const full = path.resolve(options.workingDirectory, arg)
     if (!isRegisteredExtension(path.extname(full)) || !options.isFile(full)) continue
     const key = full.toLowerCase()
@@ -30,10 +30,17 @@ export function filesFromCommandLine(argv: readonly string[], options: CommandLi
 // Chromium may have rewritten. A malformed value is no files.
 export interface OpenFilesHandoff {
   files: string[]
+  links?: string[] // Prompt 307 (FP-3): the `blotstudio://show` links of the second launch's command line
 }
 export function filesOfHandoff(data: unknown): string[] | null {
   if (data === null || typeof data !== 'object' || !Array.isArray((data as { files?: unknown }).files)) return null
   return ((data as { files: unknown[] }).files).filter((f): f is string => typeof f === 'string' && path.isAbsolute(f))
+}
+
+// Prompt 307 (FP-3): the links a second instance sent; null when it sent none (an older version: the argv is read instead)
+export function linksOfHandoff(data: unknown): string[] | null {
+  if (data === null || typeof data !== 'object' || !Array.isArray((data as { links?: unknown }).links)) return null
+  return ((data as { links: unknown[] }).links).filter((l): l is string => typeof l === 'string' && /^blotstudio:/i.test(l)).slice(0, 10)
 }
 
 export class OpenFileQueue {

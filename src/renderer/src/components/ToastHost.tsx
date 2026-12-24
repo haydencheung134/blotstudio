@@ -1,4 +1,4 @@
-import { dismissToast, runToastAction, useToasts } from '../state/toast'
+import { dismissToast, holdToast, runToastAction, useToasts } from '../state/toast'
 import './ToastHost.css'
 
 // Renders the transient toast stack (state/toast.ts): any message plus an optional error variant, and (UI-31) optional action buttons.
@@ -7,7 +7,10 @@ function ToastHost(): JSX.Element {
   return (
     <div className="bs-toast-host">
       {toasts.map((t) => (
-        <div key={t.id} data-toast-key={t.key} className={`bs-toast${t.variant === 'error' ? ' bs-toast--error' : ''}${t.actions ? ' bs-toast--actions' : ''}`}>
+        <div key={t.id} data-toast-key={t.key} className={`bs-toast${t.variant === 'error' ? ' bs-toast--error' : ''}${t.actions ? ' bs-toast--actions' : ''}`}
+          onMouseEnter={() => holdToast(t.id, true)}
+          onMouseLeave={() => holdToast(t.id, false)}
+        >
           <span>{t.message}</span>
           <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-btn--icon bs-btn--glyph bs-toast-dismiss" onClick={() => dismissToast(t.id)} aria-label="Dismiss">
             ×

@@ -14,6 +14,8 @@ import { libraryFoldersOfFigure } from '../passport/writePassport'
 import { PASSPORT_LIBRARY_DIR } from '../../shared/passport/passportTypes'
 import { hash12, resolveOriginalPathSync } from './originalFiles'
 import { FIGURES_DIR, libraryFilesBlocked, pruneFiguresFolder, scanFigureFolders } from './figuresFolder'
+import { libraryKey } from '../aiFigurePictures/pictureFiles'
+import { OPEN_IN_FILE_EXPLORER, SHOW_LINK_NOTE, showLinkUrl } from '../../shared/showLink'
 
 export const LIBRARY_INDEX_FILE = 'Library index.html'
 export const LIBRARY_INDEX_FILES_DIR = 'Library index files'
@@ -85,6 +87,10 @@ export async function writeLibraryIndex(db: Database.Database, root: string, opt
   const wantedThumbs = new Set<string>()
   const figureFolders = scanFigureFolders(root)
   const passportsDir = path.join(root, PASSPORT_LIBRARY_DIR)
+  // Prompt 307 (FP-3): `Open in File Explorer` = blotstudio://show (the app checks the path is inside this library); the plain links stay beside it
+  const libraryId = libraryKey(root)
+  const explorerLink = (rel: string): string => `<a class="explorer" href="${esc(showLinkUrl(libraryId, rel))}">${OPEN_IN_FILE_EXPLORER}</a>`
+  const explorerAfter = (rel: string): string => (fs.existsSync(path.join(root, ...rel.split('/'))) ? ` (${explorerLink(rel)})` : '') // only for a folder that is there
   let imageCount = 0
   let figureCount = 0
   let made = 0
@@ -123,7 +129,7 @@ export async function writeLibraryIndex(db: Database.Database, root: string, opt
       for (const name of fs.readdirSync(dir).filter((n) => /\.(pdf|png)$/i.test(n)).sort()) links.push(`<a href="${relativeHref(path.relative(root, path.join(dir, name)))}">${esc(path.extname(name).slice(1).toUpperCase())}</a>`)
     }
     const passport = libraryFoldersOfFigure(passportsDir, item.id)[0]
-    if (passport) links.push(`<a href="${relativeHref(`${PASSPORT_LIBRARY_DIR}/${passport}`)}/">passport</a>`)
+    if (passport) links.push(`<a href="${relativeHref(`${PASSPORT_LIBRARY_DIR}/${passport}`)}/">passport</a>`, explorerLink(`${PASSPORT_LIBRARY_DIR}/${passport}`))
     return `<li class="fig"><span class="name">${esc(item.name)}</span> <span class="facts">figure</span> ${links.join(' ')}</li>`
   }
   const render = async (parentId: string | null, depth: number): Promise<string> => {
@@ -159,11 +165,13 @@ li.img img{border:1px solid #d0d7de;background:#f6f8fa}
 .missing{color:#8a1c1c}
 .empty{color:#57606a;margin:2px 0 2px 18px}
 a{color:#0b5cad}
+a.explorer{font-size:12px}
 </style></head>
 <body>
 <p class="note">${LIBRARY_INDEX_FIRST_LINE}</p>
 <h1>${esc(path.basename(root))}</h1>
-<p class="note">${imageCount} image${imageCount === 1 ? '' : 's'}, ${figureCount} figure${figureCount === 1 ? '' : 's'}. Written ${esc(stamp)}. Original files are in assets/originals; figures as PDF and PNG in ${FIGURES_DIR}; passports in ${PASSPORT_LIBRARY_DIR}.</p>
+<p class="note">${imageCount} image${imageCount === 1 ? '' : 's'}, ${figureCount} figure${figureCount === 1 ? '' : 's'}. Written ${esc(stamp)}. Original files are in assets/originals${explorerAfter('assets/originals')}; figures as PDF and PNG in ${FIGURES_DIR}${explorerAfter(FIGURES_DIR)}; passports in ${PASSPORT_LIBRARY_DIR}${explorerAfter(PASSPORT_LIBRARY_DIR)}.</p>
+<p class="note">${SHOW_LINK_NOTE}</p>
 ${tree || '<p class="empty">This library is empty.</p>'}
 </body></html>
 `

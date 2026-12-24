@@ -41,12 +41,33 @@ function getSnapshot(): Toast[] {
   return toasts
 }
 
-export function showToast(message: string, variant: Toast['variant'] = 'info', options?: { actions?: ToastAction[] }): void {
+// Prompt 307 (FP-1): `ms` overrides the lifetime (the Finish result toast: 8 s). A toast under the pointer is not closed: its time runs out only once the pointer leaves.
+export function showToast(message: string, variant: Toast['variant'] = 'info', options?: { actions?: ToastAction[]; ms?: number }): void {
   const id = nextId++
   const actions = options?.actions?.filter((a) => a.label.length > 0)
   toasts = [...toasts, actions && actions.length > 0 ? { id, message, variant, actions } : { id, message, variant }]
   notify()
-  setTimeout(() => dismissToast(id), toastLifetime(actions))
+  setTimeout(() => expireToast(id), options?.ms ?? toastLifetime(actions))
+}
+
+const hovered = new Set<number>()
+const expiredWhileHovered = new Set<number>()
+export const TOAST_AFTER_HOVER_MS = 2000
+
+function expireToast(id: number): void {
+  if (hovered.has(id)) expiredWhileHovered.add(id)
+  else dismissToast(id)
+}
+
+// ToastHost: the pointer entered (true) or left (false) a toast; one whose time ran out meanwhile closes a moment after the pointer leaves
+export function holdToast(id: number, held: boolean): void {
+  if (held) {
+    hovered.add(id)
+    return
+  }
+  hovered.delete(id)
+  if (!expiredWhileHovered.delete(id)) return
+  setTimeout(() => expireToast(id), TOAST_AFTER_HOVER_MS)
 }
 
 // A toast button was clicked: close the toast, then run the action.
@@ -75,6 +96,8 @@ export function showStickyToast(message: string): { update: (message: string) =>
 }
 
 export function dismissToast(id: number): void {
+  hovered.delete(id)
+  expiredWhileHovered.delete(id)
   const closing = toasts.find((t) => t.id === id)
   toasts = toasts.filter((t) => t.id !== id)
   notify()

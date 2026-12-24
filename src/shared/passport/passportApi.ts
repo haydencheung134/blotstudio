@@ -7,7 +7,8 @@ import type { PassportVerifyOutcome } from './verifyTypes'
 export type PassportOutcomeDto =
   | { state: 'off' }
   // UI-31: reportPath = the readable report (PDF, else HTML) of a My Figures export. IR-8 (Prompt 239): libraryFolder = `passports/<folder>` when the passport is the library copy
-  | { state: 'written'; folderName: string; sizeBytes: number; replaced: boolean; warnings: string[]; reportPath?: string; libraryFolder?: string }
+  // Prompt 307 (FP-1): passportFolder = the passport folder's full path, for the toast's `Show passport` (main accepts only a folder it wrote this session)
+  | { state: 'written'; folderName: string; sizeBytes: number; replaced: boolean; warnings: string[]; reportPath?: string; libraryFolder?: string; passportFolder?: string }
   | { state: 'failed'; reason: string }
 
 export interface FigureFileExportRequest {
@@ -66,6 +67,7 @@ export interface PassportApi {
   // UI-31 (Prompt 173) - the export toast's buttons. Both accept only a path this session exported / wrote (main keeps the list).
   showExportedFile(filePath: string): Promise<void> // Explorer / Finder with the file selected
   openReport(reportPath: string): Promise<string> // the readable passport report with the default app; '' = opened, else the reason it could not be
+  showPassportFolder(folder: string): Promise<string> // Prompt 307 (FP-1) `Show passport`: File Explorer on a passport folder this session wrote; '' = shown, else the reason
   // Prompt 243 (IR-11) Settings `Save offline verifier`: the save dialog, then the page written there; null = cancelled
   saveOfflineVerifier(): Promise<{ ok: true; filePath: string } | { ok: false; reason: string } | null>
 }

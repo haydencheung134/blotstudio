@@ -29,6 +29,7 @@ import type { ShareApi } from '../../shared/shareTypes'
 import type { TutorialApi } from '../../shared/libraryTypes'
 import type { RestoreApi } from '../../shared/restoreTypes'
 import type { OpenFilesApi } from '../../shared/openFilesQuestion'
+import type { ShowLinkApi } from '../../shared/showLink'
 
 declare global {
   interface Window {
@@ -60,6 +61,7 @@ declare global {
       share: ShareApi
       tutorial: TutorialApi
       openFiles: OpenFilesApi
+      showLink: ShowLinkApi // Prompt 307 (FP-3)
       library: LibraryApi
       shapeIcons: ShapeIconsApi
       suggestions: SuggestionsApi

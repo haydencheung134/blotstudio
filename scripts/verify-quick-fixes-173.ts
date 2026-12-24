@@ -128,9 +128,10 @@ async function run(): Promise<void> {
     check(/t\.actions\.map\(\(action\) =>/.test(host) && /className="bs-toast-actions"/.test(host) && /onClick=\{\(\) => runToastAction\(t\.id, action\)\}/.test(host), 'UI-31: ToastHost draws the buttons')
     // the export toast's buttons (figureToasts imports the renderer undo path, so it is read as source here; its logic is two branches)
     const toasts = renderer('components', 'figures', 'figureToasts.ts')
-    check(/label: 'Show in folder'/.test(toasts) && /if \(outcome\.state === 'written' && outcome\.reportPath\)/.test(toasts) && /label: 'Open passport'/.test(toasts), 'UI-31: `Show in folder` always; `Open passport` only when a passport was written')
+    // Prompt 307 (FP-1): renamed `Show figure` / `Show passport` (the passport folder from the result)
+    check(/label: SHOW_FIGURE_LABEL/.test(toasts) && /if \(outcome\.state === 'written' && outcome\.passportFolder\)/.test(toasts) && /label: SHOW_PASSPORT_LABEL/.test(toasts), 'UI-31: `Show figure` always; `Show passport` only when a passport was written')
     const grid = renderer('components', 'figures', 'FigureGridCanvas.tsx')
-    check((grid.match(/, \{ actions \}\)/g) ?? []).length === 2 && /exportToastActions\(chosenPath, outcome, window\.api\.passport\)/.test(grid), 'UI-31: both export toasts (clean / with blank cells) carry the buttons')
+    check((grid.match(/, \{ actions(, ms: FINISH_TOAST_MS)? \}\)/g) ?? []).length === 2 && /exportToastActions\(chosenPath, outcome, window\.api\.passport\)/.test(grid), 'UI-31: both export toasts (clean / with blank cells) carry the buttons')
     // the report path main returns: the PDF when written, else the HTML, else none
     const exportDir = path.join(base, 'export')
     const folderName = 'Fig 1 passport'

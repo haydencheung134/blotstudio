@@ -59,7 +59,7 @@ async function run(): Promise<void> {
   for (let i = 0; i < 3 && !(await a.js<boolean>(`Boolean(document.querySelector('.bs-figure-grid-export-menu'))`)); i++) await a.clickEl(`b => (b.textContent || '').trim() === '▾'`, '.bs-figure-grid-finish-wrap button')
   // Prompt 284 (K-12): the entry no longer names the format (the PNG chip above chose it)
   check(await a.clickEl(`b => b.getAttribute('data-finish-entry') === 'saveLibrary'`, '.bs-figure-grid-export-menu button'), '`Save to library` (PNG) pressed')
-  check(await a.waitFor(toastHas('Saved to Exports/'), 60000), 'the save itself is unchanged (toast "Saved to Exports/...")')
+  check(await a.waitFor(toastHas('Saved to the library: Exports/'), 60000), 'the save itself is unchanged (toast "Saved to the library: Exports/...", Prompt 307 headline)')
   const figDir = path.join(lib, 'Figures', 'Figure 2 - Quantification')
   const deadline = Date.now() + 60000
   while (Date.now() < deadline && !(fs.existsSync(path.join(figDir, 'Figure 2 - Quantification.pdf')) && fs.existsSync(path.join(figDir, 'Figure 2 - Quantification.png')))) await a.sleep(250)

@@ -144,7 +144,7 @@ async function run(): Promise<void> {
   check(await waitUntil(() => newPassport(before), 20000), 'a new passport in passports/')
   check(onePerFigure(), `one folder per figure (${libraryPassportFolders(lib).join(' | ')})`)
   check(asked.length === 0, `no dialog or question appeared (${asked.join(', ') || 'none'})`)
-  check(await a.js<boolean>(toastHas('in the library: passports/')), 'the toast says the passport is in the library')
+  check(await a.js<boolean>(toastHas('passport in passports/')), 'the toast says the passport is in the library (Prompt 307 words: `Saved to the library: Exports/...; passport in passports/...`)')
   const exportsDir = path.join(lib, 'Exports')
   const exported = fs.existsSync(exportsDir) ? listFiles(exportsDir) : []
   check(exported.length === 1 && exported[0].endsWith('.png'), `Exports holds only the picture (${exported.join(', ')})`)

@@ -359,7 +359,7 @@ See [Figures](guide/figures.md).
 `Finish ▾` is at the top right of the figure grid. `Finish` itself saves to the library; the arrow opens the list.
 
 1. **Choose the format.** Open `Finish ▾` and choose `PNG`, `SVG`, `TIFF` or `PDF` in the row at the top. The choice is remembered.
-2. **Save to the library.** Press `Finish` (or `Save to library`). The message `Figure saved` offers `Show in folder`, `Open passport` and `Save a copy elsewhere`.
+2. **Save to the library.** Press `Finish` (or `Save to library`). The message `Saved to the library` offers `Show figure`, `Show passport` and `Save a copy elsewhere`.
 3. **Save somewhere else.** Choose `Save as` and pick the folder and name.
 4. **Copy into another program.** Choose `Copy` and paste into PowerPoint, Word or a drawing program. What is behind it (`Transparent` or `White`) is set in `Settings > Save > Figure background`.
 5. **Copy the legend.** Choose `Copy legend text` for a draft figure legend and methods paragraph.
