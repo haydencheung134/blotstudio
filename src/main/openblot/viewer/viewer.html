@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'">
+<title>Open Blot interactive figure</title>
+<!--
+  Prompt 299 (spec Rev 337 OB-V1..OB-V5) - the interactive figure. One self-contained file: inline CSS and JS only, no network request (the policy above blocks every one).
+  Built from src/main/openblot/viewer/ (viewer.html, viewer.css, openblotCheck.js, rebuild.js, viewer.js) by scripts/build-openblot-pages.mjs; the package's data is the
+  application/json block below (base64), written by buildViewerHtml (src/main/openblot/buildViewerHtml.ts). Opened empty, it reads a dropped .openblot.zip itself.
+-->
+<style>
+/*@inline viewer.css*/
+</style>
+</head>
+<body data-state="loading">
+<header class="top">
+  <div class="title-row">
+    <h1 id="figure-name">Open Blot interactive figure</h1>
+    <button type="button" id="open-other" class="quiet" hidden>Open another package</button>
+  </div>
+  <div class="signature" id="signature" role="status" data-state="none" hidden>
+    <p class="sig-headline" id="sig-headline"></p>
+    <p class="sig-line" id="sig-line" hidden></p>
+    <p class="sig-note" id="sig-note" hidden></p>
+    <div class="sig-compare" id="sig-compare" hidden>
+      <label for="trusted-fp">Compare with a fingerprint you trust</label>
+      <input type="text" id="trusted-fp" spellcheck="false" autocomplete="off" placeholder="SHA256:…">
+      <span class="compare-result" id="compare-result" aria-live="polite"></span>
+    </div>
+    <details class="sig-files" id="sig-files" hidden>
+      <summary id="sig-files-summary">Files</summary>
+      <table class="files"><thead><tr><th>File</th><th>Result</th><th>Details</th></tr></thead><tbody id="file-rows"></tbody></table>
+    </details>
+  </div>
+  <p class="raw-note" id="raw-note" hidden>Raw pixels are in the package. Drop the .openblot.zip here to load them.</p>
+</header>
+<main id="main">
+  <section class="empty" id="empty" hidden>
+    <div class="drop" id="drop">
+      <p class="drop-title">Drop an .openblot.zip here</p>
+      <p class="drop-sub">The package is read on this computer; nothing is sent anywhere.</p>
+      <button type="button" id="choose">Choose a package</button>
+      <input type="file" id="file-input" accept=".zip,application/zip">
+    </div>
+    <p class="load-error" id="load-error" role="alert" hidden></p>
+  </section>
+  <div class="layout" id="layout" hidden>
+    <section class="figure-wrap" aria-label="Figure">
+      <div class="figure" id="figure">
+        <canvas id="figure-canvas" aria-hidden="true"></canvas>
+        <div class="hotspots" id="hotspots"></div>
+      </div>
+      <p class="hint" id="hint">Choose a panel (click it, or Tab to it and press Enter) to look under it.</p>
+      <p class="legend" id="legend"></p>
+    </section>
+    <aside class="sheet" id="sheet" aria-label="Panel details" hidden>
+      <div class="sheet-head">
+        <h2 id="sheet-title">Panel</h2>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Panel details" id="tabs">
+        <button type="button" role="tab" id="tab-source" aria-controls="pane-source" data-tab="source">Source</button>
+        <button type="button" role="tab" id="tab-contrast" aria-controls="pane-contrast" data-tab="contrast">Contrast</button>
+        <button type="button" role="tab" id="tab-measurements" aria-controls="pane-measurements" data-tab="measurements">Measurements</button>
+        <button type="button" role="tab" id="tab-record" aria-controls="pane-record" data-tab="record">Record</button>
+        <button type="button" role="tab" id="tab-rebuild" aria-controls="pane-rebuild" data-tab="rebuild">Rebuild</button>
+      </div>
+      <div class="pane" role="tabpanel" id="pane-source" aria-labelledby="tab-source" tabindex="0"></div>
+      <div class="pane" role="tabpanel" id="pane-contrast" aria-labelledby="tab-contrast" tabindex="0" hidden></div>
+      <div class="pane" role="tabpanel" id="pane-measurements" aria-labelledby="tab-measurements" tabindex="0" hidden></div>
+      <div class="pane" role="tabpanel" id="pane-record" aria-labelledby="tab-record" tabindex="0" hidden></div>
+      <div class="pane" role="tabpanel" id="pane-rebuild" aria-labelledby="tab-rebuild" tabindex="0" hidden></div>
+    </aside>
+  </div>
+</main>
+<footer class="foot" id="footer">Open Blot format 1.0 draft. Made with BlotStudio <span id="made-with">__BLOTSTUDIO_VERSION__</span>.</footer>
+<script type="application/json" id="openblot-data">null</script>
+<script>
+/*@inline openblotCheck.js*/
+</script>
+<script>
+/*@inline rebuild.js*/
+</script>
+<script>
+/*@inline viewer.js*/
+</script>
+</body>
+</html>
