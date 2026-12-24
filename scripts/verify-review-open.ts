@@ -292,7 +292,9 @@ async function run(): Promise<void> {
       'signing:create': 'the signing key store in <userData>/signing and the app settings file; never the open library (Prompt 298, OB-S1)',
       'signing:delete': 'the signing key store in <userData>/signing; never the open library (Prompt 298, OB-S1)',
       'signing:setSignExports': 'the app settings file (Sign everything I export); never the open library (Prompt 298, OB-S3)',
-      'signing:importBackup': 'the signing key store in <userData>/signing, from the backup the user picked; never the open library (Prompt 298, OB-S1)'
+      'signing:importBackup': 'the signing key store in <userData>/signing, from the backup the user picked; never the open library (Prompt 298, OB-S1)',
+      'openblot:writePackage': 'an Open Blot package the user picked (refused inside the package folder by assertOutsideProtected at pick time) and app settings (Creators, Licence); never the open library (Prompt 300, OB-D1)',
+      'openblot:writeInteractive': 'an interactive figure HTML file the user picked (refused inside the package folder, as above); never the open library (Prompt 300, OB-D4)'
     }
     const verb = /:(create|update|delete|set|rename|move|archive|restore|commit|insert|apply|reorder|remove|add|paste|replace|merge|split|lock|unlock|fill|clear|duplicate|ungroup|swap|bind|unbind|attach|detach|relink|refresh|align|draw|handleDrop|save|write|dismiss|record|toggle|reset|import|link|unlink|mark)/i
     const missing = [...registered].filter((c) => verb.test(c) && !listed.includes(c) && !(c in EXCEPTIONS) && !c.startsWith('reviewPackage:'))

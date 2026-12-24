@@ -35,6 +35,25 @@ export async function exportSigner(): Promise<Signer | null> {
   }
 }
 
+// OB-D2 (Prompt 300): the key itself, whatever the `Sign everything I export` switch says (the deposit dialog's `Sign this package` decides); null without a key
+export function keySigner(): Signer | null {
+  try {
+    ensureConfigured()
+    return isSigningAvailable() ? activeSigner() : null
+  } catch {
+    return null
+  }
+}
+
+export function keyInfoNow(): { name: string; orcid: string | null } | null {
+  try {
+    ensureConfigured()
+    return isSigningAvailable() ? loadKeyInfo() : null
+  } catch {
+    return null
+  }
+}
+
 const windowOf = (): BrowserWindow | undefined => BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
 
 async function askSavePath(title: string, fileName: string, filter: { name: string; extensions: string[] }): Promise<string | null> {

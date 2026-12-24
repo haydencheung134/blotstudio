@@ -144,6 +144,8 @@ import { moveMenuFocus } from '../../state/menuArrows'
 import { createReviewPackage } from '../gallery/galleryReviewPackage'
 import { requestShare } from '../../state/shareRequest'
 import ReviewPackageDoneDialog from '../gallery/ReviewPackageDoneDialog'
+import DepositDialog from './DepositDialog'
+import { WRITING_PACKAGE_TEXT, type DepositDefaults, type DepositForm, type OpenBlotRenderPayload } from '../../../../shared/openblot/openBlotExportApi'
 import type { ReviewPackageResult } from '../../../../shared/reviewPackageTypes'
 import type { FigurePdfRequest, FigurePdfResultDto, PassportOutcomeDto } from '../../../../shared/passport/passportApi'
 import type { ToastAction } from '../../state/toast'
@@ -1706,6 +1708,8 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     if (!exportMenuOpen) setDemoMenu(false) // a closed list is nobody's (the next open is the user's own)
   }, [exportMenuOpen])
   const [isExporting, setIsExporting] = useState(false)
+  // OB-D2 (Prompt 300): the open `Export for a data repository` dialog (its defaults), its busy state and its one-line error
+  const [deposit, setDeposit] = useState<{ panelId: string; defaults: DepositDefaults; busy: boolean; error: string | null } | null>(null)
   // Prompt 188 (FN-1): `Copy as ▾` and `Export ▾` are ONE `Finish ▾` split button; its menu state is exportMenuOpen / isExporting above (identifiers kept; only words changed, FN-2).
   const [isCopyingToClipboard, setIsCopyingToClipboard] = useState(false)
   // the remembered format of the Save entries (settings.json figureSaveFormat); Prompt 284 (K-12): one store shared with the Gallery's right-click format row
@@ -2779,6 +2783,88 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     }
   }
 
+  // OB-D1 / OB-D2 (Prompt 300): what the Open Blot writers get from the renderer: the same exporters as Save, a 3x WHITE PNG with its layout (panel.png is cut from it)
+  // and the SVG (figure/figure.svg)
+  const renderForOpenBlot = async (jobId: string): Promise<OpenBlotRenderPayload | null> => {
+    if (!contents) return null
+    const pngLayout = emptyLayoutRecord()
+    const png = await exportPanelToPng(contents.panel, rows, panel.cellsByRow, panel.groupsById, contents.shapes, pngLayout, { background: 'white' })
+    const svg = await exportPanelToSvg(contents.panel, rows, panel.cellsByRow, panel.groupsById, contents.shapes, emptyLayoutRecord())
+    return { jobId, panelId: contents.panel.id, png: await png.blob.arrayBuffer(), pngLayout, svg: svg.svg, failedCropCells: png.failedCropCells, sourceChangedSinceLock: png.sourceChangedSinceLock || svg.sourceChangedSinceLock }
+  }
+  const openBlotDoneToast = (what: string, outcome: { filePath: string; fileName: string; sizeBytes: number; signed: boolean; warnings: string[] }): void => {
+    showToast(`${what} written: “${outcome.fileName}” (${formatBytes(outcome.sizeBytes)}${outcome.signed ? ', signed' : ''})`, 'info', { actions: [{ label: 'Show in folder', onClick: () => void window.api.openblot.showFile(outcome.filePath) }] })
+    if (outcome.warnings.length > 0) showToast(`${what}: ${outcome.warnings.join('; ')}`, 'error')
+  }
+
+  // `Export Open Blot package`: the dialog first (main fills it)
+  const handleExportOpenBlot = async (): Promise<void> => {
+    setExportMenuOpen(false)
+    exportMenuPinnedRef.current = false
+    if (!contents || isExporting) return
+    try {
+      setDeposit({ panelId: contents.panel.id, defaults: await window.api.openblot.depositDefaults(contents.panel.id), busy: false, error: null })
+    } catch (err) {
+      showToast(userErrorText(err) ?? 'Could not open the export dialog.', 'error')
+    }
+  }
+  const runDepositExport = async (form: DepositForm, sign: boolean): Promise<void> => {
+    if (!deposit || !contents || isExporting) return
+    const filePath = await window.api.openblot.pickPackagePath(deposit.defaults.fileName)
+    if (!filePath) return // the dialog stays open
+    setDeposit((d) => (d ? { ...d, busy: true, error: null } : d))
+    setIsExporting(true)
+    try {
+      const jobId = crypto.randomUUID()
+      const outcome = await withPassportProgress(
+        jobId,
+        async () => {
+          const rendered = await renderForOpenBlot(jobId)
+          if (!rendered) return { ok: false as const, reason: 'The figure is not open' }
+          return window.api.openblot.writePackage({ ...rendered, filePath, form, sign })
+        },
+        WRITING_PACKAGE_TEXT
+      )
+      if (outcome.ok) {
+        setDeposit(null)
+        openBlotDoneToast('Open Blot package', outcome)
+      } else setDeposit((d) => (d ? { ...d, busy: false, error: outcome.reason } : d))
+    } catch (err) {
+      setDeposit((d) => (d ? { ...d, busy: false, error: userErrorText(err) ?? 'Could not write the package.' } : d))
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
+  // `Export interactive figure (HTML)`: a save dialog, then the one file
+  const handleExportInteractive = async (): Promise<void> => {
+    setExportMenuOpen(false)
+    exportMenuPinnedRef.current = false
+    if (!contents || isExporting) return
+    const name = panelName && panelName.trim() ? panelName.trim() : 'figure'
+    const filePath = await window.api.openblot.pickInteractivePath(`${name.replace(/[\\/:*?"<>|]/g, '_')} - interactive.html`)
+    if (!filePath) return
+    setIsExporting(true)
+    try {
+      const jobId = crypto.randomUUID()
+      const outcome = await withPassportProgress(
+        jobId,
+        async () => {
+          const rendered = await renderForOpenBlot(jobId)
+          if (!rendered) return { ok: false as const, reason: 'The figure is not open' }
+          return window.api.openblot.writeInteractive({ ...rendered, filePath })
+        },
+        WRITING_PACKAGE_TEXT
+      )
+      if (outcome.ok) openBlotDoneToast('Interactive figure', outcome)
+      else showToast(`Interactive figure not written: ${outcome.reason}`, 'error')
+    } catch (err) {
+      showToast(userErrorText(err) ?? 'Could not write the interactive figure.', 'error')
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
   // Prompt 161 (FP-6) - `Copy legend text`: the legend + methods text of the figure as it is now, onto the clipboard (no file).
   const handleCopyLegendText = async (): Promise<void> => {
     setExportMenuOpen(false)
@@ -2814,6 +2900,12 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
         return
       case 'savePassport':
         void handleSavePassport()
+        return
+      case 'exportOpenBlot':
+        void handleExportOpenBlot()
+        return
+      case 'exportInteractive':
+        void handleExportInteractive()
         return
       case 'copyLegend':
         void handleCopyLegendText()
@@ -7780,6 +7872,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
           )}
         </div>
         {packageDone && <ReviewPackageDoneDialog result={packageDone} onClose={() => setPackageDone(null)} />}
+        {deposit && <DepositDialog defaults={deposit.defaults} busy={deposit.busy} error={deposit.error} onExport={(form, sign) => void runDepositExport(form, sign)} onCancel={() => setDeposit(null)} />}
         <span className="bs-figure-grid-toolbar-divider" />
         <button
           type="button"

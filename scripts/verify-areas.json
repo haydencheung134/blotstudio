@@ -94,7 +94,9 @@
       "openblot-package",
       "openblot-pure",
       "signing-core",
-      "signed-exports"
+      "signed-exports",
+      "openblot-end-to-end",
+      "visual-deposit-dialog"
     ],
     "review": [
       "share-create",

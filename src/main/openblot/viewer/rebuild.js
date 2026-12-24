@@ -1,12 +1,9 @@
-// Prompt 299 (spec Rev 337 OB-4, OB-5, OB-V2) - the viewer's own rebuild and measurement maths, written from the contract while P297 writes the reference TypeScript
-// (src/shared/openblot/rebuildPanel.ts, recomputeQuant.ts). Plain ES2020, no DOM, so plain Node can run it. P300 swaps the bodies of `rebuildPanel(region, recipe)` and
-// `recomputeRegion(region, geometry, rule)` for P297's if they differ; the names and shapes stay.
-// Assumptions (until P297's recipe is merged; the report lists them):
-//   crop: output pixel (u, v) samples the region at TL + (u + 0.5) / W * (TR - TL) + (v + 0.5) / H * (BL - TL), pixel centres at i + 0.5; `bilinear` (clamped at the region edge) or `nearest`.
-//         When the published panel.png is a different size from outputWidth x outputHeight, the crop is rendered straight at the panel's size (the same corners).
-//   display: the app's displayTransfer (src/shared/displayModel.ts): t = clamp((v - min) / (max - min), 0, 1); t = t ^ (1 / gamma); inverted: 1 - t; out = round(255 t); non-finite -> 0.
-//   tint: {op: 'tint', color: '#rrggbb'} multiplies the grey level into the colour (out_c = round(g * c / 255)).
-//   measurement: pixel CENTRE inside the region's corner polygon (even-odd, measure.ts / cropGeometry.ts pointInPolygon), RGB collapsed as the unweighted mean, `white - v` when inverted.
+// Prompt 299 (spec Rev 337 OB-4, OB-5, OB-V2) - the viewer's rebuild and measurement glue. Plain ES2020, no DOM, so plain Node can run it.
+// Prompt 300: `rebuildPanel(region, recipe)` and `recomputeRegion(region, geometry, rule)` now run THE Node reference (src/shared/openblot/rebuildPanel.ts and
+// recomputeQuant.ts by Prompt 297, compiled into openblotReference.js = globalThis.OpenBlotReference, inlined before this file), so the viewer, the reference and the
+// app give the same numbers. P299's own crop sampler stays for the Contrast tab (native samples through other display numbers) and the clipping mask.
+// What the reference does (recipe.json states it): the steps in their listed order - display (the app's displayTransfer on every native sample, 8-bit), then crop
+// (bilinear, or trilinear mipmapping when the panel is drawn smaller than its source; pixel centres at i + 0.5; edges clamped), rounded to whole levels.
 ;(function (root) {
   'use strict'
 
@@ -123,20 +120,36 @@
     return null
   }
 
-  // ---------------------------------------------------------------- rebuildPanel(region, recipe): region.bin + recipe.json -> the panel's RGBA
-  // size (optional) {width, height}: the published panel's size; displayOverride (optional) {min, max, gamma, inverted} for the Contrast tab
+  // ---------------------------------------------------------------- rebuildPanel(region, recipe): region.bin + recipe.json -> the panel's RGBA, by the Node reference
+  // size (optional) {width, height}: the published panel's size; displayOverride (optional) {min, max, gamma, inverted} replaces the recipe's display numbers
+  function REF() {
+    var r = root.OpenBlotReference
+    if (!r) throw new Error('the Open Blot reference code is missing from this page')
+    return r
+  }
+  function refRegion(region) { return { width: region.width, height: region.height, channels: region.channels, samples: region.data } }
   function rebuildPanel(region, recipe, size, displayOverride) {
     var crop = stepOf(recipe, 'crop')
-    var display = displayOverride || stepOf(recipe, 'display')
+    var display = stepOf(recipe, 'display')
     if (!crop || !display) throw new Error('recipe: a crop and a display step are needed')
     var w = size && size.width ? size.width : crop.outputWidth
     var h = size && size.height ? size.height : crop.outputHeight
-    var samples = cropSamples(region, crop.corners, w, h, crop.sampling)
-    var rgba = displayToRgba(samples, region.channels, w, h, display)
+    var steps = (recipe.steps || []).map(function (s) {
+      if (s && s.op === 'crop' && (w !== s.outputWidth || h !== s.outputHeight)) return Object.assign({}, s, { outputWidth: w, outputHeight: h })
+      if (s && s.op === 'display' && displayOverride) return Object.assign({}, s, { min: displayOverride.min, max: displayOverride.max, gamma: displayOverride.gamma, inverted: !!displayOverride.inverted })
+      return s
+    })
+    var built = REF().rebuildPanel(refRegion(region), Object.assign({}, recipe, { steps: steps }))
+    var rgba = new Uint8ClampedArray(w * h * 4)
+    for (var p = 0; p < w * h; p++) {
+      var o = p * 4
+      if (built.channels === 1) { var g = built.pixels[p]; rgba[o] = g; rgba[o + 1] = g; rgba[o + 2] = g } else { rgba[o] = built.pixels[p * 3]; rgba[o + 1] = built.pixels[p * 3 + 1]; rgba[o + 2] = built.pixels[p * 3 + 2] }
+      rgba[o + 3] = 255
+    }
     var tint = stepOf(recipe, 'tint')
     if (tint && !displayOverride) applyTint(rgba, tint)
     var note = w !== crop.outputWidth || h !== crop.outputHeight ? 'Rebuilt at the published size ' + w + ' x ' + h + ' px (the recipe states ' + crop.outputWidth + ' x ' + crop.outputHeight + ').' : null
-    return { width: w, height: h, rgba: rgba, samples: samples, channels: region.channels, note: note }
+    return { width: w, height: h, rgba: rgba, channels: region.channels, note: note }
   }
 
   // ---------------------------------------------------------------- the Rebuild comparison (OB-V2): mean |rebuilt - published| <= 2 levels and 99 % of pixels within 4 levels
@@ -214,36 +227,32 @@
     }
     return inside
   }
-  // rule: {inverted (Dark bands: white - v), white (255 / 65,535 / a float image's data maximum), collapseRgb (default true)}
+  // rule: {inverted / quantInverted (Dark bands: white - v), white, collapseRgb / collapseColour (default true), minimumPixels (default 0), imageSize {width, height} (the
+  // oriented full size; default the region's own extent)}. Runs the Node reference recomputeQuantRegion on the region's corners (region pixels).
   function recomputeRegion(region, geometry, rule) {
     var corners = cornersOf(geometry)
     if (!corners) return null
     var r = rule || {}
     var white = typeof r.white === 'number' ? r.white : region.sampleType === 'uint16' ? 65535 : region.sampleType === 'uint8' ? 255 : 1
-    var collapse = r.collapseRgb !== false && region.channels >= 3
-    var xs = corners.map(function (c) { return c[0] }), ys = corners.map(function (c) { return c[1] })
-    var x0 = Math.max(0, Math.floor(Math.min.apply(null, xs))), x1 = Math.min(region.width - 1, Math.ceil(Math.max.apply(null, xs)))
-    var y0 = Math.max(0, Math.floor(Math.min.apply(null, ys))), y1 = Math.min(region.height - 1, Math.ceil(Math.max.apply(null, ys)))
-    var sum = 0, count = 0, nonFinite = 0
-    var d = region.data, ch = region.channels
-    for (var y = y0; y <= y1; y++) {
-      for (var x = x0; x <= x1; x++) {
-        if (!pointInPolygon(x + 0.5, y + 0.5, corners)) continue
-        var idx = (y * region.width + x) * ch
-        var v = collapse ? (d[idx] + d[idx + 1] + d[idx + 2]) / 3 : d[idx]
-        if (r.inverted) v = white - v
-        if (!isFinite(v)) { nonFinite++; continue }
-        sum += v
-        count++
-      }
+    var origin = { x: region.x || 0, y: region.y || 0 }
+    var imageSize = r.imageSize && r.imageSize.width ? r.imageSize : { width: origin.x + region.width, height: origin.y + region.height }
+    var rules = {
+      quantInverted: r.inverted === true || r.quantInverted === true,
+      white: white,
+      collapseColour: r.collapseRgb !== false && r.collapseColour !== false,
+      minimumPixels: typeof r.minimumPixels === 'number' ? r.minimumPixels : 0
     }
-    return { pixelCount: count, rawIntegratedDensity: sum, meanPerPixel: count ? sum / count : 0, nonFiniteCount: nonFinite }
+    var out
+    try { out = REF().recomputeQuantRegion(refRegion(region), origin, imageSize, { geometry: { corners: corners } }, rules) } catch { return null }
+    return { pixelCount: out.pixelCount, rawIntegratedDensity: out.rawIntegratedDensity, meanPerPixel: out.meanPerPixel, nonFiniteCount: out.nonFiniteCount }
   }
   // `Matches` or `Differs by <x> %` (relative to the stored value; within 1e-6 relative or 1e-9 absolute is a match)
+  // Prompt 300: the match itself is the reference's measurementVerdict (relative difference below 1e-9, as the Node test), so the viewer and the reference agree
   function compareValue(stored, recomputed) {
+    if (stored === null && recomputed === null) return { matches: true, text: 'Matches' }
     if (typeof stored !== 'number' || typeof recomputed !== 'number') return { matches: false, text: 'Not comparable' }
     var diff = Math.abs(recomputed - stored)
-    if (diff <= 1e-9 || diff <= Math.abs(stored) * 1e-6) return { matches: true, text: 'Matches' }
+    if (REF().measurementVerdict(stored, recomputed).matches) return { matches: true, text: 'Matches' }
     var pct = stored === 0 ? 100 : (diff / Math.abs(stored)) * 100
     return { matches: false, text: 'Differs by ' + (pct >= 0.01 ? Number(pct.toPrecision(3)) : pct.toExponential(1)) + ' %' }
   }

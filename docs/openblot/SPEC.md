@@ -170,6 +170,8 @@ For integer samples this reproduces the stored numbers exactly. The reference im
 
 To verify: check the signature with `publicKey` (base64url, 32 bytes); check that `openblotJsonSha256` and every entry of `files` match the zip; check that no file is missing or extra. Results are reported as `Signed, unchanged since signing`, `Changed after signing: <n> file(s)`, `Signature does not match`, `Not signed` or `Signature format not recognised`.
 
+**`viewer.html` is listed in its empty form.** The package's `viewer.html` embeds `openblot.json` and `signature/signature.json`, and both of those list `viewer.html`, so a hash of the whole file could never be written. Its entry in `files[]` and in the statement's `files` (size and SHA-256) is therefore of the file with the content of its first `<script type="application/json" id="openblot-data">` element replaced by the four characters `null` (exactly the empty viewer of the same BlotStudio version). A checker hashes `viewer.html` the same way; every other file is hashed as it is. The files embedded in the viewer are each checked against the same lists by the viewer itself.
+
 What a signature proves: the files are unchanged since signing, and they were signed with the private key that belongs to `publicKey`. What it does not prove: who owns the key. `name` and `orcid` are what the signer typed; `signedAt` is the signer's own clock. Compare the key's `fingerprint` (`SHA256:` followed by the first 16 bytes of SHA-256 of the raw public key, hex, in groups of 4) with one the signer published where people know it is theirs (a lab page, an ORCID profile).
 
 ## 8. Deposit metadata

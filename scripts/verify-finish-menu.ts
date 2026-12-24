@@ -45,7 +45,7 @@ function plainChecks(): void {
   check(FINISH_LABEL === 'Finish' && FINISH_ARROW === '▾' && SAVE_WORD === 'Save', 'FN-1: the button word is one constant (Finish) and the arrow another')
   // Prompt 284 (K-12) CHANGED THESE CHECKS: Save to library first, then Copy and `Save as` (was `Save to another folder`); the format row above shows the format
   check(FINISH_ENTRIES.filter((e) => e.group !== 'extra').map((e) => e.label).join(' | ') === 'Save to library | Copy | Save as | Create review package | Share', 'FN-1 / IR-17 / K-12: the five entries, in order (one Copy replaces Copy as image and Copy as SVG; Share added by Prompt 273, SH-1)')
-  check(finishEntries(false).map((e) => e.id).join() === 'saveLibrary,copyImage,saveElsewhere,createPackage,share,savePassport,copyLegend', 'an ordinary library: every entry (K-12 order: Save to library, Copy, Save as, Create review package, Share, Get Figure Passport, Copy legend text)')
+  check(finishEntries(false).map((e) => e.id).join() === 'saveLibrary,copyImage,saveElsewhere,createPackage,share,savePassport,exportOpenBlot,exportInteractive,copyLegend', 'an ordinary library: every entry (K-12 order: Save to library, Copy, Save as, Create review package, Share, Get Figure Passport, then (Prompt 300, OB-D1) Export Open Blot package and Export interactive figure (HTML), Copy legend text)')
   // Prompt 236 (IR-2): a review package also shows `Re-draw and compare` (reads only; shown ONLY in a package)
   check(finishEntries(true).map((e) => e.id).join() === 'copyImage,redrawCompare', 'FN-5 / IR-17: in a review package only Copy and `Re-draw and compare` show')
   check(FINISH_ENTRIES.filter((e) => e.inPackage).map((e) => e.id).join() === 'copyImage', 'FN-5 / IR-17: exactly the Copy entry is marked inPackage: true')
@@ -55,7 +55,8 @@ function plainChecks(): void {
   const lib = FINISH_ENTRIES.find((e) => e.id === 'saveLibrary')!
   const copyEntry = FINISH_ENTRIES.find((e) => e.id === 'copyImage')!
   check(finishEntryLabel(lib, 'tiff') === 'Save to library' && finishEntryLabel(copyEntry, 'svg') === 'Copy' && copyFormatFor('tiff') === 'png' && copyFormatFor('svg') === 'svg' && copyFormatFor('png') === 'png', 'K-12: no label names the format (the format row shows it); TIFF copies a picture (PNG), SVG copies SVG')
-  check(FINISH_ENTRIES.every((e) => !/xport/.test(e.label)), 'FN-2: no entry says Export')
+  // Prompt 300 changed this deliberately: spec Rev 337 OB-D1 fixes the words `Export Open Blot package` and `Export interactive figure (HTML)`; every other entry still says Save
+  check(FINISH_ENTRIES.every((e) => !/xport/.test(e.label) || e.id === 'exportOpenBlot' || e.id === 'exportInteractive'), 'FN-2: no entry says Export (except the two Open Blot entries the contract names, OB-D1)')
 
   log.push('2. the source: the old buttons are gone, the words changed')
   const grid = read('src/renderer/src/components/figures/FigureGridCanvas.tsx')

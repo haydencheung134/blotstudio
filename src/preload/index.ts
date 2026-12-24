@@ -25,6 +25,7 @@ import type { RestoreApi } from '../shared/restoreTypes'
 import type { GalleryApi } from '../shared/galleryTypes'
 import type { PassportApi } from '../shared/passport/passportApi'
 import type { SigningApi } from '../shared/openblot/signingApi'
+import type { OpenBlotApi } from '../shared/openblot/openBlotExportApi'
 import type { ReviewPackageApi } from '../shared/reviewPackageTypes'
 import type { ShareApi } from '../shared/shareTypes'
 import type { TutorialApi } from '../shared/libraryTypes'
@@ -522,6 +523,16 @@ const signing: SigningApi = {
   importBackup: (password) => ipcRenderer.invoke('signing:importBackup', password)
 }
 
+// Prompt 300 (OB-D1, OB-D2): the Open Blot package and the interactive figure
+const openblot: OpenBlotApi = {
+  depositDefaults: (panelId) => ipcRenderer.invoke('openblot:depositDefaults', panelId),
+  pickPackagePath: (fileName) => ipcRenderer.invoke('openblot:pickPackagePath', fileName),
+  writePackage: (request) => ipcRenderer.invoke('openblot:writePackage', request),
+  pickInteractivePath: (fileName) => ipcRenderer.invoke('openblot:pickInteractivePath', fileName),
+  writeInteractive: (request) => ipcRenderer.invoke('openblot:writeInteractive', request),
+  showFile: (filePath) => ipcRenderer.invoke('openblot:showFile', filePath)
+}
+
 // Resolving a dropped DOM File to a real filesystem path needs webUtils (Electron ≥32) — it only
 // works from preload/main, never the renderer directly, and doesn't need an IPC round trip.
 const appInfo = {
@@ -548,6 +559,7 @@ const api = {
   export: exportApi,
   passport,
   signing,
+  openblot,
   reviewPackage,
   share,
   tutorial,

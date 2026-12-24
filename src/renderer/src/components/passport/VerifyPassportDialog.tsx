@@ -118,8 +118,13 @@ function VerifyPassportDialog({ onClose }: { onClose: () => void }): JSX.Element
             <ul className="bs-verify-rows">{result.files.map((r) => <Row key={r.key} row={r} />)}</ul>
             <h3 className="bs-verify-heading">Figure</h3>
             <ul className="bs-verify-rows"><Row row={result.figure} /></ul>
-            <h3 className="bs-verify-heading">Panels</h3>
-            <ul className="bs-verify-rows">{result.panels.map((r) => <Row key={r.key} row={r} />)}</ul>
+            {/* OB-D4 (Prompt 300): an Open Blot package has file rows only (its panels are checked by its viewer) */}
+            {result.panels.length > 0 && (
+              <>
+                <h3 className="bs-verify-heading">Panels</h3>
+                <ul className="bs-verify-rows">{result.panels.map((r) => <Row key={r.key} row={r} />)}</ul>
+              </>
+            )}
           </>
         )}
         <div className="bs-paste-edits-actions">

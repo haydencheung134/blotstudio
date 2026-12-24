@@ -342,7 +342,7 @@
     var region = src ? await regionOf(p.sourceId) : null
     if (!region) rawMissing(pane)
     var rules = q.rules || {}
-    var rule = { inverted: rules.inverted === true || rules.quantInverted === true, white: typeof rules.white === 'number' ? rules.white : undefined, collapseRgb: rules.collapseRgb !== false }
+    var rule = { inverted: rules.inverted === true || rules.quantInverted === true, white: typeof rules.white === 'number' ? rules.white : undefined, collapseRgb: rules.collapseRgb !== false && rules.collapseColour !== false, minimumPixels: typeof rules.minimumPixels === 'number' ? rules.minimumPixels : 0, imageSize: src && src.fullSize ? src.fullSize : null }
     var t = el('table', 'measure')
     var head = el('tr')
     ;['Entry', 'Role', 'Pixels', 'Stored', 'Recomputed', 'Result'].forEach(function (h) { head.appendChild(el('th', null, h)) })

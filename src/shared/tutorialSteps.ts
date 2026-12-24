@@ -260,6 +260,8 @@ export const TUTORIAL_FINISH_CALLOUTS: readonly TutorialCallout[] = [
   { at: finishEntry('createPackage'), label: 'Make a file for a reviewer' },
   { at: finishEntry('share'), label: 'Share an editable copy' }, // SH-1 (Prompt 273)
   { at: finishEntry('savePassport'), label: 'Get the full Figure Passport' },
+  { at: finishEntry('exportOpenBlot'), label: 'An open package for a data repository' }, // OB-D1 (Prompt 300)
+  { at: finishEntry('exportInteractive'), label: 'One page anyone can open and check' },
   { at: finishEntry('copyLegend'), label: "Copy the figure's legend text" }
 ]
 // Prompt 218 (TU-48): the options of `Finish ▾` that run for real in the tour (they only write the clipboard); every other option shows its toast and does nothing else
@@ -269,7 +271,9 @@ export const TUTORIAL_FINISH_TOASTS: Readonly<Record<string, string>> = {
   saveElsewhere: 'In your own library this would save the figure to a folder you choose.',
   createPackage: 'In your own library this would make a review package for a reviewer.',
   share: 'In your own library this would make a share folder: an editable copy for someone with their own library.',
-  savePassport: 'In your own library this would write the full Figure Passport.'
+  savePassport: 'In your own library this would write the full Figure Passport.',
+  exportOpenBlot: 'In your own library this would write an Open Blot package: the figure, its raw data and a page to check it, for a data repository.',
+  exportInteractive: 'In your own library this would write the interactive figure: one HTML file anyone can open to look under every panel.'
 }
 // Prompt 218 (TU-48): the entry name the basics' entry step asks for, and the three examples its card shows (the name tells crops apart)
 export const TUTORIAL_ENTRY_NAME = 'Experiment 1'

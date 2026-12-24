@@ -69,7 +69,8 @@ async function finishPart(a: RealApp): Promise<void> {
     const texts = await entryTexts(a)
     // Prompt 284 (K-12) changed these checks: the format row above the entries decides the format; no entry names it, and Save to library comes first
     const chosen = (): Promise<string> => a.js<string>(`(document.querySelector('.bs-figure-grid-finish-format [aria-checked="true"]')?.textContent || '').trim()`)
-    check(texts.join(' | ') === 'Save to library | Copy | Save as | Create review package | Share | Get Figure Passport | Copy legend text', `${w}: the list (${texts.join(' | ')})`)
+    // Prompt 300 (OB-D1) added the two Open Blot entries right after Get Figure Passport
+    check(texts.join(' | ') === 'Save to library | Copy | Save as | Create review package | Share | Get Figure Passport | Export Open Blot package | Export interactive figure (HTML) | Copy legend text', `${w}: the list (${texts.join(' | ')})`)
     check(!texts.some((t) => /Copy as/.test(t)), `${w}: no \`Copy as image\` or \`Copy as SVG\``)
     const mp = await drawnTextProblems(a, '[data-finish-entry="copyImage"]')
     check(mp.length === 0, `${w}: the \`Copy\` entry is 12 px or larger, reads at 4.5:1 and is not cut off`, mp.join('; '))
