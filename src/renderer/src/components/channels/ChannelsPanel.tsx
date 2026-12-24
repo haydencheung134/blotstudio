@@ -22,6 +22,7 @@ import { chipLabel, isAll, mixedFields, patchFromPartial, resolveTargets } from 
 import './ChannelsPanel.css'
 import { useViewOnly, VIEW_ONLY_TIP } from '../../state/viewOnly'
 import { noteTutorialChannelChosen, noteTutorialChannelHidden } from '../../state/tutorial'
+import { MIXED_SIZES_LINE, setHasMixedSizes } from '../../../../shared/imageSetSizes'
 import DelayedLoading from '../common/DelayedLoading' // MOT-8 (Prompt 280): `Loading…` only after 300 ms
 
 interface ChannelsPanelProps {
@@ -159,6 +160,10 @@ function ChannelsPanel({ composite, showClipping, onShowClipping, cropContent, m
       <div className="bs-channels-panel-orientation">
         <OrientationControls targetIds={members.map((member) => member.id)} wholeSet lockedTip={setLockTip} />
       </div>
+      {/* IS-2 (wave 305): neutral, not orange: nothing is wrong, things are just not copied between different sizes */}
+      {!loading && setHasMixedSizes(members) && (
+        <p className="bs-channels-panel-mixed-sizes" role="note" data-testid="mixed-sizes">{MIXED_SIZES_LINE}</p>
+      )}
       <Section title="CHANNELS">
         {loading ? (
           <DelayedLoading><div className="bs-channels-panel-loading">Loading…</div></DelayedLoading>

@@ -13,6 +13,7 @@ import { renameToReadable } from '../storage/originalFilesRename'
 import { scaleAnnotationGeometry } from '../../shared/cropGeometry'
 import type { AnnotationGeometry, AnnotationRow, AnnotationUpdate, AnnotationWithTags, CreateAnnotationInput, RegionChannelMember, SaveAsNewImageMode } from '../../shared/annotationTypes'
 import { assertCropsDeletable, assertCropsUnlocked } from './lockGate'
+import { reportSizeSkips, splitBySize } from './imageSizeGate'
 import { planAntibodyClone, planAntibodyDelete, getAntibodies } from './cropAntibodyRepository'
 
 function now(): string { return new Date().toISOString() }
@@ -84,11 +85,16 @@ export function createAnnotation(db: Database.Database, input: CreateAnnotationI
       .filter((image) => image.image_set_id === sourceImage.image_set_id && image.channel_slot !== null)
       .sort((a, b) => Number(a.channel_slot!.slice(1)) - Number(b.channel_slot!.slice(1)) || a.id.localeCompare(b.id))
     : [sourceImage]
-  const primary = targets[0] ?? sourceImage
+  // IS-1: only members of the same oriented size join the new crop
+  const sizeSplit = splitBySize(db, sourceImage.id, targets.map((target) => target.id))
+  const sizeOk = new Set(sizeSplit.allowed)
+  reportSizeSkips(sizeSplit.skipped)
+  const sameSized = targets.filter((target) => sizeOk.has(target.id))
+  const primary = sameSized[0] ?? sourceImage
   const regionId = primary.image_set_id ? crypto.randomUUID() : null
   const timestamp = now()
   const primaryId = crypto.randomUUID()
-  const changes: MutationChange[] = targets.flatMap((target): MutationChange[] => {
+  const changes: MutationChange[] = (sameSized.length > 0 ? sameSized : [sourceImage]).flatMap((target): MutationChange[] => {
     const id = target.id === primary.id ? primaryId : crypto.randomUUID()
     const geometry = target.id === primary.id
       ? input.geometry
@@ -140,6 +146,8 @@ export function updateAnnotation(db: Database.Database, id: string, update: Anno
           | { pixel_width: number; pixel_height: number }
           | undefined
         if (!targetImage) continue
+        const siblingSplit = splitBySize(db, current.image_id, [sibling.image_id]) // IS-1: a sibling of another size is not moved
+        if (siblingSplit.skipped.length > 0) { reportSizeSkips(siblingSplit.skipped); continue }
         const scaleX = targetImage.pixel_width / sourceImage.pixel_width
         const scaleY = targetImage.pixel_height / sourceImage.pixel_height
         const scaledGeometry = scaleAnnotationGeometry(current.tool, update.geometry, scaleX, scaleY)
@@ -185,7 +193,9 @@ export function applyAnnotationToChannels(db: Database.Database, sourceAnnotatio
 
   const sourceGeometry = JSON.parse(source.geometry_json) as AnnotationGeometry
   const timestamp = now()
-  for (const targetImageId of targetImageIds) {
+  const applySplit = splitBySize(db, source.image_id, targetImageIds) // IS-1
+  reportSizeSkips(applySplit.skipped)
+  for (const targetImageId of applySplit.allowed) {
     if (alreadyLinkedImageIds.has(targetImageId)) continue
     const targetImage = db.prepare('SELECT channel_slot, pixel_width, pixel_height FROM images WHERE id = ?').get(targetImageId) as
       | { channel_slot: string | null; pixel_width: number; pixel_height: number }
@@ -310,6 +320,11 @@ export function setAnnotationChannelMembership(
   const existing = regionRows.find((entry) => entry.image_id === targetImageId && entry.is_orphaned === 0)
 
   if (applied) {
+    if (!existing) {
+      // IS-1: a member of another size gets nothing (nothing written, a note says why)
+      const sizeSplit = splitBySize(db, sourceForGeometry.image_id, [targetImageId])
+      if (sizeSplit.skipped.length > 0) { reportSizeSkips(sizeSplit.skipped); return undefined }
+    }
     if (existing) {
       if (source.linked_group_id === null) {
         mutate(db, 'annotations', source.id, () => db.prepare('UPDATE annotations SET linked_group_id = ? WHERE id = ?').run(regionId, source.id))
@@ -412,7 +427,11 @@ function clone(db: Database.Database, source: AnnotationRow, imageId: string, ge
   const timestamp = now()
   const idsByImageId = new Map<string, string>()
   const changes: MutationChange[] = []
+  const pasteSplit = splitBySize(db, imageId, appliedSiblings.map((sibling) => sibling.image_id)) // IS-1: the region copy follows same-sized channels only
+  reportSizeSkips(pasteSplit.skipped)
+  const pasteOk = new Set(pasteSplit.allowed)
   for (const sibling of appliedSiblings) {
+    if (!pasteOk.has(sibling.image_id)) continue
     const targetImage = db.prepare('SELECT pixel_width, pixel_height FROM images WHERE id = ?').get(sibling.image_id) as
       | { pixel_width: number; pixel_height: number }
       | undefined

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { ImageRow } from '../../../../shared/imageTypes'
 import { formatChannelLabel } from './channelLabel'
+import { sizeMismatchReason, type SizedImage } from '../../../../shared/imageSetSizes'
 import './ApplyToChannelsModal.css'
 
 interface ApplyToChannelsModalProps {
   setId: string
   excludeImageIds: string[] // the source's own image(s) + already-linked channels
+  sourceImage?: SizedImage // IS-1: members of another size are shown unticked and disabled, with the reason as tooltip
   onConfirm: (targetImageIds: string[]) => void
   onCancel: () => void
 }
@@ -15,7 +17,7 @@ interface ApplyToChannelsModalProps {
 // separate modal rather than reusing AssignChannelsModal (§8.7) — different purpose (choosing
 // LINK TARGETS for one action, not editing the set's own channel assignments) and no natural
 // overlap with that modal's own slot/colour/preview machinery.
-function ApplyToChannelsModal({ setId, excludeImageIds, onConfirm, onCancel }: ApplyToChannelsModalProps): JSX.Element {
+function ApplyToChannelsModal({ setId, excludeImageIds, sourceImage, onConfirm, onCancel }: ApplyToChannelsModalProps): JSX.Element {
   const [loading, setLoading] = useState(true)
   const [members, setMembers] = useState<ImageRow[]>([])
   const [checked, setChecked] = useState<Set<string>>(new Set())
@@ -54,15 +56,18 @@ function ApplyToChannelsModal({ setId, excludeImageIds, onConfirm, onCancel }: A
           <p className="bs-apply-channels-modal-empty">No other channels available to link.</p>
         ) : (
           <ul className="bs-apply-channels-modal-list">
-            {members.map((m) => (
+            {members.map((m) => {
+              const sizeReason = sourceImage ? sizeMismatchReason(m.original_filename, m, sourceImage) : null
+              return (
               <li key={m.id}>
-                <label>
-                  <input type="checkbox" checked={checked.has(m.id)} onChange={() => toggle(m.id)} />
+                <label title={sizeReason ?? undefined}>
+                  <input type="checkbox" checked={sizeReason === null && checked.has(m.id)} disabled={sizeReason !== null} onChange={() => toggle(m.id)} />
                   {m.original_filename}
                   {m.channel_slot ? ` (${formatChannelLabel(m)})` : ''}
                 </label>
               </li>
-            ))}
+              )
+            })}
           </ul>
         )}
         <div className="bs-apply-channels-modal-actions">

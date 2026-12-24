@@ -40,3 +40,12 @@
 .bs-channels-panel-orientation {
   padding: var(--bs-space-8) var(--bs-space-12) 0;
 }
+
+/* IS-2 (wave 305): the mixed-sizes line under the set's orientation row; neutral muted text, 12 px or larger */
+.bs-channels-panel-mixed-sizes {
+  margin: 0;
+  padding: var(--bs-space-8) var(--bs-space-12) 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--bs-text-muted);
+}

@@ -6,6 +6,7 @@ import type { ImageRow } from '../../../../shared/imageTypes'
 import type { UseAnnotationsResult } from './useAnnotations'
 import { formatChannelLabel } from '../channels/channelLabel'
 import ChannelBubble from './ChannelBubble'
+import { sizeMismatchReason } from '../../../../shared/imageSetSizes'
 import TagInput from '../common/TagInput'
 import SuggestInput from '../common/SuggestInput'
 import InspectorSection from './InspectorSection'
@@ -324,19 +325,24 @@ function OrphanChannelBubbles({ orphan, channelMembers, anno }: {
   channelMembers: ImageRow[]
   anno: UseAnnotationsResult
 }): JSX.Element {
+  const orphanSource = channelMembers.find((member) => member.id === orphan.image_id)
   return (
     <div className="bs-crop-orphan-row">
       <span className="bs-crop-field-label">{orphan.entry_name || orphan.protein_name || orphan.name || 'Unlabelled crop'}</span>
       <div className="bs-crop-channel-bubbles" role="group" aria-label="Assign orphaned crop to channel">
-        {channelMembers.map((member) => (
-          <ChannelBubble
-            key={member.id}
-            label={formatChannelLabel(member)}
-            state="none"
-            title={`Apply this crop to ${formatChannelLabel(member)}.`}
-            onClick={() => void anno.setChannelMembership(orphan.id, member.id, true)}
-          />
-        ))}
+        {channelMembers.map((member) => {
+          const sizeReason = orphanSource ? sizeMismatchReason(member.original_filename, member, orphanSource) : null // IS-1: another size is shown disabled, with the reason
+          return (
+            <ChannelBubble
+              key={member.id}
+              label={formatChannelLabel(member)}
+              state="none"
+              disabled={sizeReason !== null}
+              title={sizeReason ?? `Apply this crop to ${formatChannelLabel(member)}.`}
+              onClick={() => void anno.setChannelMembership(orphan.id, member.id, true)}
+            />
+          )
+        })}
       </div>
     </div>
   )
@@ -483,12 +489,14 @@ function CropCard({ anno, image }: CropCardProps): JSX.Element | null {
             {channelMembers.map((member) => {
               const entry = anno.regionChannels.find((channel) => channel.imageId === member.id)
               const applied = entry?.annotationId !== null && entry?.annotationId !== undefined
+              const sizeReason = applied || !sourceImage ? null : sizeMismatchReason(member.original_filename, member, sourceImage) // IS-1: another size is shown disabled, with the reason
               return (
                 <ChannelBubble
                   key={member.id}
                   label={formatChannelLabel(member)}
                   state={applied ? 'applied' : 'none'}
-                  title={`${applied ? 'Remove this crop from' : 'Apply this crop to'} ${formatChannelLabel(member)}.`}
+                  disabled={sizeReason !== null}
+                  title={sizeReason ?? `${applied ? 'Remove this crop from' : 'Apply this crop to'} ${formatChannelLabel(member)}.`}
                   onClick={() => void anno.setChannelMembership(a.id, member.id, !applied)}
                 />
               )
