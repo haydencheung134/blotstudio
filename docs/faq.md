@@ -4,10 +4,10 @@ Short answers to the questions new users ask most, grouped by topic. Each answer
 
 - [About BlotStudio](#about-blotstudio) (6)
 - [Install and library](#install-and-library) (9)
-- [Images and files](#images-and-files) (7)
-- [Crops and display](#crops-and-display) (3)
+- [Images and files](#images-and-files) (8)
+- [Crops and display](#crops-and-display) (4)
 - [Quantification and MW markers](#quantification-and-mw-markers) (4)
-- [Figures and export](#figures-and-export) (10)
+- [Figures and export](#figures-and-export) (14)
 - [Sharing and review](#sharing-and-review) (4)
 - [AI assistants](#ai-assistants) (2)
 - [Settings and help](#settings-and-help) (3)
@@ -107,6 +107,10 @@ Press the magnifier in the top bar (`Search library`), or Ctrl+Shift+F from any 
 
 Yes. Open the image and, in `Transfer edits` on the right, press `Replace image` and pick the new file. It takes the old image's place with its crops and settings, and the old image moves to the Recycle Bin. When the sizes differ, `Keep pixel positions` or `Scale positions to fit` decides where the crops land. See [Replace an image](guide/library-and-import.md#replace-an-image).
 
+### Why does my duplicated image say **Copy of "<name>"**?
+
+An image made with `Duplicate image`, or with `Import as a copy` when a file is already in the library, is a second image of the same file, and its details say which image it came from. The name is the original's current name, so it follows a rename. If the original is in the Recycle Bin the line says `Copy of a deleted image`. The copy and the original share one stored file, and a figure passport names the same SHA-256 for both. See [Duplicate an image](guide/library-and-import.md#duplicate-an-image).
+
 ## Crops and display
 
 ### Does changing the display range change my measurements?
@@ -120,6 +124,10 @@ In `Transfer edits` on the right, press `Copy all edits` on the image that looks
 ### Can I record which antibody I used?
 
 Yes. Each crop has an `Antibody` section with `Antibody`, `Product code`, `Supplier` and `Dilution`. As you type, BlotStudio suggests antibodies used before in this library, then entries from your own list in `Settings > Antibody catalogue` (added with `Import list (CSV)`). The record goes into the Figure Passport of every figure that uses the crop. See [Record the antibody](guide/crops-and-display.md#record-the-antibody).
+
+### What if my scan is clipped at the detector?
+
+A band that is brighter than the scanner can record is stored flat at the top value, and its measured value is too low. BlotStudio counts these pixels in the full-resolution data and shows a magenta dot on the `Clipping` button, a line in the `Adjustments` panel and a legend chip with the overlay on. In Quantify a region that holds clipped pixels shows a warning mark, and `Copy table` has a `Detector-clipped px` column. Treat such a value as a lower bound and scan again with less exposure when you can. See [Pixels clipped at the detector](guide/crops-and-display.md#pixels-clipped-at-the-detector).
 
 ## Quantification and MW markers
 
@@ -176,6 +184,22 @@ Yes, every unlocked figure that uses it does. Figures use the crops themselves, 
 ### Can I reuse a figure's layout?
 
 Yes. Right-click the figure in the `Figure library` and choose `New template from figure`. For the next figure, press `New figure ▾` and choose `From template`, or `Based on previous figure` for the layout of the figure you made last. See [Make a new figure](guide/figures.md#make-a-new-figure).
+
+### What is an Open Blot package?
+
+It is one `.openblot.zip` file that holds a figure and everything needed to check it: the figure, each panel, the original scans, the raw pixel values each panel was cut from, the steps that make each panel from them, the measurements and the SHA-256 of every file. It can be signed. Make one with `Finish ▾` > `Export Open Blot package`. The format is open, so other programs can read and write it. See [Publishing a figure others can check](guide/publishing.md) and the [format](openblot/README.md).
+
+### Does a signature prove who I am?
+
+No. A signature proves that the files are unchanged since signing and that they were signed with your key. It does not prove who owns the key: the name and ORCID iD are what you typed. To tie the key to you, publish its fingerprint where people know it is yours, such as your lab page or ORCID profile, so a reader can compare it. See [Share the fingerprint](guide/publishing.md#share-the-fingerprint).
+
+### Can a journal check my figure without BlotStudio?
+
+Yes. The package is an ordinary zip file. Its `viewer.html` opens in any current browser, offline, and rebuilds each panel and recomputes each measurement. The offline verifier page (`Settings > Save`, `Save offline verifier`) checks the hashes and the signature. A journal that writes its own tool follows the open specification. See [Check a package](guide/publishing.md#check-a-package).
+
+### What does **Rebuild** mean?
+
+It is the tab of the interactive figure that makes a panel again from the raw pixel values and the recipe stored in the package, and compares the result with the published panel. The verdict `Rebuilt from the raw data: matches the published panel` means the panel really came from those values. The match is within a small tolerance, not bit for bit, because a web browser resamples with its own arithmetic. See [What a reader sees](guide/publishing.md#what-a-reader-sees).
 
 ### Can BlotStudio write the figure legend?
 

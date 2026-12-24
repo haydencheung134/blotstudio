@@ -11,7 +11,7 @@ The names in `code style` are the ones the app shows. Each lesson links to the g
 
 Part 1: [Start a tour](#start-a-tour) · [The basics](#the-basics) · [Files and folders](#files-and-folders) · [Drawing regions](#drawing-regions) · [Quantification](#quantification) · [Molecular weight ladder](#molecular-weight-ladder) · [Reviewing](#reviewing)
 
-Part 2: [1. Libraries](#1-libraries) · [2. Importing](#2-importing) · [3. Keeping the image library tidy](#3-keeping-the-image-library-tidy) · [4. The display](#4-the-display) · [5. Channels and image sets](#5-channels-and-image-sets) · [6. More about crops](#6-more-about-crops) · [7. More about quantification](#7-more-about-quantification) · [8. More about MW marks](#8-more-about-mw-marks) · [9. Building a figure](#9-building-a-figure) · [10. Finishing and exporting](#10-finishing-and-exporting) · [11. The Gallery](#11-the-gallery) · [12. Passports and review packages](#12-passports-and-review-packages) · [13. Sharing an editable copy](#13-sharing-an-editable-copy) · [14. AI assistants](#14-ai-assistants) · [15. Settings](#15-settings) · [16. Undo, the Recycle Bin and the Clipboard](#16-undo-the-recycle-bin-and-the-clipboard)
+Part 2: [1. Libraries](#1-libraries) · [2. Importing](#2-importing) · [3. Keeping the image library tidy](#3-keeping-the-image-library-tidy) · [4. The display](#4-the-display) · [5. Channels and image sets](#5-channels-and-image-sets) · [6. More about crops](#6-more-about-crops) · [7. More about quantification](#7-more-about-quantification) · [8. More about MW marks](#8-more-about-mw-marks) · [9. Building a figure](#9-building-a-figure) · [10. Finishing and exporting](#10-finishing-and-exporting) · [11. The Gallery](#11-the-gallery) · [12. Passports and review packages](#12-passports-and-review-packages) · [13. Sharing an editable copy](#13-sharing-an-editable-copy) · [14. AI assistants](#14-ai-assistants) · [15. Settings](#15-settings) · [16. Undo, the Recycle Bin and the Clipboard](#16-undo-the-recycle-bin-and-the-clipboard) · [17. Publish a figure others can check](#17-publish-a-figure-others-can-check)
 
 # Part 1: the guided tours
 
@@ -493,6 +493,32 @@ See [Settings and shortcuts](guide/settings-and-shortcuts.md).
 2. **Delete and restore.** Right-click an image or folder and choose `Delete`; if its crops are used elsewhere, choose `Keep crops` or `Discard crops`. To bring it back, press the `Recycle Bin` button in the top bar (the bin icon) and press `Restore`.
 3. **The Clipboard window.** Press the clipboard button in the top bar to see the latest things you copied; click one to paste it.
 4. **Cite.** Press the `Cite` button in the top bar (`Cite BlotStudio`) for what to state when you publish (antibodies, ladder).
+
+## 17. Publish a figure others can check
+
+**Sign your exports**
+
+1. Open `Settings` and choose `Signing`. Type your `Name` (and your `ORCID iD (optional)`), then press `Create signing key`.
+2. Press `Export key backup`, type a password twice and press `Export`. Keep the file and the password safe.
+3. Press `Copy` beside the fingerprint and put it on your lab page or ORCID profile. Leave `Sign everything I export` on.
+
+**Export the package**
+
+1. Open the figure in `My Figures`, open `Finish ▾` and choose `Export Open Blot package`.
+2. In the window `Export for a data repository`, check `Title`, `Creators`, `Description`, `Licence` and `Keywords`. Leave `Sign this package` ticked and press `Export`.
+3. Choose the folder. BlotStudio writes `<figure name>.openblot.zip` and a `.sha256.txt` file beside it.
+
+**Open the interactive figure**
+
+1. Choose `Finish ▾` > `Export interactive figure (HTML)` and open the page it writes in a web browser.
+2. Click a panel. Look through the tabs `Source`, `Contrast`, `Measurements`, `Record` and **Rebuild**. On **Rebuild** the verdict should say `Rebuilt from the raw data: matches the published panel`.
+
+**Check what you made**
+
+1. Open `Settings > Save`, press `Verify passport` and pick the `.openblot.zip`. The signature should say `Signed, unchanged since signing`.
+2. To see what a reader without BlotStudio gets, open `viewer.html` from the unzipped package.
+
+See [Publishing a figure others can check](guide/publishing.md).
 
 ## See also
 
