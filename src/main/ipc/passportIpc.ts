@@ -17,6 +17,7 @@ import type { ExportLayoutRecord } from '../../shared/passport/passportTypes'
 import { prepareLibraryExport } from '../export/libraryExports'
 import { PASSPORT_HTML_NAME, PASSPORT_PDF_NAME } from '../../shared/passport/reportHtml'
 import { writeFiguresPdf } from '../export/figurePdf'
+import { exportSigner } from './signingIpc'
 import { readSettings } from '../settings/appSettings'
 import { normalizeFigureBackground, normalizePdfPageSize } from '../../shared/appSettingsTypes'
 
@@ -99,7 +100,8 @@ export function registerPassportIpc(): void {
       background: backgroundOf(format, request), // EX-2 / BG-2: the PNG's background as drawn; the TIFF is always white; SVG has no background
       appVersion: app.getVersion(),
       ...ALWAYS,
-      jobId: String(request.jobId)
+      jobId: String(request.jobId),
+      signer: await exportSigner() // OB-S5 (Prompt 298)
     })
     exportedThisSession.add(String(request.filePath))
     return withReport(outcome)
@@ -129,7 +131,8 @@ export function registerPassportIpc(): void {
       background: backgroundOf(format, request),
       appVersion: app.getVersion(),
       ...ALWAYS,
-      jobId: String(request.jobId)
+      jobId: String(request.jobId),
+      signer: await exportSigner() // OB-S5 (Prompt 298)
     })
     exportedThisSession.add(target.filePath)
     return { filePath: target.filePath, shortPath: target.shortPath, outcome: withReport(outcome) }
@@ -166,7 +169,8 @@ export function registerPassportIpc(): void {
       background: backgroundOf(format, request), // BG-2: as above
       appVersion: app.getVersion(),
       ...ALWAYS,
-      jobId: String(request.jobId)
+      jobId: String(request.jobId),
+      signer: await exportSigner() // OB-S5 (Prompt 298)
     })
     return { fileName, passport: withReport(passport) }
   })
@@ -192,7 +196,8 @@ export function registerPassportIpc(): void {
       sourceChangedSinceLock: request.sourceChangedSinceLock === true,
       background: backgroundOf(format, request),
       appVersion: app.getVersion(),
-      jobId: String(request.jobId)
+      jobId: String(request.jobId),
+      signer: await exportSigner()
     })
     return withReport(outcome)
   })
@@ -231,7 +236,8 @@ export function registerPassportIpc(): void {
       pageSize: normalizePdfPageSize(settings.pdfPageSize),
       background: normalizeFigureBackground(settings.figureBackground),
       appVersion: app.getVersion(),
-      jobId: String(request.jobId)
+      jobId: String(request.jobId),
+      signer: await exportSigner()
     })
     exportedThisSession.add(filePath)
     return { filePath, shortPath, outcomes: result.outcomes.map((o) => withReport(o)), fontNotes: result.fontNotes, pageCount: result.pageCount }
@@ -250,7 +256,8 @@ export function registerPassportIpc(): void {
       failedCropCells: num(request.failedCropCells),
       sourceChangedSinceLock: request.sourceChangedSinceLock === true,
       appVersion: app.getVersion(),
-      jobId: String(request.jobId)
+      jobId: String(request.jobId),
+      signer: await exportSigner()
     }))
   })
 
@@ -263,7 +270,7 @@ export function registerPassportIpc(): void {
     const options = {
       title: 'Verify passport: choose a saved figure or its passport.json',
       properties: ['openFile' as const],
-      filters: [{ name: 'Saved figure or passport', extensions: ['png', 'svg', 'tif', 'tiff', 'json'] }]
+      filters: [{ name: 'Saved figure or passport', extensions: ['png', 'svg', 'tif', 'tiff', 'pdf', 'json'] }] // 'pdf': OB-S6 (Prompt 298), its sidecar signature
     }
     const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
     if (picked.canceled || picked.filePaths.length === 0) return null

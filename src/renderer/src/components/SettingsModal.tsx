@@ -27,6 +27,7 @@ import { prepareAllFigures, prepareProgress, stopPreparing, subscribePrepareProg
 import { FIGURE_EDITOR_BACKGROUND_LABELS, normalizeFigureEditorBackground, type FigureEditorBackground, normalizeAiAllow, MOTION_SETTING_LABELS, normalizeFigureBackground, normalizeMotionSetting, normalizePdfPageSize, PDF_PAGE_SIZE_LABELS, type AiAllow, type FigureBackground, type MotionSetting, type PdfPageSize } from '../../../shared/appSettingsTypes'
 import './SettingsModal.css'
 import WatchFolderSettings from './import/WatchFolderSettings'
+import SigningSettings from './settings/SigningSettings'
 import { restoreSummaryText, type RestoreProgress } from '../../../shared/restoreTypes'
 import { notifyStoredFilesRestored } from '../state/storedFiles'
 
@@ -643,6 +644,10 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
               <span>Review packages: include every channel of a used image set</span>
             </label>
             <p className="bs-settings-note">A review package leaves out the folders of each file name, the scanner user name, scan comments and raw instrument metadata, so it suits a blinded review; tick the first choice to include them. The second packs every channel of an image set a figure uses; off, only the channels the figures need (and those their labels, charts and loading controls need). Your library is never changed.</p>
+          </SettingsSection>
+          {/* Wave 296 OB-S3 (Prompt 298): the signing key and `Sign everything I export` */}
+          <SettingsSection page="signing">
+            <SigningSettings />
           </SettingsSection>
           <SettingsSection page="display">
             <div role="group" aria-label="Display panel" className="bs-settings-kinds">

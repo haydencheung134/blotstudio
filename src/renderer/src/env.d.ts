@@ -22,6 +22,7 @@ import type { EditTransferApi } from '../../shared/editTransferTypes'
 import type { ReplaceImageApi } from '../../shared/replaceImageTypes'
 import type { GalleryApi } from '../../shared/galleryTypes'
 import type { PassportApi } from '../../shared/passport/passportApi'
+import type { SigningApi } from '../../shared/openblot/signingApi'
 import type { ReviewPackageApi } from '../../shared/reviewPackageTypes'
 import type { ShareApi } from '../../shared/shareTypes'
 import type { TutorialApi } from '../../shared/libraryTypes'
@@ -52,6 +53,7 @@ declare global {
       cropBrowser: CropBrowserApi
       export: ExportApi
       passport: PassportApi
+      signing: SigningApi
       reviewPackage: ReviewPackageApi
       share: ShareApi
       tutorial: TutorialApi

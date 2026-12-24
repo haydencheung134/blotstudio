@@ -122,7 +122,8 @@ function normalizeSettings(value: unknown): AppSettings {
     shareLastFolder: stringOrNull(value.shareLastFolder), // SH-2 (Prompt 273)
     motion: normalizeMotionSetting(value.motion), // MOT-3 (Prompt 276)
     figureEditorBackground: normalizeFigureEditorBackground(value.figureEditorBackground), // K-4 (Prompt 285)
-    watchFolders: normalizeWatchFolders(value.watchFolders) // K-19 (Prompt 286)
+    watchFolders: normalizeWatchFolders(value.watchFolders), // K-19 (Prompt 286)
+    signExports: value.signExports !== false // OB-S3 (Prompt 298)
   }
 }
 

@@ -30,6 +30,8 @@ import type { CropFrame } from '../../shared/figureCellFrame'
 import type { FigureLockSnapshotMap } from '../../shared/figurePanelTypes'
 import type { ImageRow } from '../../shared/imageTypes'
 import { readShownCropCell } from '../db/cropCellModel'
+import { checkPassportFolder, checkSidecar, checkSignedPng, checkSignedSvg } from '../signing/sign'
+import { SIDECAR_SIGNATURE_SUFFIX, sidecarNameOf, signatureResult, type SignatureCheckResult } from '../../shared/openblot/signatureTypes'
 
 // ---------------------------------------------------------------- finding the passport (FP-10: a passport.json, a passport folder, or an exported PNG / SVG)
 interface LoadedPassport {
@@ -414,9 +416,37 @@ export interface VerifyContext {
   now?: Date
 }
 
-export async function verifyPassport(input: string, ctx: VerifyContext): Promise<PassportVerifyOutcome> {
+// ---------------------------------------------------------------- Wave 296 OB-S6 (Prompt 298): the signature of what was picked
+export const PDF_NO_PASSPORT_TEXT = "A PDF holds no passport of its own: its figures' passports are in the library's passports folder."
+
+// a passport folder: its signature.json; a PNG / SVG: the chunk / element inside; any other file (TIFF, PDF): `<file>.signature.json` beside it
+export async function signatureOfInput(input: string, folder: string | null): Promise<SignatureCheckResult> {
+  try {
+    const stat = fs.statSync(input)
+    if (stat.isDirectory() || path.basename(input).toLowerCase() === PASSPORT_JSON_NAME) return await checkPassportFolder(folder ?? (stat.isDirectory() ? input : path.dirname(input)))
+    const name = path.basename(input)
+    const ext = path.extname(input).toLowerCase()
+    if (ext === '.png') return checkSignedPng(new Uint8Array(fs.readFileSync(input)), name)
+    if (ext === '.svg') return checkSignedSvg(fs.readFileSync(input, 'utf8'), name)
+    const sidecar = path.join(path.dirname(input), sidecarNameOf(name))
+    return checkSidecar(new Uint8Array(fs.readFileSync(input)), fs.existsSync(sidecar) ? fs.readFileSync(sidecar, 'utf8') : null, name)
+  } catch {
+    return signatureResult('not-signed', null)
+  }
+}
+
+export async function verifyPassport(picked: string, ctx: VerifyContext): Promise<PassportVerifyOutcome> {
+  // a picked `<file>.signature.json` checks the file it signs
+  const input = picked.toLowerCase().endsWith(SIDECAR_SIGNATURE_SUFFIX) ? picked.slice(0, picked.length - SIDECAR_SIGNATURE_SUFFIX.length) : picked
+  if (path.extname(input).toLowerCase() === '.pdf') {
+    if (!fs.existsSync(input)) return { ok: false, reason: 'That file or folder no longer exists.' }
+    return { ok: false, reason: PDF_NO_PASSPORT_TEXT, signature: await signatureOfInput(input, null), inputName: path.basename(input) }
+  }
   const loaded = loadPassportInput(input, ctx.projectRoot)
-  if ('error' in loaded) return { ok: false, reason: loaded.error }
+  if ('error' in loaded) {
+    const signature = fs.existsSync(input) && !fs.statSync(input).isDirectory() ? await signatureOfInput(input, null) : undefined
+    return signature && signature.status !== 'not-signed' ? { ok: false, reason: loaded.error, signature, inputName: path.basename(input) } : { ok: false, reason: loaded.error }
+  }
   const { json } = loaded
 
   // files
@@ -462,7 +492,8 @@ export async function verifyPassport(input: string, ctx: VerifyContext): Promise
     filesOnly,
     files,
     figure: figureRow,
-    panels
+    panels,
+    signature: await signatureOfInput(input, loaded.copy === 'sidecar' && (fs.statSync(input).isDirectory() || path.basename(input).toLowerCase() === PASSPORT_JSON_NAME) ? loaded.folder : null)
   }
   return { ok: true, result }
 }

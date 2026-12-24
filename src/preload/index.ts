@@ -24,6 +24,7 @@ import type { ReplaceImageApi } from '../shared/replaceImageTypes'
 import type { RestoreApi } from '../shared/restoreTypes'
 import type { GalleryApi } from '../shared/galleryTypes'
 import type { PassportApi } from '../shared/passport/passportApi'
+import type { SigningApi } from '../shared/openblot/signingApi'
 import type { ReviewPackageApi } from '../shared/reviewPackageTypes'
 import type { ShareApi } from '../shared/shareTypes'
 import type { TutorialApi } from '../shared/libraryTypes'
@@ -504,6 +505,18 @@ const openFiles: OpenFilesApi = {
   }
 }
 
+// Wave 296 OB-S3 (Prompt 298): Settings > Signing
+const signing: SigningApi = {
+  status: () => ipcRenderer.invoke('signing:status'),
+  create: (name, orcid) => ipcRenderer.invoke('signing:create', name, orcid),
+  deleteKey: () => ipcRenderer.invoke('signing:delete'),
+  setSignExports: (on) => ipcRenderer.invoke('signing:setSignExports', on),
+  exportPublicKey: () => ipcRenderer.invoke('signing:exportPublicKey'),
+  exportBackup: (password) => ipcRenderer.invoke('signing:exportBackup', password),
+  pickBackup: () => ipcRenderer.invoke('signing:pickBackup'),
+  importBackup: (password) => ipcRenderer.invoke('signing:importBackup', password)
+}
+
 // Resolving a dropped DOM File to a real filesystem path needs webUtils (Electron ≥32) — it only
 // works from preload/main, never the renderer directly, and doesn't need an IPC round trip.
 const appInfo = {
@@ -529,6 +542,7 @@ const api = {
   cropBrowser,
   export: exportApi,
   passport,
+  signing,
   reviewPackage,
   share,
   tutorial,

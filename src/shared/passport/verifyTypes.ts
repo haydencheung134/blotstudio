@@ -1,3 +1,5 @@
+import type { SignatureCheckResult } from '../openblot/signatureTypes'
+
 // Prompt 165 (spec 10B FP-10) - Verify Figure Passport: the result shape and the PURE text parts (summary line, `Copy report`). Main builds the rows
 // (src/main/passport/verifyPassport.ts); the renderer only shows them.
 
@@ -26,9 +28,11 @@ export interface PassportVerifyResult {
   files: VerifyRow[]
   figure: VerifyRow
   panels: VerifyRow[]
+  signature?: SignatureCheckResult // Wave 296 OB-S6 (Prompt 298): the file's / folder's signature (absent in results made before it)
 }
 
-export type PassportVerifyOutcome = { ok: true; result: PassportVerifyResult } | { ok: false; reason: string }
+// `signature` on a failure: a signed file that holds no passport of its own (a PDF, a sidecar's file) still shows its signature check
+export type PassportVerifyOutcome = { ok: true; result: PassportVerifyResult } | { ok: false; reason: string; signature?: SignatureCheckResult; inputName?: string }
 
 const COUNTED: ReadonlySet<VerifyStatus> = new Set(['differs', 'missing', 'changed'])
 export const isDifference = (row: VerifyRow): boolean => COUNTED.has(row.status)
@@ -46,6 +50,11 @@ export function verifySummary(rows: readonly VerifyRow[], filesOnly: boolean): {
   return { summary: counted, differences }
 }
 
+// OB-S6 in the report: the headline, the signer line, the changed files
+export function signatureReportLines(s: SignatureCheckResult): string[] {
+  return [`Signature: ${s.text}`, ...(s.signerLine ? [`  ${s.signerLine}`] : []), ...s.changedFiles.map((f) => `    - ${f}`)]
+}
+
 // `Copy report`: the result as plain text, with the passport id and the check time.
 export function verifyReportText(r: PassportVerifyResult): string {
   const block = (heading: string, rows: readonly VerifyRow[]): string[] =>
@@ -56,6 +65,7 @@ export function verifyReportText(r: PassportVerifyResult): string {
     `Figure: ${r.figureName}`,
     `Checked: ${r.checkedAt}`,
     `Read from: ${r.inputName} (${r.copy === 'sidecar' ? 'passport.json' : 'the copy embedded in the image'})`,
+    ...(r.signature ? signatureReportLines(r.signature) : []),
     '',
     r.summary,
     ...block('Files', r.files),

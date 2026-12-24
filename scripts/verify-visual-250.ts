@@ -32,7 +32,7 @@ const SIZES = [[1280, 800], [1100, 750]] as const
 
 // ---- plain: the texts --------------------------------------------------------------------------------------------------------------------------------------------------------
 function textsPart(): void {
-  check(TITLES.join('|') === 'Appearance|Save|Display|Storage|Import|Instrument file formats|Antibody catalogue|AI assistants|Tutorial|Keyboard shortcuts|Text prediction', 'SP-2: the eleven entries in today\'s order and titles (Prompt 286 added Import)')
+  check(TITLES.join('|') === 'Appearance|Save|Signing|Display|Storage|Import|Instrument file formats|Antibody catalogue|AI assistants|Tutorial|Keyboard shortcuts|Text prediction', 'SP-2: the twelve entries in today\'s order and titles (Prompt 286 added Import, Prompt 298 Signing)')
   check(nextSettingsPage('appearance', 'ArrowUp') === 'appearance' && nextSettingsPage('prediction', 'ArrowDown') === 'prediction' && nextSettingsPage('save', 'End') === 'prediction' && nextSettingsPage('ai', 'Home') === 'appearance' && nextSettingsPage('ai', 'a') === null, 'SP-2: Up / Down stop at the ends, Home / End, other keys untouched')
   const bad: string[] = []
   const walk = (dir: string): void => {
@@ -127,7 +127,7 @@ async function phase1(): Promise<void> {
   const focusEnd = await a.js<string>(`document.activeElement?.textContent?.trim() ?? ''`)
   await key(a, 'Home')
   const afterHome = await selectedTitle(a)
-  check(afterDown === 'Storage' && afterUp === 'Save' && afterEnd === 'Text prediction' && focusEnd === 'Text prediction' && afterHome === 'Appearance', 'SP-2: Down, Up, End and Home move through the list, show the page and take the focus', [afterDown, afterUp, afterEnd, focusEnd, afterHome].join(', '))
+  check(afterDown === 'Storage' && afterUp === 'Signing' && /* Prompt 298: `Signing` sits between Save and Display */ afterEnd === 'Text prediction' && focusEnd === 'Text prediction' && afterHome === 'Appearance', 'SP-2: Down, Up, End and Home move through the list, show the page and take the focus', [afterDown, afterUp, afterEnd, focusEnd, afterHome].join(', '))
   check((await a.js<string>(`document.querySelector('.bs-settings-body .bs-settings-section')?.id ?? ''`)) === 'bs-settings-appearance', 'SP-2: the page follows the keys')
   await key(a, 'Tab')
   check(await a.js<boolean>(`!!document.querySelector('.bs-settings-body')?.contains(document.activeElement)`), 'SP-2: Tab moves from the list into the page')

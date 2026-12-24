@@ -35,6 +35,7 @@ import { registerExportIpc } from './ipc/exportIpc'
 import { registerGalleryIpc } from './ipc/galleryIpc'
 import { registerPassportIpc } from './ipc/passportIpc'
 import { registerVerifierPageIpc } from './ipc/verifierPageIpc'
+import { registerSigningIpc } from './ipc/signingIpc'
 import { registerReviewPackageIpc } from './ipc/reviewPackageIpc'
 import { registerShareIpc } from './ipc/shareIpc'
 import { registerTutorialIpc } from './ipc/tutorialIpc'
@@ -186,6 +187,7 @@ app.whenReady().then(async () => {
   registerExportIpc()
   registerPassportIpc()
   registerVerifierPageIpc() // Prompt 243 (IR-11)
+  registerSigningIpc() // Wave 296 OB-S (Prompt 298)
   registerReviewPackageIpc()
   registerShareIpc() // Prompt 273 (SH-1..SH-3, SH-10)
   registerShapeIconsIpc()

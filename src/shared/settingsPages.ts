@@ -1,6 +1,6 @@
 // Prompt 250 (spec Rev 315 SP-1..SP-5) - the Settings window's pages: one list entry per section, in today's order and titles. `id` is the page's key (kept when a title
 // changes); `elementId` is the section element's id (the three older ids kept as they were: bs-settings-export, bs-settings-ai, bs-settings-shortcuts). Pure data.
-export type SettingsPageId = 'appearance' | 'save' | 'display' | 'storage' | 'import' | 'formats' | 'antibodies' | 'ai' | 'tutorial' | 'shortcuts' | 'prediction'
+export type SettingsPageId = 'appearance' | 'save' | 'signing' | 'display' | 'storage' | 'import' | 'formats' | 'antibodies' | 'ai' | 'tutorial' | 'shortcuts' | 'prediction'
 
 export interface SettingsPage {
   id: SettingsPageId
@@ -11,6 +11,7 @@ export interface SettingsPage {
 export const SETTINGS_PAGES: readonly SettingsPage[] = [
   { id: 'appearance', title: 'Appearance', elementId: 'bs-settings-appearance' },
   { id: 'save', title: 'Save', elementId: 'bs-settings-export' },
+  { id: 'signing', title: 'Signing', elementId: 'bs-settings-signing' }, // Wave 296 OB-S3 (Prompt 298)
   { id: 'display', title: 'Display', elementId: 'bs-settings-display' },
   { id: 'storage', title: 'Storage', elementId: 'bs-settings-storage' },
   { id: 'import', title: 'Import', elementId: 'bs-settings-import' }, // Prompt 286 (K-19): `Watch a folder`

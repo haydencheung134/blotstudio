@@ -85,7 +85,9 @@
       "passport-verifier-page",
       "visual-verifier-page",
       "figure-pdf",
-      "figure-pdf-app"
+      "figure-pdf-app",
+      "signing-core",
+      "signed-exports"
     ],
     "review": [
       "share-create",
@@ -217,7 +219,8 @@
       "visual-shortcuts",
       "visual-250",
       "motion-rules",
-      "motion-setting"
+      "motion-setting",
+      "signing-settings"
     ],
     "tutorial": [
       "visual-tutorial-ladder-left",

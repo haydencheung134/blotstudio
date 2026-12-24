@@ -16,6 +16,9 @@ import { embedPassportInPng, embedPassportInSvg, setPngDensity } from '../../sha
 import { embedPassportInTiff } from '../../shared/passport/tiffPassport'
 import { figurePngToTiff } from '../export/figureTiff'
 import { safeFileName } from '../../shared/galleryFileNames'
+import { signPng, signSidecar, signSvg } from '../signing/sign'
+import type { Signer } from '../signing/keyStore'
+import { sidecarNameOf } from '../../shared/openblot/signatureTypes'
 import { PASSPORT_JSON_NAME, PASSPORT_LIBRARY_DIR, type ExportLayoutRecord, type PassportFormat, type PassportJson, type PassportPanel } from '../../shared/passport/passportTypes'
 
 export type PassportOutcome =
@@ -40,6 +43,9 @@ export interface FigureExportArgs {
   pdfTimeoutMs?: number // verify scripts only (Prompt 163): force the PDF timeout path
   sourcesInPackage?: SourcesInPackage // Prompt 166: the passport of a review package's standard file (sources hashed in place)
   libraryPassport?: true // IR-8 (Prompt 239): the passport goes into `<projectRoot>/passports/` (every export of the app passes it)
+  // Wave 296 OB-S5 (Prompt 298): `Sign everything I export` on and a key: PNG / SVG carry a signature, a TIFF gets `<file>.signature.json`, the library passport folder
+  // its signature.json. Absent / null: the bytes are exactly as before.
+  signer?: Signer | null
 }
 
 // IR-8: a failed passport is logged in main as well as shown in the toast
@@ -62,6 +68,32 @@ async function writeImage(filePath: string, data: Uint8Array | string): Promise<
   await fsp.writeFile(filePath, typeof data === 'string' ? data : Buffer.from(data.buffer, data.byteOffset, data.byteLength), typeof data === 'string' ? 'utf8' : undefined)
 }
 
+// OB-S5: the signature is the last step before the file is written (PNG / SVG inside the file; a TIFF beside it, after it is written). No signer: untouched.
+function signedImage(format: PassportFormat, data: Uint8Array | string, passportId: string | null, signer: Signer | null | undefined): Uint8Array | string {
+  if (!signer) return data
+  try {
+    if (format === 'svg' && typeof data === 'string') return signSvg(data, passportId, signer)
+    if (format === 'png' && typeof data !== 'string') return signPng(data, passportId, signer)
+  } catch (error) {
+    console.warn(`[signing] the file is saved unsigned: ${reasonOf(error)}`) // a key that cannot be read never stops an export
+  }
+  return data
+}
+async function writeSidecarIfSigned(format: PassportFormat, filePath: string, data: Uint8Array | string, signer: Signer | null | undefined): Promise<void> {
+  if (!signer || format !== 'tiff' || typeof data === 'string') return
+  try {
+    await fsp.writeFile(sidecarPathOf(filePath), signSidecar(data, signer), 'utf8')
+  } catch (error) {
+    console.warn(`[signing] no signature for ${path.basename(filePath)}: ${reasonOf(error)}`)
+  }
+}
+export const sidecarPathOf = (filePath: string): string => path.join(path.dirname(filePath), sidecarNameOf(path.basename(filePath)))
+const writeSignedImage = async (args: FigureExportArgs, data: Uint8Array | string, passportId: string | null): Promise<void> => {
+  const out = signedImage(args.format, data, passportId, args.signer)
+  await writeImage(args.filePath, out)
+  await writeSidecarIfSigned(args.format, args.filePath, out, args.signer)
+}
+
 export async function writeFigureExport(db: Database.Database, projectRoot: string, args: FigureExportArgs): Promise<PassportOutcome> {
   // FA-1 (Prompt 175): a TIFF is the figure PNG re-encoded (same pixels); everything after this treats it like any other exported file
   const png = args.format === 'tiff' && typeof args.data !== 'string' ? args.data : null
@@ -69,7 +101,7 @@ export async function writeFigureExport(db: Database.Database, projectRoot: stri
   // the review package); the clipboard copy does not, and a TIFF / SVG is left as it was.
   const image: Uint8Array | string = png ? new Uint8Array(await figurePngToTiff(png)) : typeof args.data !== 'string' && args.format === 'png' ? setPngDensity(args.data) : args.data
   if (!args.passportOn) {
-    await writeImage(args.filePath, image)
+    await writeSignedImage(args, image, null)
     return { state: 'off' }
   }
   const fileName = path.basename(args.filePath)
@@ -91,10 +123,11 @@ export async function writeFigureExport(db: Database.Database, projectRoot: stri
       failAt: args.failAt,
       pdfTimeoutMs: args.pdfTimeoutMs,
       sourcesInPackage: args.sourcesInPackage,
-      ...(inLibrary ? { sourcesInLibrary: { libraryRoot: projectRoot } } : {})
+      ...(inLibrary ? { sourcesInLibrary: { libraryRoot: projectRoot } } : {}),
+      ...(args.signer && inLibrary ? { signer: args.signer } : {})
     })
   } catch (error) {
-    await writeImage(args.filePath, image)
+    await writeSignedImage(args, image, null)
     logPassportFailure(fileName, reasonOf(error))
     return { state: 'failed', reason: reasonOf(error) }
   }
@@ -103,12 +136,12 @@ export async function writeFigureExport(db: Database.Database, projectRoot: stri
     embedded = typeof image === 'string' ? embedPassportInSvg(image, prepared.embeddedText) : png ? embedPassportInTiff(image, prepared.embeddedText) : embedPassportInPng(image, prepared.embeddedText)
   } catch (error) {
     await prepared.abort()
-    await writeImage(args.filePath, image)
+    await writeSignedImage(args, image, null)
     logPassportFailure(fileName, reasonOf(error))
     return { state: 'failed', reason: reasonOf(error) }
   }
   try {
-    await writeImage(args.filePath, embedded)
+    await writeSignedImage(args, embedded, prepared.json.passportId)
   } catch (error) {
     await prepared.abort()
     throw error // the export itself failed, exactly as before this prompt
@@ -140,6 +173,7 @@ export async function writeLibraryPassport(
     background: 'transparent' | 'white'
     appVersion: string
     jobId?: string
+    signer?: Signer | null // OB-S5 (Prompt 298): the library copy gets its signature.json
   }
 ): Promise<PassportOutcome> {
   try {
@@ -157,7 +191,8 @@ export async function writeLibraryPassport(
       appVersion: args.appVersion,
       jobId: args.jobId,
       sourcesInLibrary: { libraryRoot: projectRoot },
-      exportedTo: args.exportedTo
+      exportedTo: args.exportedTo,
+      ...(args.signer ? { signer: args.signer } : {})
     })
     const result = await prepared.finalize(args.exportedFilePath, undefined, figurePictureOf(args.format, args.data))
     return { state: 'written', folderName: result.folderName, folderPath: result.folderPath, sizeBytes: result.sizeBytes, replaced: result.replaced, warnings: result.warnings, libraryFolder: libraryFolderOf(result.folderName) }
@@ -217,7 +252,7 @@ function matchingLibraryCopy(db: Database.Database, projectRoot: string, json: P
 export async function writePassportOnly(
   db: Database.Database,
   projectRoot: string,
-  args: { panelId: string; folder: string; layout: ExportLayoutRecord | null; failedCropCells: number; sourceChangedSinceLock: boolean; appVersion: string; jobId?: string }
+  args: { panelId: string; folder: string; layout: ExportLayoutRecord | null; failedCropCells: number; sourceChangedSinceLock: boolean; appVersion: string; jobId?: string; signer?: Signer | null }
 ): Promise<PassportOutcome> {
   const nameRow = db.prepare('SELECT name FROM filesystem_items WHERE id = ?').get(args.panelId) as { name: string } | undefined
   try {
@@ -232,7 +267,8 @@ export async function writePassportOnly(
       failedCropCells: args.failedCropCells,
       sourceChangedSinceLock: args.sourceChangedSinceLock,
       appVersion: args.appVersion,
-      jobId: args.jobId
+      jobId: args.jobId,
+      ...(args.signer ? { signer: args.signer } : {}) // OB-S5 (Prompt 298): Get Figure Passport's folder gets its signature.json
     })
     const match = matchingLibraryCopy(db, projectRoot, prepared.json)
     if (match) prepared.json.libraryCopy = match

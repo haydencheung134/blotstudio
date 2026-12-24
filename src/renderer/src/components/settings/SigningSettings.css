@@ -1,0 +1,71 @@
+/* Wave 296 OB-S3 (Prompt 298) - Settings > Signing. Theme tokens only. */
+.bs-signing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+}
+
+.bs-signing .bs-settings-note {
+  margin-left: 0;
+}
+
+.bs-signing-create,
+.bs-signing-key {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+}
+
+.bs-signing-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-2);
+  max-width: 360px;
+  font-size: var(--bs-font-13);
+}
+
+.bs-signing-field input {
+  font-size: var(--bs-font-13);
+}
+
+.bs-signing-error {
+  margin: 0;
+  font-size: var(--bs-font-12);
+  color: var(--bs-danger-text);
+}
+
+.bs-signing-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--bs-space-4) var(--bs-space-12);
+  margin: 0;
+  font-size: var(--bs-font-13);
+}
+
+.bs-signing-facts dt {
+  color: var(--bs-text-3);
+}
+
+.bs-signing-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bs-signing-fingerprint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-8);
+}
+
+.bs-signing-fingerprint {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--bs-font-13);
+  overflow-wrap: anywhere;
+}
+
+.bs-signing-panel {
+  padding: var(--bs-space-8) var(--bs-space-12);
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius-control);
+}
