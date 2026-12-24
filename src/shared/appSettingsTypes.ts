@@ -107,6 +107,8 @@ export interface AppSettings {
   figureEditorBackground: FigureEditorBackground
   // K-19 (Prompt 286): Settings > Import `Watch a folder`, per library path: on / off, the folder, `Into`, and the files already dealt with (the seen list)
   watchFolders: Record<string, WatchFolderSetting>
+  // Wave 296 OB-S3 (Prompt 298): Settings > Signing `Sign everything I export` (default ON; only exactly `false` is off). It signs only while a signing key exists.
+  signExports: boolean
 }
 
 export type MotionSetting = 'follow' | 'reduced' | 'off'
@@ -175,7 +177,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   shareLastFolder: null,
   motion: 'follow',
   figureEditorBackground: 'classic',
-  watchFolders: {}
+  watchFolders: {},
+  signExports: true
 }
 
 const MAX_RECENT_FOLDERS = 8

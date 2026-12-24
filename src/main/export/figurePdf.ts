@@ -13,6 +13,9 @@ import { preparePassport, type PreparedPassport } from '../passport/writePasspor
 import { PASSPORT_LIBRARY_DIR, type ExportLayoutRecord } from '../../shared/passport/passportTypes'
 import type { PdfPageSize } from '../../shared/appSettingsTypes'
 import type { PassportOutcome } from '../passport/exportWithPassport'
+import type { Signer } from '../signing/keyStore'
+import { signSidecar } from '../signing/sign'
+import { sidecarNameOf } from '../../shared/openblot/signatureTypes'
 import {
   PDF_PAGE_TIMEOUT_MS,
   PDF_TOO_LARGE_TEXT,
@@ -48,6 +51,7 @@ export interface FigurePdfArgs {
   pageTimeoutMs?: number // verify scripts only: a short time limit
   maxPageInches?: number // verify scripts only: the too-large message without a huge figure
   noPassport?: boolean // Prompt 272 (FF-1): the library's Figures folder copy is not a save of its own: no passport is prepared or written
+  signer?: Signer | null // Wave 296 OB-S5 (Prompt 298): `<file>.signature.json` beside the PDF and signature.json in each library passport
 }
 
 export interface FigurePdfResult {
@@ -87,7 +91,8 @@ export async function writeFiguresPdf(db: Database.Database, projectRoot: string
           sourceChangedSinceLock: page.sourceChangedSinceLock,
           appVersion: args.appVersion,
           jobId: args.jobId,
-          sourcesInLibrary: { libraryRoot: projectRoot }
+          sourcesInLibrary: { libraryRoot: projectRoot },
+          ...(args.signer ? { signer: args.signer } : {})
         })
       )
     } catch (error) {
@@ -123,6 +128,14 @@ export async function writeFiguresPdf(db: Database.Database, projectRoot: string
     pdf = setPdfInfo(new Uint8Array(printed), { title: args.title, creator: `BlotStudio ${args.appVersion}`, keywords })
     await fsp.writeFile(tempPdf, pdf)
     await fsp.rename(tempPdf, args.filePath)
+    // a sidecar that cannot be written leaves the PDF as saved (logged, as a passport failure is)
+    if (args.signer) {
+      try {
+        await fsp.writeFile(path.join(path.dirname(args.filePath), sidecarNameOf(fileName)), signSidecar(pdf, args.signer), 'utf8')
+      } catch (error) {
+        console.warn(`[signing] no signature for ${fileName}: ${reasonOf(error)}`)
+      }
+    }
   } catch (error) {
     await fsp.rm(tempPdf, { force: true }).catch(() => undefined)
     await abortAll()

@@ -90,7 +90,9 @@
       "openblot-viewer",
       "visual-openblot-viewer",
       "openblot-package",
-      "openblot-pure"
+      "openblot-pure",
+      "signing-core",
+      "signed-exports"
     ],
     "review": [
       "share-create",
@@ -222,7 +224,8 @@
       "visual-shortcuts",
       "visual-250",
       "motion-rules",
-      "motion-setting"
+      "motion-setting",
+      "signing-settings"
     ],
     "tutorial": [
       "visual-tutorial-ladder-left",

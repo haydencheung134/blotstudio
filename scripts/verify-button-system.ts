@@ -154,6 +154,7 @@ const MULTI_PRIMARY: Record<string, string> = {
   'components/library/LibrarySplitDialog.tsx': 'the list step and the confirm step are different views',
   'components/share/ShareAddDialog.tsx': 'the `added before` step and the preview step are different views',
   'components/share/ShareDialog.tsx': 'the missing-files step and the main step are different views',
+  'components/settings/SigningSettings.tsx': 'Import (no key yet) and Export key backup (a key) are questions of different views, never shown together (Prompt 298)',
   'components/transfer/ReplaceImageDialog.tsx': 'Restore and Replace are different modes of the dialog',
   'components/tutorial/TutorialOverlay.tsx': 'the finished card (Exit) and a running step (Next) are different views',
 }

@@ -6,6 +6,8 @@ import { noteTutorialVerifyShown } from '../../state/tutorial'
 import '../transfer/PasteEditsDialog.css'
 import './VerifyPassportDialog.css'
 import { userErrorText } from '../../../../shared/userErrorText'
+import type { SignatureCheckResult } from '../../../../shared/openblot/signatureTypes'
+import SignatureResult from './SignatureResult'
 
 // Prompt 165 (spec 10B FP-10) - `Verify passport` (Settings > Save, rendered once at the top of the app by VerifyPassportHost, and the figure's `Export Figure ▾` menu). The picker opens first; the result window shows
 // one summary line, the file rows, the figure row and one row per panel. Read-only: nothing is written anywhere. The dialog shell is the paste dialog's.
@@ -30,6 +32,7 @@ function VerifyPassportDialog({ onClose }: { onClose: () => void }): JSX.Element
   const { copied, confirm } = useCopied() // MOT-5 (Prompt 280): `Copy report` says `Copied`; the `Passport check copied` toast is dropped
   const [result, setResult] = useState<PassportVerifyResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [errorSignature, setErrorSignature] = useState<SignatureCheckResult | null>(null) // OB-S6: a signed file with no passport of its own (a PDF)
   const [checking, setChecking] = useState(false)
   const startedRef = useRef(false)
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -37,12 +40,14 @@ function VerifyPassportDialog({ onClose }: { onClose: () => void }): JSX.Element
   const check = useCallback(async (p: string): Promise<void> => {
     setChecking(true)
     setError(null)
+    setErrorSignature(null)
     try {
       const outcome = await window.api.passport.verify(p)
       if (outcome.ok) setResult(outcome.result)
       else {
         setResult(null)
         setError(outcome.reason)
+        setErrorSignature(outcome.signature ?? null)
       }
       if (outcome.ok) noteTutorialVerifyShown() // TU-7: the verify step counts a shown result
     } catch (e) {
@@ -95,6 +100,7 @@ function VerifyPassportDialog({ onClose }: { onClose: () => void }): JSX.Element
           Verify passport{result ? `: ${result.figureName}` : ''}
         </h2>
         {checking && !result && <p className="bs-paste-edits-note" role="status">Checking…</p>}
+        {errorSignature && <SignatureResult result={errorSignature} />}
         {error && <p className="bs-paste-edits-note bs-paste-edits-note--warn" role="alert">{error}</p>}
         {result && (
           <>
@@ -102,6 +108,12 @@ function VerifyPassportDialog({ onClose }: { onClose: () => void }): JSX.Element
             <p className="bs-paste-edits-note">
               {result.inputName} · passport {result.passportId.slice(0, 8)} · checked {result.checkedAt.slice(0, 19).replace('T', ' ')}
             </p>
+            {result.signature && (
+              <>
+                <h3 className="bs-verify-heading">Signature</h3>
+                <SignatureResult result={result.signature} />
+              </>
+            )}
             <h3 className="bs-verify-heading">Files</h3>
             <ul className="bs-verify-rows">{result.files.map((r) => <Row key={r.key} row={r} />)}</ul>
             <h3 className="bs-verify-heading">Figure</h3>

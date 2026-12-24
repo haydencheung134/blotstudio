@@ -162,7 +162,7 @@ async function liveListing(): Promise<void> {
 const pageTitles = new Map([...read('src/shared/settingsPages.ts').matchAll(/id: '(\w+)', title: '([^']+)'/g)].map((m) => [m[1], m[2]]))
 const order = [...read(`${R}/components/SettingsModal.tsx`).matchAll(/<SettingsSection page="(\w+)"/g)].map((m) => pageTitles.get(m[1]) ?? m[1])
 check(order.join() === [...pageTitles.values()].join(), `SP-2: the pages are drawn in the list's order (${order.join(' > ')})`)
-check(order.slice(0, 3).join() === 'Appearance,Save,Display' && order[order.length - 1] === 'Text prediction', `UI-21: Settings order ${order.join(' > ')}`)
+check(order.slice(0, 4).join() === 'Appearance,Save,Signing,Display' /* Prompt 298: Signing after Save (OB-S1) */ && order[order.length - 1] === 'Text prediction', `UI-21: Settings order ${order.join(' > ')}`)
 
 // ---------------------------------------------------------------- UI-22 Quantify dot
 const toolbar = read(`${R}/components/canvas/CropToolbar.tsx`)

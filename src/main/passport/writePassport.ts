@@ -6,6 +6,8 @@
 //      place (replacing an older passport of the SAME figure only; otherwise ` (2)`, ` (3)`...). Any failure removes the temporary folder: never a half folder.
 // Nothing here touches the library database (read-only) or the exported image file.
 
+import { signPassportFolder } from '../signing/sign'
+import type { Signer } from '../signing/keyStore'
 import crypto from 'node:crypto'
 import { sharedFromOf } from '../share/sharedFrom'
 import { passportSharedFrom } from '../../shared/passport/passportTypes'
@@ -315,6 +317,8 @@ export interface PassportRequest {
   // IR-8 (Prompt 239): the library copy - `destFolder` is `<library>/passports`, the sources are referenced; Q-5 (Prompt 242): the folder is `<figure name>`, replaced
   sourcesInLibrary?: SourcesInLibrary
   exportedTo?: 'clipboard' | 'review-package'
+  // Wave 296 OB-S5 (Prompt 298): `Sign everything I export` is on and a key exists: signature.json over the folder's files (the library copy and Get Figure Passport only)
+  signer?: Signer | null
 }
 
 export interface PassportResult {
@@ -420,6 +424,14 @@ export async function preparePassport(db: Database.Database, projectRoot: string
         }
         await fsp.writeFile(path.join(tempDir, PASSPORT_JSON_NAME), passportJsonText(json), 'utf8')
         await fsp.writeFile(path.join(tempDir, PASSPORT_LEGEND_NAME), legendFileText(json), 'utf8')
+        if (req.signer) {
+          // the signature is the folder's last file; a failure to sign is a warning, the passport is still written
+          try {
+            await signPassportFolder(tempDir, json.passportId, req.signer)
+          } catch (error) {
+            notes.push(`The passport folder was not signed: ${error instanceof Error ? error.message : String(error)}`)
+          }
+        }
         const sizeBytes = await folderSize(tempDir)
         // into place: replace only a passport of the same figure (beside the file: `<base> passport`; in the library: `<figure name>`, Q-5). The old folder is
         // renamed aside, the new one renamed in, then the old one deleted; on any error the old one is put back, so a failed write keeps the previous passport.
