@@ -2,6 +2,9 @@
 // to the shared builder (shared/passport/buildPassport.ts). Privacy: the acquisitions query names its columns and never selects scan_user, scan_comment or
 // raw_metadata_text; no absolute path leaves this module except the stored-original paths the writer copies from (never written into the JSON).
 
+import { getQuantStatistics } from '../db/quantificationRepository'
+import { readSettings } from '../settings/appSettings'
+import { normalizeQuantStatsView, statisticsRecord, type QuantErrorBars, type QuantStatisticsRecord } from '../../shared/quantStats'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -137,6 +140,26 @@ export interface CollectOptions {
 }
 
 // One read of everything the passport of `panelId` needs.
+// Prompt 305 (spec Rev 338 RS-5): the statistics of an image's grouped Quantify entries with its saved view (control group, pooled blots, error bars); null when none
+export async function imageStatisticsFacts(db: Database.Database, projectRoot: string, imageId: string): Promise<{ record: QuantStatisticsRecord; errorBars: QuantErrorBars } | null> {
+  const grouped = db.prepare("SELECT COUNT(*) AS n FROM quantification_regions WHERE image_id = ? AND role = 'signal' AND group_name IS NOT NULL AND TRIM(group_name) <> ''").get(imageId) as { n: number }
+  if (grouped.n === 0) return null
+  let view = normalizeQuantStatsView(undefined)
+  try {
+    view = normalizeQuantStatsView((await readSettings()).quantStats?.[imageId])
+  } catch {
+    // unreadable settings: the defaults
+  }
+  try {
+    const pooled = [imageId, ...view.extraImageIds.filter((id) => id !== imageId)]
+    const stats = await getQuantStatistics(db, projectRoot, pooled, view.controlGroup)
+    if (stats.groups.length === 0) return null
+    return { record: statisticsRecord(stats, pooled), errorBars: view.errorBars }
+  } catch {
+    return null
+  }
+}
+
 export async function collectFigureFacts(db: Database.Database, projectRoot: string, panelId: string, options: CollectOptions): Promise<FigureFacts> {
   const contents = getPanelWithContents(db, panelId)
   if (!contents) throw new Error('The figure no longer exists')
@@ -221,6 +244,7 @@ export async function collectFigureFacts(db: Database.Database, projectRoot: str
     }
     const setName = imageSetName(db, image)
     const quant = quantRegionCount(db, image.id)
+    const statistics = await imageStatisticsFacts(db, projectRoot, image.id) // Prompt 305 (RS-5)
     const replacements = (replacementsByImage.get(image.id) ?? []).map(({ id: _id, ...record }) => record) // RI-1 (Prompt 162), oldest first
     images.set(image.id, {
       id: image.id,
@@ -242,6 +266,7 @@ export async function collectFigureFacts(db: Database.Database, projectRoot: str
       quantificationRegions: quant,
       stats,
       replacements,
+      ...(statistics ? { statistics } : {}),
       ...(storedPath ? { decoder: decoderOf(storedPath, image.pixel_format) } : {}) // IR-4 (Prompt 239)
     })
     const channelIndex = storedPath ? readChannelIndex(storedPath) : null

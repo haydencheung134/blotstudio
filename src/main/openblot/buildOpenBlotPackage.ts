@@ -20,7 +20,7 @@ import sharp from 'sharp'
 import { ZipFile } from 'yazl'
 import type Database from 'better-sqlite3'
 import { preparePassport } from '../passport/writePassport'
-import { sampleBytes } from '../passport/collectFacts'
+import { imageStatisticsFacts, sampleBytes } from '../passport/collectFacts'
 import { readRawWindow } from '../export/rasterizeCrop'
 import { displayBitmapCached } from '../display/displayEngine'
 import { getImage } from '../db/imageRepository'
@@ -519,6 +519,8 @@ export async function buildOpenBlotPackage(db: Database.Database, projectRoot: s
               minimumPixels: QUANT_MIN_REGION_PIXELS
             }
           }
+          const statistics = await imageStatisticsFacts(db, projectRoot, image.id) // Prompt 305 (RS-5): the same record as the passport panel's
+          if (statistics) quant.statistics = statistics.record
           quantPath = `${dir}/quantification.json`
           await writeStaged(stage, quantPath, `${JSON.stringify(quant, null, 2)}\n`)
         }

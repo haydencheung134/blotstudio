@@ -1,4 +1,5 @@
 import type { AnnotationGeometry, AnnotationTool } from './annotationTypes'
+import type { QuantStatistics } from './quantStats'
 
 // §8.9 — mirrors quantification_regions (schema.ts). A region is a dedicated entity, never a
 // figure crop (§8.9.5): it shares annotations' drawing tools/geometry representation but has no
@@ -25,6 +26,7 @@ export interface QuantRegionRow {
   mean_per_pixel: number | null
   results_stale: number
   non_finite_count?: number // Prompt 133: NaN / +-Inf pixels inside the region (float images), excluded from the measurement
+  group_name?: string | null // schema v35 (Prompt 305, RS-1): the replicate group (Signal only); NULL = not in the statistics
 }
 
 export interface QuantMeasurement {
@@ -61,6 +63,20 @@ export interface QuantResultRow {
   normalisation?: QuantNormalisationCell
   // §8.9.14 — 0-1 min-max columns over this channel's Signal rows; present on every row, computed on read, never stored.
   scaled?: QuantScaledCell
+  // Prompt 305 (RS-1): the Signal entry's replicate group (null / absent = none); Background rows never carry one
+  groupName?: string | null
+}
+
+// Prompt 305 (RS-1 / RS-2): suggestions for `Set group…` and the blots `Add another blot…` can pool
+export interface QuantGroupSuggestions {
+  image: string[] // group names already used on this image (first spelling, in entry order)
+  library: string[] // every other group name in the library (case-insensitive unique, sorted)
+}
+export interface QuantifiedImage {
+  imageId: string
+  name: string
+  signalCount: number
+  groupedCount: number // Signal entries with a group name
 }
 
 // §8.9.14 — `Scaled BS (0-1)` / `Scaled Normalised (0-1)`. `null` = `—`; the reason (when the whole column cannot be scaled) is the hover.
@@ -139,6 +155,13 @@ export interface QuantificationApi {
   profiles(regionId: string): Promise<QuantProfiles>
   profilesForGeometry(imageId: string, tool: AnnotationTool, geometry: AnnotationGeometry): Promise<QuantProfiles>
   reorder(imageId: string, orderedSignalRegionIds: string[]): Promise<void>
+  // Prompt 305 (RS-1): set (or clear with null / '') the group of several Signal entries, ONE undo step (`Set group`)
+  setGroup(regionIds: string[], groupName: string | null): Promise<void>
+  groupSuggestions(imageId: string): Promise<QuantGroupSuggestions>
+  // RS-2: the images of the library that have Signal entries (for `Add another blot…`)
+  quantifiedImages(): Promise<QuantifiedImage[]>
+  // RS-2 / RS-3: the statistics over the given images' grouped entries (each value / the control group's mean on the same image when controlGroup is set)
+  statistics(imageIds: string[], controlGroup: string | null): Promise<QuantStatistics>
   // Prompt 168 (spec 10C RP-13) - Explore measurement in a review package: the SAME results / profiles computed over an in-memory region set and
   // in-memory absorbance / loading-control choices. Read-only: nothing is read from or written to the regions' cached columns for explored rows.
   resultsExplored(imageId: string, state: QuantExploreState): Promise<QuantResultRow[]>

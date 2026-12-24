@@ -770,6 +770,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
                     onCopyRegions={(ids) => quant.copySelected(ids)}
                     explore={quant.exploring ? { authorResults: quant.authorResults, editedIds: quant.editedIds } : undefined}
                     detectorClipped={quantDetectorClipped}
+                    imageId={quantImageId}
                     headerExtra={
                       showPager(pagerList) ? <QuantChannelPager channels={pagerList} activeId={quantImageId} onSelect={engageLayer} /> : undefined
                     }

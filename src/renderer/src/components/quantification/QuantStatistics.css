@@ -1,0 +1,189 @@
+/* Prompt 305 (spec Rev 338 RS-1..RS-4): the Statistics section under the Quantify table, the group dialogs and the Groups chart. Text 12 px or larger. */
+.bs-quant-stats {
+  padding: var(--bs-space-8);
+  border-top: 1px solid var(--bs-divider);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  font-size: var(--bs-font-12);
+  color: var(--bs-text);
+}
+
+.bs-quant-stats__heading {
+  font-size: var(--bs-font-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.bs-quant-stats__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-8) var(--bs-space-12);
+}
+
+.bs-quant-stats__control select {
+  font-size: var(--bs-font-12);
+}
+
+.bs-quant-stats__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-4);
+}
+
+.bs-quant-blot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  padding: var(--bs-space-2) var(--bs-space-4) var(--bs-space-2) var(--bs-space-8);
+  border: 1px solid var(--bs-divider);
+  border-radius: 999px;
+  background: var(--bs-bg-sunken-3);
+  font-size: var(--bs-font-12);
+}
+
+.bs-quant-blot-chip__remove {
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: 50%;
+  font-size: var(--bs-font-13);
+  line-height: 1;
+  color: var(--bs-fg-muted);
+  cursor: pointer;
+}
+
+.bs-quant-blot-chip__remove:hover {
+  background: var(--bs-row-hover);
+  color: var(--bs-text);
+}
+
+.bs-quant-stats__table {
+  border-collapse: collapse;
+  font-size: var(--bs-font-12);
+  min-width: 280px;
+}
+
+.bs-quant-stats__table th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--bs-fg-muted);
+  padding: var(--bs-space-2) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-quant-stats__table td {
+  padding: var(--bs-space-2) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  white-space: nowrap;
+}
+
+.bs-quant-stats__note,
+.bs-quant-stats__muted {
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+
+.bs-quant-group-dialog {
+  background: var(--bs-bg-panel);
+  border-radius: var(--bs-modal-radius);
+  box-shadow: var(--bs-panel-shadow);
+  width: 420px;
+  max-width: 90vw;
+  padding: var(--bs-space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-12);
+  color: var(--bs-text);
+}
+
+.bs-quant-group-dialog__title {
+  font-weight: 700;
+  font-size: var(--bs-font-13);
+}
+
+.bs-quant-group-dialog__help {
+  margin: 0;
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+
+.bs-quant-group-dialog__input {
+  font-size: var(--bs-font-13);
+  padding: var(--bs-space-4) var(--bs-space-8);
+}
+
+.bs-quant-group-dialog__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-4);
+}
+
+.bs-quant-group-dialog__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+}
+
+.bs-quant-group-dialog__spacer {
+  flex: 1;
+}
+
+.bs-quant-blot-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+}
+
+.bs-quant-blot-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  font-size: var(--bs-font-12);
+  cursor: pointer;
+}
+
+.bs-quant-blot-list__row:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-quant-blot-list__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-quant-blot-list__meta {
+  color: var(--bs-fg-muted);
+}
+
+.bs-quant-group-chart {
+  display: block;
+  color: var(--bs-text);
+  overflow: visible;
+}
+
+.bs-quant-group-chart__dot {
+  fill: var(--bs-bg-panel);
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.bs-quant-chart__modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-4) var(--bs-space-8);
+  font-size: var(--bs-font-12);
+}
+
+.bs-quant-chart__modes [aria-pressed='true'] {
+  background: var(--bs-accent-soft-3);
+  border-color: var(--bs-accent-border);
+}

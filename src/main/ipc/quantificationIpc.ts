@@ -11,7 +11,11 @@ import {
   getQuantProfilesForGeometry,
   getQuantResults,
   getQuantResultsExplored,
+  getQuantStatistics,
+  listQuantifiedImages,
   listQuantRegions,
+  quantGroupSuggestions,
+  setQuantGroups,
   moveQuantRegions,
   reorderQuantRegions,
   setQuantRegionRole,
@@ -69,4 +73,14 @@ export function registerQuantificationIpc(): void {
   ipcMain.handle('quantification:reorder', (_event, imageId: string, orderedSignalRegionIds: string[]) => {
     reorderQuantRegions(getProjectDb(), imageId, orderedSignalRegionIds)
   })
+
+  // Prompt 305 (spec Rev 338 RS-1 / RS-2): replicate groups (one undo step) and the statistics (read-only)
+  ipcMain.handle('quantification:setGroup', (_event, regionIds: string[], groupName: string | null) => {
+    setQuantGroups(getProjectDb(), Array.isArray(regionIds) ? regionIds : [], typeof groupName === 'string' ? groupName : null)
+  })
+  ipcMain.handle('quantification:groupSuggestions', (_event, imageId: string) => quantGroupSuggestions(getProjectDb(), imageId))
+  ipcMain.handle('quantification:quantifiedImages', () => listQuantifiedImages(getProjectDb()))
+  ipcMain.handle('quantification:statistics', (_event, imageIds: string[], controlGroup: string | null) =>
+    getQuantStatistics(getProjectDb(), getProjectRoot(), Array.isArray(imageIds) ? imageIds : [], typeof controlGroup === 'string' ? controlGroup : null)
+  )
 }

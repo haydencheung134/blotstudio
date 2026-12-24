@@ -6,6 +6,7 @@
 // (recorded here, never re-derived at Verify time); the methods text states that crops are scaled with bilinear interpolation, with each panel's scale below.
 // Privacy (planner default): no absolute path, no `scan_user`, `scan_comment` or `raw_metadata_text` is ever written.
 
+import type { QuantStatisticsRecord } from '../quantStats'
 import type { CropFrame } from '../figureCellFrame'
 import type { ImageReplacementRecord } from '../replaceImageTypes'
 import type { DetectorClippingRecord } from '../detectorClipping'
@@ -163,6 +164,9 @@ export interface PassportPanel {
   // Prompt 302 (DU-3): the panel's image is a copy (`Duplicate image` / `Import as a copy`) of `imageId`, sharing its stored original; `name` is the original's current
   // name, null once it is in the Recycle Bin. ABSENT for an image that is not a copy. A record, not a file: Verify does not compare it, and an older reader ignores it.
   duplicateOf?: PassportDuplicateOf
+  // Prompt 305 (spec Rev 338 RS-5): the replicate statistics of the panel's image (its grouped Quantify entries, the control group and the images pooled with it);
+  // ABSENT when the image has no grouped entries. A record, not a file: Verify does not compare it, and an older reader ignores it.
+  statistics?: QuantStatisticsRecord
 }
 
 export interface PassportDuplicateOf {

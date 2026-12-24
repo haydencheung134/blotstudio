@@ -13,6 +13,9 @@ import { addToFigure, chartDataFor, copyChartAsImage, hasSignalRegions, NO_SIGNA
 import { availabilityOf, valueChoiceReason, VALUE_LABELS, type ValueKind } from '../../../../shared/quantChartValue'
 import { setBarHidden, setPlotsHidden, useQuantPlotsVisibility } from '../../state/quantPlotsVisibility'
 import './QuantificationInspector.css'
+import { QuantGroupChart } from './QuantStatistics'
+import { useQuantStatistics, useQuantStatsView } from './quantStatsState'
+import { effectiveChartShow } from '../../../../shared/quantStats'
 import { useImageLocks } from '../locks/useImageLocks'
 import { CopiedLabel, useCopied } from '../common/CopiedLabel'
 import { useViewOnly, VIEW_ONLY_TIP } from '../../state/viewOnly'
@@ -290,7 +293,14 @@ function QuantificationInspector({
   const chart = chartDataFor(results, valueChoice)
   const hasSignal = hasSignalRegions(results)
   const imageName = useImageName(imageId)
-  const chartSource: QuantChartSource = { imageId: imageId ?? '', imageName, channelLabel: activeChannel?.isSetMember ? activeChannel.label : null, results, choice: valueChoice }
+  // Prompt 305 (spec Rev 338 RS-4): `Show: Lanes | Groups` (DEFAULT Groups when any group has n >= 2), `Error bars: SD | SEM`, `Show ns`; Groups draws the Statistics
+  // (the table's final values, the control group and the pooled blots), not the Value chosen for the lanes
+  const [statsView, setStatsView] = useQuantStatsView(exploring ? null : imageId)
+  const stats = useQuantStatistics(exploring ? null : imageId, results, statsView)
+  const hasGroups = stats !== null && stats.groups.length > 0
+  const showGroups = hasGroups && effectiveChartShow(statsView, stats) === 'groups'
+  const groupsYTitle = statsView.controlGroup ? `Relative to ${stats?.controlGroup ?? statsView.controlGroup}` : chart.kind === 'normalised' || results.some((r) => r.normalisation !== undefined) ? 'Normalised value' : 'Background-subtracted value'
+  const chartSource: QuantChartSource = { imageId: imageId ?? '', imageName, channelLabel: activeChannel?.isSetMember ? activeChannel.label : null, results, choice: valueChoice, groups: showGroups && stats ? { stats, view: statsView, yTitle: groupsYTitle } : null }
 
   return (
     <div className="bs-quant-inspector">
@@ -412,6 +422,34 @@ function QuantificationInspector({
             The chart strip directly below it adds the chart to a figure, copies it, or saves it as a new figure. */}
         {results.length > 0 && !barHidden && (
           <div className="bs-quant-chart">
+            {hasGroups && (
+              <div className="bs-quant-chart__modes">
+                <span role="group" aria-label="Show">
+                  Show{' '}
+                  {(['lanes', 'groups'] as const).map((mode) => (
+                    <button key={mode} type="button" className="bs-btn bs-btn--sm" aria-pressed={showGroups === (mode === 'groups')} onClick={() => setStatsView({ show: mode })}>
+                      {mode === 'lanes' ? 'Lanes' : 'Groups'}
+                    </button>
+                  ))}
+                </span>
+                {showGroups && (
+                  <span role="group" aria-label="Error bars">
+                    Error bars{' '}
+                    {(['sd', 'sem'] as const).map((kind) => (
+                      <button key={kind} type="button" className="bs-btn bs-btn--sm" aria-pressed={statsView.errorBars === kind} onClick={() => setStatsView({ errorBars: kind })}>
+                        {kind === 'sd' ? 'SD' : 'SEM'}
+                      </button>
+                    ))}
+                  </span>
+                )}
+                {showGroups && (
+                  <label>
+                    <input type="checkbox" checked={statsView.showNs} onChange={(e) => setStatsView({ showNs: e.currentTarget.checked })} /> Show ns
+                  </label>
+                )}
+              </div>
+            )}
+            {!showGroups && (
             <div className="bs-quant-chart__value">
               <label>
                 Value{' '}
@@ -428,7 +466,10 @@ function QuantificationInspector({
                 </select>
               </label>
             </div>
-            {chart.bars.length > 0 ? (
+            )}
+            {showGroups && stats ? (
+              <QuantGroupChart stats={stats} view={statsView} width={plotSize} yTitle={groupsYTitle} />
+            ) : chart.bars.length > 0 ? (
               <QuantBarGraph
                 title={chart.yTitle}
                 bars={chart.bars.map((b) => ({ regionId: b.regionId, entryLabel: b.label, value: b.value as number, color: colorForIndex(b.colourIndex) }))}

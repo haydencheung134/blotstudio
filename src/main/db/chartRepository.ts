@@ -163,7 +163,8 @@ export async function resolveChart(db: Database.Database, projectRoot: string, s
     value: valueOfRow(row, kind, avail),
     // colour = the row's position in the full results table, exactly the Quantify plots' keying
     colourIndex: rows.findIndex((r) => r.regionId === row.regionId),
-    laneU: fractions.get(row.regionId) ?? null
+    laneU: fractions.get(row.regionId) ?? null,
+    group: row.groupName ?? null // Prompt 305 (RS-4): the entry's replicate group, for `Show: Groups`
   }))
   return { state: 'live', notice: null, valueKind: kind, controlLabel, bars, lane, normalisedAvailable, hasBackground: avail.hasBackground, sourceName: image.name }
 }

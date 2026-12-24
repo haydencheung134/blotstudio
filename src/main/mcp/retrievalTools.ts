@@ -145,13 +145,19 @@ interface CachedRegion {
   pixelCount: number | null
   mean: number | null
   stale: number
+  groupName?: string | null
+}
+
+// Prompt 305: a library older than v35 (read as it is, never upgraded here) has no group_name column
+function hasGroupColumn(db: Database.Database): boolean {
+  return (db.prepare('PRAGMA table_info(quantification_regions)').all() as Array<{ name: string }>).some((c) => c.name === 'group_name')
 }
 
 function cachedRegions(db: Database.Database, imageId: string): CachedRegion[] {
   // the app's order (Signal rows by entry, the Background last); the cached result columns only (8.9.9)
   return db
     .prepare(
-      `SELECT id, role, entry_number AS entryNumber, raw_integrated_density AS raw, pixel_count AS pixelCount, mean_per_pixel AS mean, results_stale AS stale
+      `SELECT id, role, entry_number AS entryNumber, raw_integrated_density AS raw, pixel_count AS pixelCount, mean_per_pixel AS mean, results_stale AS stale${hasGroupColumn(db) ? ', group_name AS groupName' : ''}
        FROM quantification_regions WHERE image_id = ? ORDER BY (entry_number IS NULL) ASC, entry_number ASC, created_at ASC`
     )
     .all(imageId) as CachedRegion[]
@@ -171,7 +177,7 @@ function rowsFromCache(regions: readonly CachedRegion[], channelLabel: string | 
     if (r.role === 'background') {
       return { regionId: r.id, entryLabel: channelLabel ? `BG (${channelLabel})` : 'BG', role: 'background', channelLabel, pixelCount: pixels, rawIntegratedDensity: raw, meanPerPixel: mean, backgroundSubtractedValue: raw !== null && mean !== null && pixels !== null ? raw - mean * pixels : null }
     }
-    return { regionId: r.id, entryLabel: String(r.entryNumber), role: 'signal', channelLabel, pixelCount: pixels, rawIntegratedDensity: raw, meanPerPixel: mean, backgroundSubtractedValue: raw !== null && background !== null && bgMean !== null && pixels !== null ? raw - bgMean * pixels : null }
+    return { regionId: r.id, entryLabel: String(r.entryNumber), role: 'signal', channelLabel, pixelCount: pixels, rawIntegratedDensity: raw, meanPerPixel: mean, backgroundSubtractedValue: raw !== null && background !== null && bgMean !== null && pixels !== null ? raw - bgMean * pixels : null, groupName: r.groupName ?? null }
   })
   return { rows, stale }
 }

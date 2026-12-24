@@ -1376,6 +1376,151 @@
               "name",
               "sameOriginal"
             ]
+          },
+          "statistics": {
+            "title": "Statistics",
+            "description": "The replicate statistics of the image's Quantify entries (BlotStudio, spec RS): entries with the same group name are replicates of one condition. Two tested groups: Welch's t-test (two-sided); three or more: one-way ANOVA, then Tukey's HSD for every pair. A group with fewer than 2 replicates is listed, not tested. Absent when the image has no grouped entries.",
+            "type": "object",
+            "properties": {
+              "groups": {
+                "title": "Groups",
+                "description": "One record per group, in first-use order.",
+                "type": "array",
+                "items": {
+                  "title": "Group",
+                  "description": "One replicate group.",
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "title": "Group name",
+                      "description": "The group name as typed (groups join case-insensitive, trimmed).",
+                      "type": "string"
+                    },
+                    "n": {
+                      "title": "Replicates",
+                      "description": "The number of entries in the group.",
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "mean": {
+                      "title": "Mean",
+                      "description": "The mean of the values used (each value divided by the control group's mean on the same image when a control group is set); null without values.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "sd": {
+                      "title": "SD",
+                      "description": "The sample standard deviation (n - 1); null when n < 2.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "sem": {
+                      "title": "SEM",
+                      "description": "The standard error of the mean (SD / sqrt(n)); null when n < 2.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "n",
+                    "mean",
+                    "sd",
+                    "sem"
+                  ]
+                }
+              },
+              "test": {
+                "title": "Test",
+                "description": "welch (Welch's t-test, two groups), anova-tukey (one-way ANOVA with Tukey's HSD, three or more), or null when fewer than two groups have 2 or more replicates.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "welch",
+                  "anova-tukey",
+                  null
+                ]
+              },
+              "comparisons": {
+                "title": "Comparisons",
+                "description": "Every tested pair: the Welch comparison, or every Tukey pair.",
+                "type": "array",
+                "items": {
+                  "title": "Comparison",
+                  "description": "One pair of groups.",
+                  "type": "object",
+                  "properties": {
+                    "a": {
+                      "title": "Group A",
+                      "description": "The first group's name.",
+                      "type": "string"
+                    },
+                    "b": {
+                      "title": "Group B",
+                      "description": "The second group's name.",
+                      "type": "string"
+                    },
+                    "p": {
+                      "title": "p",
+                      "description": "The two-sided p value (Tukey: from the studentized range distribution).",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "stars": {
+                      "title": "Significance",
+                      "description": "ns (p >= 0.05), * (< 0.05), ** (< 0.01), *** (< 0.001).",
+                      "type": "string",
+                      "enum": [
+                        "ns",
+                        "*",
+                        "**",
+                        "***"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "a",
+                    "b",
+                    "p",
+                    "stars"
+                  ]
+                }
+              },
+              "controlGroup": {
+                "title": "Control group",
+                "description": "The group every value was divided by (its mean on the same image), or null for none.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pooledImages": {
+                "title": "Pooled images",
+                "description": "The library ids of the images whose entries were pooled, the panel's own image first.",
+                "type": "array",
+                "items": {
+                  "title": "Image id",
+                  "description": "A library image id.",
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "groups",
+              "test",
+              "comparisons",
+              "controlGroup",
+              "pooledImages"
+            ]
           }
         },
         "required": [

@@ -83,7 +83,7 @@ async function run(): Promise<void> {
     privacy('library_info', r, root)
     const info = r.json as J
     check(!r.isError && ut(info?.library?.name) === 'QA blot library', 'library_info: library.name as userText', r.text.slice(0, 200))
-    check(info?.schemaVersion === 34 && info?.appVersion === pkgVersion, `library_info: schema 34, app version ${pkgVersion}`, `${info?.schemaVersion} ${info?.appVersion}`)
+    check(info?.schemaVersion === 35 && info?.appVersion === pkgVersion, `library_info: schema 35, app version ${pkgVersion}`, `${info?.schemaVersion} ${info?.appVersion}`)
     const c = info?.counts ?? {}
     check(c.images === 2 && c.crops === 2 && c.figures === 1 && c.folders === 63 && c.imageSets === 0, 'library_info: counts (Recycle Bin folder and its figure excluded)', JSON.stringify(c))
 

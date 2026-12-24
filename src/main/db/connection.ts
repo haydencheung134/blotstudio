@@ -737,6 +737,20 @@ function ensureImagesDuplicateOfColumn(db: Database.Database): void {
   db.exec('ALTER TABLE images ADD COLUMN duplicate_of_image_id TEXT REFERENCES images(id) ON DELETE SET NULL')
 }
 
+// v35 (Prompt 305, spec Rev 338): quantification_regions.group_name (RS-1) and figure_panels.column_spacings_json (FE-3), each added when missing (idempotent, additive:
+// no backup, no backfill). Runs before the v31 step like v32-v34, so a library that stays on v30 has them too.
+function ensureV35Columns(db: Database.Database): void {
+  const add = (table: string, column: string, ddl: string): void => {
+    const exists = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table) !== undefined
+    if (!exists) return
+    const columns = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>
+    if (columns.some((c) => c.name === column)) return
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`)
+  }
+  add('quantification_regions', 'group_name', 'TEXT')
+  add('figure_panels', 'column_spacings_json', 'TEXT')
+}
+
 // v31 (Prompt 177, CG-6): the crop = figure upgrade (Prompt 176's planCropGeometryUpgrade / applyCropGeometryUpgrade), ONCE, at open, after every earlier step.
 // Order: plan (reads only) -> a blocker keeps the library on v30, untouched (user decision 2026-12-07: stay on v30 + a toast; the next open tries again) ->
 // the backup project.sqlite.pre-v31.bak (not for a review package's cache copy, RP-7, nor for a library with nothing to change and no undo history) -> ONE
@@ -853,6 +867,7 @@ export function openOrCreateProjectDatabase(projectRoot: string, options: { back
   ensureCropAntibodiesTable(db) // Prompt 191 (v32): additive, before the v31 step so a library that stays on v30 has it too
   lastSharedFromBackup = ensureSharedFromTable(db, projectRoot, versionOnArrival, { backup: options.backup !== false }) // Prompt 274 (v33): additive, with the pre-v33 copy
   ensureImagesDuplicateOfColumn(db) // Prompt 302 (v34): additive
+  ensureV35Columns(db) // Prompt 305 (v35): additive
   const stamp = runCropGeometryUpgradeAtOpen(db, projectRoot, versionOnArrival, { backup: options.backup !== false })
   // Q-2 (Prompt 242): written only when it changes - setting the same value is still a write (the file's change counter moves), and a review package's
   // unpacked copy must stay byte for byte as it was

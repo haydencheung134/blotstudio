@@ -264,7 +264,11 @@ const quantification: QuantificationApi = {
   profilesForGeometry: (imageId, tool, geometry) => ipcRenderer.invoke('quantification:profilesForGeometry', imageId, tool, geometry),
   resultsExplored: (imageId, state) => ipcRenderer.invoke('quantification:resultsExplored', imageId, state),
   profilesExplored: (imageId, tool, geometry, quantInverted) => ipcRenderer.invoke('quantification:profilesExplored', imageId, tool, geometry, quantInverted),
-  reorder: (imageId, orderedSignalRegionIds) => ipcRenderer.invoke('quantification:reorder', imageId, orderedSignalRegionIds)
+  reorder: (imageId, orderedSignalRegionIds) => ipcRenderer.invoke('quantification:reorder', imageId, orderedSignalRegionIds),
+  setGroup: (regionIds, groupName) => ipcRenderer.invoke('quantification:setGroup', regionIds, groupName),
+  groupSuggestions: (imageId) => ipcRenderer.invoke('quantification:groupSuggestions', imageId),
+  quantifiedImages: () => ipcRenderer.invoke('quantification:quantifiedImages'),
+  statistics: (imageIds, controlGroup) => ipcRenderer.invoke('quantification:statistics', imageIds, controlGroup)
 }
 
 const figurePanels: FigurePanelApi = {

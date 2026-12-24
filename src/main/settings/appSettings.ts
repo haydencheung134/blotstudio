@@ -1,3 +1,4 @@
+import { normalizeQuantStatsViews } from '../../shared/quantStats'
 import { normalizeWatchFolders } from '../../shared/watchFolder'
 import { normalizeSplitDismissed } from '../../shared/librarySplit'
 import { normalizeSaveAsNewImageMode } from '../../shared/annotationTypes'
@@ -125,6 +126,7 @@ function normalizeSettings(value: unknown): AppSettings {
     watchFolders: normalizeWatchFolders(value.watchFolders), // K-19 (Prompt 286)
     signExports: value.signExports !== false, // OB-S3 (Prompt 298)
     depositCreators: typeof value.depositCreators === 'string' ? value.depositCreators.slice(0, 20000) : '', // OB-D2 (Prompt 300)
+    quantStats: normalizeQuantStatsViews(value.quantStats), // RS-2 (Prompt 305)
     depositLicence: value.depositLicence === 'CC BY 4.0' || value.depositLicence === 'CC0 1.0' || value.depositLicence === 'All rights reserved' ? value.depositLicence : ''
   }
 }

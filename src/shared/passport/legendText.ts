@@ -4,6 +4,7 @@
 //   - crops are NOT taken without resampling: every crop is scaled to its cell with bilinear smoothing (user decision 2026-12-05: say so, list the scale).
 // A clause is emitted only when it is true for every panel. Pure.
 
+import { statisticsLegendSentence } from '../quantStats'
 import { clippedFractions, formatDisplayNumber } from '../displayModel'
 import { replacementDateText } from '../replaceRecord'
 import { lossySourceText, saturationCannotText, type SourceKindInput } from '../sourceKind'
@@ -161,6 +162,14 @@ export function buildLegend(json: PassportJson, images: Map<string, PassportImag
     for (const line of [...lineMap.values()].sort((a, b) => a.first - b.first || a.order - b.order)) lines.push(`${panelListText(line.panels)}: ${line.parts.join('; ')}.`)
     // Prompt 301 (DC-5): one disclosure line per panel whose crop holds pixels clipped at the detector (counted at export at full resolution)
     for (const p of panels) if (p.detectorClipping && p.detectorClipping.pixelsInCrop > 0) lines.push(legendClippingLine(p.panel, p.detectorClipping.pixelsInCrop))
+    // Prompt 305 (RS-5): one sentence per distinct statistics of the figure's images (e.g. `Bars show mean ± SD of n = 3 replicates; Welch's t-test.`)
+    const sentences = new Set<string>()
+    for (const p of panels) {
+      const facts = images.get(p.image.id)?.statistics
+      const sentence = facts ? statisticsLegendSentence(facts.record, facts.errorBars) : null
+      if (sentence) sentences.add(sentence)
+    }
+    for (const sentence of sentences) lines.push(sentence)
     const provided = json.sources.filter((s) => s.status !== 'missing').length
     const missing = json.sources.length - provided
     if (json.sources.length > 0) {

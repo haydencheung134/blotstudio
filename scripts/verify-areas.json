@@ -170,7 +170,10 @@
       "multichannel-db",
       "channel-target-db",
       "images-set-index",
-      "visual-quant-undo"
+      "visual-quant-undo",
+      "quant-stats",
+      "quant-groups-db",
+      "visual-quant-stats"
     ],
     "library-open": [
       "watch-folder-offline",
@@ -195,7 +198,8 @@
       "visual-open-elsewhere",
       "auto-release-db",
       "visual-auto-release",
-      "schema-v34"
+      "schema-v34",
+      "schema-v35"
     ],
     "gallery": [
       "gallery-chrome",

@@ -1,3 +1,4 @@
+import type { QuantStatsViewSettings } from './quantStats'
 import type { WatchFolderSetting } from './watchFolder'
 import type { SplitDismissal } from './librarySplit'
 import { DEFAULT_DISPLAY_SECTIONS } from './displaySections'
@@ -31,6 +32,8 @@ export interface RecentLibraryEntry {
 export type LastOpenedItemIdsByLibrary = Record<string, string>
 
 export interface AppSettings {
+  // Prompt 305 (spec Rev 338 RS-2 DEFAULT): the Quantify statistics' per-image UI state (control group, pooled blots, chart mode), keyed by image id. Optional: absent = defaults.
+  quantStats?: Record<string, QuantStatsViewSettings>
   lastAccessedFolder: string | null
   defaultUploadFolder: string | null
   alwaysUseDefaultFolder: boolean

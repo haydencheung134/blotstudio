@@ -34,6 +34,9 @@ export interface FigurePanelRow {
   notes: string
   locked_at: string | null
   lock_snapshot_json: string | null
+  // schema v35 (Prompt 305 adds the column, Prompt 308 FE-3 builds on it): JSON array of column_count - 1 gaps in column_spacing's unit, an entry null = use column_spacing;
+  // NULL (or absent on an older row object) = every gap uses column_spacing
+  column_spacings_json?: string | null
 }
 
 export interface FigureCropLockSnapshot {

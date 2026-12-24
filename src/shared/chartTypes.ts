@@ -19,6 +19,8 @@ export interface ChartSnapshotBar {
   colourIndex: number
   // x position of the region's centre inside the aligned cell, as a fraction of the cell width (null = not projectable).
   laneU: number | null
+  // Prompt 305 (RS-4): the entry's replicate group (absent / null = none)
+  group?: string | null
 }
 
 export interface ChartSnapshot {
@@ -47,6 +49,10 @@ export interface ChartSettings {
   // §8.9.15 - the chart draws bars, axes and tick numbers ONLY: its title, y-axis title and x-labels are separate editable cells of the figure (Save as new figure).
   textInCells?: boolean
   snapshot?: ChartSnapshot
+  // Prompt 305 (spec Rev 338 RS-4): `Show: Lanes | Groups` (absent = the DEFAULT: Groups when any group has n >= 2), `Error bars: SD | SEM` (absent = SD), `Show ns` (absent = off)
+  show?: 'lanes' | 'groups'
+  errorBars?: 'sd' | 'sem'
+  showNs?: boolean
 }
 
 export const CHART_BAR_WIDTH_PCT_MIN = 10
@@ -108,7 +114,8 @@ function parseSnapshot(raw: unknown): ChartSnapshot | undefined {
       label: typeof b.label === 'string' ? b.label : '',
       value: isFiniteNumber(b.value) ? b.value : null,
       colourIndex: isFiniteNumber(b.colourIndex) ? Math.trunc(b.colourIndex) : 0,
-      laneU: isFiniteNumber(b.laneU) ? b.laneU : null
+      laneU: isFiniteNumber(b.laneU) ? b.laneU : null,
+      ...(typeof b.group === 'string' && b.group.trim() !== '' ? { group: b.group } : {})
     })
   }
   const valueKind = CHART_VALUE_KINDS.includes(s.valueKind as ChartValueKind) ? (s.valueKind as ChartValueKind) : 'bs'
@@ -147,6 +154,9 @@ export function parseChartSettings(styleJson: string, fallbackFontSize = 12): Ch
     if (Object.keys(own).length > 0) settings.barColours = own
   }
   if (c.textInCells === true) settings.textInCells = true
+  if (c.show === 'lanes' || c.show === 'groups') settings.show = c.show
+  if (c.errorBars === 'sd' || c.errorBars === 'sem') settings.errorBars = c.errorBars
+  if (c.showNs === true) settings.showNs = true
   if (isFiniteNumber(c.yMin)) settings.yMin = c.yMin
   if (isFiniteNumber(c.yMax)) settings.yMax = c.yMax
   const snapshot = parseSnapshot(c.snapshot)
@@ -171,6 +181,7 @@ export interface ChartBarData {
   value: number | null
   colourIndex: number
   laneU: number | null
+  group?: string | null // Prompt 305 (RS-4)
 }
 
 export type ChartState = 'live' | 'detached' | 'sourceChanged'
@@ -210,12 +221,12 @@ export const CHART_UNAVAILABLE_TEXT = 'Unavailable'
 
 // The parts of a snapshot / resolved chart the layout needs, in one shape.
 export function barsFromSnapshot(snapshot: ChartSnapshot): ChartBarData[] {
-  return snapshot.bars.map((b) => ({ regionId: b.regionId, label: b.label, value: b.value, colourIndex: b.colourIndex, laneU: b.laneU }))
+  return snapshot.bars.map((b) => ({ regionId: b.regionId, label: b.label, value: b.value, colourIndex: b.colourIndex, laneU: b.laneU, ...(b.group ? { group: b.group } : {}) }))
 }
 
 export function snapshotFromResolved(resolved: Pick<ResolvedChart, 'bars' | 'valueKind' | 'controlLabel'>): ChartSnapshot {
   return {
-    bars: resolved.bars.map((b) => ({ regionId: b.regionId, label: b.label, value: b.value, colourIndex: b.colourIndex, laneU: b.laneU })),
+    bars: resolved.bars.map((b) => ({ regionId: b.regionId, label: b.label, value: b.value, colourIndex: b.colourIndex, laneU: b.laneU, ...(b.group ? { group: b.group } : {}) })),
     valueKind: resolved.valueKind,
     controlLabel: resolved.controlLabel
   }

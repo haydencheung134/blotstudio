@@ -6,7 +6,7 @@ import Stepper from '../common/Stepper'
 import { notifyDataChanged } from '../../state/dataInvalidation'
 import { runMutation } from '../../state/mutationRunner'
 import { showToast } from '../../state/toast'
-import { chartBarsFor } from './chartDraw'
+import { chartBarsFor, chartGroupsFor } from './chartDraw'
 import { useTrendShapesBridge, type SelectedChartInfo } from './TrendShapesBridge'
 import { isViewOnlyNow } from '../../state/viewOnly'
 import { userErrorText } from '../../../../shared/userErrorText'
@@ -142,6 +142,7 @@ export function ChartInspector({ chart }: { chart: SelectedChartInfo }): JSX.Ele
       : null
   const alignedCell = settings.alignCellId
   const bars = chartBarsFor(settings, resolved)?.bars ?? []
+  const groupsShown = chartGroupsFor(settings, bars) !== null // Prompt 305 (RS-4)
 
   return (
     <div className="bs-trend-shapes-panel-shape-style" aria-label="Chart formatting">
@@ -206,6 +207,33 @@ export function ChartInspector({ chart }: { chart: SelectedChartInfo }): JSX.Ele
         </label>
       </div>
 
+      {/* Prompt 305 (spec Rev 338 RS-4): replicate groups (set in the Quantify table) - one bar per group with its error bar, the replicates as dots and the brackets */}
+      {bars.some((b) => typeof b.group === 'string' && b.group.trim() !== '') && (
+        <>
+          <div className="bs-trend-shapes-panel-shape-style-row" role="group" aria-label="Show">
+            <span className="bs-trend-shapes-panel-shape-style-label">Show</span>
+            {(['lanes', 'groups'] as const).map((mode) => (
+              <button key={mode} type="button" className="bs-btn bs-btn--quiet bs-figure-grid-toolbar-btn" aria-pressed={groupsShown === (mode === 'groups')} onClick={() => void patch({ show: mode })}>
+                {mode === 'lanes' ? 'Lanes' : 'Groups'}
+              </button>
+            ))}
+          </div>
+          {groupsShown && (
+            <div className="bs-trend-shapes-panel-shape-style-row" role="group" aria-label="Error bars">
+              <span className="bs-trend-shapes-panel-shape-style-label">Error bars</span>
+              {(['sd', 'sem'] as const).map((kind) => (
+                <button key={kind} type="button" className="bs-btn bs-btn--quiet bs-figure-grid-toolbar-btn" aria-pressed={(settings.errorBars ?? 'sd') === kind} onClick={() => void patch({ errorBars: kind })}>
+                  {kind === 'sd' ? 'SD' : 'SEM'}
+                </button>
+              ))}
+              <label className="bs-trend-shapes-panel-shape-dash-toggle">
+                <input type="checkbox" checked={settings.showNs === true} onChange={(event) => void patch({ showNs: event.target.checked })} />
+                Show ns
+              </label>
+            </div>
+          )}
+        </>
+      )}
       <div className="bs-trend-shapes-panel-shape-style-row">
         <span className="bs-trend-shapes-panel-shape-style-label">Bars</span>
         <label className="bs-trend-shapes-panel-shape-dash-toggle" title={alignReason ?? 'Centre each bar on its blot lane in a crop cell'}>
