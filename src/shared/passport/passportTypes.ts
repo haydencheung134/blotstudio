@@ -160,6 +160,15 @@ export interface PassportPanel {
   // Prompt 301 (DC-5): pixels clipped at the detector, counted at export from the full-resolution samples inside the crop's frame (a rotated crop by its polygon);
   // ABSENT in older passports and when nothing was counted (Copy legend text, a crop whose pixels could not be read). The saturation fields above stay as they were.
   detectorClipping?: DetectorClippingRecord
+  // Prompt 302 (DU-3): the panel's image is a copy (`Duplicate image` / `Import as a copy`) of `imageId`, sharing its stored original; `name` is the original's current
+  // name, null once it is in the Recycle Bin. ABSENT for an image that is not a copy. A record, not a file: Verify does not compare it, and an older reader ignores it.
+  duplicateOf?: PassportDuplicateOf
+}
+
+export interface PassportDuplicateOf {
+  imageId: string | null
+  name: string | null
+  sameOriginal: true
 }
 
 export interface PassportDecoder {

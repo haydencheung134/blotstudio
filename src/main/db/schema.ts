@@ -19,7 +19,9 @@
 // v33 (Prompt 274, spec Rev 326 SH-6): the `shared_from` table (one row per image, image set or figure added from a share: `Shared from <library> on <date>`). Additive and
 // idempotent (`CREATE TABLE IF NOT EXISTS`), created at open before the v31 step like v32's table (a library that stays on v30 has it too and stays v30). An existing v31 / v32 library
 // is copied once to `project.sqlite.pre-v33.bak` first (never overwritten; not for a review package's cache copy or a fresh library).
-export const SCHEMA_VERSION = 33
+// v34 (Prompt 302, spec Rev 337 DU-3): images.duplicate_of_image_id (`Duplicate image` / `Import as a copy`: the image this one was made from; SET NULL when that image is deleted). Additive and
+// idempotent (ALTER TABLE ADD COLUMN when missing), no backup (the v29 / v30 rule for an additive step), no backfill.
+export const SCHEMA_VERSION = 34
 
 // SH-6: written ONLY inside the `Add shared <name>` mutateMany() (undo removes the rows with the items). The tag `shared` is an ordinary tag beside it: removing the tag keeps
 // this record. `shared_at` = the share's own `createdAt`; `added_at` = when it was added here (`You added this on <date>`, SH-7). `sha256` = the raw file's (images only).
@@ -417,6 +419,7 @@ CREATE TABLE images (
   ,instrument_min   REAL                 -- the instrument's own display window, when it gave one
   ,instrument_max   REAL
   ,display_migrated INTEGER NOT NULL DEFAULT 1   -- rev 241, schema v27: 1 = display numbers final, 0 = phase-2 migration pending, 2 = changed by the migration (one-time notice)
+  ,duplicate_of_image_id TEXT REFERENCES images(id) ON DELETE SET NULL   -- Prompt 302, schema v34 (DU-3): the image this copy was made from (Copy of "<name>"); NULL = not a copy
 );
 CREATE UNIQUE INDEX idx_images_one_quant_control ON images(image_set_id) WHERE quant_is_control = 1 AND image_set_id IS NOT NULL;
 CREATE INDEX idx_images_size ON images(file_size_bytes);   -- §8.2 Stage-1 cheap duplicate filter

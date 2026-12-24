@@ -11,6 +11,7 @@ export type ChannelSlot = `C${number}`
 // currently open, not for every row in the tree listing.
 export interface ImageRow {
   id: string
+  duplicate_of_image_id?: string | null // Prompt 302 (DU-3, schema v34): the image this copy was made from
   mime_type: string
   original_filename: string
   pixel_width: number
@@ -80,6 +81,9 @@ export interface ResolutionUpdate {
 
 export interface ImagesApi {
   get(id: string): Promise<ImageRow | undefined>
+  // Prompt 302 (DU-2): `Duplicate image` for each id (one undo step); DU-3: the record behind `Copy of "<name>"` (name null = the original is deleted; null = not a copy)
+  duplicate(ids: string[]): Promise<{ copies: Array<{ sourceId: string; copyId: string; name: string }>; failed: Array<{ sourceId: string; reason: string }>; storage: Array<'linked' | 'copied'> }>
+  duplicateOf(id: string): Promise<{ imageId: string | null; name: string | null } | null>
   // `orientation` omitted = the image's current orientation (§8.7.1); a lock snapshot passes its own.
   getDisplayImage(id: string, orientation?: number): Promise<string>
   // §6.6 — the editor rendering path's own rendition (preview.jpg), distinct from getDisplayImage's display.jpg.

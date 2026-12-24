@@ -111,7 +111,7 @@ function validateChoicesShape(rawChoices: unknown): AcquisitionChoices {
         channels: area.channels.map((rawChoice: unknown, k: number): AcquisitionChannelChoice => {
           const choice = obj(rawChoice, `choices.scanAreas[${a}].channels[${k}]`)
           if (typeof choice.include !== 'boolean') fail('include must be true or false')
-          if (choice.duplicate !== 'skip' && choice.duplicate !== 'use-existing') fail('duplicate must be skip or use-existing')
+          if (choice.duplicate !== 'skip' && choice.duplicate !== 'use-existing' && choice.duplicate !== 'copy') fail('duplicate must be skip, use-existing or copy')
           return { include: choice.include, duplicate: choice.duplicate }
         })
       }
@@ -141,7 +141,7 @@ export function validateZipRequest(rawZipPath: unknown, rawChoices: unknown, raw
         channels: area.channels.map((rawChoice: unknown, k: number): AcquisitionChannelChoice => {
           const choice = obj(rawChoice, `choices.scanAreas[${a}].channels[${k}]`)
           if (typeof choice.include !== 'boolean') fail('include must be true or false')
-          if (choice.duplicate !== 'skip' && choice.duplicate !== 'use-existing') fail('duplicate must be skip or use-existing')
+          if (choice.duplicate !== 'skip' && choice.duplicate !== 'use-existing' && choice.duplicate !== 'copy') fail('duplicate must be skip, use-existing or copy')
           return { include: choice.include, duplicate: choice.duplicate }
         })
       }
@@ -218,7 +218,7 @@ export function validateAcquisitionRequest(
         channels: area.channels.map((rawChoice: unknown, k: number): AcquisitionChannelChoice => {
           const choice = obj(rawChoice, `choices.scanAreas[${a}].channels[${k}]`)
           if (typeof choice.include !== 'boolean') fail('include must be true or false')
-          if (choice.duplicate !== 'skip' && choice.duplicate !== 'use-existing') fail('duplicate must be skip or use-existing')
+          if (choice.duplicate !== 'skip' && choice.duplicate !== 'use-existing' && choice.duplicate !== 'copy') fail('duplicate must be skip, use-existing or copy')
           return { include: choice.include, duplicate: choice.duplicate }
         })
       }

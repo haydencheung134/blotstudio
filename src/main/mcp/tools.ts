@@ -4,6 +4,7 @@
 import type Database from 'better-sqlite3'
 import { SCHEMA_VERSION } from '../db/schema'
 import { GROUP_VALUE_SQL } from '../db/mwGroupValueSql'
+import { duplicateOfRecord } from '../db/duplicateOf'
 import { tryParseBoundAnnotationJson } from '../../shared/boundAnnotationCell'
 import { figuresUsingCrops, LibraryIndex, type FsRow } from './libraryIndex'
 import { RETRIEVAL_TOOL_DEFINITIONS, runRetrievalTool } from './retrievalTools'
@@ -51,7 +52,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'get_item',
     description: describeTool(
-      `BlotStudio (read only): the text facts of one image, crop or figure. Image: name, original file name, format and bit depth, size, acquisition facts, image set and channel slot, tags, crops on it, figures using it. Crop: entry and protein name, antibody record, tags, notes, MW values, its image, figures using it, locked or not. Figure: title, folder, dates, tags, notes, locked or not, crops in panel order, cell text. Lists come in pages of ${PAGE_SIZE}: pass nextCursor back as cursor.`
+      `BlotStudio (read only): the text facts of one image, crop or figure. Image: name, original file name, format and bit depth, size, acquisition facts, image set and channel slot, tags, the image it is a copy of (duplicateOf, null when not a copy), crops on it, figures using it. Crop: entry and protein name, antibody record, tags, notes, MW values, its image, figures using it, locked or not. Figure: title, folder, dates, tags, notes, locked or not, crops in panel order, cell text. Lists come in pages of ${PAGE_SIZE}: pass nextCursor back as cursor.`
     ),
     inputSchema: {
       type: 'object',
@@ -218,8 +219,15 @@ function imageItem(db: Database.Database, index: LibraryIndex, row: FsRow, key: 
     channelSlot: set ? image.channelSlot : null,
     channelTitle: set ? userText(image.channelTitle) : null,
     tags: tagNames(db, 'SELECT t.name FROM filesystem_image_tags x JOIN tags t ON t.id = x.tag_id WHERE x.image_id = ? ORDER BY t.name COLLATE NOCASE', row.id),
+    duplicateOf: duplicateOfFact(db, row.id), // Prompt 302 (DU-3): null when the image is not a copy
     ...lists
   }
+}
+
+// DU-3: { imageId, name, sameOriginal: true } of a copy (`name` null once the original is in the Recycle Bin), as the passport writes it
+function duplicateOfFact(db: Database.Database, imageId: string): { imageId: string | null; name: { userText: string } | null; sameOriginal: true } | null {
+  const record = duplicateOfRecord(db, imageId)
+  return record ? { imageId: record.imageId, name: record.name === null ? null : userText(record.name), sameOriginal: true } : null
 }
 
 

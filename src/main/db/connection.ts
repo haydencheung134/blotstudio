@@ -727,6 +727,16 @@ function ensureSharedFromTable(db: Database.Database, projectRoot: string, versi
 }
 export let lastSharedFromBackup: string | null = null
 
+// v34 (Prompt 302, DU-3): images.duplicate_of_image_id, added when missing (idempotent, additive: no backup, no backfill). SQLite allows a REFERENCES clause on ADD COLUMN when the
+// default is NULL. Like v32 / v33 it runs before the v31 step, so a library that stays on v30 has the column too.
+function ensureImagesDuplicateOfColumn(db: Database.Database): void {
+  const imagesExists = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'images'").get() !== undefined
+  if (!imagesExists) return
+  const columns = db.prepare('PRAGMA table_info(images)').all() as Array<{ name: string }>
+  if (columns.some((column) => column.name === 'duplicate_of_image_id')) return
+  db.exec('ALTER TABLE images ADD COLUMN duplicate_of_image_id TEXT REFERENCES images(id) ON DELETE SET NULL')
+}
+
 // v31 (Prompt 177, CG-6): the crop = figure upgrade (Prompt 176's planCropGeometryUpgrade / applyCropGeometryUpgrade), ONCE, at open, after every earlier step.
 // Order: plan (reads only) -> a blocker keeps the library on v30, untouched (user decision 2026-12-07: stay on v30 + a toast; the next open tries again) ->
 // the backup project.sqlite.pre-v31.bak (not for a review package's cache copy, RP-7, nor for a library with nothing to change and no undo history) -> ONE
@@ -842,6 +852,7 @@ export function openOrCreateProjectDatabase(projectRoot: string, options: { back
   ensureImageReplacementsTable(db)
   ensureCropAntibodiesTable(db) // Prompt 191 (v32): additive, before the v31 step so a library that stays on v30 has it too
   lastSharedFromBackup = ensureSharedFromTable(db, projectRoot, versionOnArrival, { backup: options.backup !== false }) // Prompt 274 (v33): additive, with the pre-v33 copy
+  ensureImagesDuplicateOfColumn(db) // Prompt 302 (v34): additive
   const stamp = runCropGeometryUpgradeAtOpen(db, projectRoot, versionOnArrival, { backup: options.backup !== false })
   // Q-2 (Prompt 242): written only when it changes - setting the same value is still a write (the file's change counter moves), and a review package's
   // unpacked copy must stay byte for byte as it was

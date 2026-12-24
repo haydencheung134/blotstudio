@@ -77,7 +77,8 @@ export interface AcquisitionDescriptor {
 }
 
 // `skip`: ignore this member if the library already has it. `use-existing`: the library's copy stands in for it (it still counts toward forming a set).
-export type AcquisitionDuplicateResolution = 'skip' | 'use-existing'
+// `copy` (Prompt 302, DU-1 `Import as a copy`): a NEW image `<name> (copy)` that shares the live image's stored original (duplicate_of_image_id = that image); the live image is not moved.
+export type AcquisitionDuplicateResolution = 'skip' | 'use-existing' | 'copy'
 
 export interface AcquisitionChannelChoice {
   include: boolean // a NEW member is imported only when true
@@ -191,14 +192,16 @@ export interface AreaOutcome {
   creates: 'set' | 'image' | 'nothing'
 }
 
-export function describeAreaOutcome(area: AcquisitionPreviewArea, ticked: readonly boolean[]): AreaOutcome {
+// `copies[i]` (Prompt 302): an EXISTING row ticked `Import as a copy` becomes a new image instead of standing in (or being skipped)
+export function describeAreaOutcome(area: AcquisitionPreviewArea, ticked: readonly boolean[], copies: readonly boolean[] = []): AreaOutcome {
   let newImages = 0
   let joinedExisting = 0
   let alreadyInSet = 0
   area.channels.forEach((channel, i) => {
     if (channel.status === 'new' || channel.status === 'binned') {
       if (ticked[i]) newImages++
-    } else if (channel.existingSetName !== null) alreadyInSet++
+    } else if (copies[i] === true) newImages++
+    else if (channel.existingSetName !== null) alreadyInSet++
     else joinedExisting++
   })
   const resulting = newImages + joinedExisting

@@ -12,6 +12,7 @@ import { activateCropClipboard, type CropClipboardEntry } from './state/cropClip
 import { publishClipboardContext, registerClipboardPaster } from './state/clipboardHistoryStore'
 import { loadPredictionSettings } from './state/predictionSettings'
 import DuplicateResolutionModal from './components/import/DuplicateResolutionModal'
+import { CopyOfLine } from './components/share/CopyOfLine'
 import OpenFilesQuestionModal from './components/import/OpenFilesQuestionModal'
 import { useOpenFromWindows } from './components/import/useOpenFromWindows'
 import AcquisitionPreviewModal from './components/import/AcquisitionPreviewModal'
@@ -834,6 +835,8 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
               {hasOpenImage && openImage.imageId && anno.activeTool !== 'quantify' && <AcquisitionSection imageId={openImage.imageId} />}
               {/* Prompt 274 (SH-6): `Shared from <library> on <date>` for an image (or image set) added from a share; nothing otherwise */}
               {hasOpenImage && openImage.imageId && <SharedFromLine itemId={imageSetId ?? openImage.imageId} />}
+              {/* Prompt 302 (DU-3): `Copy of "<original name>"` for a lone image made by Duplicate image / Import as a copy (a copy is never a set member) */}
+              {hasOpenImage && openImage.imageId && !imageSetId && <CopyOfLine imageId={openImage.imageId} />}
               {/* §8.3.4.1 — image-level Copy all edits / Paste all edits, for the open image or set. */}
               {hasOpenImage && openImage.imageId && !viewOnly && (
                 <TransferEditsSection
@@ -870,8 +873,8 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
         <DuplicateResolutionModal
           duplicates={duplicateState.duplicates}
           totalSelected={duplicateState.duplicates.length + duplicateState.readyResults.length}
-          onSkip={() => void resolveDuplicates('skip')}
-          onImportAll={() => void resolveDuplicates('importAll')}
+          onSkip={(copies) => void resolveDuplicates('skip', copies)}
+          onImportAll={(copies) => void resolveDuplicates('importAll', copies)}
           onCancel={() => void resolveDuplicates('cancel')}
         />
       )}

@@ -288,7 +288,11 @@ async function run(): Promise<void> {
       'images:locks': 'read-only: which locked figures freeze this image (Prompt 178)',
       'ai:add': 'Claude Desktop\'s own config file (Add to Claude Desktop); never the open library (Prompt 231)',
       'ai:addTo': 'an AI app\'s own config file (Claude Desktop / Codex / Copilot / Cursor / Gemini); never the open library (Prompt 235)',
-      'ai:saveFigurePicture': 'a figure picture in the app data folder, never the library; in a package it writes nothing (picturesOn() is false while view-only -> off) (Prompt 234)'
+      'ai:saveFigurePicture': 'a figure picture in the app data folder, never the library; in a package it writes nothing (picturesOn() is false while view-only -> off) (Prompt 234)',
+      'signing:create': 'the signing key store in <userData>/signing and the app settings file; never the open library (Prompt 298, OB-S1)',
+      'signing:delete': 'the signing key store in <userData>/signing; never the open library (Prompt 298, OB-S1)',
+      'signing:setSignExports': 'the app settings file (Sign everything I export); never the open library (Prompt 298, OB-S3)',
+      'signing:importBackup': 'the signing key store in <userData>/signing, from the backup the user picked; never the open library (Prompt 298, OB-S1)'
     }
     const verb = /:(create|update|delete|set|rename|move|archive|restore|commit|insert|apply|reorder|remove|add|paste|replace|merge|split|lock|unlock|fill|clear|duplicate|ungroup|swap|bind|unbind|attach|detach|relink|refresh|align|draw|handleDrop|save|write|dismiss|record|toggle|reset|import|link|unlink|mark)/i
     const missing = [...registered].filter((c) => verb.test(c) && !listed.includes(c) && !(c in EXCEPTIONS) && !c.startsWith('reviewPackage:'))

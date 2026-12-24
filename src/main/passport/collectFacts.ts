@@ -20,6 +20,7 @@ import { frameToRectangleGeometry } from '../../shared/figureCellFrame'
 import { rectangleCorners } from '../../shared/cropGeometry'
 import { replacementRecordsOf } from '../db/replaceImageRepository'
 import { getAntibody } from '../db/cropAntibodyRepository'
+import { duplicateOfRecord } from '../db/duplicateOf'
 import { decoderOf } from './decoderInfo'
 import { acquisitionOf, baseName, figureName, imageSetName, isSvgSourced, lockSnapshots, quantRegionCount } from './factRows'
 import { isLayoutVisible } from '../../shared/figureLayout'
@@ -171,6 +172,7 @@ export async function collectFigureFacts(db: Database.Database, projectRoot: str
       columnStart: cell.column_start,
       annotation: { id: ann.id, name: ann.name, entryName: ann.entry_name, proteinName: ann.protein_name },
       antibody: getAntibody(db, ann.id), // Prompt 191 (AB-5): read live, never from the lock snapshot (a record, not a frame)
+      duplicateOf: duplicateOfRecord(db, image.id), // Prompt 302 (DU-3): read live, like the antibody record
       imageId: image.id,
       frame,
       frameHeightPx: cell.frame_height_px,

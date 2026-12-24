@@ -91,6 +91,8 @@ function nameOne(change: Change, all: Change[]): { name: string; weight: number 
       return null // only last_edited_at: the figure's own touch, never the step's name
     }
     case 'images':
+      // Prompt 302 (DU-2): a copy made by `Duplicate image` (the whole step is copies); an import batch with `Import as a copy` rows among new files stays `Import`
+      if (added && after?.duplicate_of_image_id && !all.some((c) => c.table === 'images' && c.before === null && c.after !== null && !c.after.duplicate_of_image_id)) return { name: 'Duplicate image', weight: 120 }
       if (added) return { name: 'Import', weight: 100 }
       if (removed) return { name: 'Delete image', weight: 100 }
       if (changed.has('content_hash')) return { name: 'Replace image', weight: 90 }

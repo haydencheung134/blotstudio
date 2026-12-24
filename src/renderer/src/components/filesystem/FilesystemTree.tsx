@@ -14,6 +14,7 @@ import { ROW_HEIGHT, visibleRowRange } from './virtualization'
 import { importPathsFromDrop, isImportDrag, isOsFileDrag, pathsFromDrop } from '../../state/dragUtils'
 import { dropVisual, replaceNeedsSingleFile, resolveImportDropTarget, wedgeInsertIndex, type ImportDropOptions, type ImportDropTarget } from '../../../../shared/importDrop'
 import { showToast } from '../../state/toast'
+import { requestDuplicateImages } from '../../state/duplicateImages'
 import { subscribeNavigateToImage } from '../../state/navigateToImage'
 import { noteTutorialFolderOpened, noteTutorialReveal, noteTutorialSetOpened, noteTutorialSort, noteTutorialSpillBefore, noteTutorialSpillOn, noteTutorialTreeImageOpened, subscribeTutorialSpill, takeTutorialSpillRequest } from '../../state/tutorial'
 import { rowKeyAction, rowKeyIgnored, rowTabStopId, type RowKeyRow } from './rowKeyboard'
@@ -822,6 +823,7 @@ function FilesystemTree({
                 onReplaceImage={setReplaceImageId}
                 onRestoreImage={setRestoreImageId}
                 onEditTags={setTagEditorItem}
+                onDuplicateImages={(ids) => void requestDuplicateImages([...ids].filter((id) => nodeById.get(id)?.item.type === 'image'))}
                 previewSource={
                   row.node.item.type === 'image'
                     ? { kind: 'image', imageId: row.node.item.id }

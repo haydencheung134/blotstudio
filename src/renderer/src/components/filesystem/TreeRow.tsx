@@ -19,6 +19,7 @@ import { isViewOnlyNow } from '../../state/viewOnly'
 import { noteTutorialTreeImageOpened } from '../../state/tutorial'
 import { RESTORE_IMAGE_LABEL } from '../../../../shared/restoreTypes'
 import { SHARE_LABEL } from '../../../../shared/shareTypes'
+import { DUPLICATE_IMAGE_LABEL } from '../../state/duplicateImages'
 import { requestShare } from '../../state/shareRequest'
 
 
@@ -76,6 +77,8 @@ interface TreeRowProps {
   // Prompt 256 (RS-2): `Restore image`, offered only while the image's stored file is missing
   onRestoreImage: (imageId: string) => void
   onEditTags: (item: { id: string; name: string }) => void
+  // Prompt 302 (DU-2): `Duplicate image` for these ids (the tree keeps only the images among them)
+  onDuplicateImages?: (ids: ReadonlySet<string>) => void
   // §7.1.6 — null for a folder (or anything else with no photo to preview); the hook
   // itself no-ops when null, so this is always wired unconditionally.
   previewSource: RowHoverPreviewSource | null
@@ -138,6 +141,7 @@ function TreeRow({
   onReplaceImage,
   onRestoreImage,
   onEditTags,
+  onDuplicateImages,
   previewSource,
   onRowMouseEnter,
   onRowMouseLeave,
@@ -280,7 +284,11 @@ function TreeRow({
         onSelectContextTarget(item.id)
         if (isViewOnlyNow()) return // Prompt 167: every entry here changes the library (rename, delete, tags, sets, resolution, replace)
         if (contextIds.size > 1) {
-          showContextMenu(e.clientX, e.clientY, [{ label: 'Delete', onClick: () => onArchive(contextIds) }])
+          // DU-2: a multi-selection duplicates each image in it (offered when the row right-clicked is an image)
+          showContextMenu(e.clientX, e.clientY, [
+            ...(item.type === 'image' && onDuplicateImages ? [{ label: DUPLICATE_IMAGE_LABEL, onClick: () => onDuplicateImages(contextIds) }] : []),
+            { label: 'Delete', onClick: () => onArchive(contextIds) }
+          ])
           return
         }
         // §7.3.1 Case 4 ("Remove from image set") and §6.7 ("Set image resolution" on an image
@@ -304,6 +312,7 @@ function TreeRow({
             entries.push({ label: 'Set image resolution', onClick: () => onOpenResolutionModal(item.id, item.name) })
             if (storedMissing) entries.push({ label: RESTORE_IMAGE_LABEL, onClick: () => onRestoreImage(item.id) })
             entries.push({ label: 'Replace image', onClick: () => onReplaceImage(item.id), disabled: replaceRefusal !== null, ...(replaceRefusal ? { disabledReason: replaceRefusal } : {}) })
+            if (onDuplicateImages) entries.push({ label: DUPLICATE_IMAGE_LABEL, onClick: () => onDuplicateImages(new Set([item.id])), disabled: storedMissing, ...(storedMissing ? { disabledReason: 'The stored file is missing' } : {}) })
           }
           if (item.type === 'image' || item.type === 'folder') {
             entries.push({ label: 'Edit tags', onClick: () => onEditTags({ id: item.id, name: item.name }) })

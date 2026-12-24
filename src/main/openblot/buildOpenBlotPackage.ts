@@ -550,9 +550,9 @@ export async function buildOpenBlotPackage(db: Database.Database, projectRoot: s
           quantification: quantPath,
           antibody: p.antibody ? { antibody: p.antibody.antibody, productCode: p.antibody.productCode, dilution: p.antibody.dilution, supplier: p.antibody.supplier, rrid: null } : null,
           mwMarkers,
-          // DC-5 / DU-3: copied from the passport panel (P301 writes detectorClipping when counted; absent = null). duplicateOf: P302
+          // DC-5 / DU-3: copied from the passport panel (P301 writes detectorClipping when counted, P302 duplicateOf when the image is a copy; absent = null)
           detectorClipping: p.detectorClipping ? ({ ...p.detectorClipping } satisfies OpenBlotDetectorClipping) : null,
-          duplicateOf: (p as PassportPanel & { duplicateOf?: OpenBlotDuplicateOf | null }).duplicateOf ?? null
+          duplicateOf: p.duplicateOf ? ({ imageId: p.duplicateOf.imageId, name: p.duplicateOf.name, sameOriginal: true } satisfies OpenBlotDuplicateOf) : null
         })
       }
     }

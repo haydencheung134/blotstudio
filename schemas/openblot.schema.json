@@ -359,13 +359,19 @@
             "properties": {
               "imageId": {
                 "title": "Image id",
-                "description": "Identifier of the original image in the author's library.",
-                "type": "string"
+                "description": "Identifier of the original image in the author's library; null once that image is gone.",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "name": {
                 "title": "Name",
-                "description": "Name of the original image.",
-                "type": "string"
+                "description": "Current name of the original image; null when that image is deleted.",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "sameOriginal": {
                 "title": "Same original file",

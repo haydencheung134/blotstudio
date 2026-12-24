@@ -17,6 +17,8 @@ import { generateThumbnailDataUrl } from './thumbnail'
 import { persistPreparedStats, prepareOriginal, type PreparedOriginal } from './prepareOriginal'
 import { rasterizeSvgToPng } from './rasterizeSvg'
 import { mutateMany, type MutationChange } from '../db/mutate'
+import { isLive } from '../db/liveImages'
+import { nextCopyItemName, shareStoredOriginal } from '../db/duplicateImage'
 import type {
   CommitImportFile,
   CommitImportResult,
@@ -164,7 +166,11 @@ export async function prepareImportFiles(projectRoot: string, files: CommitImpor
       let finalMimeType: string = f.mimeType
       const instrumentFormat = f.formatId ? formatById(f.formatId) : null
       if (instrumentFormat?.storedMimeType) finalMimeType = instrumentFormat.storedMimeType // e.g. 'application/x-biorad-1sc'
-      if (f.mimeType === 'image/svg+xml') {
+      if (f.copyOf) {
+        // Prompt 302 (DU-1): `Import as a copy` shares the matched image's stored original (a hard link: no second copy of the bytes), companions included
+        destPath = shareStoredOriginal(projectRoot, f.copyOf, f.hash, path.basename(f.path), imageId).path
+        if (f.mimeType === 'image/svg+xml') finalMimeType = 'image/png' // the stored original of an SVG is its PNG rendering
+      } else if (f.mimeType === 'image/svg+xml') {
         const svgBuffer = await fs.readFile(f.path)
         const pngBuffer = await rasterizeSvgToPng(svgBuffer)
         // Prompt 272 (RN-1): `<readable> -- <imageId>.r<hash12>.<ext>`, the readable part from the file's own name (RN-3: shortened to fit 240 characters)
@@ -240,7 +246,13 @@ export async function commitImport(
     if (!exists) return { importedCount: 0, imageIds: [], failed: files.map((f) => ({ path: f.path, reason: 'The drop target no longer exists.' })) }
   }
   const imageIds: string[] = []
-  const { prepared, failed } = await prepareImportFiles(projectRoot, files)
+  // Prompt 302 (DU-1): `Import as a copy` only for a LIVE image that holds exactly these bytes; anything else imports as an ordinary file
+  const checkedFiles = files.map((f) => {
+    if (!f.copyOf) return f
+    const match = db.prepare('SELECT content_hash FROM images WHERE id = ?').get(f.copyOf) as { content_hash: string } | undefined
+    return match && match.content_hash === f.hash && isLive(db, f.copyOf) ? f : { ...f, copyOf: undefined }
+  })
+  const { prepared, failed } = await prepareImportFiles(projectRoot, checkedFiles)
 
   // One composite history command covers all filesystem/image rows in this batch, so undo/redo
   // treats a multi-file import (including its mirrored folders) as one operation.
@@ -339,10 +351,23 @@ export async function commitImport(
     }
   }
 
+  // DU-1: a copy is named `<name> (copy)` (`(copy 2)`... when taken) among the live items of its destination, this batch's new items included
+  const takenNames = new Map<string, Set<string>>()
+  const namesUnder = (destination: string | null): Set<string> => {
+    const key = destination ?? '\u0000root'
+    let names = takenNames.get(key)
+    if (!names) {
+      names = new Set((db.prepare('SELECT name FROM filesystem_items WHERE is_archived = 0 AND parent_id IS ?').all(destination) as Array<{ name: string }>).map((r) => r.name.toLocaleLowerCase()))
+      takenNames.set(key, names)
+    }
+    return names
+  }
   for (const item of prepared) {
     const destinationParentId = folderRootName
       ? folderIds.get(JSON.stringify(item.file.relativeDestination ?? []))!
       : parentId
+    if (item.file.copyOf) item.name = nextCopyItemName(item.name, namesUnder(destinationParentId))
+    namesUnder(destinationParentId).add(item.name.toLocaleLowerCase())
     changes.push({
       tableName: 'filesystem_items',
       entityId: item.imageId,
@@ -356,8 +381,9 @@ export async function commitImport(
       entityId: item.imageId,
       updateFn: () => db.prepare(
         `INSERT INTO images (id, mime_type, original_filename, pixel_width, pixel_height, file_size_bytes, content_hash, uploaded_at, last_edited_at, image_set_id, channel_slot,
-                             pixel_format, display_min, display_max, resolution_x, resolution_y, resolution_units, resolution_unit_name, nominal_max, saturation_value, display_gamma, instrument_min, instrument_max)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                             pixel_format, display_min, display_max, resolution_x, resolution_y, resolution_units, resolution_unit_name, nominal_max, saturation_value, display_gamma, instrument_min, instrument_max,
+                             duplicate_of_image_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).run(
         item.imageId,
         item.finalMimeType,
@@ -381,7 +407,8 @@ export async function commitImport(
         item.prepared.saturationValue,
         item.prepared.displayGamma,
         item.file.displayWindow ? item.file.displayWindow.min : null, // Prompt 260 (Q-3): the instrument's own window, kept as commitAcquisition keeps it; display_min / max are unchanged
-        item.file.displayWindow ? item.file.displayWindow.max : null
+        item.file.displayWindow ? item.file.displayWindow.max : null,
+        item.file.copyOf ?? null
       )
     })
     imageIds.push(item.imageId)

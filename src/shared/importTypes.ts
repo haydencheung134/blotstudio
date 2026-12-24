@@ -67,6 +67,9 @@ export interface CommitImportFile {
   formatChannelIndex?: number
   // Prompt 158: main-process-only, like formatId (store the TIFF-tag pixel size of a non-float file); `import:commit` strips it from renderer input
   tiffResolution?: boolean
+  // Prompt 302 (DU-1): `Import as a copy` - the LIVE image these bytes match. The new item is `<name> (copy)`, shares that image's stored original (no second copy of the
+  // bytes) and records it in images.duplicate_of_image_id. Checked main-side: an id that is not a live image holding the same hash imports as an ordinary file.
+  copyOf?: string
 }
 
 export interface FolderImportScanFile {

@@ -46,9 +46,10 @@ export interface OpenBlotDetectorClipping {
   fractionInCrop: number
   pixelsInImage: number
 }
+// DU-3: the passport panel's record (passportTypes.ts PassportDuplicateOf) copied as is: imageId null once the original row is gone, name null once it is in the Recycle Bin
 export interface OpenBlotDuplicateOf {
-  imageId: string
-  name: string
+  imageId: string | null
+  name: string | null
   sameOriginal: true
 }
 

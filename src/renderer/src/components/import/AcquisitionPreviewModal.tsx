@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { describeAreaOutcome, type AcquisitionChoices, type AcquisitionPreview } from '../../../../shared/acquisitionTypes'
 import { formatAcquiredLocal } from '../../../../shared/acquisitionInfo'
 import ScanDetails from './ScanDetails'
+import { IMPORT_AS_COPY_LABEL } from './DuplicateResolutionModal'
 import './DuplicateResolutionModal.css'
 import './AcquisitionPreviewModal.css'
 
@@ -38,7 +39,10 @@ function AcquisitionPreviewModal({ preview: original, busy, onImport, onCancel }
   }
   // ticks[area][channel]: a NEW channel defaults to ticked; an EXISTING one is unticked and cannot be ticked (the library already holds those bytes).
   const [ticks, setTicks] = useState<boolean[][]>(() => preview.areas.map((area) => area.channels.map((channel) => channel.status === 'new' || channel.status === 'binned')))
-  const outcomes = useMemo(() => preview.areas.map((area, a) => describeAreaOutcome(area, ticks[a])), [preview, ticks])
+  // Prompt 302 (DU-1): an EXISTING row's third choice `Import as a copy`, unticked by default (the row's default unchanged)
+  const [copies, setCopies] = useState<boolean[][]>(() => preview.areas.map((area) => area.channels.map(() => false)))
+  const toggleCopy = (a: number, c: number): void => setCopies((previous) => previous.map((row, ai) => (ai === a ? row.map((value, ci) => (ci === c ? !value : value)) : row)))
+  const outcomes = useMemo(() => preview.areas.map((area, a) => describeAreaOutcome(area, ticks[a], copies[a])), [preview, ticks, copies])
   // IM-1: the full instrument text of every scan area, collapsed under `Show all scan details` (one area: its text; several: headed by the area name)
   const detailsText =
     preview.areas.length === 1
@@ -58,7 +62,10 @@ function AcquisitionPreviewModal({ preview: original, busy, onImport, onCancel }
     }
     onImport({
       scanAreas: preview.areas.map((area, a) => ({
-        channels: area.channels.map((channel, c) => ({ include: (channel.status === 'new' || channel.status === 'binned') && ticks[a][c], duplicate: 'use-existing' as const }))
+        channels: area.channels.map((channel, c) => ({
+          include: (channel.status === 'new' || channel.status === 'binned') && ticks[a][c],
+          duplicate: channel.status === 'existing' && copies[a]?.[c] === true ? ('copy' as const) : ('use-existing' as const)
+        }))
       }))
     })
   }
@@ -112,11 +119,17 @@ function AcquisitionPreviewModal({ preview: original, busy, onImport, onCancel }
                           ? 'new'
                           : channel.status === 'binned'
                             ? `In the Recycle Bin${channel.binned ? ` (deleted with "${channel.binned.hiderName}")` : ''} - imports as new`
-                            : `already in library as ${channel.existingName ?? 'an image'}${channel.existingSetName ? ` (in image set "${channel.existingSetName}", not moved)` : ''} - nothing to import`}
+                            : `already in library as ${channel.existingName ?? 'an image'}${channel.existingSetName ? ` (in image set "${channel.existingSetName}", not moved)` : ''} - ${copies[a]?.[c] === true ? 'imports as a copy' : 'nothing to import'}`}
                         {channel.status === 'binned' && (
                           <button type="button" className="bs-btn bs-btn--sm bs-acq-restore" disabled={busy} onClick={() => restoreRow(a, c)} title="Bring the deleted entry back instead of importing a second copy">
                             Restore instead
                           </button>
+                        )}
+                        {channel.status === 'existing' && !restored[`${a}:${c}`] && (
+                          <label className="bs-dup-modal-copy bs-acq-copy" title="A new entry named with (copy) that shares the stored file; the image already in the library is not moved">
+                            <input type="checkbox" checked={copies[a]?.[c] === true} disabled={busy} onChange={() => toggleCopy(a, c)} data-import-as-copy={channel.fileName} />
+                            {IMPORT_AS_COPY_LABEL}
+                          </label>
                         )}
                       </span>
                     </li>
