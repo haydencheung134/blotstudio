@@ -88,7 +88,9 @@
       "figure-pdf-app",
       "openblot-crypto",
       "openblot-viewer",
-      "visual-openblot-viewer"
+      "visual-openblot-viewer",
+      "openblot-package",
+      "openblot-pure"
     ],
     "review": [
       "share-create",

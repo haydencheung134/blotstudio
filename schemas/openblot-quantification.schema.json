@@ -1,0 +1,174 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:openblot:schema:openblot-quantification:1.0-draft",
+  "title": "Open Blot panel measurements (quantification.json), format 1.0-draft",
+  "description": "The measured regions of the source image inside one panel, their stored values, the table the author saw, and the exact rule that recomputes each value from region.bin.",
+  "type": "object",
+  "properties": {
+    "regions": {
+      "title": "Regions",
+      "description": "The measured regions: the signals inside the crop, then the image's Background region.",
+      "type": "array",
+      "items": {
+        "title": "Region",
+        "description": "One measured region.",
+        "type": "object",
+        "properties": {
+          "entryNumber": {
+            "title": "Entry number",
+            "description": "The signal's number in the author's table; null for the Background.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "role": {
+            "title": "Role",
+            "description": "signal or background.",
+            "type": "string",
+            "enum": [
+              "signal",
+              "background"
+            ]
+          },
+          "tool": {
+            "title": "Tool",
+            "description": "The drawing tool of the region (rectangle, lineCrop, twoLineRect); the corners are what counts.",
+            "type": "string"
+          },
+          "geometry": {
+            "title": "Geometry",
+            "description": "The region as a polygon.",
+            "type": "object",
+            "properties": {
+              "corners": {
+                "title": "Corners",
+                "description": "The polygon corners as [x, y] in region pixels (add region.x and region.y for oriented source pixels).",
+                "type": "array",
+                "items": {
+                  "title": "Corner",
+                  "description": "One corner as [x, y] in region pixels.",
+                  "type": "array",
+                  "items": {
+                    "title": "Coordinate",
+                    "description": "x or y in region pixels.",
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            },
+            "required": [
+              "corners"
+            ]
+          },
+          "pixelCount": {
+            "title": "Pixel count",
+            "description": "Pixels inside the region by the inclusion rule; null when not measured.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "rawIntegratedDensity": {
+            "title": "Raw integrated density",
+            "description": "Sum of the values of the pixels inside, in raw sample units; null when not measured or too small.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "meanPerPixel": {
+            "title": "Mean per pixel",
+            "description": "rawIntegratedDensity divided by pixelCount.",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "entryNumber",
+          "role",
+          "tool",
+          "geometry",
+          "pixelCount",
+          "rawIntegratedDensity",
+          "meanPerPixel"
+        ]
+      }
+    },
+    "results": {
+      "title": "Results",
+      "description": "The rows of the author's quantification table for these regions, as the app showed them (background-subtracted, normalised and scaled values where present).",
+      "type": "array",
+      "items": {
+        "title": "Result row",
+        "description": "One table row; fields as the app names them (regionId, entryLabel, role, pixelCount, rawIntegratedDensity, meanPerPixel, backgroundSubtractedValue, normalisation, scaled).",
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "rules": {
+      "title": "Rules",
+      "description": "How the values are computed.",
+      "type": "object",
+      "properties": {
+        "inclusion": {
+          "title": "Inclusion",
+          "description": "When a pixel is inside a region, exactly.",
+          "type": "string"
+        },
+        "background": {
+          "title": "Background",
+          "description": "How the Background is subtracted.",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "description": "What value a pixel contributes.",
+          "type": "string"
+        },
+        "quantInverted": {
+          "title": "Measured inverted",
+          "description": "True when the author measured dark bands: each value is white minus the sample.",
+          "type": "boolean"
+        },
+        "white": {
+          "title": "White",
+          "description": "The white of white minus the sample when measured inverted; null otherwise.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "collapseColour": {
+          "title": "Colour averaged",
+          "description": "True when a colour sample counts as the unweighted mean of its three channels.",
+          "type": "boolean"
+        },
+        "minimumPixels": {
+          "title": "Minimum pixels",
+          "description": "A region with fewer pixels inside has no value.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "inclusion",
+        "background",
+        "value",
+        "quantInverted",
+        "white",
+        "collapseColour",
+        "minimumPixels"
+      ]
+    }
+  },
+  "required": [
+    "regions",
+    "results",
+    "rules"
+  ]
+}

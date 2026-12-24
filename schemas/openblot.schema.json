@@ -1,0 +1,767 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:openblot:schema:openblot:1.0-draft",
+  "title": "Open Blot package root record (openblot.json), format 1.0-draft",
+  "description": "The root record of an Open Blot package: the figure, each panel and the source image it was cut from, and the size and SHA-256 of every file in the package. See docs/openblot/SPEC.md.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "title": "Format",
+      "description": "Always openblot.",
+      "type": "string",
+      "const": "openblot"
+    },
+    "formatVersion": {
+      "title": "Format version",
+      "description": "Version of the Open Blot format this file follows.",
+      "type": "string",
+      "const": "1.0-draft"
+    },
+    "packageId": {
+      "title": "Package id",
+      "description": "A random UUID (version 4) made for this package.",
+      "type": "string"
+    },
+    "createdAt": {
+      "title": "Created at",
+      "description": "When the package was made, ISO 8601 in UTC (ending in Z), from the computer clock.",
+      "type": "string"
+    },
+    "createdWith": {
+      "title": "Created with",
+      "description": "The program that wrote the package.",
+      "type": "object",
+      "properties": {
+        "app": {
+          "title": "App",
+          "description": "Program name.",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "description": "Program version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "app",
+        "version"
+      ]
+    },
+    "figure": {
+      "title": "Figure",
+      "description": "The published figure.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "Figure id",
+          "description": "Identifier of the figure in the author's library.",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "description": "Name of the figure.",
+          "type": "string"
+        },
+        "legend": {
+          "title": "Legend",
+          "description": "The legend text the app wrote from the figure's facts.",
+          "type": "string"
+        },
+        "methods": {
+          "title": "Methods",
+          "description": "The methods text the app wrote from the figure's facts.",
+          "type": "string"
+        },
+        "widthPx": {
+          "title": "Width",
+          "description": "Width of figure/figure.png in pixels.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "heightPx": {
+          "title": "Height",
+          "description": "Height of figure/figure.png in pixels.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "files": {
+          "title": "Files",
+          "description": "Paths of the figure files: figure.png, figure.svg, passport.json.",
+          "type": "array",
+          "items": {
+            "title": "Path",
+            "description": "A path inside the package.",
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "legend",
+        "methods",
+        "widthPx",
+        "heightPx",
+        "files"
+      ]
+    },
+    "panels": {
+      "title": "Panels",
+      "description": "Every panel of the figure in reading order (row, then column).",
+      "type": "array",
+      "items": {
+        "title": "Panel",
+        "description": "One panel of the figure: one crop of one source image, as published.",
+        "type": "object",
+        "properties": {
+          "panelId": {
+            "title": "Panel id",
+            "description": "Identifier of the panel inside the package (the figure cell id of the app that wrote it). Names the folder panels/<panelId>/.",
+            "type": "string"
+          },
+          "cell": {
+            "title": "Grid cell",
+            "description": "Where the panel sits in the figure grid, 1-based.",
+            "type": "object",
+            "properties": {
+              "row": {
+                "title": "Row",
+                "description": "Row of the figure grid, counted from 1 at the top.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "col": {
+                "title": "Column",
+                "description": "Column of the figure grid, counted from 1 at the left.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "row",
+              "col"
+            ]
+          },
+          "rectInFigure": {
+            "title": "Rectangle in the figure",
+            "description": "The box of figure/figure.png pixels that panel.png was cut from (whole pixels, origin top-left).",
+            "type": "object",
+            "properties": {
+              "x": {
+                "title": "Left",
+                "description": "Left edge in figure.png pixels.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "title": "Top",
+                "description": "Top edge in figure.png pixels.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "width": {
+                "title": "Width",
+                "description": "Width in pixels; equals the width of panel.png.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "title": "Height",
+                "description": "Height in pixels; equals the height of panel.png.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          },
+          "cropName": {
+            "title": "Crop name",
+            "description": "The name the author gave the crop.",
+            "type": "string"
+          },
+          "protein": {
+            "title": "Protein",
+            "description": "The protein (target) the author named for the crop; empty when none.",
+            "type": "string"
+          },
+          "entryName": {
+            "title": "Entry name",
+            "description": "The entry (lane set or sample) name the author gave; empty when none.",
+            "type": "string"
+          },
+          "label": {
+            "title": "Panel label",
+            "description": "The panel label in reading order (P1, P2, ...), the same as in the Figure Passport.",
+            "type": "string"
+          },
+          "sourceId": {
+            "title": "Source id",
+            "description": "The sourceId of the source image this panel was cut from (see sources).",
+            "type": "string"
+          },
+          "recipe": {
+            "title": "Recipe",
+            "description": "Path of recipe.json: the steps that turn the source region samples into panel.png.",
+            "type": "string"
+          },
+          "panelImage": {
+            "title": "Panel image",
+            "description": "Path of panel.png: the panel exactly as it appears in figure.png.",
+            "type": "string"
+          },
+          "quantification": {
+            "title": "Quantification",
+            "description": "Path of quantification.json when the source image has measured regions inside this crop; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "antibody": {
+            "title": "Antibody",
+            "description": "The antibody record of the crop as the author entered it, or null when there is none.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "antibody": {
+                "title": "Antibody",
+                "description": "The antibody name.",
+                "type": "string"
+              },
+              "productCode": {
+                "title": "Product code",
+                "description": "The supplier's catalogue number.",
+                "type": "string"
+              },
+              "dilution": {
+                "title": "Dilution",
+                "description": "The dilution as written, for example 1:5000.",
+                "type": "string"
+              },
+              "supplier": {
+                "title": "Supplier",
+                "description": "The supplier or source of the antibody.",
+                "type": "string"
+              },
+              "rrid": {
+                "title": "RRID",
+                "description": "Research Resource Identifier of the antibody; null in this version (not yet recorded).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "antibody",
+              "productCode",
+              "dilution",
+              "supplier",
+              "rrid"
+            ]
+          },
+          "mwMarkers": {
+            "title": "Molecular weight markers",
+            "description": "The molecular weight marks attached to this crop, top to bottom.",
+            "type": "array",
+            "items": {
+              "title": "Marker",
+              "description": "One molecular weight mark.",
+              "type": "object",
+              "properties": {
+                "kda": {
+                  "title": "kDa",
+                  "description": "The marker size in kilodaltons.",
+                  "type": "number"
+                },
+                "yInPanel": {
+                  "title": "Row in the panel",
+                  "description": "Vertical position of the mark in panel.png pixels from the top (fractional).",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "kda",
+                "yInPanel"
+              ]
+            }
+          },
+          "detectorClipping": {
+            "title": "Detector clipping",
+            "description": "Pixels of this crop at the detector's maximum (clipped, so measured values there are lower bounds), counted at full resolution; null when not counted.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "maxValue": {
+                "title": "Maximum value",
+                "description": "The sample value taken as the detector maximum.",
+                "type": "number"
+              },
+              "kind": {
+                "title": "Kind",
+                "description": "stated: given by the instrument; file-max: the file format's maximum; plateau: found as a flat top in the data.",
+                "type": "string",
+                "enum": [
+                  "stated",
+                  "file-max",
+                  "plateau"
+                ]
+              },
+              "pixelsInCrop": {
+                "title": "Pixels in the crop",
+                "description": "Number of pixels in the crop at the maximum.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "fractionInCrop": {
+                "title": "Fraction in the crop",
+                "description": "pixelsInCrop divided by the crop's pixel count (0 to 1).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "pixelsInImage": {
+                "title": "Pixels in the image",
+                "description": "Number of pixels of the whole image at the maximum.",
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "maxValue",
+              "kind",
+              "pixelsInCrop",
+              "fractionInCrop",
+              "pixelsInImage"
+            ]
+          },
+          "duplicateOf": {
+            "title": "Duplicate of",
+            "description": "When the source image is a copy of another image in the author's library, which one; null otherwise.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "imageId": {
+                "title": "Image id",
+                "description": "Identifier of the original image in the author's library.",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "description": "Name of the original image.",
+                "type": "string"
+              },
+              "sameOriginal": {
+                "title": "Same original file",
+                "description": "Always true: the copy shares the original file.",
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "imageId",
+              "name",
+              "sameOriginal"
+            ]
+          }
+        },
+        "required": [
+          "panelId",
+          "cell",
+          "rectInFigure",
+          "cropName",
+          "protein",
+          "entryName",
+          "label",
+          "sourceId",
+          "recipe",
+          "panelImage",
+          "quantification",
+          "antibody",
+          "mwMarkers",
+          "detectorClipping",
+          "duplicateOf"
+        ]
+      }
+    },
+    "sources": {
+      "title": "Sources",
+      "description": "Every source image, in order of first use.",
+      "type": "array",
+      "items": {
+        "title": "Source",
+        "description": "One source image the figure was cut from.",
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "title": "Source id",
+            "description": "The first 12 hex digits of contentHash. Names the folder sources/<sourceId>/.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$"
+          },
+          "original": {
+            "title": "Original file",
+            "description": "The original image file, byte-identical to the file the app stored at import.",
+            "type": "object",
+            "properties": {
+              "path": {
+                "title": "Path",
+                "description": "Path of the original inside the package (sources/<sourceId>/original.<ext>).",
+                "type": "string"
+              },
+              "fileName": {
+                "title": "File name",
+                "description": "The file name as imported (name only, no folders).",
+                "type": "string"
+              },
+              "mediaType": {
+                "title": "Media type",
+                "description": "IANA media type of the original, for example image/tiff.",
+                "type": "string"
+              },
+              "sizeBytes": {
+                "title": "Size",
+                "description": "Size of the original in bytes.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "title": "SHA-256",
+                "description": "SHA-256 of the original file, 64 lower-case hex digits.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "fileName",
+              "mediaType",
+              "sizeBytes",
+              "sha256"
+            ]
+          },
+          "channelIndex": {
+            "title": "Channel index",
+            "description": "For one channel of a multi-channel file: which channel (0-based); null for an ordinary file.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "contentHash": {
+            "title": "Content hash",
+            "description": "The key the app knows the image by: SHA-256 of the file, or SHA-256 of \"<file sha256>:<channelIndex>\" for one channel of a container.",
+            "type": "string"
+          },
+          "fullSize": {
+            "title": "Full size",
+            "description": "Width and height of the whole image after orientation, in pixels.",
+            "type": "object",
+            "properties": {
+              "width": {
+                "title": "Width",
+                "description": "Width in oriented pixels.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "title": "Height",
+                "description": "Height in oriented pixels.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ]
+          },
+          "orientation": {
+            "title": "Orientation",
+            "description": "How the stored pixels were turned or mirrored before cropping, in words (for example \"as stored (not rotated or mirrored)\").",
+            "type": "string"
+          },
+          "acquisition": {
+            "title": "Acquisition",
+            "description": "Facts about the scan as the instrument recorded them, or null.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "sourceKind": {
+                "title": "Source kind",
+                "description": "How the image reached the app (for example an instrument export).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sourceFileName": {
+                "title": "Source file name",
+                "description": "The instrument file or zip the image was read from (name only).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sourceSha256": {
+                "title": "Source SHA-256",
+                "description": "SHA-256 of that instrument file.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "vendor": {
+                "title": "Vendor",
+                "description": "Instrument maker.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model": {
+                "title": "Model",
+                "description": "Instrument model.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "instrumentName": {
+                "title": "Instrument name",
+                "description": "The instrument's own name.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "softwareVersion": {
+                "title": "Software version",
+                "description": "Version of the acquisition software.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "firmwareVersion": {
+                "title": "Firmware version",
+                "description": "Version of the instrument firmware.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "acquiredAt": {
+                "title": "Acquired at",
+                "description": "When the scan was made, exactly as the instrument stated it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scanAreaName": {
+                "title": "Scan area name",
+                "description": "The scan area as the instrument named it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "detector": {
+            "title": "Detector",
+            "description": "The detector maximum used to flag saturated pixels.",
+            "type": "object",
+            "properties": {
+              "maxValue": {
+                "title": "Maximum value",
+                "description": "The sample value taken as the detector maximum, or null when unknown.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "maxValueKind": {
+                "title": "Kind",
+                "description": "stated: given by the instrument; file-max: the file format's maximum; plateau: found as a flat top in the data; unknown.",
+                "type": "string",
+                "enum": [
+                  "stated",
+                  "file-max",
+                  "plateau",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "maxValue",
+              "maxValueKind"
+            ]
+          },
+          "region": {
+            "title": "Region",
+            "description": "The raw samples of the part of the oriented image every crop of this figure on this source needs (region.bin).",
+            "type": "object",
+            "properties": {
+              "path": {
+                "title": "Path",
+                "description": "Path of region.bin inside the package.",
+                "type": "string"
+              },
+              "x": {
+                "title": "Left",
+                "description": "Left edge of the region in oriented source pixels.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "title": "Top",
+                "description": "Top edge of the region in oriented source pixels.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "width": {
+                "title": "Width",
+                "description": "Width of the region in pixels.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "title": "Height",
+                "description": "Height of the region in pixels.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "sampleType": {
+                "title": "Sample type",
+                "description": "uint8, uint16 (unsigned integers) or float32 (IEEE 754, NaN and infinity kept).",
+                "type": "string",
+                "enum": [
+                  "uint8",
+                  "uint16",
+                  "float32"
+                ]
+              },
+              "channels": {
+                "title": "Channels",
+                "description": "1 (grey) or 3 (red, green, blue interleaved).",
+                "type": "integer",
+                "enum": [
+                  1,
+                  3
+                ]
+              },
+              "byteOrder": {
+                "title": "Byte order",
+                "description": "Always little: least significant byte first.",
+                "type": "string",
+                "const": "little"
+              },
+              "sha256": {
+                "title": "SHA-256",
+                "description": "SHA-256 of region.bin, 64 lower-case hex digits.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "x",
+              "y",
+              "width",
+              "height",
+              "sampleType",
+              "channels",
+              "byteOrder",
+              "sha256"
+            ]
+          },
+          "preview": {
+            "title": "Preview",
+            "description": "Path of preview.png: the whole oriented scan at the published display, 8-bit, longest side at most 2,000 pixels, no boxes drawn.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId",
+          "original",
+          "channelIndex",
+          "contentHash",
+          "fullSize",
+          "orientation",
+          "acquisition",
+          "detector",
+          "region",
+          "preview"
+        ]
+      }
+    },
+    "files": {
+      "title": "Files",
+      "description": "Every file in the package except openblot.json itself and the files under signature/, with its size and SHA-256.",
+      "type": "array",
+      "items": {
+        "title": "File",
+        "description": "One file of the package.",
+        "type": "object",
+        "properties": {
+          "path": {
+            "title": "Path",
+            "description": "Path of the file inside the package, forward slashes, no leading slash.",
+            "type": "string"
+          },
+          "sizeBytes": {
+            "title": "Size",
+            "description": "Size of the file in bytes.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "title": "SHA-256",
+            "description": "SHA-256 of the file's bytes, 64 lower-case hex digits.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "path",
+          "sizeBytes",
+          "sha256"
+        ]
+      }
+    },
+    "passport": {
+      "title": "Passport",
+      "description": "Path of the Figure Passport: figure/passport.json.",
+      "type": "string",
+      "const": "figure/passport.json"
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "packageId",
+    "createdAt",
+    "createdWith",
+    "figure",
+    "panels",
+    "sources",
+    "files",
+    "passport"
+  ]
+}

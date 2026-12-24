@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:openblot:schema:openblot-recipe:1.0-draft",
+  "title": "Open Blot panel recipe (recipe.json), format 1.0-draft",
+  "description": "The steps that turn a source's region.bin into the panel's panel.png, in the order listed, so anyone can redo them and compare. See docs/openblot/SPEC.md, \"Rebuilding a panel\".",
+  "type": "object",
+  "properties": {
+    "space": {
+      "title": "Space",
+      "description": "The coordinate space of the steps: region pixels (origin at the region's top-left sample).",
+      "type": "string",
+      "const": "region"
+    },
+    "steps": {
+      "title": "Steps",
+      "description": "The operations, run in the order listed.",
+      "type": "array",
+      "items": {
+        "title": "Step",
+        "description": "One operation: display (samples to 8-bit levels), crop (resample through the crop frame) or tint.",
+        "anyOf": [
+          {
+            "title": "Display step",
+            "description": "Maps every sample to an 8-bit level.",
+            "type": "object",
+            "properties": {
+              "op": {
+                "title": "Operation",
+                "description": "display.",
+                "type": "string",
+                "const": "display"
+              },
+              "min": {
+                "title": "Min",
+                "description": "Sample value shown black (white when inverted).",
+                "type": "number"
+              },
+              "max": {
+                "title": "Max",
+                "description": "Sample value shown white (black when inverted).",
+                "type": "number"
+              },
+              "gamma": {
+                "title": "Gamma",
+                "description": "Gamma of the transfer; 1 is linear.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "inverted": {
+                "title": "Inverted",
+                "description": "True when dark and light are swapped.",
+                "type": "boolean"
+              },
+              "formula": {
+                "title": "Formula",
+                "description": "The transfer as a one-line expression.",
+                "type": "string"
+              },
+              "nonFinite": {
+                "title": "Non-finite samples",
+                "description": "What a NaN or infinite sample becomes.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "min",
+              "max",
+              "gamma",
+              "inverted",
+              "formula",
+              "nonFinite"
+            ]
+          },
+          {
+            "title": "Crop step",
+            "description": "Resamples the picture through the crop frame into the panel size.",
+            "type": "object",
+            "properties": {
+              "op": {
+                "title": "Operation",
+                "description": "crop.",
+                "type": "string",
+                "const": "crop"
+              },
+              "corners": {
+                "title": "Corners",
+                "description": "Where the top-left, top-right, bottom-right and bottom-left corners of panel.png fall, in region pixels (clockwise from top-left).",
+                "type": "array",
+                "items": {
+                  "title": "Corner",
+                  "description": "One corner as [x, y] in region pixels.",
+                  "type": "array",
+                  "items": {
+                    "title": "Coordinate",
+                    "description": "x or y in region pixels.",
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "angleDeg": {
+                "title": "Angle",
+                "description": "Angle of the crop frame in degrees, clockwise on screen.",
+                "type": "number"
+              },
+              "outputWidth": {
+                "title": "Output width",
+                "description": "Width of the result in pixels (= panel.png).",
+                "type": "integer",
+                "minimum": 1
+              },
+              "outputHeight": {
+                "title": "Output height",
+                "description": "Height of the result in pixels (= panel.png).",
+                "type": "integer",
+                "minimum": 1
+              },
+              "sampling": {
+                "title": "Sampling",
+                "description": "The interpolation: bilinear, or trilinear-mipmap when one output pixel spans more than one source pixel (a pyramid of 2 x 2 means, two levels mixed).",
+                "type": "string",
+                "enum": [
+                  "bilinear",
+                  "trilinear-mipmap"
+                ]
+              },
+              "pixelCentres": {
+                "title": "Pixel centres",
+                "description": "Where each output pixel samples, in words.",
+                "type": "string"
+              },
+              "edges": {
+                "title": "Edges",
+                "description": "What a sample outside the region becomes, in words.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "corners",
+              "angleDeg",
+              "outputWidth",
+              "outputHeight",
+              "sampling",
+              "pixelCentres",
+              "edges"
+            ]
+          },
+          {
+            "title": "Tint step",
+            "description": "Colours a grey picture (only when the export tints).",
+            "type": "object",
+            "properties": {
+              "op": {
+                "title": "Operation",
+                "description": "tint.",
+                "type": "string",
+                "const": "tint"
+              },
+              "color": {
+                "title": "Colour",
+                "description": "The tint colour as #rrggbb.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "color"
+            ]
+          }
+        ]
+      }
+    },
+    "renderedAs": {
+      "title": "Rendered as",
+      "description": "greyscale or colour, as in the Figure Passport.",
+      "type": "string",
+      "enum": [
+        "greyscale",
+        "colour"
+      ]
+    },
+    "note": {
+      "title": "Note",
+      "description": "Where a rebuild in another program cannot match the app exactly, and why.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "space",
+    "steps",
+    "renderedAs"
+  ]
+}
