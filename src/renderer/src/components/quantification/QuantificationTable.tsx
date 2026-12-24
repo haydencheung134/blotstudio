@@ -1,7 +1,8 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import type { QuantResultRow } from '../../../../shared/quantificationTypes'
 import { showContextMenu } from '../../state/contextMenu'
-import { buildQuantColumns, rowsToTsv, tableToTsv } from '../../../../shared/quantTable'
+import { buildQuantColumns, detectorClippedColumn, rowsToTsv, tableToTsvWithClipping } from '../../../../shared/quantTable'
+import { regionClippedTooltip } from '../../../../shared/detectorClipping'
 import { exploreColumns, exploredTable, exploredTableToTsv, REMOVED_MARK } from '../../../../shared/quantExplore'
 import { CopiedLabel, useCopied } from '../common/CopiedLabel'
 import './QuantificationTable.css'
@@ -47,6 +48,9 @@ interface QuantificationTableProps {
   // Prompt 168 (RP-13): while exploring the measurement in a review package - the author's results and the regions edited; the table then shows the
   // muted `Explored` and `Author` columns and the author's deleted regions as `removed (explored)`, and `Copy table` copies it as shown
   explore?: { authorResults: QuantResultRow[]; editedIds: Set<string> }
+  // Prompt 301 (DC-5): per region, its full-resolution pixels clipped at the detector (null = not counted yet): the Entry cell's warning glyph and the
+  // `Detector-clipped px` column of Copy table / Ctrl+C
+  detectorClipped?: Record<string, number> | null
 }
 
 async function writeClipboardText(text: string): Promise<boolean> {
@@ -78,7 +82,8 @@ function QuantificationTable({
   onReorder,
   headerExtra,
   onCopyRegions,
-  explore
+  explore,
+  detectorClipped = null
 }: QuantificationTableProps): JSX.Element {
   const explored = explore ? exploredTable(results, explore.authorResults, explore.editedIds) : null
   const shownRows = explored ? explored.rows : results
@@ -159,6 +164,11 @@ function QuantificationTable({
           onDoubleClick={(event) => handleCellDoubleClick(row.regionId, c.key, event)}
         >
           {c.render(row)}
+          {c.key === 'entry' && (detectorClipped?.[row.regionId] ?? 0) > 0 && (
+            <span className="bs-quant-clip-warn" role="img" aria-label={regionClippedTooltip(detectorClipped![row.regionId])} title={regionClippedTooltip(detectorClipped![row.regionId])}>
+              ⚠
+            </span>
+          )}
         </td>
       )
     })
@@ -205,7 +215,7 @@ function QuantificationTable({
       if (selectedIds.size === 0) return
       event.preventDefault()
       const selectedRows = results.filter((r) => selectedIds.has(r.regionId))
-      void writeClipboardText(rowsToTsv(columns, selectedRows, false))
+      void writeClipboardText(rowsToTsv(explored ? columns : [...columns, detectorClippedColumn(detectorClipped)], selectedRows, false))
       return
     }
 
@@ -224,7 +234,7 @@ function QuantificationTable({
   // MOT-5 (Prompt 280): `Copy table` says `Copied` on itself (it said nothing before)
   const { copied: tableCopied, confirm: confirmTableCopied } = useCopied()
   function copyTable(): void {
-    void writeClipboardText(explored ? exploredTableToTsv(explored) : tableToTsv(results)).then((ok) => ok && confirmTableCopied())
+    void writeClipboardText(explored ? exploredTableToTsv(explored) : tableToTsvWithClipping(results, detectorClipped)).then((ok) => ok && confirmTableCopied())
   }
 
   // Native HTML5 DnD, matching ChannelsPanel.tsx's own channel-reorder convention (≡ handle +

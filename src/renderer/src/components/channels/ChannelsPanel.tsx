@@ -1,6 +1,7 @@
 import SuggestInput from '../common/SuggestInput'
 import { Fragment, useId, useState, type ReactNode } from 'react'
 import { useFileMaxSaturation } from '../adjustments/useFileMaxSaturation'
+import { useDetectorClipping } from '../adjustments/useDetectorClipping'
 import { isHeatmapTint, solidChannelColor } from '../../../../shared/channelColors'
 import { tintPair } from '../../../../shared/channelBlend'
 import TintPicker from './TintPicker'
@@ -95,6 +96,7 @@ function ChannelsPanel({ composite, showClipping, onShowClipping, cropContent, m
   const editingAll = isAll(selectedChannelIds, members)
   // K-7 (Prompt 285): the lead target's pixels at the file's maximum value (no stated value), from its decoded picture already loaded for the composite
   const memberFileMax = useFileMaxSaturation(adjustmentMember, adjustmentMember ? composite.memberNatives[adjustmentMember.id] : null)
+  const memberDetector = useDetectorClipping(adjustmentMember) // Prompt 301 (DC-1 / DC-4): the lead target's full-resolution count, line and Clipping dot
   const mixed = mixedFields(adjustmentMembers)
   // Prompt 144: the visible channels disagree on Invert -> the combined image is shown without inversion (say so)
   const polarityMixed = compositePolarity(members.filter((member) => member.channel_slot !== null && enabledIds.has(member.id)).map((member) => ({ inverted: tintInvertedOf(member, member.inverted === 1) }))) === 'mixed'
@@ -285,6 +287,7 @@ function ChannelsPanel({ composite, showClipping, onShowClipping, cropContent, m
                 nominalMax={adjustmentMember.nominal_max}
                 saturationValue={adjustmentMember.saturation_value}
                 fileMaxSaturation={memberFileMax}
+                detectorClipping={memberDetector}
                 disabled={targetLockTip !== null}
                 mixed={mixed}
                 onChange={(partial) => setChannelAdjustment(targetIds, patchFromPartial(partial))}

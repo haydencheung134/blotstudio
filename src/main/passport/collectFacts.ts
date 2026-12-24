@@ -14,6 +14,10 @@ import { resolveOriginalPath } from '../storage/originalFiles'
 import { decodeImageCached, readRawWindow } from '../export/rasterizeCrop'
 import { resolveFormat } from '../display/displayEngine'
 import { readChannelIndex } from '../import/formats/channelIndex'
+import { detectorClippingOf } from '../display/detectorClippingCache'
+import { detectorClippingRecord } from '../../shared/detectorClipping'
+import { frameToRectangleGeometry } from '../../shared/figureCellFrame'
+import { rectangleCorners } from '../../shared/cropGeometry'
 import { replacementRecordsOf } from '../db/replaceImageRepository'
 import { getAntibody } from '../db/cropAntibodyRepository'
 import { decoderOf } from './decoderInfo'
@@ -281,6 +285,15 @@ export async function collectFigureFacts(db: Database.Database, projectRoot: str
         )
       } catch {
         // the crop's pixels could not be read: cropPixels stays null
+      }
+      // Prompt 301 (DC-5): detector clipping inside the crop's frame (the rotated frame's polygon), counted on the full-resolution samples at the crop's orientation
+      try {
+        const analysis = await detectorClippingOf(projectRoot, { ...image, orientation: cell.orientation }, cell.orientation)
+        const facts = cropFacts.get(cell.cellId)
+        const record = detectorClippingRecord(analysis, rectangleCorners(frameToRectangleGeometry(cell.frame, cell.frameHeightPx, cellWidth)))
+        cropFacts.set(cell.cellId, { ...(facts ?? { cropPixels: null, withinCropBox: null }), detectorClipping: record })
+      } catch {
+        // not counted: the panel has no detectorClipping
       }
     }
   }

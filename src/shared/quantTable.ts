@@ -151,6 +151,18 @@ export function buildQuantColumns(results: readonly QuantResultRow[]): Column[] 
   ]
 }
 
+// Prompt 301 (DC-5): the export-only column `Detector-clipped px` - the region's full-resolution pixels clipped at the detector (main counts them; blank while
+// not counted). Appended as the LAST column of Copy table / Ctrl+C so every existing column keeps its position; not shown on screen (the Entry cell's warning
+// glyph says it there).
+export const DETECTOR_CLIPPED_HEADER = 'Detector-clipped px'
+export function detectorClippedColumn(counts: Readonly<Record<string, number>> | null): Column {
+  const value = (r: QuantResultRow): string => (counts === null ? '' : String(counts[r.regionId] ?? 0))
+  return { key: 'detectorClipped', header: DETECTOR_CLIPPED_HEADER, align: 'right', render: value, copyValue: value }
+}
+export function tableToTsvWithClipping(results: readonly QuantResultRow[], counts: Readonly<Record<string, number>> | null): string {
+  return rowsToTsv([...buildQuantColumns(results), detectorClippedColumn(counts)], results as QuantResultRow[], true)
+}
+
 // The "Copy table" text: the header row first, then every row, in the displayed order (Signal rows, then Background).
 export function tableToTsv(results: readonly QuantResultRow[]): string {
   const columns = buildQuantColumns(results)

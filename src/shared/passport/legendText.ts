@@ -9,6 +9,7 @@ import { replacementDateText } from '../replaceRecord'
 import { lossySourceText, saturationCannotText, type SourceKindInput } from '../sourceKind'
 import type { PassportImageFacts } from './buildPassport'
 import type { PassportJson, PassportPanel } from './passportTypes'
+import { legendClippingLine } from '../detectorClipping'
 
 interface Statement {
   key: string
@@ -158,6 +159,8 @@ export function buildLegend(json: PassportJson, images: Map<string, PassportImag
       lineMap.set(key, line)
     }
     for (const line of [...lineMap.values()].sort((a, b) => a.first - b.first || a.order - b.order)) lines.push(`${panelListText(line.panels)}: ${line.parts.join('; ')}.`)
+    // Prompt 301 (DC-5): one disclosure line per panel whose crop holds pixels clipped at the detector (counted at export at full resolution)
+    for (const p of panels) if (p.detectorClipping && p.detectorClipping.pixelsInCrop > 0) lines.push(legendClippingLine(p.panel, p.detectorClipping.pixelsInCrop))
     const provided = json.sources.filter((s) => s.status !== 'missing').length
     const missing = json.sources.length - provided
     if (json.sources.length > 0) {

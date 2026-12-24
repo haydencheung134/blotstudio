@@ -28,6 +28,8 @@ import { noteTutorialLadderDone, noteTutorialLadderPick, noteTutorialLadderTool,
 import type { UseAnnotationsResult } from './useAnnotations'
 import type { UseQuantificationRegionsResult } from './useQuantificationRegions'
 import { useQuantRegionCount } from './useQuantRegionCount'
+import { useCanvasDetectorClipping } from './useCanvasDetectorClipping'
+import type { ImageStatsDto } from '../../../../shared/imageTypes'
 import { quantSwitchDisabled, quantSwitchState, shouldCloseLadderWindow, shouldPlaceEmptyLadderMark } from '../../../../shared/toolbarPicker'
 import type { AnnotationGeometry, Point } from '../../../../shared/annotationTypes'
 import type { ImageRow, NativeDisplayBuffer } from '../../../../shared/imageTypes'
@@ -54,6 +56,9 @@ interface ImageCanvasProps {
   display: DisplayParams | null
   // §8.6B.6: draw the clipping overlay (blue <= Min, red >= Max, hatched magenta at the detector maximum) over a lone image; session-only
   showClipping?: boolean
+  // Prompt 301 (DC-4): a lone image's statistics (the legend chip's red / blue counts from the current Min / Max); a set passes its composite's counts instead
+  stats?: ImageStatsDto | null
+  setClipLegend?: { saturated: number; high: number; low: number } | null
   // A set's composite (already tone-mapped per member): the data URL and its decoded bitmap (usePresentedCanvas), so the first paint needs no async wait.
   displayDataUrl: string
   preloaded?: HTMLImageElement | null
@@ -99,7 +104,7 @@ function computeScrollSafeFitZoomPercent(
 // dimensions (image.pixel_width/height) per §3.5/§5, even though the bitmap actually drawn is
 // the (lower-resolution) rendition scaled to fit — the accepted tradeoff §6's Implementation
 // note describes for interactive preview responsiveness.
-function ImageCanvas({ image, native, display, showClipping = false, dragging = false, liveSource = null, displayDataUrl, preloaded, anno, quant, mw, quantImageId, quantLayerView, useAsControl }: ImageCanvasProps): JSX.Element {
+function ImageCanvas({ image, native, display, showClipping = false, stats = null, setClipLegend = null, dragging = false, liveSource = null, displayDataUrl, preloaded, anno, quant, mw, quantImageId, quantLayerView, useAsControl }: ImageCanvasProps): JSX.Element {
   const quantRegionCount = useQuantRegionCount(quantImageId)
   const scrollRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -190,13 +195,16 @@ function ImageCanvas({ image, native, display, showClipping = false, dragging = 
   // the clipping colours that stay readable on that tint (the usual red / blue / magenta when untinted)
   const clipColours = useMemo(() => (tint ? clipColoursFor([loneTintTable(tint)]) : OVERLAY_COLOURS), [tint])
   // K-7 (Prompt 285): the overlay's magenta - a stated saturation value, or else the file's maximum value (never for an 8-bit export or a lossy source)
-  const saturationPaint = saturationPaintValue(scanSaturationOfRow(image))
+  // Prompt 301 (DC-1): once main has counted the FULL-RESOLUTION samples, the magenta comes from that mask (mapped onto the working picture: a grid pixel is
+  // magenta when any full-resolution pixel inside it is clipped); until then (`Counting…`) the working picture's own count, as before
+  const { saturationMask, detectorDone, legendCounts, legendRows } = useCanvasDetectorClipping({ image, native, showClipping, liveSource, setClipLegend, display, stats, clipColours })
+  const saturationPaint = detectorDone ? null : saturationPaintValue(scanSaturationOfRow(image))
   const keptRef = useRef<{ width: number; height: number; rgba: Uint8ClampedArray; image: ImageData } | null>(null)
   const contentKeyRef = useRef<unknown[] | null>(null)
   const previewCacheRef = useRef<{ native: NativeDisplayBuffer; factor: number; size: { width: number; height: number }; data: Uint8Array | Uint16Array | Float32Array } | null>(null)
   const packedRef = useRef<{ lut: DisplayLut; packed: Uint32Array } | null>(null)
   const rafRef = useRef<number | null>(null)
-  const latestRef = useRef({ native, lut, tint, clipColours, showClipping, display, saturation: saturationPaint, dragging, liveSource, loadedImg, zoom: mag.zoomLevel, pixelWidth: image.pixel_width, pixelHeight: image.pixel_height, paneWidth: paneSize.width, paneHeight: paneSize.height })
+  const latestRef = useRef({ native, lut, tint, clipColours, showClipping, display, saturation: saturationPaint, saturationMask, dragging, liveSource, loadedImg, zoom: mag.zoomLevel, pixelWidth: image.pixel_width, pixelHeight: image.pixel_height, paneWidth: paneSize.width, paneHeight: paneSize.height })
 
   const drawNow = useCallback((): void => {
     const s = latestRef.current
@@ -228,7 +236,7 @@ function ImageCanvas({ image, native, display, showClipping = false, dragging = 
       } else {
         previewCacheRef.current = null
       }
-      const key = [s.native, s.lut, s.tint?.colorHex ?? null, s.tint?.inverted ?? null, s.showClipping, s.showClipping ? s.display : null, s.saturation, width, height, s.dragging]
+      const key = [s.native, s.lut, s.tint?.colorHex ?? null, s.tint?.inverted ?? null, s.showClipping, s.showClipping ? s.display : null, s.saturation, s.showClipping ? s.saturationMask : null, width, height, s.dragging]
       const same = contentKeyRef.current !== null && contentKeyRef.current.length === key.length && key.every((v, i) => v === contentKeyRef.current![i])
       let off = offscreenRef.current
       if (!same || !off) {
@@ -254,7 +262,7 @@ function ImageCanvas({ image, native, display, showClipping = false, dragging = 
         // a lone image's tint (user request 2026-12-05): the set channel's tint, applied to the transferred picture BEFORE the overlay (an untinted image skips it: byte-identical)
         if (s.tint) applyLoneTint(kept.rgba, s.tint)
         // §8.6B.6: a second pass over the SAME buffer; drawn on the canvas only, so exports never contain it
-        if (s.showClipping && s.display) applyClippingOverlay(samples, s.native.channels, width, s.display, s.saturation, kept.rgba, s.clipColours)
+        if (s.showClipping && s.display) applyClippingOverlay(samples, s.native.channels, width, s.display, s.saturation, kept.rgba, s.clipColours, s.saturationMask)
         octx.putImageData(kept.image, 0, 0)
         contentKeyRef.current = key
       }
@@ -301,7 +309,7 @@ function ImageCanvas({ image, native, display, showClipping = false, dragging = 
   }, [])
 
   useLayoutEffect(() => {
-    latestRef.current = { native, lut, tint, clipColours, showClipping, display, saturation: saturationPaint, dragging, liveSource, loadedImg, zoom: mag.zoomLevel, pixelWidth: image.pixel_width, pixelHeight: image.pixel_height, paneWidth: paneSize.width, paneHeight: paneSize.height }
+    latestRef.current = { native, lut, tint, clipColours, showClipping, display, saturation: saturationPaint, saturationMask, dragging, liveSource, loadedImg, zoom: mag.zoomLevel, pixelWidth: image.pixel_width, pixelHeight: image.pixel_height, paneWidth: paneSize.width, paneHeight: paneSize.height }
   })
   // schedule ONE draw per frame whatever changed (latest numbers win); a final draw is never skipped because the effect re-runs on every input
   useLayoutEffect(() => {
@@ -310,7 +318,7 @@ function ImageCanvas({ image, native, display, showClipping = false, dragging = 
         rafRef.current = null
         drawNow()
       })
-  }, [loadedImg, native, lut, tint, mag.zoomLevel, image, showClipping, display, dragging, liveSource, liveSource?.version, paneSize.width, paneSize.height, drawNow])
+  }, [loadedImg, native, lut, tint, mag.zoomLevel, image, showClipping, saturationMask, display, dragging, liveSource, liveSource?.version, paneSize.width, paneSize.height, drawNow])
   useEffect(
     () => () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
@@ -748,6 +756,17 @@ function ImageCanvas({ image, native, display, showClipping = false, dragging = 
           />
         </div>
       </div>
+      {legendRows.length > 0 && (
+        // Prompt 301 (DC-4): what the overlay's colours mean and how many pixels each has (rows only for classes with pixels); never exported
+        <div className="bs-clip-legend" role="note" aria-label="Clipping overlay legend" data-clip-legend={JSON.stringify(legendCounts)}>
+          {legendRows.map((row) => (
+            <div key={row.text} className="bs-clip-legend__row">
+              <span className="bs-clip-legend__swatch" style={{ background: row.colour }} aria-hidden="true" />
+              {row.text}
+            </div>
+          ))}
+        </div>
+      )}
       <div
         style={{
           position: 'absolute',

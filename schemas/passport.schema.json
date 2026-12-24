@@ -1291,6 +1291,58 @@
               "dilution",
               "supplier"
             ]
+          },
+          "detectorClipping": {
+            "title": "Detector clipping",
+            "description": "Pixels clipped at the detector, counted at export from the full-resolution samples of the source (BlotStudio 0.3.8 on). Absent in older passports and in Copy legend text.",
+            "type": "object",
+            "properties": {
+              "maxValue": {
+                "title": "Clipping value",
+                "description": "The value counted: the detector maximum the instrument states, the file's maximum value, or the flat top found in the image; null when nothing is clipped.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "kind": {
+                "title": "How it was found",
+                "description": "stated (the instrument states the detector maximum), file-max (pixels at the largest value the file can hold), plateau (a flat top at the image's highest value, no maximum stated) or none.",
+                "type": "string",
+                "enum": [
+                  "stated",
+                  "file-max",
+                  "plateau",
+                  "none"
+                ]
+              },
+              "pixelsInCrop": {
+                "title": "Pixels in the crop",
+                "description": "Clipped pixels whose centre lies inside the crop's frame (a rotated crop by its rotated frame).",
+                "type": "integer",
+                "minimum": 0
+              },
+              "fractionInCrop": {
+                "title": "Share of the crop",
+                "description": "pixelsInCrop divided by the pixels whose centre lies inside the crop's frame (0 to 1).",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "pixelsInImage": {
+                "title": "Pixels in the image",
+                "description": "Clipped pixels in the whole source image.",
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "maxValue",
+              "kind",
+              "pixelsInCrop",
+              "fractionInCrop",
+              "pixelsInImage"
+            ]
           }
         },
         "required": [

@@ -89,6 +89,8 @@
   /* the toast: an intentionally inverted dark surface in every theme */
   --bs-toast-bg: #1a1a1a;
   --bs-toast-danger-bg: #7f1d1d;
+  /* Prompt 301 (DC-4): the saturation colour of the Clipping button's dot (magenta, never orange); light-dark keeps 3:1 or more on every theme's toolbar */
+  --bs-saturation: light-dark(#c000c0, #ff5cff);
   /* the teal outline of a just-made crop in the crop browser */
   --bs-recent: #0d9488;
   /* the missing-picture mark: a white bar with a red slash (as figures draw it) */

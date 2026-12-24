@@ -151,3 +151,10 @@
 .bs-quant-table__row--removed td.bs-quant-table__cell--explore {
   text-decoration: none;
 }
+/* Prompt 301 (DC-5): the region has pixels clipped at the detector (its value is a lower bound); the tooltip says how many */
+.bs-quant-clip-warn {
+  margin-left: var(--bs-space-4);
+  font-size: var(--bs-font-12);
+  color: var(--bs-danger-text);
+  cursor: help;
+}

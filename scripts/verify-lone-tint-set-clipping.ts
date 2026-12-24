@@ -89,7 +89,7 @@ const enc = comp.indexOf("canvas.toDataURL('image/png')")
 const over = comp.indexOf('paintClipClasses(')
 assert(enc > 0 && over > enc && /const overlay = composite\.slice\(\)/.test(comp), 'the composite is encoded CLEAN; the overlay is painted into a copy afterwards')
 assert(/clipCanvasRef/.test(comp) && /canvas: shown/.test(comp), 'the overlay is shown through its own canvas (never the encoded one)')
-assert(/useChannelComposite\(setId: string \| null, showClipping: boolean = false\)/.test(comp) && /gesturing, showClipping\]/.test(comp), 'the hook takes the session-only toggle')
+assert(/useChannelComposite\(setId: string \| null, showClipping: boolean = false\)/.test(comp) && /gesturing, showClipping(, setMasks)?\]/.test(comp), 'the hook takes the session-only toggle') // Prompt 301: the effect also follows the channels' full-resolution detector masks
 assert(/encodedRef/.test(comp), 'toggling the overlay alone does not re-encode the composite')
 const app = src('src/renderer/src/App.tsx')
 assert(/useChannelComposite\(imageSetId, showClipping\)/.test(app) && /<ChannelsPanel composite=\{composite\} showClipping=\{showClipping\} onShowClipping=\{setShowClipping\}/.test(app), 'App passes the one session toggle to the set')
@@ -135,7 +135,7 @@ assert(eq(painted.slice(0, 3), W), 'the set overlay paints with the chosen colou
 const loneRed = new Uint8ClampedArray(4).fill(0)
 applyClippingOverlay(Uint16Array.from([500]), 1, 1, { min: 0, max: 100 }, null, loneRed, redOnBlack)
 assert(eq(loneRed.slice(0, 3), W), 'the lone overlay paints with the chosen colours')
-assert(/clipColoursFor\(\[loneTintTable\(tint\)\]\)/.test(canvas) && /s\.clipColours\)/.test(canvas), 'the lone canvas picks colours for its tint')
+assert(/clipColoursFor\(\[loneTintTable\(tint\)\]\)/.test(canvas) && /s\.clipColours(, s\.saturationMask)?\)/.test(canvas), 'the lone canvas picks colours for its tint') // Prompt 301: plus the full-resolution detector mask
 assert(/clipColoursFor\(palettes\)/.test(comp) && /GREY_RAMP/.test(comp), 'the set picks colours from every visible channel\'s tint')
 // hidden channels stay hidden after an edit
 assert(/!seen\.has\(r\.id\)/.test(comp) && !/r\.channel_slot !== null && !next\.has\(r\.id\)\) next\.add/.test(comp), 'a refresh only shows channels seen for the FIRST time; a hidden channel stays hidden')

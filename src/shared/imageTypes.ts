@@ -3,6 +3,7 @@ import type { OrientationRequest } from './imageOrientation'
 // Set membership keeps these dense as C1..Cn; the panel may offer a smaller convenience list,
 // but persisted sets are not capped at four members.
 import type { QuantControlResult } from './quantificationTypes'
+import type { DetectorClippingSummary } from './detectorClipping'
 export type ChannelSlot = `C${number}`
 
 // Full `images` row (§4) — distinct from the trimmed, LEFT-JOIN-enriched fields on
@@ -99,6 +100,12 @@ export interface ImagesApi {
   getToneMapped(id: string, source: 'preview' | 'full', orientation?: number, override?: DisplayNumbers | null): Promise<string>
   // rev 241, §6B.1: the image's statistics (histogram as a number array); computed lazily when missing or stale.
   getStats(id: string): Promise<ImageStatsDto>
+  // Prompt 301 (DC-1): detector-level clipping counted on the full-resolution samples in main (kind stated / file-max / plateau / none)
+  detectorClipping(id: string): Promise<DetectorClippingSummary>
+  // the overlay's mask on the canvas's working grid (1 = a clipped full-resolution pixel falls in that grid pixel); null = nothing clipped
+  detectorClippingMask(id: string, gridWidth: number, gridHeight: number): Promise<Uint8Array | null>
+  // DC-5: clipped full-resolution pixels per quantification region (region id -> count)
+  detectorClippedPerRegion(id: string): Promise<Record<string, number>>
   updateResolution(id: string, values: ResolutionUpdate): Promise<void>
   // rev 166, §8.9.3 — per-channel quantification invert; independent of updateAdjustments'
   // display-only `inverted` flag above.
