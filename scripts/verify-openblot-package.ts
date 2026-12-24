@@ -343,7 +343,11 @@ contextBridge.exposeInMainWorld('api', {
     check(p1.mwMarkers.length === 2 && p1.mwMarkers[0].kda === 55 && p1.mwMarkers[1].kda === 35 && p1.mwMarkers[0].yInPanel < p1.mwMarkers[1].yInPanel && p1.mwMarkers.every((m) => m.yInPanel >= 0 && m.yInPanel <= p1.rectInFigure.height), `P1 MW markers 55 above 35, inside the panel (${JSON.stringify(p1.mwMarkers)})`)
     const yExpected = ((70 - 62) / 36) * p1.rectInFigure.height
     check(Math.abs(p1.mwMarkers[0].yInPanel - yExpected) < 3, `the 55 kDa mark sits where its source row maps (${p1.mwMarkers[0].yInPanel} vs about ${yExpected.toFixed(1)})`)
-    check(json.panels.every((p) => p.detectorClipping === null && p.duplicateOf === null), 'detectorClipping and duplicateOf are null (P301 / P302)')
+    // DC-5 (P301): each panel's detectorClipping is the passport panel's record copied as is (null when the passport has none); duplicateOf stays null until P302
+    const passportClipping = new Map(sidecar.panels.map((sp) => [sp.cellId, sp.detectorClipping ?? null]))
+    check(json.panels.every((p) => JSON.stringify(p.detectorClipping) === JSON.stringify(passportClipping.get(p.panelId) ?? null)), `detectorClipping = the passport panel's record (${JSON.stringify(json.panels.map((p) => p.detectorClipping))})`)
+    check(json.panels.some((p) => p.detectorClipping !== null), 'at least one panel has a counted detectorClipping')
+    check(json.panels.every((p) => p.duplicateOf === null), 'duplicateOf is null (P302)')
     check(p1.quantification === `panels/${c1.cellId}/quantification.json` && json.panels[1].quantification === null && json.panels[2].quantification === null, 'quantification.json only for the panel with regions inside it')
 
     // ---- 7. quantification recompute (exact)

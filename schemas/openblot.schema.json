@@ -304,17 +304,21 @@
             "properties": {
               "maxValue": {
                 "title": "Maximum value",
-                "description": "The sample value taken as the detector maximum.",
-                "type": "number"
+                "description": "The sample value taken as the detector maximum; null when nothing is clipped (kind none).",
+                "type": [
+                  "number",
+                  "null"
+                ]
               },
               "kind": {
                 "title": "Kind",
-                "description": "stated: given by the instrument; file-max: the file format's maximum; plateau: found as a flat top in the data.",
+                "description": "stated: given by the instrument; file-max: the file format's maximum; plateau: found as a flat top in the data; none: nothing clipped.",
                 "type": "string",
                 "enum": [
                   "stated",
                   "file-max",
-                  "plateau"
+                  "plateau",
+                  "none"
                 ]
               },
               "pixelsInCrop": {

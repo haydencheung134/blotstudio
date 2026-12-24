@@ -38,9 +38,10 @@ export interface OpenBlotDeposit {
 }
 
 // ---------------------------------------------------------------- DC-5 / DU-3 (filled by P301 / P302; null until then)
+// DC-5: the passport panel's record (shared/detectorClipping.ts DetectorClippingRecord) copied as is: kind 'none' / maxValue null when nothing is clipped
 export interface OpenBlotDetectorClipping {
-  maxValue: number
-  kind: 'stated' | 'file-max' | 'plateau'
+  maxValue: number | null
+  kind: 'stated' | 'file-max' | 'plateau' | 'none'
   pixelsInCrop: number
   fractionInCrop: number
   pixelsInImage: number

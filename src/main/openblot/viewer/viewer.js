@@ -415,6 +415,7 @@
     pane.appendChild(el('h3', null, 'Detector clipping'))
     var dc = p.detectorClipping
     if (!dc) facts(pane, ['Not recorded'])
+    else if (dc.kind === 'none' || dc.maxValue === null) facts(pane, ['No pixels clipped at the detector in this image.'])
     else {
       var kindWords = { stated: 'the detector maximum stated by the instrument', 'file-max': 'the file\'s maximum value', plateau: 'a flat top, likely clipped by the detector (no maximum stated)' }
       facts(pane, [
