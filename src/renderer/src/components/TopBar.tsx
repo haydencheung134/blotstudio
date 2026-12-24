@@ -9,6 +9,7 @@ import { ClipboardIcon, LibraryIcon, RecycleBinIcon, RedoIcon, SearchIcon, Setti
 import { PickedIcon } from './pickedIcons'
 import ReviewPill from './reviewPackage/ReviewPill'
 import AiSuggestions from './AiSuggestions'
+import ConvertFigureHelp from './ConvertFigureHelp'
 import './TopBar.css'
 
 // UI-43 (amended, Prompt 215): from this window width the Library button shows the library name beside its glyph; narrower it is the glyph only
@@ -108,6 +109,8 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
       <div className="bs-topbar-actions">
         {/* Prompt 266 (SG-3): `Suggestions (<n>)` while an AI assistant's suggested changes wait (nothing shows otherwise) */}
         <AiSuggestions />
+        {/* Prompt 306 (AF-3): the help page `Convert an old figure with AI` (renders nothing until it is opened) */}
+        <ConvertFigureHelp />
         <button type="button" className="bs-btn bs-btn--sm bs-topbar-history-btn bs-topbar-search-btn" onClick={onSearch} title="Search library (Ctrl/Cmd+Shift+F)" aria-label="Search library">
           <SearchIcon />
         </button>

@@ -96,7 +96,7 @@ async function run(): Promise<void> {
       check(((info.json as J).allowed as string[]).includes('figures'), 'library_info.allowed lists `figures` when it is ticked', JSON.stringify((info.json as J).allowed))
       const tools = await s.listTools()
       const vf = tools.find((t) => t.name === 'view_figure')
-      check(tools.length === 19 && Boolean(vf) && (vf?.description ?? '').endsWith(MSG.userTextSentence), `tools/list: 19 tools (Prompt 263: get_figure_layout, Prompt 264: estimate_kda, Prompt 266: suggest_changes) incl. view_figure, its description ends with the AI-5 sentence`, tools.map((t) => t.name).join(','))
+      check(tools.length === 20 && Boolean(vf) && (vf?.description ?? '').endsWith(MSG.userTextSentence), `tools/list: 20 tools (Prompt 263: get_figure_layout, Prompt 264: estimate_kda, Prompt 266: suggest_changes, Prompt 306: suggest_figure) incl. view_figure, its description ends with the AI-5 sentence`, tools.map((t) => t.name).join(','))
 
       // ---- no picture yet
       let r = await s.callRaw('view_figure', { figureId: fig })

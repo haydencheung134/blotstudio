@@ -30,6 +30,8 @@ import { showContextMenu } from '../../state/contextMenu'
 import { registerDemoContextMenu } from '../../state/demoMenus'
 import { goToSourceImageMenuItem } from '../../state/navigateToImage'
 import { DUPLICATE_IMAGE_LABEL, requestDuplicateImages } from '../../state/duplicateImages'
+import { requestConvertFigureHelp } from '../../state/convertFigureHelp'
+import { CONVERT_MENU_LABEL } from '../../../../shared/newFigureProposal'
 import { isViewOnlyNow } from '../../state/viewOnly'
 import type { ContextMenuEntry } from '../../state/contextMenu'
 import { subscribeLibraryItemCreated } from '../../state/libraryItemCreated'
@@ -623,6 +625,13 @@ function cropCardMenu(annotationId: string): ContextMenuEntry[] {
       label: DUPLICATE_IMAGE_LABEL,
       onClick: () => {
         void window.api.cropBrowser.locateSourceImage(annotationId).then((imageId) => (imageId ? requestDuplicateImages([imageId]) : undefined))
+      }
+    })
+    // Prompt 306 (AF-3): the help page with the crop's image named
+    entries.push({
+      label: CONVERT_MENU_LABEL,
+      onClick: () => {
+        void window.api.cropBrowser.locateSourceImage(annotationId).then((imageId) => (imageId ? requestConvertFigureHelp({ imageId }) : undefined))
       }
     })
   }

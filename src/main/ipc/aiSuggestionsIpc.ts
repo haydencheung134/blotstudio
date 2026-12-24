@@ -4,8 +4,8 @@
 import { app, ipcMain } from 'electron'
 import { getProjectDb, getProjectRoot, isProjectOpen } from '../project/currentProject'
 import { isViewOnly, VIEW_ONLY_MESSAGE } from '../viewOnly'
-import { acceptSuggestions, countSuggestions, listSuggestions, rejectSuggestions } from '../aiSuggestions/suggestionAccept'
-import type { AcceptOutcome, SuggestionList } from '../../shared/aiSuggestionTypes'
+import { acceptSuggestions, countSuggestions, listSuggestions, previewFigureSuggestion, rejectSuggestions } from '../aiSuggestions/suggestionAccept'
+import type { AcceptOutcome, NewFigurePreview, SuggestionList } from '../../shared/aiSuggestionTypes'
 
 const EMPTY: SuggestionList = { rows: [], dropped: 0 }
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
@@ -19,5 +19,11 @@ export function registerAiSuggestionsIpc(): void {
     if (isViewOnly()) return { accepted: 0, refused: ids(wanted).map((id) => ({ id, message: VIEW_ONLY_MESSAGE })), list: EMPTY }
     return acceptSuggestions(getProjectDb(), userData(), getProjectRoot(), ids(wanted))
   })
+  // Prompt 306 (AF-2): a new figure's preview, in memory
+  ipcMain.handle('aiSuggestions:previewFigure', (_event, id: unknown): NewFigurePreview | null => (isProjectOpen() && !isViewOnly() && typeof id === 'string' ? previewFigureSuggestion(getProjectDb(), userData(), getProjectRoot(), id) : null))
+  // Prompt 306 (AF-3): the name the assistant finds the picture by (its name in the library tree)
+  ipcMain.handle('aiSuggestions:imageName', (_event, id: unknown): string | null =>
+    isProjectOpen() && typeof id === 'string' ? ((getProjectDb().prepare("SELECT name FROM filesystem_items WHERE id = ? AND type = 'image'").get(id) as { name: string } | undefined)?.name ?? null) : null
+  )
   ipcMain.handle('aiSuggestions:reject', (_event, wanted: unknown): SuggestionList => (isProjectOpen() && !isViewOnly() ? rejectSuggestions(getProjectDb(), userData(), getProjectRoot(), ids(wanted)) : EMPTY))
 }

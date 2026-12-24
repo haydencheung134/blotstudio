@@ -2,9 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { goToSourceImage, requestNavigateToImage } from '../state/navigateToImage'
 import { requestNavigateToFigure } from '../state/navigateToFigure'
 import { notifyDataChanged } from '../state/dataInvalidation'
+import { notifyLibraryItemCreated } from '../state/libraryItemCreated'
 import { runMutation } from '../state/mutationRunner'
 import { userErrorText } from '../../../shared/userErrorText'
 import { MSG_CHANGED_SINCE, MSG_DROPPED, MSG_LOCKED_SINCE, type SuggestionList, type SuggestionRow } from '../../../shared/aiSuggestionTypes'
+import { MSG_PICTURE_CHANGED, newFigurePanelsText, newFigureSizeText } from '../../../shared/newFigureProposal'
+import AiFigurePreview from './AiFigurePreview'
 import './AiSuggestions.css'
 
 // Prompt 266 (spec Rev 323 SG-3, SG-4) - the title bar's `Suggestions (<n>)` while an AI assistant's suggested changes wait for the open library, and its panel: one row per
@@ -13,7 +16,8 @@ import './AiSuggestions.css'
 export const SUGGESTIONS_POLL_MS = 3000 // DEFAULT: the server writes the file while the app runs; the count is read again this often and when the window gets focus
 
 // the tables an accepted suggestion can change: their views reload
-const TABLES = ['filesystem_items', 'annotations', 'annotation_tags', 'figure_panels', 'figure_panel_tags', 'crop_antibodies', 'tags', 'filesystem_image_tags', 'filesystem_folder_tags']
+// (Prompt 306: a new figure also writes its rows, cells, merges and its crops' MW-mark links)
+const TABLES = ['filesystem_items', 'annotations', 'annotation_tags', 'figure_panels', 'figure_panel_tags', 'crop_antibodies', 'tags', 'filesystem_image_tags', 'filesystem_folder_tags', 'figure_rows', 'figure_cells', 'cell_groups', 'mw_mark_crops']
 
 function goTo(row: SuggestionRow): void {
   const g = row.goTo
@@ -84,6 +88,12 @@ function AiSuggestions(): JSX.Element | null {
       if (outcome.accepted > 0) for (const t of TABLES) notifyDataChanged(t)
       setRefused(Object.fromEntries(outcome.refused.map((r) => [r.id, r.message])))
       show(outcome.list)
+      // Prompt 306 (AF-2): an accepted new figure opens
+      if (outcome.opened) {
+        notifyLibraryItemCreated('figures', [outcome.opened.panelId])
+        close()
+        requestNavigateToFigure({ panelId: outcome.opened.panelId, name: outcome.opened.name, isTemplate: false })
+      }
     } catch (error) {
       const message = userErrorText(error) ?? 'Could not accept it.'
       setRefused(Object.fromEntries(ids.map((id) => [id, message])))
@@ -103,7 +113,7 @@ function AiSuggestions(): JSX.Element | null {
 
   if (count === 0 && !open) return null
   const rows = list?.rows ?? []
-  const blocked = (r: SuggestionRow): string | null => (r.locked ? MSG_LOCKED_SINCE : r.changed ? MSG_CHANGED_SINCE : null) // Prompt 271 (B-9): locked first
+  const blocked = (r: SuggestionRow): string | null => (r.locked ? MSG_LOCKED_SINCE : r.changed ? (r.figure ? MSG_PICTURE_CHANGED : MSG_CHANGED_SINCE) : null) // Prompt 271 (B-9): locked first
   const acceptable = rows.filter((r) => blocked(r) === null).map((r) => r.id)
   return (
     <>
@@ -138,7 +148,7 @@ function AiSuggestions(): JSX.Element | null {
             {list !== null && rows.length === 0 && <p className="bs-ai-suggestions-note">No suggestions are waiting.</p>}
             <ul className="bs-ai-suggestions-list">
               {rows.map((row) => (
-                <li key={row.id} className="bs-ai-suggestions-row" data-suggestion-id={row.id}>
+                <li key={row.id} className={`bs-ai-suggestions-row${row.figure ? ' bs-ai-suggestions-row--figure' : ''}`} data-suggestion-id={row.id} data-suggestion-kind={row.kind}>
                   <div className="bs-ai-suggestions-main">
                     <div className="bs-ai-suggestions-what">
                       <span>{row.what}</span>{' '}
@@ -150,11 +160,23 @@ function AiSuggestions(): JSX.Element | null {
                         <span className="bs-ai-suggestions-item-text">{row.itemName}</span>
                       )}
                     </div>
-                    <div className="bs-ai-suggestions-change">
-                      <span className="bs-ai-suggestions-old">{row.oldText}</span>
-                      <span aria-hidden="true"> → </span>
-                      <span className="bs-ai-suggestions-new">{row.newText}</span>
-                    </div>
+                    {row.figure ? (
+                      // Prompt 306 (AF-2): the new figure's card: name, size, panels, the preview
+                      <>
+                        <div className="bs-ai-figure-facts">
+                          <span className="bs-ai-suggestions-new">{row.figure.name}</span>
+                          <span>{newFigureSizeText(row.figure.rows, row.figure.cols)}</span>
+                          <span>{newFigurePanelsText(row.figure.panels)}</span>
+                        </div>
+                        <AiFigurePreview suggestionId={row.id} name={row.figure.name} />
+                      </>
+                    ) : (
+                      <div className="bs-ai-suggestions-change">
+                        <span className="bs-ai-suggestions-old">{row.oldText}</span>
+                        <span aria-hidden="true"> → </span>
+                        <span className="bs-ai-suggestions-new">{row.newText}</span>
+                      </div>
+                    )}
                     {/* the assistant's reason: data in quotes, plain text, never a link or an instruction */}
                     <q className="bs-ai-suggestions-reason">{row.reason}</q>
                     {blocked(row) !== null && <p className="bs-ai-suggestions-flag">{blocked(row)}</p>}

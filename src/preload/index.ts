@@ -58,7 +58,9 @@ const aiSuggestions: AiSuggestionsApi = {
   count: () => ipcRenderer.invoke('aiSuggestions:count'),
   list: () => ipcRenderer.invoke('aiSuggestions:list'),
   accept: (ids) => ipcRenderer.invoke('aiSuggestions:accept', ids),
-  reject: (ids) => ipcRenderer.invoke('aiSuggestions:reject', ids)
+  reject: (ids) => ipcRenderer.invoke('aiSuggestions:reject', ids),
+  previewFigure: (id) => ipcRenderer.invoke('aiSuggestions:previewFigure', id), // Prompt 306 (AF-2)
+  imageName: (id) => ipcRenderer.invoke('aiSuggestions:imageName', id) // Prompt 306 (AF-3)
 }
 
 const aiAssistants: AiAssistantApi = {

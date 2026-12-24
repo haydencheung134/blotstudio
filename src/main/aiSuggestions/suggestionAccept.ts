@@ -3,7 +3,7 @@
 // A suggestion whose item changed since it was suggested is not accepted (`Changed since it was suggested`); one whose item no longer exists is dropped from the file. Accepted
 // and rejected suggestions leave the file. Waiting suggestions stay when access or the tick is turned off (SG-6): they are the user's to accept or reject.
 import type Database from 'better-sqlite3'
-import { runAsOneUndoStep } from '../db/mutate'
+import { mutateMany, runAsOneUndoStep } from '../db/mutate'
 import { createFolder, moveItem, renameItem, replaceFilesystemItemTagNames } from '../db/filesystemRepository'
 import { addAnnotationTag, removeAnnotationTag, updateAnnotation } from '../db/annotationRepository'
 import { replaceFigurePanelTagNames, updateFigurePanelNotes } from '../db/figurePanelRepository'
@@ -11,31 +11,62 @@ import { getAntibody, setAntibody } from '../db/cropAntibodyRepository'
 import { LibraryIndex } from '../mcp/libraryIndex'
 import { readSuggestions, updateSuggestions } from '../mcp/suggestionStore'
 import { antibodyOf, currentValueOf, isLockedTarget, resolveTarget, sameValue, tagNamesOf, type ResolvedTarget } from '../mcp/suggestTargets'
+import { planNewFigure } from './newFigurePlan'
+import { resolveSourceImage } from '../db/imageSetRepository'
+import { MSG_PICTURE_CHANGED, newFigurePanelsText } from '../../shared/newFigureProposal'
 import {
+  isFigureSuggestion,
   MSG_CHANGED_SINCE,
   MSG_LOCKED_SINCE,
   suggestionValueText,
   suggestionWhat,
   type AcceptOutcome,
+  type NewFigurePreview,
   type AntibodyFields,
+  type AnyStoredSuggestion,
+  type StoredFigureSuggestion,
   type StoredSuggestion,
   type SuggestionList,
   type SuggestionRow
 } from '../../shared/aiSuggestionTypes'
 
-interface Resolved {
+interface ResolvedEdit {
   s: StoredSuggestion
   target: ResolvedTarget
   changed: boolean
   locked: boolean // Prompt 271 (B-9): locked since it was suggested
 }
+// Prompt 306 (AF-2): a new figure; its target is the picture. changed = the picture's content hash differs (Replace image); locked = an existing crop it reuses is locked now
+interface ResolvedFigure {
+  s: StoredFigureSuggestion
+  target: ResolvedTarget
+  changed: boolean
+  locked: boolean
+}
+type Resolved = ResolvedEdit | ResolvedFigure
+const isFigure = (r: Resolved): r is ResolvedFigure => isFigureSuggestion(r.s)
+
+function resolveFigure(db: Database.Database, index: LibraryIndex, s: StoredFigureSuggestion): ResolvedFigure | null {
+  const target = resolveTarget(db, index, s.targetId)
+  if (!target || target.kind !== 'image') return null
+  const hash = (db.prepare('SELECT content_hash AS h FROM images WHERE id = ?').get(s.targetId) as { h: string } | undefined)?.h ?? null
+  const reused = s.value.panels.flatMap((p) => ('cropId' in p.source ? [p.source.cropId] : []))
+  const locked = reused.some((id) => ((db.prepare('SELECT is_locked AS v FROM annotations WHERE id = ?').get(id) as { v: number } | undefined)?.v ?? 0) === 1)
+  return { s, target, changed: hash !== s.current, locked }
+}
 
 // every waiting suggestion with its live target; those whose item (or the folder a move / new folder needs) no longer exists are left out and counted
-function resolveAll(db: Database.Database, suggestions: readonly StoredSuggestion[]): { live: Resolved[]; gone: StoredSuggestion[]; index: LibraryIndex } {
+function resolveAll(db: Database.Database, suggestions: readonly AnyStoredSuggestion[]): { live: Resolved[]; gone: AnyStoredSuggestion[]; index: LibraryIndex } {
   const index = new LibraryIndex(db)
   const live: Resolved[] = []
-  const gone: StoredSuggestion[] = []
+  const gone: AnyStoredSuggestion[] = []
   for (const s of suggestions) {
+    if (isFigureSuggestion(s)) {
+      const r = resolveFigure(db, index, s)
+      if (r) live.push(r)
+      else gone.push(s)
+      continue
+    }
     const target = resolveTarget(db, index, s.targetId)
     const destinationGone = s.kind === 'move_item' && typeof s.value === 'string' && !index.liveOfType(s.value, ['folder'])
     if (!target || target.kind !== s.targetKind || destinationGone) {
@@ -52,7 +83,27 @@ function folderText(index: LibraryIndex, id: string | null): string {
   return id === null ? 'Top level' : index.folderPath(id) || 'Top level'
 }
 
+function figureRowOf(r: ResolvedFigure): SuggestionRow {
+  const v = r.s.value
+  return {
+    id: r.s.id,
+    kind: r.s.kind,
+    what: 'New figure',
+    targetId: r.s.targetId,
+    targetKind: 'image',
+    itemName: r.target.name || '(no name)',
+    goTo: { kind: 'image', id: r.s.targetId },
+    oldText: 'from the picture',
+    newText: `${v.name} (${v.rows} × ${v.cols}, ${newFigurePanelsText(v.panels.length)})`,
+    reason: r.s.reason,
+    changed: r.changed,
+    locked: r.locked,
+    figure: { name: v.name, rows: v.rows, cols: v.cols, panels: v.panels.length, pictureName: r.target.name }
+  }
+}
+
 function rowOf(r: Resolved, index: LibraryIndex): SuggestionRow {
+  if (isFigure(r)) return figureRowOf(r)
   const { s, target } = r
   let oldText = suggestionValueText(s.current)
   let newText = suggestionValueText(s.value)
@@ -114,7 +165,7 @@ export function rejectSuggestions(db: Database.Database, userData: string, root:
 }
 
 // the human edit for one suggestion: the repository function the app's own control calls
-function editFor(db: Database.Database, r: Resolved): () => void {
+function editFor(db: Database.Database, r: ResolvedEdit): () => void {
   const { s, target } = r
   const id = target.id as string
   const value = s.value
@@ -167,14 +218,21 @@ export function acceptSuggestions(db: Database.Database, userData: string, root:
   const toDo: Resolved[] = []
   for (const r of chosen) {
     if (r.locked) refused.push({ id: r.s.id, message: MSG_LOCKED_SINCE }) // Prompt 271 (B-9): a lock means the assistant keeps its hands off
-    else if (r.changed) refused.push({ id: r.s.id, message: MSG_CHANGED_SINCE })
+    else if (r.changed) refused.push({ id: r.s.id, message: isFigure(r) ? MSG_PICTURE_CHANGED : MSG_CHANGED_SINCE })
     else toDo.push(r)
   }
   const done = new Set<string>()
+  let opened: AcceptOutcome['opened']
+  // Prompt 306 (AF-2): a new figure is ONE mutateMany (planned when it runs, from the library as it is then); the figure to open is the last one made
+  const figureEdit = (r: ResolvedFigure): (() => void) => () => {
+    const plan = planNewFigure(db, r.s.value)
+    mutateMany(db, plan.changes)
+    opened = { panelId: plan.panelId, name: plan.name }
+  }
   if (toDo.length > 0) {
     let results: Array<Error | null>
     try {
-      results = runAsOneUndoStep(db, toDo.map((r) => editFor(db, r)))
+      results = runAsOneUndoStep(db, toDo.map((r) => (isFigure(r) ? figureEdit(r) : editFor(db, r))))
     } catch (error) {
       // refused before anything was written (view only: a review package)
       const message = error instanceof Error ? error.message : String(error)
@@ -187,5 +245,19 @@ export function acceptSuggestions(db: Database.Database, userData: string, root:
   }
   removeFromFile(userData, root, new Set([...done, ...gone.map((s) => s.id)]))
   const list = listSuggestions(db, userData, root)
-  return { accepted: done.size, refused, list: { ...list, dropped: list.dropped + gone.length } }
+  return { accepted: done.size, refused, list: { ...list, dropped: list.dropped + gone.length }, ...(opened ? { opened } : {}) }
+}
+
+// Prompt 306 (AF-2): the card's preview - the rows Accept would write, built in memory (nothing saved), with the image row each panel is drawn from
+export function previewFigureSuggestion(db: Database.Database, userData: string, root: string, id: string): NewFigurePreview | null {
+  const s = readSuggestions(userData, root).find((x) => x.id === id)
+  if (!s || !isFigureSuggestion(s)) return null
+  try {
+    const plan = planNewFigure(db, s.value)
+    const cropImages: NewFigurePreview['cropImages'] = {}
+    for (const crop of plan.crops) cropImages[crop.id] = resolveSourceImage(db, { image_id: crop.imageId })
+    return { contents: plan.contents, cropImages }
+  } catch {
+    return null
+  }
 }

@@ -168,7 +168,7 @@ async function run(): Promise<void> {
     // ---- tools/list and library_info
     const tools = await s.listTools()
     const pictureTools = ['view_image', 'view_crop', 'view_folder', 'view_quantification', 'get_profile']
-    check(tools.length === 19 && pictureTools.every((n) => tools.some((t) => t.name === n)), `tools/list: 19 tools incl. the five picture tools (and get_chart_data, Prompt 233; view_figure, Prompt 234; get_figure_layout, Prompt 263; estimate_kda, Prompt 264; suggest_changes, Prompt 266)`, tools.map((t) => t.name).join(','))
+    check(tools.length === 20 && pictureTools.every((n) => tools.some((t) => t.name === n)), `tools/list: 20 tools incl. the five picture tools (and get_chart_data, Prompt 233; view_figure, Prompt 234; get_figure_layout, Prompt 263; estimate_kda, Prompt 264; suggest_changes, Prompt 266; suggest_figure, Prompt 306)`, tools.map((t) => t.name).join(','))
     check(
       tools.filter((t) => pictureTools.includes(t.name)).every((t) => /Needs the permission/.test(t.description ?? '') && (t.description ?? '').endsWith(MSG.userTextSentence)),
       'every picture tool states the permission it needs and ends with the AI-5 sentence'

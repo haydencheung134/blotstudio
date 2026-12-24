@@ -15,6 +15,7 @@ import { errorResult, okResult, pictureResult, resultBytes, type ToolResult } fr
 import { checkPermissions, permissionsFor, PICTURE_TOOL_NAMES, runPictureTool } from './pictureTools'
 import { runTool, TOOL_DEFINITIONS, TOOL_NAMES, type ToolEnv } from './tools'
 import { suggestChanges, SUGGEST_TOOL_NAME } from './suggestTool'
+import { suggestFigure, SUGGEST_FIGURE_TOOL_NAME } from './suggestFigureTool'
 import { MSG_SUGGEST_OFF } from '../../shared/aiSuggestionTypes'
 import { resolveUserDataDir } from './userData'
 
@@ -57,14 +58,14 @@ export async function handleCall(ctx: ServerContext, env: ToolEnv, name: string,
       const { value, libraryName: lib } = await withLibraryAsync(ctx, (settings) => checkPermissions(required, settings.allow), (open, settings) => runPictureTool(name, open, args, { userData: ctx.userData, allow: settings.allow }))
       libraryName = lib
       result = pictureResult(lib, value.body, value.pictures)
-    } else if (name === SUGGEST_TOOL_NAME) {
+    } else if (name === SUGGEST_TOOL_NAME || name === SUGGEST_FIGURE_TOOL_NAME) {
       // Prompt 266 (SG-1, SG-6): the AI-2 switch first, then the `Suggest changes` tick; the library is opened read-only as for every tool, the suggestions go to the user-data folder
       const { value, libraryName: lib } = await withLibraryAsync(
         ctx,
         (settings) => {
           if (!settings.suggest) throw new Refusal('suggest-off', MSG_SUGGEST_OFF)
         },
-        async (open) => suggestChanges(open, args, ctx.userData)
+        async (open) => (name === SUGGEST_FIGURE_TOOL_NAME ? suggestFigure(open, args, ctx.userData) : suggestChanges(open, args, ctx.userData)) // Prompt 306 (AF-1): the same gate and tick
       )
       libraryName = lib
       result = okResult(lib, value)

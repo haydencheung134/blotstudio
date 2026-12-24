@@ -15,6 +15,7 @@ import { figureMethodsTool, METHODS_TOOL_DEFINITIONS } from './methodsTool'
 import { estimateKdaTool, KDA_TOOL_DEFINITIONS } from './kdaTool'
 import { allowedList, PICTURE_TOOL_DEFINITIONS } from './pictureTools'
 import { SUGGEST_TOOL_DEFINITIONS } from './suggestTool'
+import { SUGGEST_FIGURE_TOOL_DEFINITIONS } from './suggestFigureTool'
 import { NOTHING_ALLOWED } from './gate'
 import { Refusal } from './messages'
 import { badArgs, notFound, optionalString, type Args, type Body, type ToolDefinition, type ToolEnv } from './args'
@@ -72,7 +73,8 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   ...METHODS_TOOL_DEFINITIONS, // Prompt 265 (MT-1)
   ...COMPARE_TOOL_DEFINITIONS, // Prompt 265 (CQ-1)
   ...PICTURE_TOOL_DEFINITIONS,
-  ...SUGGEST_TOOL_DEFINITIONS // Prompt 266 (SG-2): handled in server.ts (it needs the user-data folder)
+  ...SUGGEST_TOOL_DEFINITIONS, // Prompt 266 (SG-2): handled in server.ts (it needs the user-data folder)
+  ...SUGGEST_FIGURE_TOOL_DEFINITIONS // Prompt 306 (AF-1): handled in server.ts as suggest_changes is
 ]
 
 export const TOOL_NAMES = TOOL_DEFINITIONS.map((t) => t.name)
