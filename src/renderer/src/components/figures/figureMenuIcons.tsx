@@ -48,6 +48,8 @@ const ICONS = {
   resetFormat: () => (<Svg><g {...S}><path d="M3 8a5 5 0 1 0 1.6-3.7" /><path d="M2.6 2v3.4h3.4" /></g></Svg>),
   borderLength: () => (<Svg><g {...S}><path d="M1.8 8h12.4M1.8 5.2v5.6M14.2 5.2v5.6" /></g></Svg>),
   removeShape: () => (<Svg><g {...S} opacity={0.7}><path d="M2.5 13 8 3l5.5 10z" /></g>{CROSS(8, 9.6)}</Svg>),
+  // Spec Rev 338 FE-6 (Prompt 309): a two-column key table, the code column shaded
+  sampleKey: () => (<Svg><g {...S}><rect x="1.5" y="2.5" width="13" height="11" rx="1" /><path d="M5.5 2.5v11M1.5 6h13M7.5 8.6h5M7.5 11h3.6" /></g><rect x="1.5" y="6" width="4" height="7.5" {...BAND} /></Svg>),
   goToSource: () => (<Svg><g {...S}><path d="M7 3H3.2a.7.7 0 0 0-.7.7v9.1c0 .4.3.7.7.7h9.1c.4 0 .7-.3.7-.7V9" /><path d="M9.6 2.5h3.9v3.9M13.5 2.5 7.4 8.6" /></g></Svg>),
   // --- clipboard (for menus that offer them) -----------------------------------------------------------------------------------
   cut: () => (<Svg><g {...S}><circle cx="4.4" cy="11.8" r="1.9" /><circle cx="11.6" cy="11.8" r="1.9" /><path d="M5.6 10.3 11.8 2.5M10.4 10.3 4.2 2.5" /></g></Svg>),

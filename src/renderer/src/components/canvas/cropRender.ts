@@ -41,8 +41,8 @@ export function rotationDegFor(tool: AnnotationTool, geometry: AnnotationGeometr
   return toRectangleShape(geometry as RectilinearCropGeometry).rotationDeg
 }
 
-export function hitTestHandle(handles: CropHandle[], screenPoint: Point, renderScale: number): CropHandleId | null {
-  const halfHit = (HANDLE_HIT_SIZE / 2) / renderScale
+export function hitTestHandle(handles: CropHandle[], screenPoint: Point, renderScale: number, hitSizePx: number = HANDLE_HIT_SIZE): CropHandleId | null {
+  const halfHit = (hitSizePx / 2) / renderScale
   for (const h of handles) {
     if (Math.abs(screenPoint.x - h.pos.x) <= halfHit && Math.abs(screenPoint.y - h.pos.y) <= halfHit) return h.id
   }

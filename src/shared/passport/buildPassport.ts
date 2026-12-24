@@ -84,7 +84,7 @@ export interface BuildPassportInput {
   passportId: string
   appVersion: string
   exportedAt: string
-  figure: { id: string; name: string; lockedAt: string | null; sourceChangedSinceLock: boolean }
+  figure: { id: string; name: string; lockedAt: string | null; sourceChangedSinceLock: boolean; sampleKey?: Array<{ code: string; description: string }> }
   format: PassportFormat | null
   background: 'transparent' | 'white' | null
   failedCropCells: number
@@ -253,7 +253,7 @@ export function buildPassport(input: BuildPassportInput): PassportJson {
     copy: 'sidecar',
     app: { name: PASSPORT_APP_NAME, version: input.appVersion },
     exportedAt: input.exportedAt,
-    figure: { ...input.figure },
+    figure: figureRecord(input.figure),
     export: {
       format: input.format,
       scale: input.layout ? input.layout.scale : null,
@@ -278,6 +278,12 @@ export function embeddedCopy(json: PassportJson): PassportJson {
 
 export function passportJsonText(json: PassportJson): string {
   return `${JSON.stringify(json, null, 2)}\n`
+}
+
+// FE-6 (Prompt 309): the figure record; `sampleKey` only when the figure has a non-empty key
+function figureRecord(f: BuildPassportInput['figure']): PassportJson['figure'] {
+  const { sampleKey, ...rest } = f
+  return sampleKey && sampleKey.length > 0 ? { ...rest, sampleKey: sampleKey.map((e) => ({ code: e.code, description: e.description })) } : { ...rest }
 }
 
 function structuredCloneRecord(r: QuantStatisticsRecord): QuantStatisticsRecord {

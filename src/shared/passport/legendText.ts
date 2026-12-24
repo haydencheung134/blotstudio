@@ -11,6 +11,7 @@ import { lossySourceText, saturationCannotText, type SourceKindInput } from '../
 import type { PassportImageFacts } from './buildPassport'
 import type { PassportJson, PassportPanel } from './passportTypes'
 import { legendClippingLine } from '../detectorClipping'
+import { sampleKeyLegendLine } from '../sampleKey'
 
 interface Statement {
   key: string
@@ -178,6 +179,9 @@ export function buildLegend(json: PassportJson, images: Map<string, PassportImag
       else lines.push('Uncropped source images could not be provided (missing from the library).')
     }
   }
+  // Spec Rev 338 FE-6 (Prompt 309): the figure's sample key, `Samples: 1, Control; 2, LPS 30 min.` (also for a figure without crops)
+  const samples = sampleKeyLegendLine(json.figure.sampleKey)
+  if (samples) lines.push(samples)
   const methods: string[] = [`Figures were assembled in ${json.app.name} ${json.app.version}.`]
   if (panels.length > 0) {
     methods.push('Display settings (black / white points, gamma, inversion) were applied to whole images.')

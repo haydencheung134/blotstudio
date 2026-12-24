@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { arrowVertices, cornerTriangleVertices, gradientLineRect, type ArrowDirection, type CellShapeType, type TriangleDirection } from '../../../../shared/figureLayout'
-import { parsePanelShapeStyle } from '../../../../shared/panelShapeTypes'
+import { ARROW_HEAD_PRESETS, ARROW_HEAD_SIZE_MAX, ARROW_HEAD_SIZE_MIN, arrowHeadSizeOf, parsePanelShapeStyle } from '../../../../shared/panelShapeTypes'
 import { LINE_CELL_SHAPE_TYPES, lineCellShapeGeometry, lineShapeLabel } from '../../../../shared/cellLineShapes'
 import { SHAPE_ICON_DRAG_MIME_TYPE, type ShapeIcon } from '../../../../shared/shapeIconTypes'
 import ColorPicker from '../common/ColorPicker'
@@ -247,6 +247,40 @@ function TrendShapesPanel(): JSX.Element {
               onChange={(value) => requestPanelShapeStylePatch({ borderThickness: value })}
             />
           </div>
+          {selectedPanelShapeType === 'arrow' && (
+          // Spec Rev 338 FE-4 (Prompt 309): the arrow head's size, Small / Medium / Large or a number (percent of Medium = the size arrows always had)
+          <div className="bs-trend-shapes-panel-shape-style-row bs-trend-shapes-arrow-head-row" data-arrow-head-control="true">
+            <span className="bs-trend-shapes-panel-shape-style-label">Arrow head</span>
+            <span className="bs-trend-shapes-arrow-head-presets" role="group" aria-label="Arrow head size">
+              {ARROW_HEAD_PRESETS.map((preset) => {
+                const on = arrowHeadSizeOf(selectedPanelShapeStyle) === preset.size
+                return (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    className={`bs-btn bs-btn--quiet bs-btn--sm${on ? ' bs-btn--on' : ''}`}
+                    aria-pressed={on}
+                    data-arrow-head={preset.key}
+                    title={`${preset.label} arrow head (${preset.size} %)`}
+                    onClick={() => requestPanelShapeStylePatch({ arrowHeadSize: preset.size })}
+                  >
+                    {preset.label}
+                  </button>
+                )
+              })}
+            </span>
+            <Stepper
+              value={arrowHeadSizeOf(selectedPanelShapeStyle)}
+              min={ARROW_HEAD_SIZE_MIN}
+              max={ARROW_HEAD_SIZE_MAX}
+              step={10}
+              decimals={0}
+              suffix=" %"
+              ariaLabel="Arrow head size"
+              onChange={(value) => requestPanelShapeStylePatch({ arrowHeadSize: value })}
+            />
+          </div>
+          )}
           {selectedPanelShapeType !== 'chart' && (
           <div className="bs-trend-shapes-panel-shape-style-row">
             <span className="bs-trend-shapes-panel-shape-style-label">Dash</span>

@@ -233,7 +233,8 @@ export interface PassportJson {
   copy: 'sidecar' | 'embedded' // the embedded copy (FP-4) has no exported-file hash / size
   app: { name: string; version: string }
   exportedAt: string // ISO-8601 with offset
-  figure: { id: string; name: string; lockedAt: string | null; sourceChangedSinceLock: boolean }
+  // sampleKey (Spec Rev 338 FE-6, Prompt 309): the figure's sample key as it stands; ABSENT when the figure has none
+  figure: { id: string; name: string; lockedAt: string | null; sourceChangedSinceLock: boolean; sampleKey?: Array<{ code: string; description: string }> }
   export: {
     format: PassportFormat | null // null = a passport-only export (`Export Figure Passport`)
     scale: number | null

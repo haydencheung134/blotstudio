@@ -53,6 +53,7 @@ export const VIEW_ONLY_REFUSED: Readonly<Record<string, string>> = {
   'figurePanels:insertRow': 'figure_rows, figure_cells',
   'figurePanels:insertColumns': 'figure_panels, figure_cells',
   'figurePanels:insertRows': 'figure_rows, figure_cells',
+  'figurePanels:addSampleKey': 'figure_rows, figure_cells',
   'figurePanels:lock': 'figure_panels',
   'figurePanels:mergeCells': 'figure_cells, cell_groups',
   'figurePanels:pasteIntoCells': 'figure_cells, figure_rows',

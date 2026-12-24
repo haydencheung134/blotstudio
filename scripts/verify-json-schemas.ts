@@ -13,7 +13,8 @@ import path from 'node:path'
 import sharp from 'sharp'
 import yauzl from 'yauzl'
 import { openOrCreateProjectDatabase } from '../src/main/db/connection'
-import { createBlankPanel, lockFigurePanel } from '../src/main/db/figurePanelRepository'
+import { createBlankPanel, lockFigurePanel, updateCellText } from '../src/main/db/figurePanelRepository'
+import { addSampleKey } from '../src/main/db/sampleKeyRepository'
 import { getImage } from '../src/main/db/imageRepository'
 import { setAntibody } from '../src/main/db/cropAntibodyRepository'
 import { sha256Stream } from '../src/main/import/hash'
@@ -191,6 +192,12 @@ async function run(): Promise<void> {
     addCrop(db, fig, 0, idA, { x: 30, y: 20, width: 20, height: 10, rotationDeg: 20 })
     addCrop(db, fig, 1, idC, { x: 5, y: 5, width: 20, height: 10, rotationDeg: 0 })
     addCrop(db, fig, 1, idJ, { x: 5, y: 5, width: 20, height: 10, rotationDeg: 0 })
+    // Prompt 309 (FE-6): a sample key, so the figure record carries `sampleKey`
+    check(addSampleKey(db, fig).ok, 'the sample key block was added to the figure')
+    for (const [role, text] of [['code', '1'], ['description', 'Control']] as const) {
+      const keyCell = db.prepare("SELECT fc.id FROM figure_cells fc JOIN figure_rows fr ON fr.id = fc.row_id WHERE fr.panel_id = ? AND json_extract(fc.style_json, '$.sampleKey') = ?").get(fig, role) as { id: string }
+      updateCellText(db, keyCell.id, text, '[]', '[]')
+    }
     const fig2 = createBlankPanel(db, { parentId: null, title: 'Fig T', numLanes: 3, notes: '', tagNames: [] }).id
     addCrop(db, fig2, 0, idS, { x: 2, y: 2, width: 20, height: 10, rotationDeg: 0 })
     addCrop(db, fig2, 0, idH, { x: 2, y: 2, width: 20, height: 10, rotationDeg: 0 })
@@ -310,6 +317,7 @@ async function run(): Promise<void> {
     check(all.some((j) => (j['sources'] as Json[]).some((s) => s['contentHashKind'] === 'container-channel')) && all.some((j) => (j['sources'] as Json[]).some((s) => s['contentHashKind'] === 'svg-source')), 'container-channel and svg-source sources are among them')
     check(all.some((j) => (j['panels'] as Json[]).some((p) => p['replacements'] !== undefined)) && all.some((j) => (j['panels'] as Json[]).some((p) => p['antibody'] !== undefined)) && all.some((j) => (j['panels'] as Json[]).some((p) => p['decoder'] !== undefined)), 'replacement records, an antibody and a decoder are among them')
     check(all.some((j) => (j['figure'] as Json)['lockedAt'] !== null), 'a locked figure is among them')
+    check(all.some((j) => JSON.stringify((j['figure'] as Json)['sampleKey']) === JSON.stringify([{ code: '1', description: 'Control' }])), 'a figure record with its sample key is among them (FE-6)')
 
     log.push('3. every produced file validates, and every key in it is described')
     for (const p of produced) {

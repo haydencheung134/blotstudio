@@ -62,6 +62,7 @@ import { getCropThumbnailFor, listCropsForBrowser, listFiguresUsingCrop, locateC
 import type { CellClipboard, CellStylePatchEntry, CreateBlankPanelInput, CreatePanelFromSourceInput, CropSortColumn, FillRangeInput, MergeSplitOption, MwFrameOverride } from '../../shared/figurePanelTypes'
 import { alignChartToCell, attachResolvedCharts, createChartShape, detachChart, listChartCropCells, listChartSources, refreshChart, relinkChart } from '../db/chartRepository'
 import { addChartRowToFigure, createChartFigure } from '../db/quantFigureRepository'
+import { addSampleKey } from '../db/sampleKeyRepository'
 import { applyPanelShapeStylePatch, deletePanelShape, insertPanelShape, updatePanelShapeGeometry, updatePanelShapeText } from '../db/panelShapeRepository'
 import type { PanelShapeType } from '../../shared/panelShapeTypes'
 
@@ -100,6 +101,8 @@ export function registerFigurePanelsIpc(): void {
   ipcMain.handle('figurePanels:deleteRow', (_event, rowId: string) => deleteRow(getProjectDb(), rowId))
   // Prompt 267 (MO-2): several rows / columns / merges / rows' spacing in one write each
   ipcMain.handle('figurePanels:insertRows', (_event, panelId: string, boundaries: number[]) => insertRows(getProjectDb(), panelId, boundaries))
+  // Spec Rev 338 FE-6 (Prompt 309): `Sample key` - the key block below the figure, one undo step
+  ipcMain.handle('figurePanels:addSampleKey', (_event, panelId: string) => addSampleKey(getProjectDb(), panelId))
   ipcMain.handle('figurePanels:insertColumns', (_event, panelId: string, boundaries: number[]) => insertColumns(getProjectDb(), panelId, boundaries))
   ipcMain.handle('figurePanels:reorderRows', (_event, panelId: string, from: number, count: number, to: number, options?: MergeSplitOption) =>
     reorderRows(getProjectDb(), panelId, from, count, to, options)

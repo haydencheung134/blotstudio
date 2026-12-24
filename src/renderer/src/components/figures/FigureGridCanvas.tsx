@@ -77,6 +77,7 @@ import { SHAPE_ICON_DRAG_MIME_TYPE } from '../../../../shared/shapeIconTypes'
 import { getRectangleHandles, hitTestHandle } from '../canvas/cropRender'
 import {
   arrowheadTriangle,
+  arrowHeadSizeOf,
   arrowShaftEndX,
   shapeTextToDraw,
   clampPanelShapeCornerRadius,
@@ -139,6 +140,9 @@ import { startRedrawCompare } from '../../state/redrawCompare'
 import { exportToastActions, saveToastActions, showMergeUndoToast } from './figureToasts'
 import { FINISH_ARROW, FINISH_LABEL, copyFormatFor, finishDefaultAction, finishEntries, finishEntryLabel, formatName, type FigureSaveFormat, type FinishEntryId } from './finishMenu'
 import FormatRow from './FormatRow'
+import InsertSymbolMenu from './InsertSymbolMenu'
+import { SAMPLE_KEY_EXISTS_TEXT, hasSampleKey } from '../../../../shared/sampleKey'
+import { insertSymbolText, type FigureSymbol } from '../../../../shared/figureSymbols'
 import { useFigureSaveFormat } from '../../state/figureSaveFormat'
 import { moveMenuFocus } from '../../state/menuArrows'
 import { createReviewPackage } from '../gallery/galleryReviewPackage'
@@ -1028,14 +1032,14 @@ function drawPanelShape(
     ctx.moveTo(-shape.width / 2, 0)
     // An arrow's shaft stops at the head's BASE (butt cap): the tip stays exactly at the end point and the blunt stroke end
     // never pokes past the head (arrowShaftEndX, shared with both exports).
-    ctx.lineTo(shape.shape_type === 'arrow' ? arrowShaftEndX(-shape.width / 2, shape.width / 2, style.borderThickness) : shape.width / 2, 0)
+    ctx.lineTo(shape.shape_type === 'arrow' ? arrowShaftEndX(-shape.width / 2, shape.width / 2, style.borderThickness, arrowHeadSizeOf(style)) : shape.width / 2, 0)
     ctx.strokeStyle = style.borderColor
     ctx.lineWidth = style.borderThickness
     ctx.lineCap = 'butt'
     ctx.setLineDash(style.borderDashed ? [4, 3] : [])
     ctx.stroke()
     if (shape.shape_type === 'arrow') {
-      const head = arrowheadTriangle(style.borderThickness)
+      const head = arrowheadTriangle(style.borderThickness, arrowHeadSizeOf(style))
       const end = { x: shape.width / 2, y: 0 }
       ctx.beginPath()
       ctx.moveTo(end.x + head.tip.x, end.y + head.tip.y)
@@ -1468,33 +1472,37 @@ function shapeGeometryFor(shape: PanelShapeRow): RectangleGeometry {
 // drawAlignmentHandleGlyph/drawFillHandleGlyph above (this ctx is already ctx.scale()'d, so no
 // renderScale multiplication here), matching getRectangleHandles'/hitTestHandle's own world-space
 // convention (reused directly from cropGeometry.ts/cropRender.ts, not re-derived).
-const PANEL_SHAPE_HANDLE_SIZE = 8 // px, logical
-const PANEL_SHAPE_ROTATION_HANDLE_RADIUS = 5 // px, logical
+// Spec Rev 338 FE-4 (Prompt 309): the handles are 8 px squares ON SCREEN at every zoom (they were 8 figure units, so 16 px at 200 %); `renderScale`
+// converts the screen size into this scaled ctx's units. The hit area stays at least 16 px (PANEL_SHAPE_HANDLE_HIT_PX, ALIGNMENT_HANDLE_HIT_RADIUS).
+const PANEL_SHAPE_HANDLE_SIZE = 8 // px, screen
+const PANEL_SHAPE_ROTATION_HANDLE_RADIUS = 5 // px, screen
+const PANEL_SHAPE_HANDLE_HIT_PX = 16 // px, screen: the square a resize handle answers to
 
-function drawShapeResizeHandleGlyph(ctx: CanvasRenderingContext2D, pos: { x: number; y: number }): void {
-  const half = PANEL_SHAPE_HANDLE_SIZE / 2
+function drawShapeResizeHandleGlyph(ctx: CanvasRenderingContext2D, pos: { x: number; y: number }, renderScale = 1): void {
+  const size = PANEL_SHAPE_HANDLE_SIZE / renderScale
+  const half = size / 2
   ctx.fillStyle = '#ffffff'
   ctx.strokeStyle = chrome.accent
-  ctx.lineWidth = 1.5
-  ctx.fillRect(pos.x - half, pos.y - half, PANEL_SHAPE_HANDLE_SIZE, PANEL_SHAPE_HANDLE_SIZE)
-  ctx.strokeRect(pos.x - half, pos.y - half, PANEL_SHAPE_HANDLE_SIZE, PANEL_SHAPE_HANDLE_SIZE)
+  ctx.lineWidth = 1.5 / renderScale
+  ctx.fillRect(pos.x - half, pos.y - half, size, size)
+  ctx.strokeRect(pos.x - half, pos.y - half, size, size)
 }
 
 // §10.6's rotation handle — "a small circular glyph on a short connecting line above the shape's
 // own top-center edge... rotating together with the shape." `topCenter` is that edge's own
 // rotated midpoint (local (0,-height/2) rotated by the shape's current angle); `handlePos` is
 // panelShapeRotationHandlePosition's own further-out point along the same local "up" direction.
-function drawShapeRotationHandleGlyph(ctx: CanvasRenderingContext2D, topCenter: { x: number; y: number }, handlePos: { x: number; y: number }): void {
+function drawShapeRotationHandleGlyph(ctx: CanvasRenderingContext2D, topCenter: { x: number; y: number }, handlePos: { x: number; y: number }, renderScale = 1): void {
   ctx.save()
   ctx.strokeStyle = chrome.accent
-  ctx.lineWidth = 1.5
+  ctx.lineWidth = 1.5 / renderScale
   ctx.setLineDash([])
   ctx.beginPath()
   ctx.moveTo(topCenter.x, topCenter.y)
   ctx.lineTo(handlePos.x, handlePos.y)
   ctx.stroke()
   ctx.beginPath()
-  ctx.arc(handlePos.x, handlePos.y, PANEL_SHAPE_ROTATION_HANDLE_RADIUS, 0, Math.PI * 2)
+  ctx.arc(handlePos.x, handlePos.y, PANEL_SHAPE_ROTATION_HANDLE_RADIUS / renderScale, 0, Math.PI * 2)
   ctx.fillStyle = '#ffffff'
   ctx.fill()
   ctx.stroke()
@@ -4066,6 +4074,39 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
       if (target === entryBarTextareaRef.current || target === overlayTextareaRef.current) (target as HTMLTextAreaElement).setSelectionRange(accepted.caret, accepted.caret)
     })
   }
+  // Spec Rev 338 FE-6 (Prompt 309): `Sample key` - one write (one undo step) in main; the figure keeps one key (its cells carry the `sampleKey` flag)
+  const figureHasSampleKey = contents ? hasSampleKey(contents.cells) : false
+  const addSampleKeyBlock = (): void => {
+    if (!contents) return
+    const panelId = contents.panel.id
+    void runPanelMutation(() => window.api.figurePanels.addSampleKey(panelId))
+      .then((result) => {
+        if (!result.ok) showToast(result.error, 'info')
+        else showToast(result.codes > 0 ? `Sample key added with ${result.codes} code${result.codes === 1 ? '' : 's'} from the labels.` : 'Sample key added: type the codes and descriptions.', 'info')
+      })
+      .catch(() => undefined)
+  }
+  // Spec Rev 338 FE-5 (Prompt 309): `Insert symbol ▾` - an ordinary text edit at the caret of the cell being edited (ranges shift as for typing, so the
+  // symbol takes the caret's colour / bold like a typed character), or the whole text of the one selected cell when none is being edited (one undo step).
+  const insertFigureSymbol = (symbol: FigureSymbol): void => {
+    if (editingCellId !== null) {
+      const inserted = insertSymbolText(editingText, editingSelection, symbol.char)
+      setEditingScriptRanges(shiftRangesAcrossEdit(editingScriptRanges, editingText, inserted.value))
+      setEditingStyleRanges(shiftRangesAcrossEdit(editingStyleRanges, editingText, inserted.value, { inheritInsertion: true }))
+      setEditingText(inserted.value)
+      setEditingSelection({ start: inserted.caret, end: inserted.caret })
+      requestAnimationFrame(() => {
+        const focused = document.activeElement
+        const target = focused === entryBarTextareaRef.current || focused === overlayTextareaRef.current ? (focused as HTMLTextAreaElement) : overlayTextareaRef.current
+        target?.focus()
+        target?.setSelectionRange(inserted.caret, inserted.caret)
+      })
+      return
+    }
+    const cell = singleSelectedEditableCell
+    if (!cell) return
+    void runPanelMutation(() => window.api.figurePanels.updateCellText(cell.id, symbol.char, '[]', '[]'))
+  }
   // §10.6.1 (row 46) — CASE 1 generalizes to a Text Box's own in-progress edit session exactly the
   // same way: `activeSelectionRange`/`activeScriptRanges` pick whichever of the two parallel
   // editing-state pairs (cell vs. shape) is actually live right now — editingCellId and
@@ -5155,7 +5196,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     if (Math.hypot(gx - rotPos.x, gy - rotPos.y) <= ALIGNMENT_HANDLE_HIT_RADIUS / renderScale) {
       return { shapeId: shape.id, kind: 'rotate' }
     }
-    const handleId = hitTestHandle(getRectangleHandles(geometry), { x: gx, y: gy }, renderScale)
+    const handleId = hitTestHandle(getRectangleHandles(geometry), { x: gx, y: gy }, renderScale, PANEL_SHAPE_HANDLE_HIT_PX)
     if (handleId) return { shapeId: shape.id, kind: 'resize', handle: handleId }
     return null
   }
@@ -5565,17 +5606,17 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
           const geometry = currentShapeGeometry(shape)
           if (shape.shape_type === 'line' || shape.shape_type === 'arrow') {
             const { leftPoint, rightPoint } = fromRectangleShape(geometry)
-            drawShapeResizeHandleGlyph(ctx, leftPoint)
-            drawShapeResizeHandleGlyph(ctx, rightPoint)
+            drawShapeResizeHandleGlyph(ctx, leftPoint, renderScale)
+            drawShapeResizeHandleGlyph(ctx, rightPoint, renderScale)
           } else {
             for (const handle of getRectangleHandles(geometry)) {
-              drawShapeResizeHandleGlyph(ctx, handle.pos)
+              drawShapeResizeHandleGlyph(ctx, handle.pos, renderScale)
             }
             const center = { x: geometry.x + geometry.width / 2, y: geometry.y + geometry.height / 2 }
             const rad = (geometry.rotationDeg * Math.PI) / 180
             const topCenter = { x: center.x + rotate({ x: 0, y: -geometry.height / 2 }, rad).x, y: center.y + rotate({ x: 0, y: -geometry.height / 2 }, rad).y }
             const rotPos = panelShapeRotationHandlePosition({ x: geometry.x, y: geometry.y, width: geometry.width, height: geometry.height, rotation_deg: geometry.rotationDeg }, renderScale)
-            drawShapeRotationHandleGlyph(ctx, topCenter, rotPos)
+            drawShapeRotationHandleGlyph(ctx, topCenter, rotPos, renderScale)
           }
         }
       }
@@ -5904,6 +5945,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     function handleGridEscapeInCapture(e: KeyboardEvent): void {
       if (e.key !== 'Escape') return
       if (isEditableTarget(e.target)) return // the entry-bar / inline overlay owns Escape while editing
+      if (e.target instanceof Element && e.target.closest('[data-insert-symbol-menu]')) return // Prompt 309: the open `Insert symbol ▾` menu owns Escape (it closes and returns to its button)
       if (editingCellId !== null || isEditingShapeText || boundAnnotationReplacement || cellShapeReplace || cropDrawReplace) return
       // 10.4.2 - Esc mid-drag cancels the crop draw (the crop stays armed); every other handler is told nothing happened. With no drag in
       // progress Esc behaves exactly as before (it exits the armed crop through the existing path).
@@ -6962,6 +7004,12 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
         >
           <WrapIcon />
         </button>
+        {/* Spec Rev 338 FE-5 (Prompt 309) */}
+        <InsertSymbolMenu
+          disabled={isLocked || (editingCellId === null && !singleSelectedEditableCell)}
+          disabledReason={isLocked ? lockedMessage : 'Insert symbol: select one text cell first.'}
+          onInsert={insertFigureSymbol}
+        />
         <span className="bs-figure-grid-toolbar-divider" />
         <div
           ref={alignmentMenuRef}
@@ -8961,6 +9009,12 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                   insertColumnsAt(
                     multiInsertColumns ? insertionBoundaries(multiInsertColumns, 'after') : [clickedCell ? clickedCell.column_start + clickedCell.column_span : colIndex + 1]
                   )
+              },
+              {
+                // Spec Rev 338 FE-6 (Prompt 309): the key block below the figure, filled from the top label row
+                icon: <FigureMenuIcon name="sampleKey" />, label: 'Sample key',
+                disabled: figureHasSampleKey, disabledReason: figureHasSampleKey ? SAMPLE_KEY_EXISTS_TEXT : undefined,
+                onClick: addSampleKeyBlock
               },
               { divider: true },
               {
