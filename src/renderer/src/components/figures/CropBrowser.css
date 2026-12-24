@@ -293,6 +293,17 @@
   gap: var(--bs-space-4);
 }
 
+/* Spec Rev 338 FE-4 (Prompt 309): `Arrow head` - the label, the three presets and the number wrap onto two lines in a narrow Shapes tab */
+.bs-trend-shapes-arrow-head-row {
+  flex-wrap: wrap;
+  row-gap: var(--bs-space-2, 4px);
+}
+
+.bs-trend-shapes-arrow-head-presets {
+  display: inline-flex;
+  gap: 2px;
+}
+
 .bs-trend-shapes-panel-shape-style-label {
   flex: 1;
   min-width: 0;

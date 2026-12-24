@@ -1751,7 +1751,11 @@ export function clearCellFormatting(db: Database.Database, cellIds: string[]): v
   const changes: MutationChange[] = cellIds.map((cellId) => ({
     tableName: 'figure_cells',
     entityId: cellId,
-    updateFn: () => db.prepare(`UPDATE figure_cells SET style_json = '{}' WHERE id = ?`).run(cellId)
+    // Spec Rev 338 FE-6 (Prompt 309): a sample key cell keeps its `sampleKey` mark (it says what the cell is, not how it looks)
+    updateFn: () =>
+      db
+        .prepare(`UPDATE figure_cells SET style_json = CASE WHEN json_valid(style_json) AND json_extract(style_json, '$.sampleKey') IS NOT NULL THEN json_object('sampleKey', json_extract(style_json, '$.sampleKey')) ELSE '{}' END WHERE id = ?`)
+        .run(cellId)
   }))
   const panelIds = [...new Set(cellIds.map((cellId) => panelIdForCell(db, cellId)).filter((id): id is string => id !== undefined))]
   assertPanelsUnlocked(db, panelIds)

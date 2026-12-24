@@ -136,7 +136,8 @@ function ownFiles(): void {
   for (const f of files) {
     const text = fs.readFileSync(path.join(dir, f), 'utf8').replace(/^\s*\/\/.*$/gm, '')
     const sql = [...text.matchAll(/prepare\(\s*(`[^`]*`|'[^']*'|"[^"]*")/g)].map((m) => m[1])
-    check(sql.every((q) => !/\b(INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|ALTER|VACUUM|ATTACH|PRAGMA)\b/.test(q)), `${f}: ${sql.length} SQL statements, none writes`)
+    // Prompt 305 (merge of P309): a read-only `PRAGMA table_info(<table>)` (column check, retrievalTools.ts) is allowed; every other PRAGMA is still banned
+    check(sql.every((q) => !/\b(INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|ALTER|VACUUM|ATTACH)\b/.test(q) && !/\bPRAGMA\b(?!\s+table_info\(\s*\w+\s*\)\s*['"`]$)/.test(q)), `${f}: ${sql.length} SQL statements, none writes`)
     check(!/\.(exec|run)\(/.test(text) && !/\bpragma\(\s*['"`][a-z_]+\s*=/.test(text), `${f}: no exec / run, no pragma that sets a value`)
     // Prompt 232: PNG pictures are allowed, built in ONE place (result.ts pictureResult); no audio / resource content anywhere
     check(f === 'result.ts' ? !/type:\s*'(audio|resource)'/.test(text) : !/type:\s*'(image|audio|resource)'/.test(text) && !/base64,|image\/png/.test(text), `${f}: ${f === 'result.ts' ? 'pictures only as PNG image content, no audio / resource' : 'no image / resource content'}`)

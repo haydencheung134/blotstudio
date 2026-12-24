@@ -92,7 +92,7 @@ import { cellWidthLookup, chartModelForRow, drawChartCanvas, drawChartSvg, laneW
 import { cropCellHeightPx, type CropFrame } from '../../../../shared/figureCellFrame'
 import type { ExportLayoutRecord } from '../../../../shared/passport/passportTypes'
 import type { CellGroupRow, FigureCellRow, FigureCropLockSnapshot, FigureLockSnapshotMap, FigurePanelRow, FigureRowRow, MwFrameOverride, ResolvedBoundAnnotation } from '../../../../shared/figurePanelTypes'
-import { arrowheadTriangle, arrowShaftEndX, clampPanelShapeCornerRadius, panelShapeTextLayoutStyle, parsePanelShapeStyle, type PanelShapeRow, type PanelShapeStyle } from '../../../../shared/panelShapeTypes'
+import { arrowheadTriangle, arrowHeadSizeOf, arrowShaftEndX, clampPanelShapeCornerRadius, panelShapeTextLayoutStyle, parsePanelShapeStyle, type PanelShapeRow, type PanelShapeStyle } from '../../../../shared/panelShapeTypes'
 
 interface ExportRect {
   x: number
@@ -410,7 +410,7 @@ function drawPanelShapeSvg(root: SVGElement, shape: PanelShapeRow): void {
         y1: shape.y,
         // An arrow's shaft ends at the head's BASE (shared arrowShaftEndX), so the tip stays at the end point and the butt end
         // never pokes out past the head.
-        x2: shape.shape_type === 'arrow' ? arrowShaftEndX(shape.x, shape.x + shape.width, style.borderThickness) : shape.x + shape.width,
+        x2: shape.shape_type === 'arrow' ? arrowShaftEndX(shape.x, shape.x + shape.width, style.borderThickness, arrowHeadSizeOf(style)) : shape.x + shape.width,
         y2: shape.y,
         transform,
         stroke: style.borderColor,
@@ -423,7 +423,7 @@ function drawPanelShapeSvg(root: SVGElement, shape: PanelShapeRow): void {
       // arrowheadTriangle (panelShapeTypes.ts) — the SAME shared formula the on-screen/PNG
       // surfaces use, END-relative; the end point here is the line's own unrotated end (x+width,
       // y), so the resulting polygon rotates into place via the identical transform above.
-      const head = arrowheadTriangle(style.borderThickness)
+      const head = arrowheadTriangle(style.borderThickness, arrowHeadSizeOf(style))
       const end = { x: shape.x + shape.width, y: shape.y }
       const points = [head.tip, head.base1, head.base2].map((p) => `${end.x + p.x},${end.y + p.y}`).join(' ')
       root.append(svgEl('polygon', { points, transform, fill: style.borderColor }))
@@ -924,14 +924,14 @@ function drawPanelShapeCanvas(ctx: OffscreenCanvasRenderingContext2D, shape: Pan
   if (shape.shape_type === 'line' || shape.shape_type === 'arrow') {
     ctx.beginPath()
     ctx.moveTo(-shape.width / 2, 0)
-    ctx.lineTo(shape.shape_type === 'arrow' ? arrowShaftEndX(-shape.width / 2, shape.width / 2, style.borderThickness) : shape.width / 2, 0)
+    ctx.lineTo(shape.shape_type === 'arrow' ? arrowShaftEndX(-shape.width / 2, shape.width / 2, style.borderThickness, arrowHeadSizeOf(style)) : shape.width / 2, 0)
     ctx.strokeStyle = style.borderColor
     ctx.lineWidth = style.borderThickness
     ctx.lineCap = 'butt'
     ctx.setLineDash(style.borderDashed ? [4, 3] : [])
     ctx.stroke()
     if (shape.shape_type === 'arrow') {
-      const head = arrowheadTriangle(style.borderThickness)
+      const head = arrowheadTriangle(style.borderThickness, arrowHeadSizeOf(style))
       const end = { x: shape.width / 2, y: 0 }
       ctx.beginPath()
       ctx.moveTo(end.x + head.tip.x, end.y + head.tip.y)

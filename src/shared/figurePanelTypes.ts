@@ -267,6 +267,8 @@ export interface FigurePanelApi {
   insertRow(panelId: string, k: number): Promise<OkOrError>
   // Prompt 267 (MO-2): one write (one undo step) per user action on several items
   insertRows(panelId: string, boundaries: number[]): Promise<OkOrError>
+  // Spec Rev 338 FE-6 (Prompt 309): the sample key block below the figure (one undo step); refused when the figure already has one
+  addSampleKey(panelId: string): Promise<{ ok: true; codes: number; firstRowIndex: number } | { ok: false; error: string }>
   insertColumns(panelId: string, boundaries: number[]): Promise<void>
   reorderRows(panelId: string, from: number, count: number, to: number, options?: MergeSplitOption): Promise<OkOrError>
   splitCellGroups(panelId: string, groupIds: string[]): Promise<void>

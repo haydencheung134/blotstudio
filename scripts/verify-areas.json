@@ -48,7 +48,11 @@
       "ladder-membership-db",
       "chart-db",
       "visual-finish-toast",
-      "antibody-db"
+      "antibody-db",
+      "arrow-head-size",
+      "figure-symbols",
+      "sample-key-db",
+      "visual-figure-symbols"
     ],
     "crop-browser": [
       "crop-browser-db",

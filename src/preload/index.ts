@@ -289,6 +289,7 @@ const figurePanels: FigurePanelApi = {
   deleteColumns: (panelId, columnIndices) => ipcRenderer.invoke('figurePanels:deleteColumns', panelId, columnIndices),
   insertRow: (panelId, k) => ipcRenderer.invoke('figurePanels:insertRow', panelId, k),
   insertRows: (panelId, boundaries) => ipcRenderer.invoke('figurePanels:insertRows', panelId, boundaries),
+  addSampleKey: (panelId) => ipcRenderer.invoke('figurePanels:addSampleKey', panelId),
   insertColumns: (panelId, boundaries) => ipcRenderer.invoke('figurePanels:insertColumns', panelId, boundaries),
   reorderRows: (panelId, from, count, to, options) => ipcRenderer.invoke('figurePanels:reorderRows', panelId, from, count, to, options),
   splitCellGroups: (panelId, groupIds) => ipcRenderer.invoke('figurePanels:splitCellGroups', panelId, groupIds),

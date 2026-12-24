@@ -78,6 +78,30 @@
           "title": "Source changed since lock",
           "description": "True when a source image was changed after the figure was locked.",
           "type": "boolean"
+        },
+        "sampleKey": {
+          "title": "Sample key",
+          "description": "The figure's sample key: the short codes its lanes are labelled with and what each stands for, in the key's order. Absent when the figure has no sample key.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "title": "Code",
+                "description": "The code as the figure shows it (for example 1 or A).",
+                "type": "string"
+              },
+              "description": {
+                "title": "Description",
+                "description": "What the code stands for (for example Control); empty when not written yet.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "description"
+            ]
+          }
         }
       },
       "required": [

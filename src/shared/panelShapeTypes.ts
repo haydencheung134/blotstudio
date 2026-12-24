@@ -44,6 +44,9 @@ export interface PanelShapeStyle {
   // §10.6.1 (rev 204) — Text Box only. true (the default, and what an old row without the key means) wraps lines at the box
   // width; false = no automatic wrapping, hard newlines only (text may run past the box; alignment stays relative to the box).
   wrapText: boolean
+  // Spec Rev 338 FE-4 (Prompt 309): Arrow only - the head's size in percent of today's head (100 = Medium = the size every arrow had before, so an old row
+  // without the key draws exactly as before). `Arrow head` in the Shapes tab: Small 60, Medium 100, Large 160, or any number from 20 to 400.
+  arrowHeadSize?: number
 }
 
 export const DEFAULT_PANEL_SHAPE_STYLE: PanelShapeStyle = {
@@ -152,8 +155,27 @@ export interface ArrowheadTriangle {
   base2: { x: number; y: number }
 }
 
-export function arrowheadTriangle(borderThickness: number): ArrowheadTriangle {
-  let length = Math.max(10, Math.min(28, borderThickness * 4))
+// FE-4: the `Arrow head` presets (percent of the Medium head) and the number's range.
+export const ARROW_HEAD_PRESETS = [
+  { key: 'small', label: 'Small', size: 60 },
+  { key: 'medium', label: 'Medium', size: 100 },
+  { key: 'large', label: 'Large', size: 160 }
+] as const
+export const ARROW_HEAD_SIZE_DEFAULT = 100
+export const ARROW_HEAD_SIZE_MIN = 20
+export const ARROW_HEAD_SIZE_MAX = 400
+
+// The stored size as a usable percent: absent / unreadable = Medium (100), clamped to the range.
+export function arrowHeadSizeOf(style: Pick<PanelShapeStyle, 'arrowHeadSize'> | null | undefined): number {
+  const v = style?.arrowHeadSize
+  if (typeof v !== 'number' || !Number.isFinite(v)) return ARROW_HEAD_SIZE_DEFAULT
+  return Math.max(ARROW_HEAD_SIZE_MIN, Math.min(ARROW_HEAD_SIZE_MAX, v))
+}
+
+export function arrowheadTriangle(borderThickness: number, headSizePct: number = ARROW_HEAD_SIZE_DEFAULT): ArrowheadTriangle {
+  // FE-4: the size scales today's head; 100 multiplies by exactly 1, so Medium keeps the old geometry to the bit
+  const scale = headSizePct === ARROW_HEAD_SIZE_DEFAULT ? 1 : Math.max(ARROW_HEAD_SIZE_MIN, Math.min(ARROW_HEAD_SIZE_MAX, headSizePct)) / 100
+  let length = Math.max(10, Math.min(28, borderThickness * 4)) * scale
   let width = length * 0.7
   // §10.6.1 (rev 204): the head's base is never narrower than the stroke, so the shaft always tucks inside the head and the
   // arrow stays pointy. Normal thicknesses keep today's size exactly; a very thick stroke scales the head up with it.
@@ -174,8 +196,8 @@ export const ARROW_SHAFT_OVERLAP = 0.5
 // The x at which an arrow's shaft stroke ENDS: the head's BASE (plus the tiny overlap), never the tip, so the shaft's blunt end
 // cannot show past the head. `startX` < `endX` (the tip sits exactly at `endX`); a shaft shorter than the head collapses to
 // the start. ONE helper for the on-screen canvas, the SVG export and the PNG export.
-export function arrowShaftEndX(startX: number, endX: number, borderThickness: number): number {
-  const headLength = -arrowheadTriangle(borderThickness).base1.x
+export function arrowShaftEndX(startX: number, endX: number, borderThickness: number, headSizePct: number = ARROW_HEAD_SIZE_DEFAULT): number {
+  const headLength = -arrowheadTriangle(borderThickness, headSizePct).base1.x
   return Math.max(startX, endX - headLength + ARROW_SHAFT_OVERLAP)
 }
 

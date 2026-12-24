@@ -128,7 +128,7 @@ const read = (...parts: string[]): string => readFileSync(join(__dirname, '..', 
   assert(arrowShaftEndX(0, 6, 1) === 0, 'a shaft shorter than the head collapses to its start (nothing pokes out)')
   const canvas = read('src', 'renderer', 'src', 'components', 'figures', 'FigureGridCanvas.tsx')
   const exportSource = read('src', 'renderer', 'src', 'components', 'figures', 'figureExport.ts')
-  assert(/arrowShaftEndX\(-shape\.width \/ 2, shape\.width \/ 2, style\.borderThickness\)/.test(canvas), 'on-screen canvas uses the shared shaft end')
+  assert(/arrowShaftEndX\(-shape\.width \/ 2, shape\.width \/ 2, style\.borderThickness[,)]/.test(canvas), 'on-screen canvas uses the shared shaft end')
   assert((exportSource.match(/arrowShaftEndX\(/g) ?? []).length === 2, 'SVG and PNG export both use the shared shaft end')
   assert(/arrowShaftEndX\(shape\.x, shape\.x \+ shape\.width/.test(exportSource) && /arrowShaftEndX\(-shape\.width \/ 2/.test(exportSource), 'one call in each of the SVG and PNG paths')
   assert(/lineCap = 'butt'/.test(canvas) && (exportSource.match(/lineCap = 'butt'/g) ?? []).length === 1 && /'stroke-linecap': 'butt'/.test(exportSource), 'butt caps everywhere')
