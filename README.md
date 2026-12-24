@@ -11,7 +11,7 @@ BlotStudio is an offline desktop app that takes raw gel, blot and microscopy sca
 - **Mark molecular weights.** Place ladder marks on the image and BlotStudio uses them to label your crops with molecular weights.
 - **Quantify bands.** Draw regions on the signal and the background, read the values and plot them as a chart in a figure.
 - **Build figure grids.** Place crops in a grid of cells, merge cells, add labels, brackets, arrows and text, and keep figures in folders and as templates.
-- **Finish and export at 300 dpi.** Save a figure as PNG, SVG or TIFF, copy it as an image, or save it into the library.
+- **Finish and export at 300 dpi.** Save a figure as PNG, SVG, TIFF or PDF, copy it as an image, or save it into the library.
 - **Check your own work.** Every saved figure gets a Figure Passport that records its sources and settings, and a review package bundles a paper's figures into one file that a reviewer can open and check without the rest of your library.
 - **Let an AI assistant read your library.** If you choose, an AI assistant such as Claude Desktop can read names, notes and numbers (and, if you allow it, pictures). It can never change anything.
 
@@ -45,7 +45,7 @@ macOS and Linux: not tested yet.
 
 ## Getting started
 
-BlotStudio has a tutorial that walks you through a sample library, step by step. Press `Start the tutorial` on the start page, or the `Tutorial` button in the top bar, at any time. A written version is in [docs/tutorial.md](docs/tutorial.md), and the other help pages are listed in [docs/README.md](docs/README.md).
+BlotStudio has a tutorial that walks you through a sample library, step by step. Press `Start the tutorial` on the start page, or the `?` button in the top bar, at any time. A written version, which also covers the rest of the app step by step, is in [docs/tutorial.md](docs/tutorial.md), short answers to common questions are in [docs/faq.md](docs/faq.md), and the other help pages are listed in [docs/README.md](docs/README.md).
 
 ## Privacy
 
@@ -60,7 +60,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for what you need, how to build and run t
 
 ## Status
 
-Version 0.3.4. BlotStudio is early software. It is tested on Windows only. The library format may still change; when a newer BlotStudio opens an older library it upgrades it automatically, and saves a backup copy of the database next to it first when the upgrade changes it. Keep your own backups of your originals and your library folder as well. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 0.3.7. BlotStudio is early software. It is tested on Windows only. The library format may still change; when a newer BlotStudio opens an older library it upgrades it automatically, and saves a backup copy of the database next to it first when the upgrade changes it. Keep your own backups of your originals and your library folder as well. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Licence
 

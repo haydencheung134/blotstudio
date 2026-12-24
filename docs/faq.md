@@ -1,6 +1,43 @@
 # Questions and answers
 
-Short answers to the questions new users ask most. Each answer links to the page with the details.
+Short answers to the questions new users ask most, grouped by topic. Each answer links to the page with the details; the [Tutorial](tutorial.md) shows the same things step by step.
+
+- [About BlotStudio](#about-blotstudio) (6)
+- [Install and library](#install-and-library) (9)
+- [Images and files](#images-and-files) (7)
+- [Crops and display](#crops-and-display) (3)
+- [Quantification and MW markers](#quantification-and-mw-markers) (4)
+- [Figures and export](#figures-and-export) (10)
+- [Sharing and review](#sharing-and-review) (4)
+- [AI assistants](#ai-assistants) (2)
+- [Settings and help](#settings-and-help) (3)
+- [Troubleshooting](#troubleshooting) (3)
+
+## About BlotStudio
+
+### What is BlotStudio for?
+
+It takes raw gel, blot and microscopy scans to publication-ready figures on your own computer. You import the instrument files, crop and adjust them without changing the originals, mark molecular weights, quantify bands, build a figure grid and export it. Every saved figure records where its crops came from, so you or a reviewer can check it later. See the [README](../README.md#what-it-does).
+
+### Does BlotStudio send my data anywhere?
+
+No. BlotStudio makes no network connections: no update check, no telemetry, no crash reports. Your images, library and figures stay on your computer, or in a synced folder you chose yourself. The one exception is AI assistant access, which is off until you turn it on. It then answers only the AI app on your computer that you connected. See [Privacy](../README.md#privacy).
+
+### Does it run on a Mac or on Linux?
+
+Not yet. BlotStudio is built and tested on Windows 10 and 11 only. See [Install](install.md).
+
+### Is BlotStudio free? Can I use the code?
+
+BlotStudio has no open-source licence yet: all rights reserved. You may read the code here, but you may not copy, change or redistribute it without written permission. See [Licence](../README.md#licence).
+
+### How do I update to a newer version?
+
+Download the newer `BlotStudio Setup <version>.exe` and install it over the old one. Your libraries and settings stay. The first time the new version opens an older library, it upgrades the library and, when the change cannot be undone, saves a backup copy of the database first. See [Upgrading](install.md#upgrading).
+
+### How do I build it from source or run the tests?
+
+You need Windows 10 or 11 and Node.js 24 with npm. The steps are in [CONTRIBUTING.md](../CONTRIBUTING.md#build-and-run).
 
 ## Install and library
 
@@ -16,6 +53,14 @@ A library is an ordinary folder that you choose when you press `Create new libra
 
 Yes, with one rule: use the library on one computer at a time. Close BlotStudio on the first computer and let OneDrive finish syncing before you open the library on the second. See [Keeping a library in OneDrive](install.md#keeping-a-library-in-onedrive).
 
+### What if the library is still open on my other computer?
+
+BlotStudio tells you. When you open a library that another computer still has open, the dialog `This library is open on another computer` names that computer. Press `Cancel` (the usual choice), close BlotStudio there and try again, or press `Open anyway`. While both computers have it open, a banner says `Also open on <COMPUTER>`. If the other computer saved more recently and OneDrive has not brought that save yet, BlotStudio shows `Waiting for OneDrive to bring the newest version…` and goes on by itself when the file arrives. See [Open on two computers](install.md#open-on-two-computers).
+
+### What does `Library idle: released` mean?
+
+After a few minutes without use (5 by default), when the window has been minimised for a minute, or when the computer sleeps, BlotStudio lets go of the library so that another computer can open it safely. Nothing is lost. Click the pill, or click or press a key anywhere, to carry on; if the library was changed elsewhere in the meantime, BlotStudio loads it again. Set the time, or turn this off, with `Release the library when idle` in `Settings > Storage`. See [Open on two computers](install.md#open-on-two-computers).
+
 ### What does "This library has two versions" mean?
 
 It means your sync app (OneDrive, Google Drive, Dropbox or iCloud) kept a second copy of the library's database next to the first, usually because the library was changed on two computers before syncing finished. BlotStudio uses only one copy and has deleted nothing. The dialog shows what each copy holds so you can choose `Open with project.sqlite` or `Use … instead`. BlotStudio cannot merge the two; work done only in the other copy has to be redone. See [Keeping a library in OneDrive](install.md#keeping-a-library-in-onedrive).
@@ -28,6 +73,10 @@ A newer BlotStudio upgrades an older library when it opens it, and shows `Librar
 
 Close BlotStudio, then copy or move the whole library folder, with everything in it. On the other computer, press `Open existing library` and choose the folder. Never move `project.sqlite` on its own. See [Moving a library](install.md#moving-a-library).
 
+### How do I uninstall BlotStudio, and what stays behind?
+
+Use `Apps` in Windows `Settings` (or `Add or remove programs`) and remove BlotStudio. That removes the program only: your libraries stay where they are, and so do the app's settings in `%APPDATA%\BlotStudio`. Delete those yourself if you want them gone. See [Uninstall](install.md#uninstall).
+
 ## Images and files
 
 ### Does BlotStudio change my original files?
@@ -38,23 +87,75 @@ No. When you import a file, BlotStudio copies it into the library and works on t
 
 Typhoon `.gel` and `.img` with `.inf`, Bio-Rad `.1sc`, `.scn` and `.mscn`, LI-COR / Odyssey `.zip` archives, TIFF (8-bit, 16-bit and floating point, including Thermo iBright TIFF exports), PNG, JPEG and SVG. Files are recognised by what is inside them. iBright `.g2i` files are refused. See [Which files can be imported](guide/library-and-import.md#which-files-can-be-imported).
 
+### Can new scans be imported by themselves?
+
+Yes. In `Settings > Import`, turn on `Watch a folder`, press `Choose folder` (a folder outside the library, for example where your imager saves), and choose where they go with `Into`. New TIFF, PNG, JPEG, GIF and SVG files saved there are imported once each file is complete, and a card says `Imported <n> new files`; press `Go to new import` to open the newest, or `Done`. Files already in the folder when you choose it are left alone, subfolders are not watched, and instrument files such as `.gel` or `.scn` are counted on the card as needing `Import`. The setting is kept for each library.
+
 ### How do I put two channels of one blot together?
 
 Import them together from an instrument file that holds both, or drag one image onto the other in the `Image library` to make an image set. The set opens as one combined view, and each channel keeps its own display settings and tint. See [Work with channels](guide/crops-and-display.md#work-with-channels).
+
+### I deleted an image by mistake. Can I get it back?
+
+Yes. Press the `Recycle Bin` button in the top bar (the bin icon) and press `Restore` next to the item. Ctrl+Z also undoes the last change. See [Delete and restore](guide/library-and-import.md#delete-and-restore).
+
+### How do I find an image, crop or figure?
+
+Press the magnifier in the top bar (`Search library`), or Ctrl+Shift+F from any tab, and type a few words. Every name, tag, note, crop and figure text is searched, and each word must match. `Images & sets`, `Folders`, `Figures`, `Crops` and `Figure text` narrow the results. See [Find something](guide/library-and-import.md#find-something).
+
+### I rescanned a blot. Can I swap in the new file and keep my crops?
+
+Yes. Open the image and, in `Transfer edits` on the right, press `Replace image` and pick the new file. It takes the old image's place with its crops and settings, and the old image moves to the Recycle Bin. When the sizes differ, `Keep pixel positions` or `Scale positions to fit` decides where the crops land. See [Replace an image](guide/library-and-import.md#replace-an-image).
+
+## Crops and display
 
 ### Does changing the display range change my measurements?
 
 No. Quantification is measured on the stored pixel values. Min, Max, gamma, `Invert` and tints only change what you see and what goes into figures. Whether bands are light or dark for measuring is set separately under `Bands are:`. See [Quantification](guide/quantification.md#tell-blotstudio-which-way-the-bands-go).
 
-### I deleted an image by mistake. Can I get it back?
+### How do I give several images the same display settings?
 
-Yes. Press `Recycle Bin` in the top bar and press `Restore` next to it. Ctrl+Z also undoes the last change. See [Delete and restore](guide/library-and-import.md#delete-and-restore).
+In `Transfer edits` on the right, press `Copy all edits` on the image that looks right, open the next image and press `Paste all edits`. A window lets you choose what to paste: the display, orientation, channel appearance, image tags, image resolution and the background region. See [Copy edits to another image](guide/crops-and-display.md#copy-edits-to-another-image).
+
+### Can I record which antibody I used?
+
+Yes. Each crop has an `Antibody` section with `Antibody`, `Product code`, `Supplier` and `Dilution`. As you type, BlotStudio suggests antibodies used before in this library, then entries from your own list in `Settings > Antibody catalogue` (added with `Import list (CSV)`). The record goes into the Figure Passport of every figure that uses the crop. See [Record the antibody](guide/crops-and-display.md#record-the-antibody).
+
+## Quantification and MW markers
+
+### Why are my band values negative?
+
+The bands are dark on a light background (a stain, film or absorbance), but BlotStudio is measuring them as light bands. Under `Bands are:` in the `Quantify` panel, choose `Dark`: the bands become peaks and the values positive. Choose `Bright` for fluorescence or chemiluminescence. This is separate from the display's `Invert`, which never changes a value. See [Tell BlotStudio which way the bands go](guide/quantification.md#tell-blotstudio-which-way-the-bands-go).
+
+### How do I normalise to a loading control such as actin or GAPDH?
+
+The control has to be a channel of the same image set. Open the set, click the control channel, turn on `Quantify` and press `Use as control`. Every other channel is then divided by the control's `Background Subtracted Value`, lane by lane, and the `Normalised` column fills in. The control channel needs its own Background region. See [Normalise to a loading control](guide/quantification.md#normalise-to-a-loading-control).
+
+### How do I get the numbers into Excel?
+
+Press `Copy table`: the whole `Quantification results` table, with its headings, pastes into Excel or another spreadsheet as cells. To copy only some rows, select them and press Ctrl+C. See [Read the numbers](guide/quantification.md#read-the-numbers).
+
+### My ladder is not in the list. How do I mark it?
+
+Place the marks by hand. Hold the pointer on `MW marker`, choose `Manual`, click the band on the blot, type its size in kDa and press Enter. Repeat for each band you want labelled. The list holds ladders from Bio-Rad, LI-COR and NEB. See [Place single marks by hand](guide/mw-markers.md#place-single-marks-by-hand).
 
 ## Figures and export
 
 ### How do I export a figure at 300 dpi?
 
 Open the figure, open `Finish ▾`, choose PNG or TIFF in the format row at the top, then choose `Save to library` or `Save as`. PNG and TIFF are saved at 300 dpi; SVG is a vector drawing. See [Choose PNG, SVG or TIFF](guide/finish-and-export.md#choose-png-svg-or-tiff).
+
+### Can I save a figure as a PDF?
+
+Yes. Choose `PDF` in the same format row. The PDF is a vector page the size of the figure: text stays text, lines stay sharp, and the crops inside keep their own resolution. Saving several figures from the `Gallery` as one PDF puts one figure on each page. See [Choose PNG, SVG or TIFF](guide/finish-and-export.md#choose-png-svg-or-tiff).
+
+### Why does my copied or PNG figure have a see-through background?
+
+`Transparent` is the default, so a figure pasted on a dark slide has no white box around it. Cells with their own fill, the text, crops and lines look the same either way. To get white, set `Settings > Save > Figure background` to `White`. TIFF is always white. See [Copy a figure into another program](guide/finish-and-export.md#copy-a-figure-into-another-program).
+
+### Which way does a bracket on a border point?
+
+Into the cell for a positive `Bracket` value, out of it for a negative one, on every side: a positive bracket on a right border reads `]`, on a left border `[`. In versions before 0.3.7 a positive value always pointed up the page, so a positive bracket on a top border made then now points down; change it to a negative value to point it up again. See [Add borders](guide/figures.md#add-borders).
 
 ### Why can I not move a crop or change an image's display?
 
@@ -68,6 +169,18 @@ It is the record BlotStudio writes every time you save or copy a figure: which o
 
 In BlotStudio, open `Settings > Save`, press `Verify passport` and pick the saved figure or its `passport.json`; each fact is checked against the files and the library. Someone without BlotStudio can use the offline verifier page: press `Save offline verifier` on the same page and send them the file. It works in any browser, without the internet. See [Check a saved figure](guide/passport-and-review-packages.md#check-a-saved-figure).
 
+### If I change a crop, do my figures change too?
+
+Yes, every unlocked figure that uses it does. Figures use the crops themselves, not copies, so moving a crop or changing its image's display shows in each of those figures. Lock a figure to freeze it as it is. See [Figures](guide/figures.md#good-to-know).
+
+### Can I reuse a figure's layout?
+
+Yes. Right-click the figure in the `Figure library` and choose `New template from figure`. For the next figure, press `New figure ▾` and choose `From template`, or `Based on previous figure` for the layout of the figure you made last. See [Make a new figure](guide/figures.md#make-a-new-figure).
+
+### Can BlotStudio write the figure legend?
+
+It writes a draft. `Finish ▾` > `Copy legend text` puts a figure legend and a methods paragraph on the clipboard, written from what BlotStudio knows about the figure: its sources, display settings and scaling. Check and complete it before you publish. See [Copy a figure into another program](guide/finish-and-export.md#copy-a-figure-into-another-program).
+
 ## Sharing and review
 
 ### How do I send figures to a reviewer without my whole library?
@@ -78,15 +191,37 @@ Make a review package: open `Finish ▾` and choose `Create review package`, or 
 
 The package opens like a library, marked `View only`. The reviewer can open images, see crops, marks and measurements, change the display or move regions to explore (nothing is saved), and use `Re-draw and compare` to draw each figure again from its sources. Names, comments and file paths are left out unless you turned on open review. See [What a reviewer can and cannot do](guide/passport-and-review-packages.md#what-a-reviewer-can-and-cannot-do).
 
+### What is the difference between a share and a review package?
+
+A review package (`.blotreview`) is for someone to look at and check: it opens view only and nothing can be changed. A share is an editable copy for a colleague: they add it to their own library and keep working on it. Right-click a figure, folder, image or Gallery selection and choose `Share`. BlotStudio makes a folder with a PDF of the figures, PNG copies, the original raw files, the passports and a `.blotshare` file. Names, comments and file paths are left out unless you tick `Include names, comments and file paths`. See [Sharing an editable copy](guide/sharing.md#make-a-share).
+
+### How do I add a share someone sent me?
+
+Double-click its `.blotshare` file, press `Open shared file` in the library window, or drag the folder onto the image library. Choose a folder with `Into` and press `Add to library`, or `Look inside` to see it first, view only. Everything arrives as ordinary, editable items marked `Shared from <library> on <date>` and tagged `shared`; `Undo` on the message afterwards takes the whole share out again. See [Add a share to your library](guide/sharing.md#add-a-share-to-your-library).
+
 ## AI assistants
 
 ### Can an AI assistant change my data?
 
-No. AI access is off until you turn it on, and even then it is read only: an assistant can never change images, display settings, crops, marks or measurements. Pictures are given only if you tick them. File paths on your disk, the scanner user name and scan comments are never given out. See [AI assistants](guide/ai-assistants.md#good-to-know).
+No. AI access is off until you turn it on, and even then it is read only: an assistant can never change images, display settings, crops, marks or measurements. Pictures are given only if you tick them. File paths on your disk, the scanner user name and scan comments are never given out. If you also tick `Suggest changes (you accept each one in BlotStudio)`, an assistant can propose a rename, a note, a tag or an entry or protein name; nothing changes until you accept it under `Suggestions (<n>)`. See [AI assistants](guide/ai-assistants.md#good-to-know) and [Suggested changes](guide/ai-assistants.md#suggested-changes).
 
 ### Which AI apps can I connect?
 
 Claude Desktop, Codex and the ChatGPT desktop app, GitHub Copilot, Cursor and Gemini CLI, through `Settings > AI assistants`. Claude Code is connected with `Copy command` under Claude Desktop. ChatGPT on the web cannot use BlotStudio. See [Connect an AI app](guide/ai-assistants.md#connect-an-ai-app).
+
+## Settings and help
+
+### Is there a dark theme?
+
+Yes. In `Settings > Appearance` choose `Dark Modern` or `Dark+`, or `System` to follow Windows. The theme changes the app only: figures, exports and image pixels never follow it. See [Appearance](guide/settings-and-shortcuts.md#appearance).
+
+### Where is the list of keyboard shortcuts?
+
+In `Settings > Keyboard shortcuts`, grouped by where each key works. The same list is written out in [All keyboard shortcuts](guide/settings-and-shortcuts.md#all-keyboard-shortcuts).
+
+### Where can I learn the basics quickly?
+
+Press the `?` button at the right end of the top bar, or `Start the tutorial` on the start page, and choose a tour. The tours use a sample library of made-up blots, and your own library opens again, unchanged, when you leave. Every tour is also written out, step by step, in the [Tutorial](tutorial.md).
 
 ## Troubleshooting
 
@@ -101,7 +236,3 @@ BlotStudio keeps previews and decoded scans so that images open fast. `Settings 
 ### How do I report a bug?
 
 Open an issue on the repository with the bug-report form. Say what you did, what you expected and what happened, and give the BlotStudio version, which is shown on the start page under the workflow map. Do not attach unpublished data or library files; describe the image instead, or use the tutorial's sample library to show the problem. See [Reporting a bug](../CONTRIBUTING.md#reporting-a-bug).
-
-### Where can I learn the basics quickly?
-
-Press `Tutorial` in the top bar, or `Start the tutorial` on the start page. The tours use a sample library of made-up blots, and your own library opens again, unchanged, when you leave. Every tour is also written out, step by step, in the [Tutorial](tutorial.md).

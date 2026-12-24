@@ -53,7 +53,7 @@ The switch `Allow AI assistants to read my libraries`, what assistants may use, 
 
 ## Tutorial
 
-Choose a step of `The basics` under `Start at` and press `Start tutorial`. The tutorial uses a sample library of made-up blots; your own library opens again, unchanged, when you leave it. The `Tutorial` button and the `?` button in the top bar start it too, with the list of all tours. It is not available inside a review package. Every tour is written out in the [Tutorial](../tutorial.md).
+Choose a step of `The basics` under `Start at` and press `Start tutorial`. The tutorial uses a sample library of made-up blots; your own library opens again, unchanged, when you leave it. The `?` button at the right end of the top bar starts it too, with the list of all tours. It is not available inside a review package. Every tour is written out in the [Tutorial](../tutorial.md).
 
 ## Keyboard shortcuts
 
