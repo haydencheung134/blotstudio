@@ -129,6 +129,8 @@
       "watch-folder",
       "watch-folder-rules",
       "image-set-collapsed",
+      "image-set-sizes-db",
+      "visual-image-set-sizes",
       "readable-names",
       "import-drop-db",
       "import-lossy-note",

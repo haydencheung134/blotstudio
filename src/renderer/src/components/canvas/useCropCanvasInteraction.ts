@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { isOrientationConfirmOpen } from '../../state/orientationConfirm'
 import { screenToSource } from '../../../../shared/coordinates'
+import { sizeMismatchReason } from '../../../../shared/imageSetSizes'
 import {
   MIN_CROP_SIZE,
   cursorForHandle,
@@ -949,10 +950,11 @@ export function useCropCanvasInteraction(
             items.push({ divider: true })
             for (const member of members.filter((candidate) => candidate.channel_slot !== null)) {
               const applied = appliedImageIds.has(member.id)
+              const sizeReason = applied ? null : sizeMismatchReason(member.original_filename, member, targetImage) // IS-1: another size is shown disabled, with the reason
               items.push({
                 label: `${applied ? '●' : '○'} ${formatChannelLabel(member)}`,
-                disabled: applied && appliedImageIds.size <= 1,
-                disabledReason: 'An MW mark must remain on at least one channel.',
+                disabled: (applied && appliedImageIds.size <= 1) || sizeReason !== null,
+                disabledReason: sizeReason ?? 'An MW mark must remain on at least one channel.',
                 onClick: () => void mw.setChannelMembership(targetIds, member.id, !applied)
               })
             }

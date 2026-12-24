@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import type Database from 'better-sqlite3'
 import { mutate, mutateMany, type MutationChange } from './mutate'
+import { reportSizeSkips, splitBySize } from './imageSizeGate'
 import type { CreateMwMarkInput, MwMarkRow } from '../../shared/mwMarkTypes'
 
 function row(db: Database.Database, id: string): MwMarkRow | undefined { return db.prepare('SELECT * FROM mw_marks WHERE id = ?').get(id) as MwMarkRow | undefined }
@@ -103,12 +104,17 @@ export function createMwMark(db: Database.Database, input: CreateMwMarkInput): M
     | { id: string; image_set_id: string | null; pixel_width: number; pixel_height: number }
     | undefined
   if (!sourceImage) throw new Error(`Image not found: ${input.imageId}`)
-  const members = sourceImage.image_set_id
+  let members = sourceImage.image_set_id
     ? db.prepare(`SELECT i.id, i.pixel_width, i.pixel_height FROM images i
         JOIN filesystem_items f ON f.id = i.id
         WHERE i.image_set_id = ? AND f.is_archived = 0 AND i.channel_slot IS NOT NULL
         ORDER BY CAST(SUBSTR(i.channel_slot, 2) AS INTEGER), i.uploaded_at, i.id`).all(sourceImage.image_set_id) as Array<{ id: string; pixel_width: number; pixel_height: number }>
     : [sourceImage]
+  // IS-1: the ladder / mark goes onto the members of the same oriented size only
+  const sizeSplit = splitBySize(db, sourceImage.id, members.map((member) => member.id))
+  reportSizeSkips(sizeSplit.skipped)
+  const sizeOk = new Set(sizeSplit.allowed)
+  members = members.filter((member) => sizeOk.has(member.id))
   const groupId = members.length > 1 ? crypto.randomUUID() : null
   const sourceMarkId = crypto.randomUUID()
   const changes: MutationChange[] = []
@@ -158,6 +164,8 @@ export function setMwMarkChannelMembership(db: Database.Database, sourceMarkIds:
       continue
     }
     if (existing) continue
+    const sizeSplit = splitBySize(db, source.image_id, [targetImageId]) // IS-1
+    if (sizeSplit.skipped.length > 0) { reportSizeSkips(sizeSplit.skipped); continue }
 
     const groupId = source.linked_group_id ?? crypto.randomUUID()
     if (!source.linked_group_id) {
@@ -231,6 +239,8 @@ export function updateMwMarkPosition(db: Database.Database, id: string, position
           | { pixel_width: number; pixel_height: number }
           | undefined
         if (!targetImage) continue
+        const siblingSplit = splitBySize(db, current.image_id, [sibling.image_id]) // IS-1: a mark on a different size does not follow
+        if (siblingSplit.skipped.length > 0) { reportSizeSkips(siblingSplit.skipped); continue }
         const scaleX = targetImage.pixel_width / sourceImage.pixel_width
         const scaleY = targetImage.pixel_height / sourceImage.pixel_height
         changes.push({
@@ -270,7 +280,9 @@ export function applyMwMarksToChannels(db: Database.Database, sourceMarkIds: str
       source.linked_group_id !== null
         ? new Set((db.prepare('SELECT image_id FROM mw_marks WHERE linked_group_id = ?').all(source.linked_group_id) as Array<{ image_id: string }>).map((r) => r.image_id))
         : new Set<string>()
-    for (const targetImageId of targetImageIds) {
+    const applySplit = splitBySize(db, source.image_id, targetImageIds) // IS-1
+    reportSizeSkips(applySplit.skipped)
+    for (const targetImageId of applySplit.allowed) {
       if (alreadyLinkedImageIds.has(targetImageId)) continue
       const targetImage = db.prepare('SELECT pixel_width, pixel_height FROM images WHERE id = ?').get(targetImageId) as
         | { pixel_width: number; pixel_height: number }

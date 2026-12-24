@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { AnnotationWithTags } from '../../../../shared/annotationTypes'
 import type { ImageRow } from '../../../../shared/imageTypes'
+import { sizeMismatchReason } from '../../../../shared/imageSetSizes'
 import { showToast } from '../../state/toast'
 import { formatChannelLabel } from '../channels/channelLabel'
 import ChannelBubble, { type BubbleState } from './ChannelBubble'
@@ -165,14 +166,17 @@ function MwMarkerSection({ mw, image, channelMembers }: MwMarkerSectionProps): J
                 const state = stateOf(count, marks.length)
                 const lastChannelEverywhere = state === 'applied' && marks.every((mark) => mark.membership.channelImageIds.length <= 1)
                 const label = formatChannelLabel(member)
+                const sizeReason = state === 'applied' || !image ? null : sizeMismatchReason(member.original_filename, member, image) // IS-1: another size is shown disabled, with the reason
                 return (
                   <ChannelBubble
                     key={member.id}
                     label={label}
                     state={state}
-                    disabled={lastChannelEverywhere}
+                    disabled={lastChannelEverywhere || sizeReason !== null}
                     title={
-                      lastChannelEverywhere
+                      sizeReason !== null
+                        ? sizeReason
+                        : lastChannelEverywhere
                         ? 'A marker must stay on at least one channel — delete it instead.'
                         : `${state === 'applied' ? 'Remove' : 'Apply'} ${marks.length > 1 ? 'these markers' : 'this marker'} ${state === 'applied' ? 'from' : 'to'} ${label}.`
                     }

@@ -16,6 +16,8 @@ export interface ImageSetApi {
   ungroup(setId: string): Promise<boolean>
   // §8.7: full active members of a set, for the persistent channel panel.
   getMembers(setId: string): Promise<ImageRow[]>
+  // IS-1 (wave 305): a note from main when a set-wide action skipped members of a different size (the toast text, up to 3 lines then `and <n> more`); returns the unsubscribe
+  onSizeNotes(listener: (text: string) => void): () => void
   // §8.7's panel title ("set: <name>").
   getName(setId: string): Promise<string | undefined>
   // §7.3.1: active lowest channel-slot member, used only as a representative image.

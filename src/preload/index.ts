@@ -176,6 +176,13 @@ const imageSet: ImageSetApi = {
   removeFromSet: (imageId) => ipcRenderer.invoke('imageSet:removeFromSet', imageId),
   ungroup: (setId) => ipcRenderer.invoke('imageSet:ungroup', setId),
   getMembers: (setId) => ipcRenderer.invoke('imageSet:getMembers', setId),
+  onSizeNotes: (listener) => {
+    const handler = (_event: unknown, text: string): void => listener(text)
+    ipcRenderer.on('imageSet:sizeNotes', handler)
+    return () => {
+      ipcRenderer.removeListener('imageSet:sizeNotes', handler)
+    }
+  },
   getName: (setId) => ipcRenderer.invoke('imageSet:getName', setId),
   resolveLeadImage: (setId) => ipcRenderer.invoke('imageSet:resolveLeadImage', setId),
   updateChannelSlot: (imageId, slot) => ipcRenderer.invoke('imageSet:updateChannelSlot', imageId, slot),

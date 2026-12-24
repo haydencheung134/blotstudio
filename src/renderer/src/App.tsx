@@ -123,6 +123,8 @@ function App(): JSX.Element | null {
 
   // Prompt 234 (AI-21): the background saver of figure pictures for the AI assistant (idle unless access is on and `Figures and charts` is ticked)
   useEffect(() => startAiFigurePictures(), [])
+  // IS-1 (wave 305): main skipped set members of a different size in a set-wide action: one note, at most 3 lines then `and <n> more`
+  useEffect(() => window.api.imageSet.onSizeNotes((text) => showToast(text)), [])
 
   // Prompt 167: a write refused because a control was not hidden (`ViewOnlyError`) is not an uncaught error; Prompt 184 (RP-22): and it says nothing (the control should have been greyed)
   useEffect(() => {
