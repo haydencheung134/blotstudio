@@ -95,6 +95,14 @@ for (const file of docFiles) {
       if (!anchorsOf(fs.readFileSync(targetFile, 'utf8')).has(anchor.toLowerCase())) linkProblems.push(`${where} (no heading for the anchor)`)
     }
   }
+  // HTML pictures: <img src="target"> (the logo in the README headings, Prompt 304)
+  for (const m of clean.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gi)) {
+    if (/^(https?:|data:)/i.test(m[1])) continue
+    linkCount++
+    const targetFile = path.resolve(path.dirname(file), decodeURIComponent(m[1]))
+    referencedImages.add(rel(targetFile))
+    if (!fs.existsSync(targetFile)) linkProblems.push(`${rel(file)}: ${m[1]} (no such picture)`)
+  }
   // reference-style definitions: [label]: target
   for (const m of clean.matchAll(/^\[[^\]]+\]:\s*(\S+)/gm)) {
     if (/^(https?:|mailto:)/i.test(m[1])) continue
@@ -148,6 +156,16 @@ const LABEL_ALLOW: Record<string, string> = {
   'Add to Claude Desktop': 'the button is `Add to ` + the picked app (SettingsModal)',
   'Use … instead': 'the split dialog button is `Use <file name> instead`; the docs stand the name in with …',
   'Finish ▾': 'the button is FINISH_LABEL and FINISH_ARROW side by side (finishMenu.ts)',
+  // the FAQ and the tutorial of the docs commit before wave 296 (FAQ to 51 questions, full written tutorial)
+  'Apps': "Windows Settings' own page, not the app's",
+  'Add or remove programs': "Windows' own control panel name, not the app's",
+  'Also open on <COMPUTER>': 'the banner is `Also open on ${computer}` (libraryOpenNote.ts); the docs stand the name in with <COMPUTER>',
+  'Imported <n> new files': 'the watch-folder card is `Imported ${n new files} from ${folder}` (watchFolder.ts); the docs stand the count in with <n>',
+  'Step x of y': 'the card kicker is `Step ${index + 1} of ${steps.length}` (TutorialOverlay.tsx)',
+  'Tutorial · step x of y': 'the card header is `Tutorial · step {index + 1} of {steps.length}` in JSX (TutorialOverlay.tsx)',
+  'Select <name>': 'the hint is TUTORIAL_HINT_SELECT(name) (TutorialOverlay.tsx); the docs stand the name in with <name>',
+  'You finished <tour>': 'the finished card title is `You finished ${flow.title}` (TutorialOverlay.tsx)',
+  'Next tour: <tour>': 'the finished card button label is `Next tour: ${nextFlow.title}` (TutorialOverlay.tsx)',
   'Windows protected your PC': "Windows SmartScreen's own window, not the app's",
   'More info': "Windows SmartScreen's own button, not the app's",
   'Run anyway': "Windows SmartScreen's own button, not the app's",

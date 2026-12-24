@@ -32,7 +32,9 @@ const STATUS_OK = new Set<string>([
   'Waiting for OneDrive…', 'Waiting for OneDrive to bring the newest version…', 'Looking for the control…', 'Library idle: could not reopen, click to retry'
 ])
 const PLACEHOLDERS = new Set<string>([
-  'Search…', '🔍 Search…', 'Type cell text…', 'Add notes…', 'Add a tag…', 'Search names, tags, notes, crops, figure text…'
+  'Search…', '🔍 Search…', 'Type cell text…', 'Add notes…', 'Add a tag…', 'Search names, tags, notes, crops, figure text…',
+  // Prompt 298 (signing): the trusted-fingerprint box of Verify shows the fingerprint's shape (`SHA256:` then the digest)
+  'SHA256:…'
 ])
 // Prompt 285 (K-9): the selected empty figure cell draws the entry bar's placeholder in the cell itself (a span beside the caret, not an input), so this
 // JSX text is a placeholder too; it must match the entry bar's `placeholder` attribute word for word.

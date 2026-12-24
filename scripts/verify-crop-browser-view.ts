@@ -116,7 +116,7 @@ console.log('modes, slider mapping, settings fallback, recent marker and arrow m
   assert(browser.includes('cropBrowserViewMode') && browser.includes('normalizeCropBrowserViewMode'), 'the mode is read from and written to the app settings')
   assert(browser.includes('recentMarker(recentIds') && browser.includes('nextCardIndex('), 'the pane uses the marker and arrow rules')
   assert(browser.includes("draggable\n") || browser.includes('draggable'), 'cards stay draggable')
-  assert(browser.includes("application/x-blotstudio-crop-annotation-id") && browser.includes('goToSourceImageMenuItem(item.annotationId)'), 'drag payload and the Go to source image menu item are unchanged')
+  assert(browser.includes("application/x-blotstudio-crop-annotation-id") && browser.includes('cropCardMenu(item.annotationId)') && browser.includes('[goToSourceImageMenuItem(annotationId)]'), 'drag payload and the Go to source image menu item are unchanged (Prompt 302: the card menu is cropCardMenu, Go to source image first, then Duplicate image)')
   assert(browser.includes('onArrowIntoResults={navigateSearchResults}'), 'the search bar arrow behaviour is unchanged')
   assert(!/item\.imageFilename\}<\/span>\s*<\/span>/.test(browser.replace(/\s+/g, ' ').replace(/> </g, '><')) || browser.includes('bs-crop-browser-detail-cell'), 'the source filename is only in the Details column and the tooltip')
 }

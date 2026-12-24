@@ -45,7 +45,7 @@ function flowChecks(): void {
   // Prompt 211 (TU-33): every basics step is watched (the card moves on by itself) except the first (a card). Prompt 218 (TU-48): the last step (`Finish`) is watched too: a press on any option finishes the tour
   assert(TUTORIAL_STEPS.slice(1).every((s) => s.done !== undefined), 'every basics step but the first has a `done` rule')
   assert(TUTORIAL_STEPS[0].cardOnly === true && TUTORIAL_STEPS[0].done === undefined && (TUTORIAL_STEPS[0].callouts?.length ?? 0) === 2, 'TU-33: the first step is a card with two callouts and no action')
-  assert(TUTORIAL_STEPS[6].title === 'Finish' && TUTORIAL_STEPS[6].done?.kind === 'finishOption' && (TUTORIAL_STEPS[6].callouts?.length ?? 0) === 7, 'TU-33 / TU-48 / IR-17 / SH-1: the last step is `Finish` with one callout per menu entry (seven: one `Copy` replaced Copy as image and Copy as SVG; Prompt 273 added `Share`), done by a press on any option')
+  assert(TUTORIAL_STEPS[6].title === 'Finish' && TUTORIAL_STEPS[6].done?.kind === 'finishOption' && (TUTORIAL_STEPS[6].callouts?.length ?? 0) === 9, 'TU-33 / TU-48 / IR-17 / SH-1 / OB-D1: the last step is `Finish` with one callout per menu entry (nine: one `Copy` replaced Copy as image and Copy as SVG; Prompt 273 added `Share`; Prompt 300 added the Open Blot package and the interactive figure), done by a press on any option')
   assert(TUTORIAL_STEPS[1].done?.kind === 'importFile' && (TUTORIAL_STEPS[1].done as { fileName: string }).fileName === TUTORIAL_IMPORT_FILE, 'the import step waits for the sample file')
   // the reviewing tour: four steps; the last one is a card with no control and no result to wait for
   const reviewing = tutorialFlowFor('reviewing').steps
