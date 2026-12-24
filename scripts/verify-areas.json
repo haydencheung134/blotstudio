@@ -85,7 +85,10 @@
       "passport-verifier-page",
       "visual-verifier-page",
       "figure-pdf",
-      "figure-pdf-app"
+      "figure-pdf-app",
+      "openblot-crypto",
+      "openblot-viewer",
+      "visual-openblot-viewer"
     ],
     "review": [
       "share-create",
