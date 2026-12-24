@@ -40,7 +40,8 @@ const PLACEHOLDERS = new Set<string>([
 // JSX text is a placeholder too; it must match the entry bar's `placeholder` attribute word for word.
 const DRAWN_PLACEHOLDERS = new Set<string>(['Type cell text…'])
 // Prompt 306 (spec Rev 338 AF-3): wave 305's house style keeps `…` on a menu entry that opens a dialog; these labels are fixed by the Rev 338 contract
-const DIALOG_ENTRIES = new Set<string>(['Convert to figure with AI…'])
+// Prompt 305 (spec Rev 338 RS-1/RS-2): `Set group…` opens the group dialog and `Add another blot…` opens the image picker, same rule
+const DIALOG_ENTRIES = new Set<string>(['Convert to figure with AI…', 'Set group…', 'Add another blot…'])
 const isStatus = (t: string): boolean => /^[A-Z][a-z]+ing\b/.test(t) || STATUS_OK.has(t) || /^Log x axis/.test(t) || DIALOG_ENTRIES.has(t)
 const endsInDots = (t: string): boolean => /(…|\.\.\.)$/.test(t.trim())
 
