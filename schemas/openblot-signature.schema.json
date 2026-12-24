@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:openblot:schema:openblot-signature:1.0-draft",
+  "title": "Open Blot signature (signature/signature.json), version 1",
+  "description": "An Ed25519 signature over a statement that names the package and the SHA-256 of every file. A valid signature proves the files are unchanged since signing and were signed with this key; it does not prove who owns the key.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "title": "Format",
+      "description": "Always openblot-signature.",
+      "type": "string",
+      "const": "openblot-signature"
+    },
+    "version": {
+      "title": "Version",
+      "description": "Version of the signature format.",
+      "type": "string",
+      "const": "1"
+    },
+    "algorithm": {
+      "title": "Algorithm",
+      "description": "The signature algorithm: Ed25519 (RFC 8032).",
+      "type": "string",
+      "const": "Ed25519"
+    },
+    "canonicalization": {
+      "title": "Canonicalization",
+      "description": "How the statement is turned into bytes before signing: JCS (RFC 8785).",
+      "type": "string",
+      "const": "JCS (RFC 8785)"
+    },
+    "statement": {
+      "title": "Statement",
+      "description": "What was signed.",
+      "type": "object",
+      "properties": {
+        "packageId": {
+          "title": "Package id",
+          "description": "The packageId of openblot.json.",
+          "type": "string"
+        },
+        "signedAt": {
+          "title": "Signed at",
+          "description": "When it was signed, ISO 8601 UTC, from the signer's own clock (not checked by anyone).",
+          "type": "string"
+        },
+        "signer": {
+          "title": "Signer",
+          "description": "Who signed, as the signer stated it, and the key.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "title": "Name",
+              "description": "The signer's name as they stated it (not checked).",
+              "type": "string"
+            },
+            "orcid": {
+              "title": "ORCID iD",
+              "description": "The signer's ORCID iD as they stated it (checksum checked, ownership not checked), or null.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "publicKey": {
+              "title": "Public key",
+              "description": "The 32-byte Ed25519 public key, base64url without padding.",
+              "type": "string"
+            },
+            "fingerprint": {
+              "title": "Fingerprint",
+              "description": "SHA256: then the first 16 bytes of SHA-256 of the raw public key in hex, in groups of 4.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "orcid",
+            "publicKey",
+            "fingerprint"
+          ]
+        },
+        "subject": {
+          "title": "Subject",
+          "description": "The thing signed.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "title": "Kind",
+              "description": "openblot-package.",
+              "type": "string",
+              "const": "openblot-package"
+            },
+            "openblotJsonSha256": {
+              "title": "openblot.json SHA-256",
+              "description": "SHA-256 of openblot.json, 64 lower-case hex digits.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "kind",
+            "openblotJsonSha256"
+          ]
+        },
+        "files": {
+          "title": "Files",
+          "description": "Every file of the package except signature/*, openblot.json included.",
+          "type": "array",
+          "items": {
+            "title": "File",
+            "description": "One signed file.",
+            "type": "object",
+            "properties": {
+              "path": {
+                "title": "Path",
+                "description": "Path of the file inside the package, forward slashes, no leading slash.",
+                "type": "string"
+              },
+              "sizeBytes": {
+                "title": "Size",
+                "description": "Size of the file in bytes.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "title": "SHA-256",
+                "description": "SHA-256 of the file's bytes, 64 lower-case hex digits.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sizeBytes",
+              "sha256"
+            ]
+          }
+        }
+      },
+      "required": [
+        "packageId",
+        "signedAt",
+        "signer",
+        "subject",
+        "files"
+      ]
+    },
+    "signature": {
+      "title": "Signature",
+      "description": "base64url of the Ed25519 signature over the UTF-8 bytes of JCS(statement).",
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "algorithm",
+    "canonicalization",
+    "statement",
+    "signature"
+  ]
+}

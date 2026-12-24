@@ -25,6 +25,8 @@ import { createReviewPackage } from '../src/main/reviewPackage/createPackage'
 import { readPassportFromPng, readPassportFromSvg } from '../src/shared/passport/embedCodecs'
 import { readPassportFromTiff } from '../src/shared/passport/tiffPassport'
 import { addCrop, importOne, layoutOf, listFiles, makeFloatTiff, makeTiff16, whitePng } from './helpers/passportLibrary'
+import { createQuantRegion } from '../src/main/db/quantificationRepository'
+import { buildOpenBlotPackage } from '../src/main/openblot/buildOpenBlotPackage'
 
 const SCHEMAS = path.resolve('schemas')
 const log: string[] = []
@@ -47,6 +49,15 @@ function undescribedKeys(value: unknown, schema: Json, at: string, out: string[]
   }
   if (value === null || typeof value !== 'object') return
   const props = schema['properties'] as Record<string, Json> | undefined
+  const anyOf = schema['anyOf'] as Json[] | undefined
+  if (!props && anyOf) {
+    // Prompt 297: a union (Open Blot recipe steps) - the branch whose `op` matches
+    const op = (value as Json)['op']
+    const branch = anyOf.find((b) => ((b['properties'] as Record<string, Json> | undefined)?.['op']?.['const'] ?? null) === op) ?? anyOf[0]
+    undescribedKeys(value, branch, at, out)
+    return
+  }
+  if (!props && schema['additionalProperties'] === true) return // Prompt 297: a free map (the quant table rows of quantification.json)
   if (!props) {
     out.push(`${at} (no properties in the schema)`)
     return
@@ -105,6 +116,10 @@ async function run(): Promise<void> {
   const ajv = new Ajv({ allErrors: true })
   const validatePassport = ajv.compile(passportSchema)
   const validateManifest = ajv.compile(manifestSchema)
+  // Prompt 297 (OB-6): the four Open Blot schemas
+  const OPENBLOT_SCHEMAS = ['openblot', 'openblot-recipe', 'openblot-quantification', 'openblot-signature']
+  const obSchemas = new Map(OPENBLOT_SCHEMAS.map((n) => [n, readSchema(`${n}.schema.json`)]))
+  const obValidate = new Map(OPENBLOT_SCHEMAS.map((n) => [n, ajv.compile(obSchemas.get(n)!)]))
   const errorsOf = (v: { errors?: Array<{ dataPath: string; message?: string }> | null }): string =>
     (v.errors ?? []).slice(0, 4).map((e) => `${e.dataPath} ${e.message}`).join('; ')
 
@@ -117,6 +132,11 @@ async function run(): Promise<void> {
   lackingText(manifestSchema, 'manifest', lacking)
   check(lacking.length === 0, `every property has a title and a description (${lacking.slice(0, 5).join(', ') || 'all'})`)
   check(fs.existsSync(path.join(SCHEMAS, 'README.md')), 'schemas/README.md exists')
+  check(OPENBLOT_SCHEMAS.every((n) => obSchemas.get(n)!['$id'] === `urn:openblot:schema:${n}:1.0-draft` && obSchemas.get(n)!['$schema'] === 'http://json-schema.org/draft-07/schema#'), 'Open Blot schemas: draft-07, $id urn:openblot:schema:<name>:1.0-draft')
+  check(OPENBLOT_SCHEMAS.every((n) => !/"\$ref"/.test(JSON.stringify(obSchemas.get(n)))), 'Open Blot schemas: no $ref')
+  const obLacking: string[] = []
+  for (const n of OPENBLOT_SCHEMAS) lackingText(obSchemas.get(n)!, n, obLacking)
+  check(obLacking.length === 0, `Open Blot schemas: every property has a title and a description (${obLacking.slice(0, 5).join(', ') || 'all'})`)
   check(/extraResources:\s*\n\s*- from: schemas\s*\n\s*to: schemas/.test(fs.readFileSync('electron-builder.yml', 'utf8')), 'electron-builder.yml ships schemas/ as resources/schemas')
 
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-241-schemas-'))
@@ -218,6 +238,42 @@ async function run(): Promise<void> {
     const og = await writePassportOnly(db, root, { ...common, folder: chosen, layout: layoutOf(db, fig, 1) })
     if (og.state === 'written') addPassport('full copy (Get Figure Passport)', path.join(og.folderPath, 'passport.json'))
     else check(false, 'full copy written')
+    // Prompt 297 (OB-6): an Open Blot package of figure 1 (16-bit with a measured region inside crop A, colour, JPEG), before the figure is locked below
+    createQuantRegion(db, { imageId: idA, role: 'signal', tool: 'rectangle', geometry: { x: 18, y: 11, width: 8, height: 6, rotationDeg: 0 } })
+    const obZip = path.join(out, 'Fig S.openblot.zip')
+    const obLayout = layoutOf(db, fig)
+    await buildOpenBlotPackage(db, root, {
+      panelId: fig, zipPath: obZip, png: await whitePng(obLayout.widthPx, obLayout.heightPx), pngLayout: obLayout, svg, failedCropCells: 0, sourceChangedSinceLock: false, appVersion: '0.2.2',
+      deposit: { title: 'Fig S', creators: [{ name: 'A. Tester', orcid: null }], description: 'd', licence: 'CC0 1.0', keywords: ['k'] }
+    })
+    const obDir = path.join(base, 'openblot')
+    await unzip(obZip, obDir)
+    const obDocs: Array<{ schema: string; label: string; json: Json }> = []
+    for (const f of listFiles(obDir)) {
+      const doc = (): Json => JSON.parse(fs.readFileSync(path.join(obDir, f), 'utf8')) as Json
+      if (f === 'openblot.json') obDocs.push({ schema: 'openblot', label: f, json: doc() })
+      else if (f.endsWith('/recipe.json')) obDocs.push({ schema: 'openblot-recipe', label: f, json: doc() })
+      else if (f.endsWith('/quantification.json')) obDocs.push({ schema: 'openblot-quantification', label: f, json: doc() })
+      else if (f === 'figure/passport.json') addPassport('Open Blot package figure/passport.json', path.join(obDir, f))
+    }
+    // the signature is written by the signer (P298); its shape here is OB-S4's, filled with this package's numbers
+    const obJson = obDocs.find((d) => d.schema === 'openblot')!.json
+    obDocs.push({
+      schema: 'openblot-signature',
+      label: 'signature/signature.json (OB-S4 shape)',
+      json: {
+        format: 'openblot-signature', version: '1', algorithm: 'Ed25519', canonicalization: 'JCS (RFC 8785)',
+        statement: {
+          packageId: obJson['packageId'], signedAt: '2026-12-24T15:00:00.000Z',
+          signer: { name: 'A. Tester', orcid: null, publicKey: 'A'.repeat(43), fingerprint: 'SHA256:0000 0000 0000 0000 0000 0000 0000 0000' },
+          subject: { kind: 'openblot-package', openblotJsonSha256: 'd'.repeat(64) },
+          files: obJson['files']
+        },
+        signature: 'B'.repeat(86)
+      }
+    })
+    check(obDocs.filter((d) => d.schema === 'openblot-recipe').length === 4 && obDocs.some((d) => d.schema === 'openblot-quantification'), `the Open Blot package holds 4 recipes and a quantification.json (${obDocs.map((d) => d.label).join(', ')})`)
+
     // a locked figure: a lock snapshot, and the review package (locks what it packs, writes standard passports and the manifest)
     lockFigurePanel(db, fig)
     lockFigurePanel(db, fig2)
@@ -264,6 +320,18 @@ async function run(): Promise<void> {
       undescribedKeys(m.json, manifestSchema, 'manifest', missing)
       check(missing.length === 0, `every key described: ${m.label}${missing.length ? ` - ${missing.slice(0, 5).join(', ')}` : ''}`)
     }
+
+    log.push('3b. Open Blot (OB-6): every file of a package validates, and every key in it is described')
+    for (const d of obDocs) {
+      const v = obValidate.get(d.schema)!
+      const ok = v(d.json) as boolean
+      check(ok, `valid (${d.schema}): ${d.label}${ok ? '' : ` - ${errorsOf(v)}`}`)
+      const missing: string[] = []
+      undescribedKeys(d.json, obSchemas.get(d.schema)!, d.schema, missing)
+      check(missing.length === 0, `every key described (${d.schema}): ${d.label}${missing.length ? ` - ${missing.slice(0, 5).join(', ')}` : ''}`)
+    }
+    const vOb = obValidate.get('openblot')!
+    check(!vOb({ ...obJson, formatVersion: '1.0' }) && !vOb({ ...obJson, files: undefined }) && vOb({ ...obJson, aFieldFromANewerApp: 1 }) as boolean, 'openblot.json: another version and a missing field fail; an unknown extra property is allowed')
 
     log.push('4. a missing required field and a wrong type fail; extras are allowed')
     const sample = JSON.parse(JSON.stringify(produced[0].json)) as Json
