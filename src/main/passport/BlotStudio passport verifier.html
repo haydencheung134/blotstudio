@@ -59,11 +59,14 @@
   tr[data-status=differs] td.status, tr[data-status=missing] td.status { color: #a31515; }
   tr[data-status=not-provided] td.status, tr[data-status=not-checkable] td.status { color: #3d4450; font-weight: 400; }
   td.detail { color: #3d4450; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .brand h1 { margin: 0; }
+  .brand .logo { flex: none; }
 </style>
 </head>
 <body data-state="idle">
 <main>
-  <h1>BlotStudio passport verifier</h1>
+  <div class="brand"><svg class="logo" width="28" height="28" aria-hidden="true" focusable="false" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="12" fill="#2563eb"/><rect x="8" y="12" width="14" height="9" rx="3" fill="#fff"/><rect x="8" y="28" width="14" height="9" rx="3" fill="#fff"/><rect x="8" y="44" width="14" height="9" rx="3" fill="#fff"/><rect x="25" y="20" width="14" height="9" rx="3" fill="#fff"/><rect x="25" y="38" width="14" height="9" rx="3" fill="#fff"/><rect x="42" y="14" width="14" height="9" rx="3" fill="#fff"/><rect x="42" y="33" width="14" height="9" rx="3" fill="#fff"/></svg><h1>BlotStudio passport verifier</h1></div>
   <p class="proves" id="proves">This page checks that files match the SHA-256 hashes written in the passport or package. It shows damage and simple changes. Unsigned files: someone who changes a file and rewrites its hashes would not be caught. Signed files: any change after signing shows, but a signature only tells you which key signed, not who owns it. Compare the package's SHA-256 with the identifier the journal's submission system shows. It cannot re-draw a figure from its sources: open the package in BlotStudio and use Re-draw and compare. The passport supports submission and peer review; after publication the deposited source data is the record.</p>
   <div class="drop" id="drop">
     <p>Drop a review package, an exported figure, or a passport folder here</p>

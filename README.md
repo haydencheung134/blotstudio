@@ -1,4 +1,4 @@
-# BlotStudio
+# <img src="docs/images/logo.svg" alt="" width="36" height="36" align="absmiddle"> BlotStudio
 
 BlotStudio is an offline desktop app that takes raw gel, blot and microscopy scans to publication-ready figures: you import the instrument files, crop and label them, build a figure grid and export it at 300 dpi, all on your own computer.
 

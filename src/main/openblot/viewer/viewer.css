@@ -8,6 +8,7 @@ button.quiet { border-color: #d0d7de; color: #3d4450; }
 [hidden] { display: none !important; }
 
 .top { padding: 16px 24px 8px; border-bottom: 1px solid #d8dee4; }
+.title-row .logo { flex: none; }
 .title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 h1 { font-size: 22px; margin: 0; overflow-wrap: anywhere; flex: 1 1 auto; }
 .signature { margin: 10px 0 6px; padding: 10px 14px; border-radius: 8px; border-left: 6px solid #8c959f; background: #f6f8fa; }

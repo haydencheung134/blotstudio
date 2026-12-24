@@ -51,6 +51,8 @@ import { bringMainWindowForward, enqueueOpenedFiles, registerOpenFilesIpc } from
 import { filesFromCommandLine, filesOfHandoff, type OpenFilesHandoff } from './openFiles/openFileQueue'
 // §8.2.5.3: electron-vite bundles the worker as its own file and gives its path (see electron-vite's `?modulePath`).
 import decodeWorkerPath from './import/decodeWorker?modulePath'
+// Wave 296 P304 (LG): the window icon for dev and unpacked runs; Vite copies the file into out/main (the installed exe takes its icon from build/icon.ico)
+import windowIconPath from '../../build/icon.png?asset'
 
 // §0.3 resolves settings.json under app.getPath('userData'), which is keyed off the app name.
 // Set it explicitly so the path is 'BlotStudio' in both dev and packaged builds, matching the
@@ -97,6 +99,7 @@ async function createWindow(): Promise<void> {
     width: 1280,
     height: 800,
     show: false,
+    icon: windowIconPath,
     // Prompt 195 (KB-1): the menu bar is never shown (Alt used to reveal Electron's default one). The default menu stays so its accelerators
     // (reload, devtools, zoom, copy / paste) keep working; setMenuBarVisibility(false) hides the bar itself.
     autoHideMenuBar: false,
