@@ -1,6 +1,6 @@
 # Settings and shortcuts
 
-`Settings` holds the choices that apply to the whole app: the look, what a save writes, the display panel, storage, instrument formats, the antibody catalogue, AI access, the tutorial and text prediction. It also lists every keyboard shortcut.
+`Settings` holds the choices that apply to the whole app: the look, what a save writes, signing, the display panel, storage, instrument formats, the antibody catalogue, AI access, the tutorial and text prediction. It also lists every keyboard shortcut.
 
 Open it with the gear in the top bar. The pages are listed on the left; click one, or use the Up and Down arrow keys (Home and End jump to the first and last). The first time in a session it opens at `Appearance`, later at the page you used last. `Close` or Esc closes it. Changes apply at once; there is no save button.
 
@@ -13,11 +13,15 @@ Choose a theme: `Light Modern`, `Dark Modern`, `Light+`, `Dark+` or `System` (fo
 ## Save
 
 - Every saved or copied figure gets a Figure Passport in the library's `passports` folder. There is no switch for this.
-- `Verify passport` checks a saved figure or a `passport.json` against its files and this library.
+- `Verify passport` checks a saved figure, a `passport.json` or an Open Blot package (`.openblot.zip`) against its files and this library, and shows its signature.
 - `Save offline verifier` saves a web page that editors and reviewers can use to check passports and review packages without BlotStudio.
 - `Include names, comments and file paths (open review)` and `Review packages: include every channel of a used image set` decide what goes into a review package.
 
 See [Figure Passport and review packages](passport-and-review-packages.md).
+
+## Signing
+
+Your signing key: `Create signing key`, `Import key backup`, `Export public key`, `Export key backup`, `Delete signing key` and the setting `Sign everything I export`. See [Publishing a figure others can check](publishing.md#signing).
 
 ## Display
 

@@ -1,5 +1,7 @@
 # BlotStudio
 
+<!-- Logo: the header image goes here, directly under the title. -->
+
 BlotStudio is an offline desktop app that takes raw gel, blot and microscopy scans to publication-ready figures: you import the instrument files, crop and label them, build a figure grid and export it at 300 dpi, all on your own computer.
 
 ![A figure being built in BlotStudio: a cropped band in a grid of labelled cells, with the Finish button at the top](docs/images/figure-builder.png)
@@ -13,7 +15,17 @@ BlotStudio is an offline desktop app that takes raw gel, blot and microscopy sca
 - **Build figure grids.** Place crops in a grid of cells, merge cells, add labels, brackets, arrows and text, and keep figures in folders and as templates.
 - **Finish and export at 300 dpi.** Save a figure as PNG, SVG, TIFF or PDF, copy it as an image, or save it into the library.
 - **Check your own work.** Every saved figure gets a Figure Passport that records its sources and settings, and a review package bundles a paper's figures into one file that a reviewer can open and check without the rest of your library.
+- **Publish a figure others can check.** Sign your exports with a key of your own, pack a figure with its original scans, raw pixel values and steps into an Open Blot package for a journal or a data repository, and make an interactive page where anyone rebuilds each panel and recomputes each measurement in a browser. The format is open.
 - **Let an AI assistant read your library.** If you choose, an AI assistant such as Claude Desktop can read names, notes and numbers (and, if you allow it, pictures). It can never change anything.
+
+## Publishing a figure others can check
+
+`Finish ▾` > `Export Open Blot package` writes one `.openblot.zip` that holds the figure, each panel, the original scans, the raw pixel values each panel was cut from, the steps that make it from them, the measurements and the SHA-256 of every file. `Export interactive figure (HTML)` writes one web page that rebuilds each panel and recomputes each measurement in any browser, offline.
+
+In `Settings`, `Signing` makes a key of your own. A signature shows that a file is unchanged since you signed it; it does not say who you are, so you publish the key's fingerprint where people know it is yours.
+
+- [Publishing a figure others can check](docs/guide/publishing.md): signing, the package, the interactive figure and checking.
+- [The Open Blot format](docs/openblot/README.md) and its [specification](docs/openblot/SPEC.md), for journals and people who make tools. Draft; licence to be chosen by the author.
 
 ## Supported files
 

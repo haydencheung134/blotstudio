@@ -2,7 +2,9 @@
 
 Draft. Licence to be chosen by the author.
 
-Status: first full draft (2026-12-24). Written for people who make image tools, run journals or check figures. Nothing here needs BlotStudio: every file can be read with ordinary tools.
+Status: first full draft (2026-12-24), written from what BlotStudio 0.3.7 really writes. It is for people who make image tools, run journals or check figures. Nothing here needs BlotStudio: every file can be read with ordinary tools.
+
+Contents: [1 What a package is](#1-what-a-package-is) · [2 Layout](#2-layout) · [3 openblot.json](#3-openblotjson) · [4 Coordinate spaces and region.bin](#4-coordinate-spaces-and-regionbin) · [5 Rebuilding a panel](#5-rebuilding-a-panel-recipejson) · [6 Recomputing a measurement](#6-recomputing-a-measurement-quantificationjson) · [7 Checking a package](#7-checking-a-package) · [8 Signatures](#8-signatures) · [9 Deposit metadata](#9-deposit-metadata) · [10 Versioning](#10-versioning) · [11 Example](#11-example-package)
 
 ## 1. What a package is
 
@@ -158,33 +160,113 @@ For integer samples this reproduces the stored numbers exactly. The reference im
 
 ## 7. Checking a package
 
-**Hashes.** Every file but `openblot.json` and `signature/*` is in `files[]` with its size and SHA-256. A file whose hash differs changed after the package was made. On its own this catches damage and simple edits, but someone who changes a file and rewrites `openblot.json` would not be caught.
+Three checks, from the cheapest. Each needs only a zip reader, SHA-256 and (for the last) a PNG decoder.
 
-**Signature** (`signature/signature.json`, schema `schemas/openblot-signature.schema.json`). An Ed25519 signature (RFC 8032) over the UTF-8 bytes of the JSON Canonicalization Scheme (RFC 8785) form of a `statement`:
+1. **Hashes.** Every file but `openblot.json` and `signature/*` is in `files[]` with its size and SHA-256. A file whose hash differs changed after the package was made. On its own this catches damage and simple edits, but someone who changes a file and rewrites `openblot.json` is not caught. A signature (section 8) closes that gap.
+2. **Rebuild each panel by hand.** For every panel:
+   1. Read `panels/<panelId>/recipe.json` and the source named by the panel (`sources[]`, `region`).
+   2. Read `sources/<sourceId>/region.bin` as `region.width x region.height` samples of `region.sampleType` (section 4).
+   3. Run the `steps` in the order listed: `display` on every sample, then `crop` (section 5).
+   4. Compare the result with `panel.png`. The reference program reports the mean absolute difference in levels and the share of values within 4 levels. It calls the panel matched when the mean is at most 2 and at least 99 % are within 4.
+3. **Recompute each measurement.** For every region of `quantification.json`, run the six steps of section 6 on `region.bin` and compare with the stored `rawIntegratedDensity`, `pixelCount` and `meanPerPixel`. Integer samples give the stored numbers exactly. The interactive figure reports `Matches`, or `Differs` with the percentage.
+
+**With a browser.** The package's `viewer.html` does all three checks offline, and so does the offline passport verifier page that BlotStudio saves (`Settings > Save`, `Save offline verifier`). Drop the `.openblot.zip` on the page: it lists every file as `Unchanged`, `Changed`, `Missing` or `Not listed` and shows the signature result (section 8). The page cannot draw a figure from scratch; `viewer.html` rebuilds panels and recomputes measurements. Neither page sends anything over the network.
+
+**`viewer.html` is listed in its empty form.** The package's `viewer.html` embeds `openblot.json` and `signature/signature.json`, and both of those list `viewer.html`, so a hash of the whole file could never be written. Its entry in `files[]` and in the signed statement's `files` (size and SHA-256) is therefore of the file with the content of its first `<script type="application/json" id="openblot-data">` element replaced by the four characters `null` (exactly the empty viewer of the same BlotStudio version). A checker hashes `viewer.html` the same way; every other file is hashed as it is. The files embedded in the viewer are each checked against the same lists by the viewer itself.
+
+## 8. Signatures
+
+A signature is optional. It turns "these hashes are listed" into "these hashes were listed by the owner of a key".
+
+**The key.** Ed25519 (RFC 8032). The public key is the 32 raw bytes, written in base64url (no padding). The **fingerprint** is `SHA256:` followed by the first 16 bytes of the SHA-256 of the raw public key, in hex, in groups of 4: `SHA256:3f2a 9c01 ...` (eight groups). When two people compare fingerprints, spaces, case and the `SHA256:` prefix do not matter.
+
+**The envelope** (`signature/signature.json`, schema `schemas/openblot-signature.schema.json`):
 
 ```
-{ "packageId", "signedAt", "signer": {"name", "orcid", "publicKey", "fingerprint"},
+{ "format": "openblot-signature", "version": "1", "algorithm": "Ed25519",
+  "canonicalization": "JCS (RFC 8785)",
+  "statement": { ... },
+  "signature": "<base64url of the 64 signature bytes>" }
+```
+
+**What is signed.** The UTF-8 bytes of the JSON Canonicalization Scheme (RFC 8785) form of `statement`: keys sorted by code unit, no white space, numbers and strings written as ECMAScript writes them. For a package:
+
+```
+{ "packageId", "signedAt",
+  "signer": {"name", "orcid", "publicKey", "fingerprint"},
   "subject": {"kind": "openblot-package", "openblotJsonSha256"},
   "files": [ {"path", "sizeBytes", "sha256"} for every file except signature/*, openblot.json included ] }
 ```
 
-To verify: check the signature with `publicKey` (base64url, 32 bytes); check that `openblotJsonSha256` and every entry of `files` match the zip; check that no file is missing or extra. Results are reported as `Signed, unchanged since signing`, `Changed after signing: <n> file(s)`, `Signature does not match`, `Not signed` or `Signature format not recognised`.
+`signedAt` is the signer's own clock. `orcid` is the iD the signer typed, or `null`; it is not checked against ORCID.
 
-**`viewer.html` is listed in its empty form.** The package's `viewer.html` embeds `openblot.json` and `signature/signature.json`, and both of those list `viewer.html`, so a hash of the whole file could never be written. Its entry in `files[]` and in the statement's `files` (size and SHA-256) is therefore of the file with the content of its first `<script type="application/json" id="openblot-data">` element replaced by the four characters `null` (exactly the empty viewer of the same BlotStudio version). A checker hashes `viewer.html` the same way; every other file is hashed as it is. The files embedded in the viewer are each checked against the same lists by the viewer itself.
+**To verify:**
 
-What a signature proves: the files are unchanged since signing, and they were signed with the private key that belongs to `publicKey`. What it does not prove: who owns the key. `name` and `orcid` are what the signer typed; `signedAt` is the signer's own clock. Compare the key's `fingerprint` (`SHA256:` followed by the first 16 bytes of SHA-256 of the raw public key, hex, in groups of 4) with one the signer published where people know it is theirs (a lab page, an ORCID profile).
+1. Parse the envelope. Anything else than the format, version, algorithm and canonicalization above: `Signature format not recognised`.
+2. Rebuild the canonical statement and check the signature with `signer.publicKey`. Check that `signer.fingerprint` is the fingerprint of that key. Otherwise: `Signature does not match`.
+3. Check that the SHA-256 of `openblot.json` is `subject.openblotJsonSha256`, that every entry of `files` matches the zip (the empty form for `viewer.html`, section 7), and that the zip holds no file outside `signature/` that the statement does not name. A difference in any of these counts as one changed file: `Changed after signing: <n> file(s)`, with the list.
+4. Otherwise: `Signed, unchanged since signing`. A package with no `signature/signature.json` is `Not signed`.
 
-## 8. Deposit metadata
+**Other signed files.** BlotStudio signs more than packages, with the same envelope and key. The `subject` says what the signature covers:
 
-`ro-crate-metadata.json` follows RO-Crate 1.1: `@context` is the string `https://w3id.org/ro/crate/1.1/context` (nothing is fetched); the graph holds the metadata descriptor (`ro-crate-metadata.json`, `conformsTo` RO-Crate 1.1, `about ./`), the root `./` Dataset (`name`, `description`, `datePublished`, `license`, `author`, `keywords`, `hasPart` naming every other file of the zip), one Person per creator (`@id` the ORCID URL when given), the licence, the format (`#openblot-format`) and one File entity per file with `encodingFormat` and, where known when it was written, `contentSize`.
+| File | Where the signature is | `subject` |
+| --- | --- | --- |
+| PNG figure | An uncompressed `iTXt` chunk with the keyword `OpenBlot-Signature`, just before `IEND`. | `{kind: "png", sha256, passportId}`: the SHA-256 of the file with that whole chunk removed. |
+| SVG figure | `<metadata id="openblot-signature">` holding the envelope in a CDATA section, right after the passport metadata. | `{kind: "svg", sha256, passportId}`: the SHA-256 of the file with exactly that element removed. |
+| TIFF or PDF | `<file name>.signature.json` beside the file. | `{kind: "file", sha256}`: the SHA-256 of the whole file. |
+| Passport folder | `signature.json` in the folder. | `{kind: "passport-folder", passportJsonSha256}`, with `files` listing every file of the folder except `signature.json`. |
+
+Signing a PNG or SVG again replaces the chunk or element. Taking it out gives the unsigned bytes back exactly.
+
+**What a signature proves.** The signed files are unchanged since signing, and they were signed with the private key that belongs to `publicKey`.
+
+**What it does not prove.** Who owns the key. `name` and `orcid` are what the signer typed. `signedAt` is the signer's own clock, not a trusted time. A signature does not say the figure is true, only that it is the figure that was signed. To tie a key to a person, compare its fingerprint with one the person published where people know it is theirs (a lab page, an ORCID profile). The viewer and the verifier page have a field for this: `Compare with a fingerprint you trust` answers `Same key` or `Different key`.
+
+## 9. Deposit metadata
+
+`ro-crate-metadata.json` follows RO-Crate 1.1: `@context` is the string `https://w3id.org/ro/crate/1.1/context` (nothing is fetched); the graph holds the metadata descriptor (`ro-crate-metadata.json`, `conformsTo` RO-Crate 1.1, `about ./`), the root `./` Dataset (`name`, `description`, `datePublished`, `license`, `author`, `keywords`, `hasPart` naming every other file of the zip), one Person per creator (`@id` the ORCID URL when given), the licence, the format (`#openblot-format`) and one File entity per file with `encodingFormat` and, where known when it was written, `contentSize` (`openblot.json` and the signature have none: they are written last).
 
 `.zenodo.json` holds `title`, `upload_type: "dataset"`, `description`, `creators` (`name`, `orcid`), `license` (`cc-by-4.0` or `cc0-1.0`; none for all rights reserved), `access_right` (`open`, or `closed` for all rights reserved) and `keywords`.
 
-## 9. Versioning
+`LICENSE.txt` is a short notice for the chosen licence with the link to the full text. `README.txt` says in plain words what the package is and how to check it.
 
-`formatVersion` and the `$id` of each schema carry the version. A field that is removed or changes meaning raises the version. A new optional field does not: readers must ignore properties they do not know, and `required` lists only what every writer always writes. While the version ends in `-draft`, fields may still change.
+## 10. Versioning
 
-## 10. Example openblot.json (shortened)
+`formatVersion` and the `$id` of each schema carry the version (`urn:openblot:schema:<name>:1.0-draft`).
+
+- **Major number** (the `1` of `1.0`): raised when a field is removed, renamed or changes meaning, or when a rule of sections 4 to 8 changes so that an older reader would give a wrong answer. A reader that does not know a major number should say so and stop.
+- **Minor number** (the `0`): raised when something is added that an older reader can safely ignore, such as a new optional field, a new file or a new value of an open list. Readers must ignore properties they do not know. `required` lists only what every writer always writes.
+- **`-draft`**: while the version ends in `-draft`, fields may still change without a major number. Writers other than BlotStudio should wait for the final version before relying on the draft.
+- A program that writes packages names itself in `createdWith`.
+
+## 11. Example package
+
+A package for a figure with two panels from one 16-bit scan (the second rotated), the figure's passport, a signature and the interactive viewer. Panel and source ids are shortened here.
+
+```
+Fig O.openblot.zip
+  openblot.json
+  README.txt
+  LICENSE.txt
+  ro-crate-metadata.json
+  .zenodo.json
+  viewer.html
+  figure/figure.png
+  figure/figure.svg
+  figure/passport.json
+  panels/eb2d8334-.../panel.png
+  panels/eb2d8334-.../recipe.json
+  panels/eb2d8334-.../quantification.json
+  panels/a24cd77e-.../panel.png
+  panels/a24cd77e-.../recipe.json
+  sources/2af02d023a00/original.tif
+  sources/2af02d023a00/region.bin
+  sources/2af02d023a00/preview.png
+  signature/signature.json
+Fig O.openblot.zip.sha256.txt        (beside the zip, not inside it)
+```
+
+The `openblot.json` of this figure, shortened:
 
 From BlotStudio's test figure: a 16-bit scan with two crops (one rotated 15°) and an 8-bit colour scan with one crop. `files` and the third panel are cut short.
 

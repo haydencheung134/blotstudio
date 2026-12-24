@@ -37,6 +37,8 @@ A channel that is already in your library is shown as `Already in the library: n
 
 If some of the files you import are copies of images the library already holds, BlotStudio lists them with the image each one matches. Press `Skip duplicates` to import only the new files, `Import all anyway` to import everything, or `Cancel`.
 
+If you want the file twice on purpose (to try other crops or display settings on one, say), tick `Import as a copy` on its row before you press a button. That row becomes a new image instead of being skipped or replacing the old one. See [Duplicate an image](#duplicate-an-image).
+
 ## Open a file from Windows
 
 After installing, you can double-click a Typhoon `.gel`, a Bio-Rad `.1sc`, `.scn` or `.mscn` file, or use `Open with` > BlotStudio for other image types. BlotStudio asks whether to import the file into the library that is open; press `Import` or `Cancel`.
@@ -67,6 +69,21 @@ Instrument files are recognised by what is inside them, not only by the extensio
 ## Find something
 
 Press the magnifier in the top bar (`Search library`), or Ctrl+Shift+F from any tab. Type a few words: every name, tag, note, crop and figure text is searched, and each word must match. The buttons `Images & sets`, `Folders`, `Figures`, `Crops` and `Figure text` narrow the results.
+
+## Duplicate an image
+
+A copy gives you a second image to work on with its own crops and settings, while the first stays as it is.
+
+1. Right-click the image in the image library and choose `Duplicate image`. You can select several images first. A crop card in the crop browser has the same entry, and so does the right-click menu of an empty image canvas.
+2. The copy appears right after the original (after the set, for a channel of an image set), named like `blot (copy).png`. A second copy is `blot (copy 2).png`, then `(copy 3)`.
+
+What is copied: the image's display settings, orientation, tint and resolution, its tags, every crop with its tags, antibody record and notes, the regions you drew for quantification and the MW marks. Each copied crop is renamed with `(copy)` at the end of its entry name, so no two crops in the library share a name. Loading-control links point at the copy's own crops.
+
+What is not copied: the figures. They keep using the original's crops, so the copy is in no figure. Locks (on figures and on crops) and the undo history are not copied either: the copy's crops start unlocked.
+
+What is shared: the stored original. BlotStudio keeps the bytes on disk once for both images where your disk allows it (otherwise it stores a second copy of the file), and deleting one image never takes the other's file. Because both images are the same file, the figure passports of both name the same SHA-256 and the image's details say **Copy of "<name>"**, with the original's current name. If the original goes to the Recycle Bin the line says `Copy of a deleted image`. `Undo` takes a duplicate out again in one step.
+
+A copy of a copy points back to the copy it was made from. A copy that is part of a share or review package keeps its link only when the original travels with it.
 
 ## Delete and restore
 

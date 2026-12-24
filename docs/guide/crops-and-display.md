@@ -71,7 +71,29 @@ The `Adjustments` panel on the right shows a histogram of the image with three h
 
 You can type exact values in the `Min`, `Max` and `Gamma` fields. `Auto` sets Min and Max from the image so the signal fills the display; its small arrow (`Auto options`) offers other choices. The reset button (`Reset Min / Max / Gamma`) goes back to the start. `Invert` shows dark bands on a light background or the other way round.
 
-`Show clipped pixels` colours the pixels that are pure black or pure white, so you can see what the range cuts off. With `Show display details` on (`Settings > Display`) the panel also shows the share of clipped pixels and a line that states the range and gamma.
+`Show clipped pixels` colours the pixels the range cuts off: blue at or below `Min`, red at or above `Max`. With `Show display details` on (`Settings > Display`) the panel also shows the share of clipped pixels and a line that states the range and gamma.
+
+## Pixels clipped at the detector
+
+A scanner or camera can only record up to a top value. A band brighter than that is recorded flat at the top, and its measured value is too low. BlotStudio counts these pixels in the full-resolution data, never in the screen picture, so a single clipped pixel is not lost when the image is shown small.
+
+The `Adjustments` panel says it in one of three ways, depending on what BlotStudio knows:
+
+- `At the detector's maximum (<value>, stated by the instrument): <n> pixels (<share>%)`: the scan file states the top value.
+- `At the file's maximum value (<value>): <n> pixels (<share>%), likely saturated in the scan`: the file does not say, so the largest value the format can hold (255 or 65,535) is used.
+- `Flat-topped at <value>: <n> pixels (<share>%), likely clipped by the detector (no maximum stated)`: BlotStudio found a flat top in the data itself: at least 3 touching pixels at one value that sits far above the next values below it.
+
+Nothing is said when no pixel is clipped, and `Counting…` shows while BlotStudio counts. An 8-bit export or a lossy file such as a JPEG is never counted, because its top value means nothing about the detector.
+
+Where you see it:
+
+- A small magenta dot on the `Clipping` button (its tooltip is `Show clipped pixels` and the line above). It is there only when some pixels are clipped. In an image set the dot, line and badge belong to the channel you are editing.
+- With the overlay on, the clipped pixels are magenta, over the red and blue of the display range. A small legend chip in the image lists `Magenta: clipped at the detector`, `Red: above Max` and `Blue: below Min` with the number of pixels of each. In an image set the overlay checks every visible channel.
+- In Quantify, a region that holds clipped pixels shows a warning mark in the `Entry` column. Its tooltip says how many pixels are clipped and that the value is a lower bound.
+- `Copy table` (and Ctrl+C on selected rows) adds a last column, `Detector-clipped px`: how many pixels of that region are clipped. It is blank until they are counted.
+- A saved figure's passport records the count for each panel, and `Copy legend text` adds a line such as `Panel P1: 24 pixels clipped at the detector.`
+
+A measured value on clipped pixels is a lower bound. Use a shorter exposure or a lower gain for a band that clips. Display settings never change the count or any measured value.
 
 If you prefer sliders, tick `Brightness and Contrast` under `Settings > Display`.
 

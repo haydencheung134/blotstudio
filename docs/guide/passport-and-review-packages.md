@@ -27,6 +27,8 @@ BlotStudio writes a passport every time you save or copy a figure. There is no s
 
 BlotStudio reads the passport and checks every fact it can against the file itself and against this library: the saved file's fingerprint, each original file, each crop's pixels. Each row says `Matches`, `Differs`, `Missing` or `Not checkable here`, with a summary at the top. `Copy report` copies the result; `Check again` runs it again.
 
+A signed file also shows its signature: `Signed, unchanged since signing`, **Changed after signing: <n> file(s)**, `Signature does not match` or `Not signed`. You can pick an Open Blot package (`.openblot.zip`) too. See [Check a package](publishing.md#check-a-package).
+
 The check only reads. It never changes the figure, the file or the library.
 
 ## Let someone else check a figure
@@ -84,6 +86,7 @@ A package made by a newer BlotStudio is refused until the reviewer updates. One 
 
 - [Tutorial: Reviewing](../tutorial.md#reviewing)
 - [Finish and export](finish-and-export.md)
+- [Publishing a figure others can check](publishing.md)
 - [Figures](figures.md#lock-a-figure)
 - [Settings and shortcuts](settings-and-shortcuts.md)
 - [Questions and answers](../faq.md)

@@ -15,10 +15,11 @@ Read them in this order, or jump to the one you need.
 | [Figures](guide/figures.md) | The figure grid: placing crops, cells, labels, borders, shapes and charts. |
 | [Finish and export](guide/finish-and-export.md) | `Finish ▾`: saving to the library, copying, exporting PNG, SVG and TIFF. |
 | [Figure Passport and review packages](guide/passport-and-review-packages.md) | Recording how a figure was made, checking a saved figure, and sending a paper's figures to a reviewer. |
+| [Publishing a figure others can check](guide/publishing.md) | Signing your exports, the Open Blot package for a data repository or a journal, the interactive figure, and checking a package. The open format itself is described in [The Open Blot format](openblot/README.md). |
 | [Sharing an editable copy](guide/sharing.md) | Sending a figure or images to someone who works on them in their own library, adding a share you received, and what its messages mean. |
 | [AI assistants](guide/ai-assistants.md) | Letting an AI assistant read your library, what it can see, and how to connect one. |
 | [Settings and shortcuts](guide/settings-and-shortcuts.md) | Every page of `Settings` and the keyboard shortcuts. |
-| [Questions and answers](faq.md) | About 50 short answers in ten topics: privacy, install and libraries, OneDrive and two computers, import and files, display, quantification and MW marks, figures and export, sharing and review, AI assistants, settings, troubleshooting. |
+| [Questions and answers](faq.md) | About 55 short answers in ten topics: privacy, install and libraries, OneDrive and two computers, import and files, display, quantification and MW marks, figures and export, sharing and review, AI assistants, settings, troubleshooting. |
 
 Other files in the repository: the [README](../README.md) gives the overview, the [CHANGELOG](../CHANGELOG.md) lists what changed in each version, and [CONTRIBUTING](../CONTRIBUTING.md) is for people who want to build BlotStudio from source.
 
@@ -72,6 +73,8 @@ The help pages use one word for each thing, the same word the app uses.
 | Gallery | The tab that shows every figure as it will be saved. |
 | `Finish ▾` | The button above a figure that saves, copies or packs it. |
 | Figure Passport | The record of how a figure was made, written each time you save or copy it. |
+| Signature | A mark made with your signing key that shows a file is unchanged since you signed it. It does not say who you are. |
+| Open Blot package | One `.openblot.zip` file with a figure, its original scans, the raw pixel values and the steps behind each panel, for a journal or a data repository. |
 | Review package | One `.blotreview` file with chosen figures, their images and passports, for a reviewer to open view only. |
 | Lock | A locked crop or figure cannot be changed until it is unlocked; a locked figure also freezes what it uses. |
 | Recycle Bin | Where deleted images and figures wait until you restore them. |

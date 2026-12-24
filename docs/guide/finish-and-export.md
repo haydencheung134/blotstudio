@@ -29,7 +29,7 @@ The choice is remembered, and `Save to library`, `Copy` and `Save as` all use it
 | TIFF | The same pixels as the PNG, lossless (LZW), RGB on white, 300 dpi. For journals that ask for TIFF. |
 | PDF | A vector page: text stays text, lines and shapes stay sharp, and the crops inside are pictures at their own resolution. The page is the figure's own size. Saving several Gallery figures as one PDF puts one figure on each page. |
 
-Each saved PNG, SVG or TIFF carries a copy of its passport facts inside the file, so the file can be checked later even away from the library.
+Each saved PNG, SVG or TIFF carries a copy of its passport facts inside the file, so the file can be checked later even away from the library. With a signing key and `Sign everything I export` on, PNG and SVG files carry a signature too, and a TIFF or PDF gets a `.signature.json` file beside it (see [Signing](publishing.md#signing)).
 
 ## Save a figure into another folder
 
@@ -54,6 +54,13 @@ A copy also writes the figure's passport into the library.
 ## Get the full passport with the source files
 
 `Finish ▾` > `Get Figure Passport` asks for a folder and writes a complete passport there: the passport files and a copy of every source image the figure uses. Use it when someone needs the originals behind a figure. See [Figure Passport and review packages](passport-and-review-packages.md).
+
+## Export for a journal or a data repository
+
+- `Export Open Blot package` opens the window `Export for a data repository` and writes one `.openblot.zip` with the figure, the original scans, the raw pixel values, the steps behind each panel, the measurements and a list of every file's SHA-256. It can be signed.
+- `Export interactive figure (HTML)` writes one web page that anyone opens in a browser to see the figure and rebuild each panel from the raw data.
+
+Both are explained in [Publishing a figure others can check](publishing.md).
 
 ## Save or copy several figures at once
 
@@ -84,4 +91,5 @@ Right-click a single figure in the `Gallery` for the same format row, then `Copy
 
 - [Figures](figures.md)
 - [Figure Passport and review packages](passport-and-review-packages.md)
+- [Publishing a figure others can check](publishing.md)
 - [Quantification](quantification.md)
