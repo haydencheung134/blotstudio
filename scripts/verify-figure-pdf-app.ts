@@ -70,7 +70,7 @@ async function run(): Promise<void> {
   const chosen = await a.js<string>(`(document.querySelector('.bs-figure-grid-finish-format [aria-checked="true"]')?.textContent || '').trim()`)
   check(entries.includes('Save to library') && entries.includes('Save as') && chosen === 'PDF', `PDF is chosen in the format row (${chosen}; ${entries.join(' | ')})`)
   await a.clickEl(`b => b.getAttribute('data-finish-entry') === 'saveLibrary'`, '.bs-figure-grid-export-menu button')
-  check(await a.waitFor(toastHas('Saved to Exports/'), 60000), 'the toast "Saved to Exports/..." appears')
+  check(await a.waitFor(toastHas('Saved to the library: Exports/'), 60000), 'the toast "Saved to the library: Exports/..." appears (Prompt 307 headline)')
   const pdfs = filesUnder(path.join(lib, 'Exports')).filter((f) => f.endsWith('.pdf'))
   check(pdfs.length === 1 && path.basename(pdfs[0]) === 'Figure 2 - Quantification.pdf', `Exports holds the PDF (${pdfs.map((f) => path.relative(lib, f)).join(', ')})`)
   if (pdfs.length === 1) {

@@ -8,6 +8,17 @@ export const FINISH_ARROW = '▾'
 export const SAVE_WORD = 'Save' // FN-2: what used to be `Export` for a figure
 export const GET_PASSPORT_LABEL = 'Get Figure Passport' // IR-8 (Prompt 239)
 
+// Prompt 307 (spec Rev 338 FP-1): the words of the Finish result toast. `Saved to the library` heads the toast of `Save to library`; every save that writes the library
+// passport has `Show figure` (File Explorer with the saved file selected) and `Show passport` (the figure's passport folder). Both act on paths from the export result.
+export const SAVED_TO_LIBRARY = 'Saved to the library'
+export const SHOW_FIGURE_LABEL = 'Show figure'
+export const SHOW_PASSPORT_LABEL = 'Show passport'
+export const SAVE_TO_LIBRARY_NOTE = 'The figure goes to Figures and its passport to passports in your library folder.'
+export const FINISH_TOAST_MS = 8000 // DEFAULT: the result toast stays 8 s, longer while the pointer is on it
+export const SAVING_TO_LIBRARY_TEXT = 'Saving to the library…'
+export const SAVING_TEXT = 'Saving…'
+export const COPYING_TEXT = 'Copying…'
+
 // Prompt 269 (PDF-1): PDF joins the remembered formats (Copy stays a picture with PDF)
 export type FigureSaveFormat = 'png' | 'svg' | 'tiff' | 'pdf'
 export const FIGURE_SAVE_FORMATS: readonly FigureSaveFormat[] = ['png', 'svg', 'tiff', 'pdf']

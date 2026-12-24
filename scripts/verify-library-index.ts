@@ -3,10 +3,11 @@
 //      network address, and every href / src is relative and exists on disk (originals, thumbnails, the figure's PDF / PNG in Figures/, its passport folder);
 //   2. thumbnails are 160 px JPEGs in `Library index files/`; one of an image no longer listed is removed;
 //   3. nothing is written while paused, in a review package (view only) or while another computer holds the library;
+//   (Prompt 307, FP-3) each passport link and the originals / Figures / passports mentions have an `Open in File Explorer` blotstudio://show link that resolves inside the library;
 //   4. the timing: written after a change, then at most once per interval (test-only BS_LIBRARY_INDEX_MIN_MS), and flushed at release.
 //   npm run verify -- --lane 272 --only library-index --timeout 300
 import { app } from 'electron'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -19,6 +20,9 @@ import { createFolder, renameItem } from '../src/main/db/filesystemRepository'
 import { setViewOnly } from '../src/main/viewOnly'
 import { OPEN_NOTE_FORMAT, openNoteFileName } from '../src/shared/libraryOpenNote'
 import { FIGURE_ID_FILE, FIGURES_DIR } from '../src/main/storage/figuresFolder'
+import { libraryKey } from '../src/main/aiFigurePictures/pictureFiles'
+import { parseShowLink, resolveShowLink } from '../src/main/protocol/showLink'
+import { OPEN_IN_FILE_EXPLORER, SHOW_LINK_NOTE } from '../src/shared/showLink'
 import { flushLibraryIndex, LIBRARY_INDEX_FILE, LIBRARY_INDEX_FILES_DIR, LIBRARY_INDEX_FIRST_LINE, markLibraryIndexDirty, resetLibraryIndexSchedule, setLibraryIndexSource, writeLibraryIndex } from '../src/main/storage/libraryIndex'
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -80,8 +84,23 @@ async function run(): Promise<void> {
     for (const name of ['Western blots 2026', 'HEK &amp; HeLa', 'GAPDH exposure 30s.png', 'Actin 100% #2.png', 'Figure 1 &lt;draft&gt;']) assert(html.includes(name), `the page shows "${name}"`)
     assert(html.indexOf('Western blots 2026') < html.indexOf('HEK &amp; HeLa') && html.indexOf('HEK &amp; HeLa') < html.indexOf('Actin 100% #2.png'), 'the folder tree is nested in order')
     assert(!/<script/i.test(html) && !/https?:\/\//i.test(html.replace(/<!--[\s\S]*?-->/g, '')), 'no script and no network address')
-    const links = linksOf(html)
+    // Prompt 307 (FP-3): the `Open in File Explorer` links are blotstudio://show links (followed by the installed app); every other link stays relative
+    const all = linksOf(html)
+    const explorer = all.filter((l) => l.startsWith('blotstudio://'))
+    const links = all.filter((l) => !l.startsWith('blotstudio://'))
     assert(links.length >= 7, `links found (${links.length})`)
+    const libraryId = libraryKey(root)
+    const explorerTargets = explorer.map((l) => {
+      const parsed = parseShowLink(l.replace(/&amp;/g, '&'))
+      assert(parsed.ok, `an Open in File Explorer link parses: ${l} (${parsed.ok ? '' : parsed.why})`)
+      assert(parsed.request.libraryId === libraryId, `it names this library: ${l}`)
+      const target = resolveShowLink(parsed.request, { knownLibraries: [root], keyOf: libraryKey, realpath: (p) => realpathSync.native(p), kindOf: (p) => (statSync(p).isDirectory() ? 'folder' : 'file') })
+      assert(target.ok && target.kind === 'folder', `it resolves to a folder inside the library: ${l}`)
+      return parsed.request.segments.join('/')
+    })
+    for (const rel of ['assets/originals', FIGURES_DIR, 'passports', 'passports/Figure 1 _draft_']) assert(explorerTargets.includes(rel), `an Open in File Explorer link for ${rel} (${explorerTargets.join(', ')})`)
+    assert((html.match(new RegExp(`>${OPEN_IN_FILE_EXPLORER}</a>`, 'g')) ?? []).length === explorer.length, 'each of them reads Open in File Explorer')
+    assert(html.includes(`<p class="note">${SHOW_LINK_NOTE}</p>`), 'the note line says where the links work')
     for (const href of links) {
       assert(!href.startsWith('/') && !/^[a-z]+:/i.test(href) && !href.includes('\\'), `relative link: ${href}`)
       const target = path.join(root, ...decodeURIComponent(href.replace(/\/$/, '')).split('/'))

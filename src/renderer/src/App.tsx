@@ -309,6 +309,11 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
   const { duplicateState, handleImport, handleFolderImport, resolveDuplicates, acquisitionState, confirmAcquisition, cancelAcquisition, lastOutcome } = useImportManager()
   const openedFromWindows = useOpenFromWindows() // FA-3 / FA-4 (Prompt 175): files opened from Explorer, asked about once
   useWatchFolderCard() // Prompt 286 (K-19): the watch folder's `Imported N new files` card
+  // Prompt 307 (FP-3): a refused `blotstudio://show` link (from the Library index) says so; one refused at a cold start is waiting for the window
+  useEffect(() => {
+    void window.api.showLink.takeRefusals().then((list) => list.forEach((m) => showToast(m, 'error')))
+    return window.api.showLink.onRefused((m) => showToast(m, 'error'))
+  }, [])
   const fileNavigator = useFileNavigator(true)
   const openImage = useOpenImage()
   const viewOnly = useViewOnly() // Prompt 167: a review package hides the controls that change the library

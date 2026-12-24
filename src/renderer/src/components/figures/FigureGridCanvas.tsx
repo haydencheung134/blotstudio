@@ -137,7 +137,7 @@ import { notifyDataChanged, subscribeDataChanged } from '../../state/dataInvalid
 import { clearableCellIds, shouldFitOnOpen, subscribeFigureSources } from './figureOpenRefresh'
 import { showToast } from '../../state/toast'
 import { startRedrawCompare } from '../../state/redrawCompare'
-import { exportToastActions, saveToastActions, showMergeUndoToast } from './figureToasts'
+import { COPYING_TEXT, exportToastActions, FINISH_TOAST_MS, SAVE_TO_LIBRARY_NOTE, saveToastActions, savedToLibraryMessage, SAVING_TEXT, SAVING_TO_LIBRARY_TEXT, showMergeUndoToast } from './figureToasts'
 import { FINISH_ARROW, FINISH_LABEL, copyFormatFor, finishDefaultAction, finishEntries, finishEntryLabel, formatName, type FigureSaveFormat, type FinishEntryId } from './finishMenu'
 import FormatRow from './FormatRow'
 import InsertSymbolMenu from './InsertSymbolMenu'
@@ -166,7 +166,7 @@ import { getOrRenderFigureCellBitmap, renderFigureCellFrameForEditor, type Rendi
 import { emptyLayoutRecord, exportPanelToSvg, exportPanelToPng } from './figureExport'
 import { readFigureBackground } from './figureBackground'
 import { writeFigureFolderAfterSave } from './figuresFolder'
-import { passportSuffix, reportPassportProblems, withPassportProgress } from './passportClient'
+import { passportSuffix, reportPassportProblems, showWorkingToast, whenIdle, withPassportProgress } from './passportClient'
 import { formatBytes } from '../../../../shared/storageTypes'
 import { formatTimestampFull } from '../filesystem/treeFormat'
 import PasteImageConfirmModal from './PasteImageConfirmModal'
@@ -2666,7 +2666,8 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     const result = await exportPanelToPng(contents.panel, rows, panel.cellsByRow, panel.groupsById, contents.shapes, layout, { background })
     return { data: await result.blob.arrayBuffer(), layout, failedCropCells: result.failedCropCells, sourceChangedSinceLock: result.sourceChangedSinceLock, background }
   }
-  const afterSave = (rendered: { failedCropCells: number; sourceChangedSinceLock: boolean }, where: string, outcome: PassportOutcomeDto, actions: ToastAction[]): void => {
+  // Prompt 307 (FP-1): `inLibrary` = `Save to library`: the toast says `Saved to the library` and where (library-relative); every result toast stays 8 s (longer under the pointer)
+  const afterSave = (rendered: { failedCropCells: number; sourceChangedSinceLock: boolean }, where: string, outcome: PassportOutcomeDto, actions: ToastAction[], inLibrary = false): void => {
     noteTutorialFigureSaved() // TU-7: the save step counts a finished save (both Save paths end here)
     if (rendered.sourceChangedSinceLock && lockSourceChangedNoticePanelRef.current !== panelId) {
       lockSourceChangedNoticePanelRef.current = panelId
@@ -2674,9 +2675,10 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     }
     const n = rendered.failedCropCells
     if (n > 0) {
-      showToast(`Saved to ${where}${passportSuffix(outcome)} — ${n} crop cell${n === 1 ? '' : 's'} couldn't be rendered (unsupported source format) and ${n === 1 ? 'was' : 'were'} left blank`, 'error', { actions })
+      const saved = inLibrary ? savedToLibraryMessage(where, outcome) : `Saved to ${where}${passportSuffix(outcome)}`
+      showToast(`${saved} — ${n} crop cell${n === 1 ? '' : 's'} couldn't be rendered (unsupported source format) and ${n === 1 ? 'was' : 'were'} left blank`, 'error', { actions, ms: FINISH_TOAST_MS })
     } else {
-      showToast(`Saved to ${where}${passportSuffix(outcome)}`, 'info', { actions })
+      showToast(inLibrary ? savedToLibraryMessage(where, outcome) : `Saved to ${where}${passportSuffix(outcome)}`, 'info', { actions, ms: FINISH_TOAST_MS })
     }
     if (isExploring()) showToast(EXPORTED_WITH_AUTHOR_DISPLAY) // Prompt 167 (RP-11): explored values never reach a file
     reportPassportProblems(outcome)
@@ -2691,8 +2693,8 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     failedCropCells: rendered.failedCropCells,
     sourceChangedSinceLock: rendered.sourceChangedSinceLock
   })
-  const afterPdfSave = (rendered: { failedCropCells: number; sourceChangedSinceLock: boolean }, where: string, saved: FigurePdfResultDto, actions: ToastAction[]): void => {
-    afterSave(rendered, where, saved.outcomes[0] ?? { state: 'off' }, actions)
+  const afterPdfSave = (rendered: { failedCropCells: number; sourceChangedSinceLock: boolean }, where: string, saved: FigurePdfResultDto, actions: ToastAction[], inLibrary = false): void => {
+    afterSave(rendered, where, saved.outcomes[0] ?? { state: 'off' }, actions, inLibrary)
     for (const note of saved.fontNotes) showToast(note)
   }
 
@@ -2708,23 +2710,27 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     const chosenPath = await window.api.export.showSaveDialog(defaultFileName, format.toUpperCase(), extension)
     if (!chosenPath) return // cancelled
     setIsExporting(true)
+    const working = await showWorkingToast(SAVING_TEXT) // Prompt 307 (FP-2): the answer first, the drawing after
     try {
       const rendered = await renderFigureForSave(format)
       if (!rendered) return
       const jobId = crypto.randomUUID()
       if (format === 'pdf') {
-        const saved = await withPassportProgress(jobId, () => window.api.passport.writeFigurePdf({ jobId, title: figureTitle(), target: 'file', filePath: chosenPath, pages: [pdfPage(rendered)] }))
+        const saved = await withPassportProgress(jobId, () => window.api.passport.writeFigurePdf({ jobId, title: figureTitle(), target: 'file', filePath: chosenPath, pages: [pdfPage(rendered)] }), undefined, working)
         afterPdfSave(rendered, chosenPath, saved, exportToastActions(chosenPath, saved.outcomes[0] ?? { state: 'off' }, window.api.passport))
         return
       }
       const outcome = await withPassportProgress(jobId, () =>
-        window.api.passport.writeFigureFile({ jobId, panelId: contents.panel.id, filePath: chosenPath, format, data: rendered.data, layout: rendered.layout, failedCropCells: rendered.failedCropCells, sourceChangedSinceLock: rendered.sourceChangedSinceLock, background: rendered.background })
+        window.api.passport.writeFigureFile({ jobId, panelId: contents.panel.id, filePath: chosenPath, format, data: rendered.data, layout: rendered.layout, failedCropCells: rendered.failedCropCells, sourceChangedSinceLock: rendered.sourceChangedSinceLock, background: rendered.background }),
+        undefined,
+        working
       )
-      // UI-31 (Prompt 173): `Show in folder` and, when a passport was written, `Open passport` (the toast then stays about 10 s)
+      // UI-31 (Prompt 173) / FP-1 (Prompt 307): `Show figure` and, when a passport was written, `Show passport`
       afterSave(rendered, chosenPath, outcome, exportToastActions(chosenPath, outcome, window.api.passport))
     } catch (err) {
       showToast(userErrorText(err) ?? 'Could not save the figure.', 'error')
     } finally {
+      working.dismiss()
       setIsExporting(false)
     }
   }
@@ -2736,25 +2742,33 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     exportMenuPinnedRef.current = false
     if (!contents || isExporting) return
     setIsExporting(true)
+    // Prompt 307 (FP-2): the working toast is drawn at the click, before the figure is drawn for the file (that took about 600 ms before anything answered)
+    const working = await showWorkingToast(SAVING_TO_LIBRARY_TEXT)
+    const panelIdNow = contents.panel.id
     try {
       const rendered = await renderFigureForSave(format)
       if (!rendered) return
       const jobId = crypto.randomUUID()
       if (format === 'pdf') {
-        const pdf = await withPassportProgress(jobId, () => window.api.passport.writeFigurePdf({ jobId, title: figureTitle(), target: 'library', figureName: panelName ?? 'figure', pages: [pdfPage(rendered)] }))
+        const pdf = await withPassportProgress(jobId, () => window.api.passport.writeFigurePdf({ jobId, title: figureTitle(), target: 'library', figureName: panelName ?? 'figure', pages: [pdfPage(rendered)] }), undefined, working)
         const outcome = pdf.outcomes[0] ?? { state: 'off' as const }
-        afterPdfSave(rendered, pdf.shortPath ?? pdf.filePath, pdf, saveToastActions(pdf.filePath, outcome, window.api.passport, () => void handleSaveElsewhere(format)))
-        writeFigureFolderAfterSave(contents.panel.id) // FF-1 (Prompt 272)
+        afterPdfSave(rendered, pdf.shortPath ?? pdf.filePath, pdf, saveToastActions(pdf.filePath, outcome, window.api.passport, () => void handleSaveElsewhere(format)), true)
+        whenIdle(() => writeFigureFolderAfterSave(panelIdNow)) // FF-1 (Prompt 272); FP-2: once the toast and the next step are drawn
         return
       }
-      const saved = await withPassportProgress(jobId, () =>
-        window.api.passport.writeFigureInLibrary({ jobId, panelId: contents.panel.id, figureName: panelName ?? 'figure', format, data: rendered.data, layout: rendered.layout, failedCropCells: rendered.failedCropCells, sourceChangedSinceLock: rendered.sourceChangedSinceLock, background: rendered.background })
+      const saved = await withPassportProgress(
+        jobId,
+        () =>
+          window.api.passport.writeFigureInLibrary({ jobId, panelId: contents.panel.id, figureName: panelName ?? 'figure', format, data: rendered.data, layout: rendered.layout, failedCropCells: rendered.failedCropCells, sourceChangedSinceLock: rendered.sourceChangedSinceLock, background: rendered.background }),
+        undefined,
+        working
       )
-      afterSave(rendered, saved.shortPath, saved.outcome, saveToastActions(saved.filePath, saved.outcome, window.api.passport, () => void handleSaveElsewhere(format)))
-      writeFigureFolderAfterSave(contents.panel.id) // FF-1 (Prompt 272): the library's Figures folder gets this figure's PDF and PNG too
+      afterSave(rendered, saved.shortPath, saved.outcome, saveToastActions(saved.filePath, saved.outcome, window.api.passport, () => void handleSaveElsewhere(format)), true)
+      whenIdle(() => writeFigureFolderAfterSave(panelIdNow)) // FF-1 (Prompt 272): the library's Figures folder gets this figure's PDF and PNG too; FP-2: when the window is idle
     } catch (err) {
       showToast(userErrorText(err) ?? 'Could not save the figure.', 'error')
     } finally {
+      working.dismiss()
       setIsExporting(false)
     }
   }
@@ -2938,6 +2952,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     exportMenuPinnedRef.current = false
     if (!contents || isCopyingToClipboard) return
     setIsCopyingToClipboard(true)
+    const working = await showWorkingToast(COPYING_TEXT) // Prompt 307 (FP-2): the answer first, the drawing after
     try {
       let failedCropCells = 0
       let sourceChangedSinceLock = false
@@ -2987,6 +3002,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     } catch (err) {
       showToast(userErrorText(err) ?? 'Could not copy.', 'error')
     } finally {
+      working.dismiss()
       setIsCopyingToClipboard(false)
     }
   }
@@ -7907,7 +7923,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                         role="menuitem"
                         data-finish-entry={entry.id}
                         data-tutorial={entry.id === 'createPackage' ? 'create-package' : undefined}
-                        title={entry.id === 'saveElsewhere' || entry.id === 'saveLibrary' || entry.id === 'copyImage' ? `${entry.label} (${formatName(viewOnly ? 'png' : saveFormat)})` : undefined}
+                        title={entry.id === 'saveElsewhere' || entry.id === 'saveLibrary' || entry.id === 'copyImage' ? `${entry.label} (${formatName(viewOnly ? 'png' : saveFormat)})${entry.id === 'saveLibrary' ? `. ${SAVE_TO_LIBRARY_NOTE}` : ''}` : undefined}
                         onClick={() => runFinishEntry(entry.id)}
                       >
                         {finishEntryLabel(entry, viewOnly ? 'png' : saveFormat)}

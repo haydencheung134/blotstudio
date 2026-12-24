@@ -11,7 +11,7 @@ When a figure is ready, `Finish ▾` turns it into files and pictures: it saves 
 1. Open the figure in `My Figures`.
 2. Press `Finish`.
 
-That saves the figure in the format chosen at the top of the list (PNG at first) into the library's `Exports` folder, with its Figure Passport. A message `Figure saved` appears with `Show in folder`, `Open passport` and `Save a copy elsewhere`.
+That saves the figure in the format chosen at the top of the list (PNG at first) into the library's `Exports` folder, with its Figure Passport. A message `Saved to the library` says where the figure and its passport went, with `Show figure` (File Explorer with the file selected), `Show passport` (the figure's passport folder) and `Save a copy elsewhere`.
 
 The same action is the first entry of the list, `Save to library`.
 

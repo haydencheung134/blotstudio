@@ -54,6 +54,7 @@ const pickedForVerify = new Set<string>()
 // UI-31 (Prompt 173): the export toast's `Show in folder` / `Open passport` act only on a file this session exported and on a report it wrote (the renderer never names a path of its own).
 const exportedThisSession = new Set<string>()
 const reportsThisSession = new Set<string>()
+const passportFoldersThisSession = new Set<string>() // Prompt 307 (FP-1): the folders `Show passport` may show
 
 // The readable report of a passport folder (IR-8: the library copy's folder): the PDF when it was written, else the HTML (FP-9); null when neither exists.
 export function passportReportPath(folder: string): string | null {
@@ -68,10 +69,11 @@ const ALWAYS = { passportOn: true, libraryPassport: true } as const
 const withReport = (outcome: PassportOutcomeDto & { folderPath?: string }): PassportOutcomeDto => {
   if (outcome.state !== 'written' || !outcome.folderPath) return outcome
   const { folderPath, ...rest } = outcome
+  passportFoldersThisSession.add(folderPath)
   const reportPath = passportReportPath(folderPath)
-  if (!reportPath) return rest
+  if (!reportPath) return { ...rest, passportFolder: folderPath }
   reportsThisSession.add(reportPath)
-  return { ...rest, reportPath }
+  return { ...rest, reportPath, passportFolder: folderPath }
 }
 
 // GA-1 (Prompt 186): the formats `Save to folder` (the Gallery) can write: PNG, SVG and TIFF. Anything else is PNG. (`writeFigureFile` has its own list; the review package never goes through here.)
@@ -147,6 +149,14 @@ export function registerPassportIpc(): void {
     if (!reportsThisSession.has(String(reportPath))) return 'That report was not written in this session.'
     if (!fs.existsSync(String(reportPath))) return 'The passport report is no longer there.'
     return shell.openPath(String(reportPath)) // '' when it opened
+  })
+
+  // Prompt 307 (FP-1) `Show passport`: a FOLDER this session wrote, opened in File Explorer; nothing inside it is opened or run
+  ipcMain.handle('passport:showPassportFolder', async (_event, folder: string): Promise<string> => {
+    const p = String(folder)
+    if (!passportFoldersThisSession.has(p)) return 'That passport was not written in this session.'
+    if (!fs.existsSync(p) || !fs.statSync(p).isDirectory()) return 'The passport folder is no longer there.'
+    return shell.openPath(p)
   })
 
   ipcMain.handle('passport:writeFigureInFolder', async (_event, request: FigureFileExportRequest & { folder: string; fileName: string }) => {

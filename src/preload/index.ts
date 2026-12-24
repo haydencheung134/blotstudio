@@ -30,6 +30,7 @@ import type { ReviewPackageApi } from '../shared/reviewPackageTypes'
 import type { ShareApi } from '../shared/shareTypes'
 import type { TutorialApi } from '../shared/libraryTypes'
 import type { OpenFilesApi } from '../shared/openFilesQuestion'
+import type { ShowLinkApi } from '../shared/showLink'
 
 const filesystem: FilesystemApi = {
   list: () => ipcRenderer.invoke('filesystem:list'),
@@ -424,6 +425,7 @@ const passport: PassportApi = {
   verify: (filePath) => ipcRenderer.invoke('passport:verify', filePath),
   showExportedFile: (filePath) => ipcRenderer.invoke('passport:showExportedFile', filePath),
   openReport: (reportPath) => ipcRenderer.invoke('passport:openReport', reportPath),
+  showPassportFolder: (folder) => ipcRenderer.invoke('passport:showPassportFolder', folder),
   saveOfflineVerifier: () => ipcRenderer.invoke('passport:saveOfflineVerifier') // Prompt 243 (IR-11)
 }
 
@@ -518,6 +520,22 @@ const openFiles: OpenFilesApi = {
   }
 }
 
+// Prompt 307 (FP-3): a refused `blotstudio://show` link is a toast in the window
+const showLink: ShowLinkApi = {
+  takeRefusals: () => ipcRenderer.invoke('showLink:takeRefusals'),
+  onRefused: (listener) => {
+    const handler = (): void => {
+      void ipcRenderer.invoke('showLink:takeRefusals').then((list: string[]) => {
+        for (const m of list) listener(m)
+      })
+    }
+    ipcRenderer.on('showLink:refused', handler)
+    return () => {
+      ipcRenderer.removeListener('showLink:refused', handler)
+    }
+  }
+}
+
 // Wave 296 OB-S3 (Prompt 298): Settings > Signing
 const signing: SigningApi = {
   status: () => ipcRenderer.invoke('signing:status'),
@@ -571,6 +589,7 @@ const api = {
   share,
   tutorial,
   openFiles,
+  showLink,
   library,
   shapeIcons,
   suggestions,
