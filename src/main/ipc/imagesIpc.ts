@@ -8,6 +8,8 @@ import { setImageQuantInverted, setQuantControl } from '../db/quantificationRepo
 import { ensureImageStats, toStatsDto } from '../import/imageStats'
 import type { OrientationRequest } from '../../shared/imageOrientation'
 import type { DisplayNumbers, ImageStatsDto, ResolutionUpdate } from '../../shared/imageTypes'
+import { duplicateImages, duplicateOfRecord } from '../db/duplicateImage'
+import { kickImageStats } from '../import/imageStats'
 
 export function registerImagesIpc(): void {
   ipcMain.handle('images:get', (_event, id: string) => getImage(getProjectDb(), id))
@@ -55,5 +57,13 @@ export function registerImagesIpc(): void {
 
   // §8.7.1 — one mutateMany() command per call (whole set when the image belongs to one).
   ipcMain.handle('images:applyOrientation', (_event, ids: string[], op: OrientationRequest, wholeSet?: boolean) => applyImageOrientation(getProjectDb(), ids, op, wholeSet === true))
+  // Prompt 302 (DU-2): `Duplicate image` - one undo step for every id given; (DU-3) the `Copy of "<name>"` record of one image (null = not a copy)
+  ipcMain.handle('images:duplicate', (_event, ids: string[]) => {
+    if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string')) throw new Error('images:duplicate needs a list of image ids.')
+    const result = duplicateImages(getProjectDb(), getProjectRoot(), ids)
+    kickImageStats(getProjectDb(), getProjectRoot(), result.copies.map((c) => c.copyId))
+    return result
+  })
+  ipcMain.handle('images:copyOf', (_event, id: string) => (typeof id === 'string' ? duplicateOfRecord(getProjectDb(), id) : null))
   ipcMain.handle('images:countFlipFigureCrops', (_event, ids: string[], op: OrientationRequest, wholeSet?: boolean) => countFigureCropsAffectedByFlip(getProjectDb(), ids, op, wholeSet === true))
 }

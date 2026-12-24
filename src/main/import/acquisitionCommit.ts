@@ -34,6 +34,7 @@ import { sha256Stream } from './hash'
 import { planNewImageSetChange, prepareImportFiles, readHeader, type PreparedImportFile } from './importPipeline'
 import { channelKeyHash } from './formats/channelIndex'
 import { persistPreparedStats } from './prepareOriginal'
+import { nextCopyItemName } from '../db/duplicateImage'
 
 const DEFAULT_CHOICE: AcquisitionChannelChoice = { include: true, duplicate: 'use-existing' }
 
@@ -53,6 +54,7 @@ interface MemberPlan {
   existing: { id: string; imageSetId: string | null } | null
   reason: string | null
   prepared: PreparedImportFile | null
+  copyOf: string | null // Prompt 302 (DU-1): `Import as a copy` of this live image
 }
 
 interface AreaPlan {
@@ -112,7 +114,7 @@ export async function commitAcquisition(
     for (let c = 0; c < area.channels.length; c++) {
       const channel = area.channels[c]
       const choice = choices.scanAreas[a]?.channels[c] ?? DEFAULT_CHOICE
-      const plan: MemberPlan = { channel, index: c, state: 'skipped', hash: null, size: 0, mimeType: null, existing: null, reason: null, prepared: null }
+      const plan: MemberPlan = { channel, index: c, state: 'skipped', hash: null, size: 0, mimeType: null, existing: null, reason: null, prepared: null, copyOf: null }
       members.push(plan)
       try {
         const stat = await fs.stat(channel.memberPath)
@@ -143,6 +145,9 @@ export async function commitAcquisition(
       if (existing) {
         if (choice.duplicate === 'skip') {
           plan.reason = 'Already in the library (skipped).'
+        } else if (choice.duplicate === 'copy') {
+          plan.state = 'pending-new' // DU-1: a new image sharing the live image's stored original; the live image stays where it is
+          plan.copyOf = existing.id
         } else if (existing.imageSetId !== null) {
           plan.reason = `Already in the library, in image set "${setNameOf(db, existing.imageSetId)}" (not moved).`
           plan.existing = existing
@@ -174,7 +179,8 @@ export async function commitAcquisition(
           ...(member.channel.displayWindow ? { displayWindow: member.channel.displayWindow } : {}),
           ...(member.channel.formatId ? { formatId: member.channel.formatId } : {}),
           ...(member.channel.formatChannelIndex !== undefined ? { formatChannelIndex: member.channel.formatChannelIndex } : {}),
-          ...(member.channel.tiffResolution === true ? { tiffResolution: true } : {})
+          ...(member.channel.tiffResolution === true ? { tiffResolution: true } : {}),
+          ...(member.copyOf ? { copyOf: member.copyOf } : {})
         }
       })
     }
@@ -197,6 +203,15 @@ export async function commitAcquisition(
   const changes: MutationChange[] = []
   const preparedNew: PreparedImportFile[] = []
   const importedAt = new Date().toISOString()
+  // DU-1: a copy is named `<name> (copy)` (`(copy 2)`... when taken) among the live items of the destination, this commit's new items included
+  const takenNames = new Set((db.prepare('SELECT name FROM filesystem_items WHERE is_archived = 0 AND parent_id IS ?').all(parentId) as Array<{ name: string }>).map((r) => r.name.toLocaleLowerCase()))
+  for (const { members } of plans) {
+    for (const member of members) {
+      if (member.state !== 'new' || !member.prepared) continue
+      if (member.copyOf) member.prepared.name = nextCopyItemName(member.prepared.name, takenNames)
+      takenNames.add(member.prepared.name.toLocaleLowerCase())
+    }
+  }
   for (const { area, members } of plans) {
     const resulting = members.filter((m) => m.state === 'new' || m.state === 'existing')
     const created = resulting.filter((m) => m.state === 'new')
@@ -270,8 +285,8 @@ export async function commitAcquisition(
                    image_set_id, channel_slot, channel_title, channel_color, channel_tint_off,
                    pixel_format, display_min, display_max, resolution_x, resolution_y, resolution_units, resolution_unit_name,
                    acquisition_id, channel_raw_label, channel_excitation_nm, channel_emission_nm, acq_settings_text,
-                   nominal_max, saturation_value, instrument_min, instrument_max, display_gamma, inverted)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                   nominal_max, saturation_value, instrument_min, instrument_max, display_gamma, inverted, duplicate_of_image_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
               )
               .run(
                 item.imageId,
@@ -305,7 +320,8 @@ export async function commitAcquisition(
                 channel.displayWindow ? channel.displayWindow.min : null, // the instrument's own window (R3); display_min/max are written exactly as before
                 channel.displayWindow ? channel.displayWindow.max : null,
                 item.prepared.displayGamma,
-                item.prepared.displayInverted ? 1 : 0 // a registered format may ask for dark-on-white at import (Bio-Rad chemi); display only
+                item.prepared.displayInverted ? 1 : 0, // a registered format may ask for dark-on-white at import (Bio-Rad chemi); display only
+                member.copyOf
               )
         })
         result.createdImageIds.push(item.imageId)

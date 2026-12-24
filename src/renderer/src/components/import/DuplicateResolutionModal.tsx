@@ -1,11 +1,16 @@
+import { useState } from 'react'
 import type { DuplicateImportResult } from '../../../../shared/importTypes'
 import './DuplicateResolutionModal.css'
+
+// Prompt 302 (DU-1): the third choice on a row that matches a LIVE image; unticked by default, so the modal's buttons decide that row as before
+export const IMPORT_AS_COPY_LABEL = 'Import as a copy'
 
 interface DuplicateResolutionModalProps {
   duplicates: DuplicateImportResult[]
   totalSelected: number
-  onSkip: () => void
-  onImportAll: () => void
+  // `copies`: the paths of the rows ticked `Import as a copy` (imported as copies whichever button is pressed, except Cancel)
+  onSkip: (copies: ReadonlySet<string>) => void
+  onImportAll: (copies: ReadonlySet<string>) => void
   onCancel: () => void
 }
 
@@ -30,6 +35,14 @@ function DuplicateResolutionModal({
   onImportAll,
   onCancel
 }: DuplicateResolutionModalProps): JSX.Element {
+  const [copies, setCopies] = useState<ReadonlySet<string>>(() => new Set())
+  const toggleCopy = (path: string): void =>
+    setCopies((previous) => {
+      const next = new Set(previous)
+      if (next.has(path)) next.delete(path)
+      else next.add(path)
+      return next
+    })
   return (
     <div className="bs-modal-overlay" onClick={onCancel}>
       <div className="bs-dup-modal" onClick={(e) => e.stopPropagation()}>
@@ -45,17 +58,21 @@ function DuplicateResolutionModal({
               <span className="bs-dup-modal-match">
                 matches existing &quot;{d.existingName}&quot; (uploaded {formatUploadedDate(d.existingUploadedAt)})
               </span>
+              <label className="bs-dup-modal-copy" title="A new entry named with (copy) that shares the stored file, with no crops">
+                <input type="checkbox" checked={copies.has(d.path)} onChange={() => toggleCopy(d.path)} data-import-as-copy={d.path} />
+                {IMPORT_AS_COPY_LABEL}
+              </label>
             </li>
           ))}
         </ul>
         <div className="bs-dup-modal-actions">
-          <button type="button" className="bs-btn bs-dup-modal-btn" onClick={onSkip}>
+          <button type="button" className="bs-btn bs-dup-modal-btn" onClick={() => onSkip(copies)}>
             Skip duplicates
           </button>
           <button type="button" className="bs-btn bs-dup-modal-btn" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className="bs-btn bs-btn--primary bs-dup-modal-btn bs-dup-modal-btn--primary" onClick={onImportAll}>
+          <button type="button" className="bs-btn bs-btn--primary bs-dup-modal-btn bs-dup-modal-btn--primary" onClick={() => onImportAll(copies)}>
             Import all anyway
           </button>
         </div>

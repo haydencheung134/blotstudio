@@ -29,6 +29,9 @@ import { subscribeDataChanged } from '../../state/dataInvalidation'
 import { showContextMenu } from '../../state/contextMenu'
 import { registerDemoContextMenu } from '../../state/demoMenus'
 import { goToSourceImageMenuItem } from '../../state/navigateToImage'
+import { DUPLICATE_IMAGE_LABEL, requestDuplicateImages } from '../../state/duplicateImages'
+import { isViewOnlyNow } from '../../state/viewOnly'
+import type { ContextMenuEntry } from '../../state/contextMenu'
 import { subscribeLibraryItemCreated } from '../../state/libraryItemCreated'
 import './CropBrowser.css'
 import { STORED_FILE_MISSING_TEXT } from '../../../../shared/restoreTypes'
@@ -308,7 +311,7 @@ function CropBrowser({ selectedId, onSelect, highlightedId }: CropBrowserProps):
           return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
         })
         const item = index >= 0 ? items[index] : undefined
-        return item ? [goToSourceImageMenuItem(item.annotationId)] : null
+        return item ? cropCardMenu(item.annotationId) : null
       }),
     [items]
   )
@@ -542,7 +545,7 @@ function CropBrowser({ selectedId, onSelect, highlightedId }: CropBrowserProps):
                 onContextMenu={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
-                  showContextMenu(e.clientX, e.clientY, [goToSourceImageMenuItem(item.annotationId)])
+                  showContextMenu(e.clientX, e.clientY, cropCardMenu(item.annotationId))
                 }}
                 draggable
                 onDragStart={(e) => {
@@ -610,6 +613,20 @@ function CropBrowser({ selectedId, onSelect, highlightedId }: CropBrowserProps):
       </div>
     </div>
   )
+}
+
+// §10.0.5 `Go to source image`; Prompt 302 (DU-2): `Duplicate image` duplicates the crop's source image (not in a review package: it changes the library)
+function cropCardMenu(annotationId: string): ContextMenuEntry[] {
+  const entries: ContextMenuEntry[] = [goToSourceImageMenuItem(annotationId)]
+  if (!isViewOnlyNow()) {
+    entries.push({
+      label: DUPLICATE_IMAGE_LABEL,
+      onClick: () => {
+        void window.api.cropBrowser.locateSourceImage(annotationId).then((imageId) => (imageId ? requestDuplicateImages([imageId]) : undefined))
+      }
+    })
+  }
+  return entries
 }
 
 function renderSearchName(name: string, query: string): JSX.Element | string {

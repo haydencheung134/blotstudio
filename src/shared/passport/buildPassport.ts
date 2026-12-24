@@ -62,6 +62,7 @@ export interface PassportCellFacts {
   columnStart: number
   annotation: { id: string; name: string; entryName: string; proteinName: string }
   antibody?: AntibodyRecord | null // Prompt 191 (AB-5): the crop's antibody record; a record, not a file
+  duplicateOf?: { imageId: string | null; name: string | null } | null // Prompt 302 (DU-3): the image is a copy of this one (same stored original)
   imageId: string
   frame: CropFrame
   frameHeightPx: number
@@ -235,7 +236,8 @@ export function buildPassport(input: BuildPassportInput): PassportJson {
       quantificationRegions: image.quantificationRegions,
       ...(image.replacements && image.replacements.length > 0 ? { replacements: image.replacements.map((r) => ({ ...r })) } : {}),
       ...(image.decoder ? { decoder: { ...image.decoder } } : {}), // IR-4 (Prompt 239)
-      ...(cell.antibody && !isEmptyAntibody(cell.antibody) ? { antibody: { ...cell.antibody } } : {}) // AB-5: ABSENT when the crop has none (an optional field - passportVersion stays 1)
+      ...(cell.antibody && !isEmptyAntibody(cell.antibody) ? { antibody: { ...cell.antibody } } : {}), // AB-5: ABSENT when the crop has none (an optional field - passportVersion stays 1)
+      ...(cell.duplicateOf ? { duplicateOf: { imageId: cell.duplicateOf.imageId, name: cell.duplicateOf.name, sameOriginal: true as const } } : {}) // DU-3: ABSENT when the image is not a copy
     }
   })
   const sources: PassportSource[] = input.sources.map((s) => ({ ...s, panels: panels.filter((p) => p.image.id === s.imageId).map((p) => p.panel) }))

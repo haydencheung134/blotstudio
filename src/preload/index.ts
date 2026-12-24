@@ -184,6 +184,8 @@ const imageSet: ImageSetApi = {
 
 const images: ImagesApi = {
   get: (id) => ipcRenderer.invoke('images:get', id),
+  duplicate: (ids) => ipcRenderer.invoke('images:duplicate', ids),
+  duplicateOf: (id) => ipcRenderer.invoke('images:copyOf', id),
   getDisplayImage: (id, orientation) => ipcRenderer.invoke('images:getDisplayImage', id, orientation),
   getPreviewImage: (id, orientation) => ipcRenderer.invoke('images:getPreviewImage', id, orientation),
   getOriginalImage: (id, orientation) => ipcRenderer.invoke('images:getOriginalImage', id, orientation),

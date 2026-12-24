@@ -57,7 +57,9 @@
       "visual-go-to-source",
       "visual-cards-sets",
       "visual-cards-words",
-      "visual-cards-pane"
+      "visual-cards-pane",
+      "duplicate-image",
+      "visual-duplicate-image"
     ],
     "locks": [
       "locks",
@@ -133,7 +135,8 @@
       "import-explorer",
       "import-explorer-tutorial",
       "import-strip-browse",
-      "open-from-windows"
+      "open-from-windows",
+      "import-as-copy"
     ],
     "display": [
       "scan-saturation",
@@ -181,7 +184,8 @@
       "open-note-db",
       "visual-open-elsewhere",
       "auto-release-db",
-      "visual-auto-release"
+      "visual-auto-release",
+      "schema-v34"
     ],
     "gallery": [
       "gallery-chrome",

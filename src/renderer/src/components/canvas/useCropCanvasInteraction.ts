@@ -45,6 +45,7 @@ import type {
 import type { ImageRow } from '../../../../shared/imageTypes'
 import type { QuantRegionRow } from '../../../../shared/quantificationTypes'
 import { isViewOnlyNow } from '../../state/viewOnly'
+import { DUPLICATE_IMAGE_LABEL, requestDuplicateImages } from '../../state/duplicateImages'
 
 // §8.9.15 - the regions of `ids`, as the pure group-move helpers want them (parsed geometry, Entry number for the duplicate order).
 function movableRegions(regions: ReadonlyArray<{ id: string; tool: AnnotationTool; geometry_json: string; entry_number: number | null }>, ids: readonly string[]): MovableRegion[] {
@@ -1026,9 +1027,15 @@ export function useCropCanvasInteraction(
         return
       }
 
-      if (anno.hasClipboard()) {
-        showContextMenu(e.clientX, e.clientY, [{ label: 'Paste', onClick: () => void anno.pasteAtPoint(world) }])
+      // the image's own menu on the empty canvas: Paste (with something copied) and Prompt 302 (DU-2) `Duplicate image` (a package drops both: not inPackage)
+      const imageEntries: ContextMenuEntry[] = []
+      if (anno.hasClipboard()) imageEntries.push({ label: 'Paste', onClick: () => void anno.pasteAtPoint(world) })
+      if (targetImage) {
+        if (imageEntries.length > 0) imageEntries.push({ divider: true })
+        const imageId = targetImage.id
+        imageEntries.push({ label: DUPLICATE_IMAGE_LABEL, onClick: () => void requestDuplicateImages([imageId]) })
       }
+      if (imageEntries.length > 0) showContextMenu(e.clientX, e.clientY, imageEntries)
     },
     [anno, mw, quant, hitTestBody, hitTestQuantBody, imageHeight, imageWidth, mwLayout, renderScale, toSource, targetImage]
   )

@@ -156,6 +156,15 @@ export interface PassportPanel {
   decoder?: PassportDecoder
   // Prompt 191 (AB-5): the antibody record of the crop this panel shows; ABSENT when the crop has none. A record, not a file: Verify does not compare it, and an older reader ignores it.
   antibody?: { antibody: string; productCode: string; dilution: string; supplier: string }
+  // Prompt 302 (DU-3): the panel's image is a copy (`Duplicate image` / `Import as a copy`) of `imageId`, sharing its stored original; `name` is the original's current
+  // name, null once it is in the Recycle Bin. ABSENT for an image that is not a copy. A record, not a file: Verify does not compare it, and an older reader ignores it.
+  duplicateOf?: PassportDuplicateOf
+}
+
+export interface PassportDuplicateOf {
+  imageId: string | null
+  name: string | null
+  sameOriginal: true
 }
 
 export interface PassportDecoder {

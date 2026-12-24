@@ -127,3 +127,11 @@
   cursor: pointer;
 }
 
+
+/* Prompt 302 (DU-1): an existing row's `Import as a copy` choice, on its own line under the status text */
+.bs-acq-copy {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--bs-space-4, 4px);
+  color: var(--bs-fg);
+}

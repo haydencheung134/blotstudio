@@ -57,7 +57,7 @@ export function useImportManager(): {
   duplicateState: DuplicateModalState | null
   handleImport: (paths: string[], parentId: string | null, options?: ImportDropOptions) => Promise<void>
   handleFolderImport: (folderPath: string) => Promise<void>
-  resolveDuplicates: (choice: 'skip' | 'importAll' | 'cancel') => Promise<void>
+  resolveDuplicates: (choice: 'skip' | 'importAll' | 'cancel', copies?: ReadonlySet<string>) => Promise<void>
   acquisitionState: AcquisitionModalState | null
   confirmAcquisition: (choices: AcquisitionChoices) => Promise<void>
   cancelAcquisition: () => void
@@ -168,19 +168,22 @@ export function useImportManager(): {
 
   // §8.2.3
   const resolveDuplicates = useCallback(
-    async (choice: 'skip' | 'importAll' | 'cancel') => {
+    async (choice: 'skip' | 'importAll' | 'cancel', copies: ReadonlySet<string> = new Set()) => {
       if (!duplicateState) return
       const { duplicates, readyResults, parentId, folderRootName, relativeDestinations, options } = duplicateState
       setDuplicateState(null)
       recordOutcome(choice)
       if (choice === 'cancel') return
 
+      // Prompt 302 (DU-1): a row ticked `Import as a copy` is imported as a copy of the image it matches, whichever button was pressed
+      const asCopies = duplicates.filter((result) => copies.has(result.path)).map((result) => ({ ...toCommitFile(result, relativeDestinations), copyOf: result.existingImageId }))
       const finalFiles =
         choice === 'skip'
-          ? readyResults.map((result) => toCommitFile(result, relativeDestinations))
+          ? [...readyResults.map((result) => toCommitFile(result, relativeDestinations)), ...asCopies]
           : [
               ...readyResults.map((result) => toCommitFile(result, relativeDestinations)),
-              ...duplicates.map((result) => toCommitFile(result, relativeDestinations))
+              ...duplicates.filter((result) => !copies.has(result.path)).map((result) => toCommitFile(result, relativeDestinations)),
+              ...asCopies
             ]
 
       await commitReady(finalFiles, parentId, folderRootName, options)

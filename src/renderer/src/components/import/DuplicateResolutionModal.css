@@ -79,3 +79,18 @@
   cursor: pointer;
 }
 
+
+/* Prompt 302 (DU-1): the row's `Import as a copy` choice, at the row's end (the match text gives way first) */
+.bs-dup-modal-match {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bs-dup-modal-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4, 4px);
+  flex: none;
+  white-space: nowrap;
+  cursor: pointer;
+}

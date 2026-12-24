@@ -115,6 +115,7 @@ export const VIEW_ONLY_REFUSED: Readonly<Record<string, string>> = {
   'imageSet:updateChannelTitle': 'images',
   'imageSet:updateChannelAdjustments': 'images (display; Explore display keeps it in memory instead)',
   'images:applyOrientation': 'images, annotations, figure_cells, mw_marks, quantification_regions',
+  'images:duplicate': 'filesystem_items, images, annotations, mw_marks, quantification_regions, tags, shared_from + a hard link of the stored original (Prompt 302, DU-2)',
   'images:resetDisplay': 'images (display; Explore display keeps it in memory instead)',
   'images:setQuantControl': 'images',
   'images:setQuantInverted': 'images, quantification_regions',

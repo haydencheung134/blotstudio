@@ -1291,6 +1291,39 @@
               "dilution",
               "supplier"
             ]
+          },
+          "duplicateOf": {
+            "title": "Copy of",
+            "description": "The panel's image is a copy (Duplicate image or Import as a copy in BlotStudio) of another image of the library and shares its stored original file. A record for the reader: Verify does not compare it. Absent when the image is not a copy.",
+            "type": "object",
+            "properties": {
+              "imageId": {
+                "title": "Original image id",
+                "description": "The library id of the image this copy was made from.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "name": {
+                "title": "Original image name",
+                "description": "The current name of the image this copy was made from; null when that image is deleted.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sameOriginal": {
+                "title": "Same original file",
+                "description": "Always true: the copy and its original share one stored original file (the same bytes and content hash).",
+                "const": true
+              }
+            },
+            "required": [
+              "imageId",
+              "name",
+              "sameOriginal"
+            ]
           }
         },
         "required": [

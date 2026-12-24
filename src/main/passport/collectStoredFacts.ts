@@ -24,6 +24,7 @@ import type { CropFrame } from '../../shared/figureCellFrame'
 import type { CellGroupRow, FigureCellRow, FigurePanelRow, FigureRowRow } from '../../shared/figurePanelTypes'
 import type { ImageRow } from '../../shared/imageTypes'
 import type { AntibodyRecord } from '../../shared/antibodyTypes'
+import { duplicateOfRecord } from '../db/duplicateOf'
 import type { PassportReplacement, PassportSource } from '../../shared/passport/passportTypes'
 
 // The statistics algorithm whose stored rows are current (the import statistics module's IMAGE_STATS_ALGO_VERSION; verify-mcp-tools asserts they are equal).
@@ -174,6 +175,7 @@ export function collectStoredFacts(db: Database.Database, projectRoot: string, p
       columnStart: cell.column_start,
       annotation: { id: ann.id, name: ann.name, entryName: ann.entry_name, proteinName: ann.protein_name },
       antibody: antibodyOf(db, ann.id),
+      duplicateOf: duplicateOfRecord(db, image.id), // Prompt 302 (DU-3)
       imageId: image.id,
       frame,
       frameHeightPx: cell.frame_height_px,

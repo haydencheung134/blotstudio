@@ -156,7 +156,7 @@ async function run(): Promise<void> {
     check((db.prepare('SELECT COUNT(*) AS n FROM annotations WHERE image_id = ?').get(session?.imageIds[1]) as { n: number }).n === 0, 'the second blot has no crop yet (step 2)')
     const panel = db.prepare('SELECT name AS title FROM filesystem_items WHERE id = ?').get(session?.panelId) as { title: string } | undefined
     check(panel?.title === SAMPLE_FIGURE_TITLE, 'an empty sample figure (steps 4-5)')
-    check(db.pragma('user_version', { simple: true }) === SCHEMA_VERSION && SCHEMA_VERSION === 33, 'reading c: the sample is at v33 (Prompt 274; v32 Prompt 191)')
+    check(db.pragma('user_version', { simple: true }) === SCHEMA_VERSION && SCHEMA_VERSION === 34, 'reading c: the sample is at v34 (Prompt 302; v33 Prompt 274; v32 Prompt 191)')
   }
   check(noBackups(sampleRoot()), 'reading c: no .pre-v27 / .pre-v31 backup and no upgrade notice at its first open')
   // Prompt 198 (TU-7, TU-9): the progress snapshot the card polls, on the fresh sample: the baseline each step's rule compares with

@@ -250,7 +250,8 @@ export function copyClosureRows(src: Database.Database, dest: Database.Database,
       raw_metadata_text: privateField(r.raw_metadata_text)
     }))
     counts.filesystem_items = copyRows(src, dest, 'filesystem_items', all('filesystem_items', 'id', closure.filesystemIds))
-    counts.images = copyRows(src, dest, 'images', images, (r) => ({ ...r, original_filename: strip(r.original_filename) }))
+    // Prompt 302 (DU-3): a copy whose original is not packed loses the pointer (it would name an image the package does not hold)
+    counts.images = copyRows(src, dest, 'images', images, (r) => ({ ...r, original_filename: strip(r.original_filename), duplicate_of_image_id: typeof r.duplicate_of_image_id === 'string' && imageSet.has(r.duplicate_of_image_id) ? r.duplicate_of_image_id : null }))
     counts.image_stats = copyRows(src, dest, 'image_stats', all('image_stats', 'image_id', closure.imageIds))
     counts.image_replacements = copyRows(src, dest, 'image_replacements', all('image_replacements', 'image_id', closure.imageIds), (r) => ({ ...r, old_file_name: strip(r.old_file_name), new_file_name: strip(r.new_file_name) }))
     counts.annotations = copyRows(src, dest, 'annotations', all('annotations', 'id', closure.annotationIds), (r) => ({

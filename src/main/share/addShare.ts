@@ -529,7 +529,8 @@ export async function addShare(db: Database.Database, root: string, share: Opene
       insert('filesystem_items', { ...r, id: must(r.id, 'an item'), parent_id: parent, sort_order: parent === into ? topOrder + Number(r.sort_order ?? 0) : r.sort_order, is_archived: 0 })
     }
     for (const r of t('acquisitions')) insert('acquisitions', { ...r, id: must(r.id, 'an acquisition') })
-    for (const r of imageRows) insert('images', { ...r, id: must(r.id, 'an image'), image_set_id: mapped(r.image_set_id), acquisition_id: mapped(r.acquisition_id) })
+    // Prompt 302 (DU-3): a copy's pointer follows its original when the share holds it, else it is cleared (the original stayed behind)
+    for (const r of imageRows) insert('images', { ...r, id: must(r.id, 'an image'), image_set_id: mapped(r.image_set_id), acquisition_id: mapped(r.acquisition_id), duplicate_of_image_id: mapped(r.duplicate_of_image_id) })
     for (const r of t('image_replacements')) insert('image_replacements', { ...r, id: must(r.id, 'a replacement record'), image_id: must(r.image_id, 'a replacement record') })
     for (const r of t('annotations'))
       insert('annotations', { ...r, id: must(r.id, 'a crop'), image_id: must(r.image_id, 'a crop'), linked_loading_control_id: mapped(r.linked_loading_control_id), linked_group_id: mapped(r.linked_group_id) })
