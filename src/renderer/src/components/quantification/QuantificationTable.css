@@ -1,0 +1,153 @@
+.bs-quant-table-strip {
+  /* R3-PANELS Task 1b — height comes entirely from the CollapsibleResizablePane wrapper
+     (App.tsx, side="bottom"); it must NOT vary with row count, only with a user resize. Rows
+     scroll inside .bs-quant-table-strip__scroll below, never grow this element. */
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bs-bg-panel);
+}
+
+.bs-quant-table-strip__toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-quant-table-strip__title {
+  font-size: var(--bs-font-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--bs-text);
+}
+
+.bs-quant-table-strip__copy-all {
+  cursor: pointer;
+}
+
+.bs-quant-table-strip__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* Focused programmatically on every row click/cell double-click (so Ctrl/Cmd+C has somewhere to
+     land, since neither <tr> nor <td> is natively focusable) — row/cell selection already gives
+     visible feedback, so the browser's own focus ring on the whole container would just be noise. */
+  outline: none;
+}
+
+.bs-quant-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--bs-control-font-size, var(--bs-font-12));
+  /* Shift/Ctrl+click for multi-select (§8.9.6) would otherwise also fire the browser's native
+     text selection on every click, highlighting cell text alongside the row itself. */
+  user-select: none;
+}
+
+.bs-quant-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bs-bg-sunken-3);
+  text-align: left;
+  font-size: var(--bs-font-11);
+  font-weight: 700;
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  white-space: nowrap;
+}
+
+.bs-quant-table td {
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  color: var(--bs-text);
+  white-space: nowrap;
+}
+
+.bs-quant-table tbody tr {
+  cursor: pointer;
+}
+
+.bs-quant-table tbody tr:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-quant-table__cell--right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-quant-table__row--selected {
+  background: var(--bs-row-hover);
+  box-shadow: inset 2px 0 0 var(--bs-primary);
+}
+
+/* rev 170 Task 4 — a double-clicked cell's own highlight, distinct from row selection so it
+   reads as "this one value," not "this row." outline (not box-shadow) so it stays visible whether
+   or not the row itself is also selected. */
+.bs-quant-table__cell--selected {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+  background: var(--bs-accent-soft-3);
+}
+
+.bs-quant-table__empty {
+  padding: var(--bs-space-12) var(--bs-space-8);
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+  font-style: italic;
+  cursor: default;
+}
+
+.bs-quant-table__handle-col {
+  width: 20px;
+  padding: 0 !important;
+  text-align: center;
+}
+
+.bs-quant-table__handle {
+  width: 18px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-radius-control);
+  background: transparent;
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+  font: inherit;
+  font-size: var(--bs-font-13);
+  line-height: 1;
+  cursor: grab;
+}
+
+.bs-quant-table__handle:hover {
+  background: var(--bs-row-hover);
+  color: var(--bs-text);
+}
+
+.bs-quant-table__insertion-row td {
+  padding: 0;
+  border-bottom: 2px solid var(--bs-primary);
+}
+
+/* Prompt 133 - the excluded NaN / Inf pixels note */
+.bs-quant-table-strip__note {
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+  padding: var(--bs-space-4) var(--bs-space-8);
+}
+
+/* Prompt 168 (RP-13): Explore measurement - the Explored marker and the author's value are muted; an author's region removed while exploring is struck through */
+.bs-quant-table__cell--explore {
+  color: var(--bs-fg-muted);
+  font-style: italic;
+}
+.bs-quant-table__row--removed td {
+  color: var(--bs-fg-muted);
+  text-decoration: line-through;
+}
+.bs-quant-table__row--removed td.bs-quant-table__cell--explore {
+  text-decoration: none;
+}

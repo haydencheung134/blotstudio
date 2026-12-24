@@ -1,0 +1,20 @@
+/* Inline "un-truncate on hover" overlay for tree cells — see CellTextReveal.tsx. Portalled to
+   <body> so the pane's own `overflow` can't clip it: a value cut off by the pane border keeps
+   going past it as a floating pill. left / top / height / minWidth / maxWidth / paddingLeft /
+   background / color / font are all set inline from the source cell so the revealed text lines up
+   pixel-for-pixel with the truncated text it continues from. */
+.bs-cell-text-reveal {
+  position: fixed;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-right: var(--bs-space-8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 0 4px 4px 0;
+  /* Lift only on the right / bottom, so nothing shadows the truncated text it flows out of. */
+  box-shadow: var(--bs-shadow-raised);
+  pointer-events: none;
+}

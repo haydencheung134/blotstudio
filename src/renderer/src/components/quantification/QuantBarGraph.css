@@ -1,0 +1,23 @@
+.bs-quant-bargraph {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+.bs-quant-bargraph__zero-axis {
+  stroke: var(--bs-fg); /* SURF-5 (Prompt 277): was a fixed #1f2937 (the undefined --bs-text), dark on the dark themes */
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.bs-quant-bargraph__bar-group {
+  cursor: pointer;
+}
+
+.bs-quant-bargraph__bar-group rect {
+  opacity: 0.85;
+}
+
+.bs-quant-bargraph__bar-group:hover rect {
+  opacity: 1;
+}

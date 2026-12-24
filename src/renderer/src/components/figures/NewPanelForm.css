@@ -1,0 +1,39 @@
+.bs-new-panel-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-16);
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.bs-new-panel-form-title {
+  font-weight: 600;
+  font-size: var(--bs-font-15);
+}
+
+.bs-new-panel-form-inherited {
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg-muted);
+}
+
+.bs-new-panel-form-notes {
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-4);
+  font: inherit;
+  min-height: 60px;
+  resize: vertical;
+}
+
+.bs-new-panel-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--bs-space-8);
+  margin-top: var(--bs-space-8);
+}
+
+.bs-new-panel-form-btn {
+  cursor: pointer;
+}
+

@@ -1,0 +1,16 @@
+/* UI-19 (Prompt 172): the one action button under an empty centre's sentence (Import and Label, My Figures). */
+.bs-empty-action {
+  margin-top: var(--bs-space-12);
+  cursor: pointer;
+}
+
+.bs-empty-action + a {
+  margin-top: var(--bs-space-8);
+}
+
+/* My Figures' empty centre: sentence, button and link stacked and centred */
+.bs-myfigures-empty > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}

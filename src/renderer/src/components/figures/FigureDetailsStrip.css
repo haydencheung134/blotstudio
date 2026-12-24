@@ -1,0 +1,77 @@
+/* §10.0.4 — the My Figures Details strip content (the pane itself is CollapsibleResizablePane).
+   §10.0.4 rev 207 — every value below is copied from the Upload-and-Label right strips (Adjustments / Channels / Crop card) or
+   reuses their shared classes, so the three read as one system:
+     - the pane frame is .bs-pane--inspector's (border-left + panel shadow) and .bs-inspector-stack's (stable scrollbar gutter,
+       no sideways scroll);
+     - the section headers, 12px inset and hairline dividers come from the shared InspectorSection (CropCard.css) — the strip adds
+       NO padding of its own, so the inset is not doubled;
+     - the heading is .bs-adjustments-heading's size and weight (15px / 600) on the same 12px inset;
+     - the Notes textarea is the shared .bs-crop-field-input, the tags are the shared TagInput. */
+.bs-pane--details {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  border-left: 1px solid var(--bs-divider);
+}
+
+.bs-details-strip {
+  padding: 0;
+}
+
+.bs-details-strip-title {
+  margin: 0;
+  padding: var(--bs-space-12) var(--bs-space-12) var(--bs-space-8);
+  font-weight: 600;
+  font-size: var(--bs-font-15);
+}
+
+.bs-details-strip-empty {
+  margin: 0;
+  padding: 0 var(--bs-space-12) var(--bs-space-12);
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+}
+
+.bs-details-strip-notes {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.bs-details-strip-dates {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--bs-space-4) var(--bs-space-8);
+  margin: 0;
+  font-size: var(--bs-font-12);
+}
+
+.bs-details-strip-dates dt {
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+}
+
+.bs-details-strip-dates dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Prompt 185 (CHT-2): one row per chart bar in the Chart group - its label, the colour swatch / picker, Reset. */
+.bs-chart-bar-colours {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  margin-top: var(--bs-space-8);
+}
+.bs-chart-bar-colour-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+}
+.bs-chart-bar-colour-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

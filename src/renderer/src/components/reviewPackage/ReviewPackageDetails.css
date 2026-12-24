@@ -1,0 +1,46 @@
+/* Prompt 196 (RP-26): the open package's block at the top of the Library window. App chrome (follows the theme). Text is 12 px or larger; the hash wraps, it is never cut off. */
+.bs-review-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  margin-bottom: var(--bs-space-12);
+  padding: var(--bs-space-12);
+  border: 1px solid var(--bs-border-strong);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-bg-sunken);
+  color: var(--bs-fg);
+  font-size: var(--bs-font-12);
+}
+.bs-review-details__heading {
+  margin: 0;
+  font-weight: 600;
+  color: var(--bs-temporary-text);
+}
+.bs-review-details__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bs-review-details__muted {
+  color: var(--bs-text-g66);
+  overflow-wrap: anywhere;
+}
+.bs-review-details__label {
+  margin-top: var(--bs-space-4);
+  color: var(--bs-text-g66);
+}
+.bs-review-details__hash {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--bs-font-12);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.bs-review-details__actions {
+  display: flex;
+  gap: var(--bs-space-8);
+  justify-content: flex-end;
+  margin-top: var(--bs-space-4);
+}
+.bs-review-details__actions button {
+  cursor: pointer;
+}
+

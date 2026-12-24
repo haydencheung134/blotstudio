@@ -1,0 +1,53 @@
+appId: com.blotstudio.app
+productName: BlotStudio
+directories:
+  buildResources: build
+  output: release
+files:
+  - out/**/*
+  - package.json
+  - '!test-corpus/**'
+  - '!Raw file examples/**'
+extraResources:
+  - from: schemas
+    to: schemas
+asarUnpack:
+  - '**/*.node'
+mac:
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+  category: public.app-category.science
+# Prompt 175 (spec Rev 277 FA-2): BlotStudio is the DEFAULT for these raw instrument formats only (electron-builder's NSIS APP_ASSOCIATE writes the `.<ext>`
+# default; uninstall restores the previous one). Every Open-with-only type is in build/installer.nsh instead. Must match src/shared/fileAssociations.ts.
+fileAssociations:
+  - ext: gel
+    name: BlotStudio.gel
+    description: Typhoon scan
+  - ext: 1sc
+    name: BlotStudio.1sc
+    description: Bio-Rad Quantity One scan
+  - ext: scn
+    name: BlotStudio.scn
+    description: Bio-Rad Image Lab scan
+  - ext: mscn
+    name: BlotStudio.mscn
+    description: Bio-Rad Image Lab scan
+  # Prompt 275 (spec Rev 326 SH-12): BlotStudio's own files (src/shared/fileAssociations.ts APP_FILE_TYPES)
+  - ext: blotshare
+    name: BlotStudio.blotshare
+    description: BlotStudio share
+  - ext: blotreview
+    name: BlotStudio.blotreview
+    description: BlotStudio review package
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true

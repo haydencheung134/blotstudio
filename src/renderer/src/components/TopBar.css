@@ -1,0 +1,197 @@
+.bs-topbar {
+  container: bs-topbar / inline-size; /* Prompt 186 (RP-18): the title bar's own width drives the narrow rules below (the review pill, the package words) */
+  height: var(--bs-header-height);
+  min-height: var(--bs-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--bs-space-12);
+  border-bottom: 1px solid var(--bs-divider);
+  background: var(--bs-bg-panel);
+}
+
+.bs-topbar-tabs {
+  display: flex;
+  gap: var(--bs-space-4);
+  height: 100%;
+}
+
+.bs-topbar-tab {
+  border: none;
+  background: transparent;
+  padding: 0 var(--bs-space-12);
+  height: 100%;
+  cursor: pointer;
+  color: var(--bs-fg);
+  border-radius: var(--bs-radius-control);
+  /* Prompt 195 (UI-40): the box is the same whether the tab is active or not. The active look is bold (wider), so the bold label
+     is reserved by a hidden copy (data-label, same text) that sets the width; the visible label is centred in that box. */
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.bs-topbar-tab::before {
+  content: attr(data-label);
+  font-weight: 600;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.bs-topbar-tab:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-topbar-tab--active {
+  color: var(--bs-primary);
+  font-weight: 600;
+}
+
+.bs-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+}
+
+.bs-topbar-help {
+  width: 24px;
+  cursor: pointer;
+}
+
+.bs-topbar-history-btn {
+  cursor: pointer;
+}
+
+/* Prompt 204 (TU-20): the Library button during a tutorial - shaded like the other blocked controls (the Import strip's disabled look) */
+.bs-topbar-history-btn[data-shaded='true'] {
+  opacity: 0.5;
+}
+/* §3.7 — the Clipboard toggle: pressed look while the window is open, and a small count of remembered copies. */
+
+.bs-topbar-clipboard-count {
+  display: inline-block;
+  min-width: 14px;
+  margin-left: var(--bs-space-4);
+  padding: 0 var(--bs-space-4);
+  border-radius: 999px;
+  background: var(--bs-accent-fill);
+  color: var(--bs-on-accent);
+  font-size: var(--bs-font-11);
+  line-height: 14px;
+  text-align: center;
+}
+
+/* UI-1 (Prompt 147) - icon-only buttons: the same border, size and hover as the other top-bar buttons; the clipboard count is a small badge on the corner */
+.bs-topbar-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bs-topbar-icon-btn .bs-topbar-clipboard-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  margin-left: 0;
+}
+
+/* UI-43 (Rev 301, Prompt 215): the Library button with its name on a wide window - one line, about 24 characters then an ellipsis, same height as the icon buttons */
+.bs-topbar-library-btn--named {
+  gap: var(--bs-space-4);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.bs-topbar-library-name {
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 16px;
+  font-size: var(--bs-font-12);
+}
+
+/* Prompt 196 (RP-23): the review pill sits right after the tabs; the slot takes the room between the tabs and the actions (empty in an ordinary library) */
+.bs-topbar-pill-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 var(--bs-space-8);
+}
+
+/* Prompt 186 (RP-18 follow-up), moved from ReviewChip.css by Prompt 196: below 1100 px the title bar (the bs-topbar container's content box, 1075.98 px = a 1100 px window)
+   cannot hold the full package words beside the tabs and the buttons, so the words and paddings shrink (glyphs, tooltips and accessible names stay). */
+@container bs-topbar (max-width: 1075.98px) {
+  .bs-topbar .bs-topbar-actions {
+    gap: var(--bs-space-4);
+  }
+
+  .bs-topbar--package .bs-topbar-tab {
+    padding: 0 var(--bs-space-8);
+  }
+  .bs-topbar-pill-slot {
+    padding: 0 var(--bs-space-4);
+  }
+  /* K-1 (Prompt 282): the saved text shortens to the time (`2 min ago`, `at 14:05`) before anything is cut off */
+  .bs-topbar .bs-save-indicator {
+    width: 76px;
+  }
+  .bs-topbar .bs-save-indicator-prefix {
+    display: none;
+  }
+}
+
+/* K-2 (Prompt 282): Undo / Redo as split buttons (BTN-1: joined, one ring per part) and their ▾ lists of the last 10 actions */
+.bs-topbar-history-split {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+.bs-topbar-history-arrow {
+  min-width: 16px;
+}
+.bs-topbar-history-menu {
+  position: absolute;
+  top: calc(100% + var(--bs-space-4));
+  right: 0; /* opens leftwards from the ▾, so it never leaves the window on the right */
+  z-index: 260;
+  min-width: 200px;
+  max-width: 320px;
+  margin: 0;
+  padding: var(--bs-space-4);
+  list-style: none;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  box-shadow: var(--bs-panel-shadow);
+}
+.bs-topbar-history-item {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-radius: var(--bs-radius-input);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: inherit;
+  font-size: var(--bs-font-13);
+  color: var(--bs-fg);
+  cursor: pointer;
+}
+/* the reach of a choice: the pointed-at entry and every newer one above it (they are all undone with it) */
+.bs-topbar-history-item--reach {
+  background: var(--bs-row-hover);
+}
+
+/* the library idle pill: small, calm, next to the library button; never blocks anything */
+.bs-library-pill-slot { display: inline-flex; align-items: center; }
+.bs-idle-pill { display: inline-flex; align-items: center; gap: var(--bs-space-4); height: 22px; padding: 0 var(--bs-space-8); border-radius: 11px; border: 1px solid var(--bs-border); background: var(--bs-bg-sunken-3); color: var(--bs-text-slate); font-size: var(--bs-font-12); line-height: 1; cursor: pointer; white-space: nowrap; }
+.bs-idle-pill:hover { background: var(--bs-hover); }
+.bs-idle-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--bs-fg-muted); }
+.bs-idle-pill[data-paused-step='working'] .bs-idle-pill-dot { background: var(--bs-primary); }
+.bs-idle-pill--fixed { position: fixed; top: 8px; right: 140px; z-index: 900; }

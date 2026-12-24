@@ -1,0 +1,16 @@
+/* Prompt 195 (UI-42): a fixed width with tabular figures, so the seconds count does not move the bar */
+.bs-save-indicator {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 128px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bs-font-12);
+  font-variant-numeric: tabular-nums;
+  color: var(--bs-fg-muted);
+}
+
+.bs-save-indicator--saving {
+  color: var(--bs-unsaved);
+}

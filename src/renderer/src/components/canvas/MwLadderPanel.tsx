@@ -1,0 +1,230 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { LADDERS, type LadderCategory, type LadderDefinition } from '../../data/ladderDefinitions'
+import DraggableFloatingPanel, { type FloatingPanelPoint } from '../common/DraggableFloatingPanel'
+import './MwLadderPanel.css'
+
+interface MwLadderPanelProps {
+  ladder: LadderDefinition | null
+  pickerOpen: boolean
+  placedValues: ReadonlySet<number>
+  activeIndex: number
+  defaultPosition: FloatingPanelPoint
+  maxContentHeight: number
+  listWidth?: number // Prompt 212 (TU-17 amended): the ladder list's width where it opens (narrowed to fit left of the image); absent = its CSS width
+  rememberPosition?: boolean // Prompt 212: false during a tutorial (the tour's panel always opens left of the image; a moved place is not stored)
+  onTogglePicker: () => void
+  onSelectLadder: (ladder: LadderDefinition) => void
+  onSelectValue: (index: number) => void
+  onDone: () => void
+}
+
+export const MW_LADDER_PANEL_CONTENT_SIZE = { width: 150, height: 620 }
+export const MW_LADDER_PANEL_CHROME_HEIGHT = 50
+const MIN_PANEL_CONTENT_SIZE = { width: 130, height: 300 }
+const MAX_PANEL_CONTENT_SIZE = { width: 500, height: 700 }
+const VALUE_COLUMN_WIDTH = 43
+
+const CATEGORY_LABELS: Record<LadderCategory, string> = {
+  protein: 'Protein ladders',
+  dna: 'DNA ladders'
+}
+
+// Prompt 212 (TU-35): `data-tutorial-hole` - the list reaches outside the panel's own box, so the tutorial's dim leaves it clear too (never shaded or greyed)
+function LadderPicker({ onSelect, width, maxHeight }: { onSelect: (ladder: LadderDefinition) => void; width?: number; maxHeight?: number }): JSX.Element {
+  const style = width !== undefined || maxHeight !== undefined ? { ...(width !== undefined ? { width } : {}), ...(maxHeight !== undefined ? { maxHeight } : {}) } : undefined
+  return (
+    <div className="bs-ladder-picker" role="menu" aria-label="Choose a ladder" data-tutorial-hole="true" style={style}>
+      {(['protein', 'dna'] as const).map((category) => {
+        const entries = LADDERS.filter((entry) => entry.category === category)
+        return (
+          <section key={category} className="bs-ladder-picker-category">
+            <div className="bs-ladder-picker-category-label">{CATEGORY_LABELS[category]}</div>
+            {entries.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                role="menuitem"
+                className="bs-btn-bare bs-ladder-picker-row"
+                onClick={() => onSelect(entry)}
+              >
+                {entry.name}
+              </button>
+            ))}
+            {entries.length === 0 && <div className="bs-ladder-picker-empty">Coming soon</div>}
+          </section>
+        )
+      })}
+    </div>
+  )
+}
+
+// The ladder OPTIONS MENU on its own (no window): shown first when the Ladder tool is engaged and no ladder has
+// been chosen yet. Once a ladder is chosen the menu goes away and the ladder window appears.
+export function MwLadderChooser({ position, width, onSelect }: { position: FloatingPanelPoint; width?: number; onSelect: (ladder: LadderDefinition) => void }): JSX.Element {
+  return (
+    <div className="bs-ladder-chooser" style={{ left: position.x, top: position.y }} data-tutorial="ladder-panel">
+      <LadderPicker onSelect={onSelect} width={width} />
+    </div>
+  )
+}
+
+// Prompt 220 (spec Rev 301 TU-52, C-42): the panel's title list is drawn in a TOP layer of its own (a portal under <body>, above the tutorial layer), at the place it always had:
+// under the panel's title bar, its left edge on the panel's. Inside the panel it was a child of the panel's box, so the tutorial's frame round the panel ran through the part that
+// reaches past the panel, and the dim covered it. The layer keeps the panel's tutorial zone (`ladder-panel`, and `data-tutorial-ring-part`, so the tutorial's frame goes round the
+// panel AND the list) and stays inside the window. Its place follows the panel (moved, resized, scrolled) on every frame while it is open.
+const LIST_TOP_OFFSET = 47 // px below the panel's top: under its title bar (the list's place before Prompt 220)
+const LIST_MAX_HEIGHT = 430
+const LIST_EDGE = 8
+function PanelLadderList({ anchorRef, width, onSelect }: { anchorRef: React.RefObject<HTMLElement>; width?: number; onSelect: (ladder: LadderDefinition) => void }): JSX.Element | null {
+  const [place, setPlace] = useState<{ left: number; top: number; maxHeight: number } | null>(null)
+  useLayoutEffect(() => {
+    let raf = 0
+    const measure = (): void => {
+      const panel = anchorRef.current?.closest('.bs-mw-ladder-panel')
+      if (panel) {
+        const r = panel.getBoundingClientRect()
+        const w = width ?? Math.min(360, window.innerWidth - 16)
+        const left = Math.max(LIST_EDGE, Math.min(r.left - 1, window.innerWidth - LIST_EDGE - w))
+        const top = Math.max(LIST_EDGE, Math.min(r.top + LIST_TOP_OFFSET, window.innerHeight - LIST_EDGE - 120))
+        const next = { left, top, maxHeight: Math.max(120, Math.min(LIST_MAX_HEIGHT, window.innerHeight - LIST_EDGE - top)) }
+        setPlace((old) => (old && old.left === next.left && old.top === next.top && old.maxHeight === next.maxHeight ? old : next))
+      }
+      raf = window.requestAnimationFrame(measure)
+    }
+    measure()
+    return () => window.cancelAnimationFrame(raf)
+  }, [anchorRef, width])
+  if (!place) return null
+  return createPortal(
+    <div className="bs-ladder-picker-layer" data-tutorial="ladder-panel" data-tutorial-ring-part="ladder-panel" style={{ left: place.left, top: place.top }}>
+      <LadderPicker onSelect={onSelect} width={width} maxHeight={place.maxHeight} />
+    </div>,
+    document.body
+  )
+}
+
+function MwLadderPanel({
+  ladder,
+  pickerOpen,
+  placedValues,
+  activeIndex,
+  defaultPosition,
+  maxContentHeight,
+  listWidth,
+  rememberPosition = true,
+  onTogglePicker,
+  onSelectLadder,
+  onSelectValue,
+  onDone
+}: MwLadderPanelProps): JSX.Element {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const titlePickerRef = useRef<HTMLButtonElement>(null)
+  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 })
+
+  useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    const measure = (): void => setViewportSize({ width: viewport.clientWidth, height: viewport.clientHeight })
+    const observer = new ResizeObserver(measure)
+    observer.observe(viewport)
+    measure()
+    return () => observer.disconnect()
+  }, [ladder?.id])
+
+  const crop = ladder?.referenceCrop
+  const scale = crop ? Math.max(0.01, Math.min(
+    viewportSize.height / crop.height || 0.58,
+    (viewportSize.width - VALUE_COLUMN_WIDTH) / crop.width || 0.58
+  )) : 1
+  const imageHeight = crop ? crop.height * scale : 0
+  const croppedImageWidth = crop ? crop.width * scale : 0
+  const stageWidth = VALUE_COLUMN_WIDTH + croppedImageWidth
+
+  const title = (
+    <>
+      <span className="bs-ladder-title-label">{ladder?.name ?? 'Select a ladder'}</span>
+      <button
+        type="button"
+        ref={titlePickerRef}
+        className="bs-btn-bare bs-ladder-title-picker"
+        data-floating-panel-no-drag
+        aria-label={pickerOpen ? 'Close ladder list' : 'Choose another ladder'}
+        aria-expanded={pickerOpen}
+        onClick={onTogglePicker}
+      >
+        ▾
+      </button>
+    </>
+  )
+
+  return (
+    <DraggableFloatingPanel
+      title={title}
+      contentSize={{ ...MW_LADDER_PANEL_CONTENT_SIZE, height: Math.min(MW_LADDER_PANEL_CONTENT_SIZE.height, maxContentHeight) }}
+      defaultPosition={defaultPosition}
+      positionStorageKey={rememberPosition ? 'scilezgo.mwLadderPanelPosition' : undefined}
+      sizeStorageKey="scilezgo.mwLadderPanelSize"
+      ariaLabel="Molecular weight ladder"
+      className="bs-mw-ladder-panel"
+      tutorialName="ladder-panel"
+      resizable
+      minContentSize={{ ...MIN_PANEL_CONTENT_SIZE, height: Math.min(MIN_PANEL_CONTENT_SIZE.height, maxContentHeight) }}
+      maxContentSize={{ ...MAX_PANEL_CONTENT_SIZE, height: maxContentHeight }}
+    >
+      <div className="bs-ladder-content">
+        <div ref={viewportRef} className="bs-ladder-reference-viewport" aria-label={ladder ? `${ladder.name} reference image and values` : 'No ladder selected'}>
+          {ladder && crop ? (
+            <div className="bs-ladder-reference-stage" style={{ width: stageWidth, height: imageHeight }}>
+              <div
+                className="bs-ladder-reference-crop"
+                style={{ left: VALUE_COLUMN_WIDTH, width: croppedImageWidth, height: imageHeight }}
+              >
+                <img
+                  className="bs-ladder-reference-image"
+                  src={ladder.referenceImage}
+                  alt=""
+                  draggable={false}
+                  style={{
+                    left: -crop.left * scale,
+                    top: -crop.top * scale,
+                    width: crop.sourceWidth * scale,
+                    height: crop.sourceHeight * scale
+                  }}
+                />
+              </div>
+              {ladder.values.map((value, index) => {
+                const placed = placedValues.has(value.kDa)
+                const active = index === activeIndex
+                return (
+                  <button
+                    key={value.kDa}
+                    type="button"
+                    className={`bs-btn-bare bs-ladder-value${active ? ' bs-ladder-value--active' : ''}${placed ? ' bs-ladder-value--placed' : ''}`}
+                    style={{ left: 0, top: imageHeight * value.labelYFrac }}
+                    onClick={() => onSelectValue(index)}
+                    aria-pressed={active}
+                    aria-label={`${value.kDa} kDa${placed ? ', placed' : ''}${active ? ', active' : ''}`}
+                  >
+                    <span className="bs-ladder-value-check" aria-hidden="true">{placed ? '✓' : '○'}</span>
+                    <span>{value.kDa}</span>
+                  </button>
+                )
+              })}
+            </div>
+          ) : (
+            <button type="button" className="bs-btn bs-btn--sm bs-ladder-empty-action" onClick={onTogglePicker}>
+              Choose a ladder
+            </button>
+          )}
+        </div>
+        <div className="bs-ladder-footer">
+          <button type="button" className="bs-btn bs-btn--sm bs-ladder-done" onClick={onDone}>Done</button>
+        </div>
+      </div>
+      {pickerOpen && <PanelLadderList anchorRef={titlePickerRef} width={listWidth} onSelect={onSelectLadder} />}
+    </DraggableFloatingPanel>
+  )
+}
+
+export default MwLadderPanel

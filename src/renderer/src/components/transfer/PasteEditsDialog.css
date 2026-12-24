@@ -1,0 +1,93 @@
+/* §8.3.4.1 — paste dialog. .bs-modal-overlay (backdrop + centring) is the shared modal one. */
+.bs-paste-edits {
+  width: 460px;
+  max-width: 92vw;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: var(--bs-space-16) var(--bs-space-16);
+  background: var(--bs-bg-panel);
+  border-radius: var(--bs-modal-radius);
+  box-shadow: var(--bs-panel-shadow);
+  font-size: var(--bs-control-font-size);
+  color: var(--bs-fg);
+  outline: none;
+}
+
+.bs-paste-edits-title {
+  margin: 0 0 var(--bs-space-8);
+  font-size: var(--bs-font-15);
+  overflow-wrap: anywhere;
+}
+
+.bs-paste-edits fieldset {
+  margin: 0 0 var(--bs-space-8);
+  padding: var(--bs-space-8) var(--bs-space-8);
+  border: 1px solid var(--bs-border);
+  border-radius: 6px;
+}
+
+.bs-paste-edits legend {
+  padding: 0 var(--bs-space-4);
+  font-size: var(--bs-font-11);
+  color: var(--bs-fg-muted);
+}
+
+.bs-paste-edits-items label,
+.bs-paste-edits-size label {
+  display: block;
+  margin: var(--bs-space-2) 0;
+}
+
+.bs-paste-edits-disabled {
+  color: var(--bs-text-disabled);
+}
+
+.bs-paste-edits-sizeline {
+  margin: var(--bs-space-2) 0 var(--bs-space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-paste-edits-note {
+  margin: var(--bs-space-4) 0;
+  color: var(--bs-text-3);
+}
+
+.bs-paste-edits-note--warn {
+  color: var(--bs-warning-text);
+}
+
+.bs-paste-edits-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--bs-space-8);
+  margin-top: var(--bs-space-12);
+}
+
+.bs-paste-edits-btn {
+  cursor: pointer;
+}
+
+/* §8.3.4.2 — locked-figures list of the replace dialog. */
+.bs-replace-locked-list {
+  margin: 0 0 var(--bs-space-4);
+  padding-left: var(--bs-space-16);
+  overflow-wrap: anywhere;
+}
+
+/* rev 189 — the per-layer mapping rows of a set paste. */
+.bs-paste-edits-layer {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  margin: var(--bs-space-4) 0;
+}
+
+.bs-paste-edits-layer-name {
+  min-width: 90px;
+  overflow-wrap: anywhere;
+}
+
+.bs-paste-edits-layer select {
+  flex: 1;
+  min-width: 0;
+}

@@ -1,0 +1,71 @@
+.bs-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.bs-placeholder-pane {
+  height: 100%;
+}
+
+.bs-canvas-area {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* §8.9.6 rev 201 — the Quantify results strip floats over the bottom of the canvas area instead of taking height from
+   it, so the canvas viewport is identical in and out of Quantify mode. */
+.bs-quant-strip-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--bs-bg-panel);
+}
+
+.bs-canvas-dropzone {
+  flex: 1;
+  min-height: 0;
+  outline-offset: -3px;
+}
+
+.bs-canvas-dropzone--active {
+  outline: 2px dashed var(--bs-primary);
+  background: var(--bs-accent-soft-3);
+}
+
+.bs-inspector-stack {
+  height: 100%;
+  overflow-y: auto;
+  /* §8.9.6 rev 201 — the scrollbar gutter is ALWAYS reserved, in the normal strip and the Quantify panel alike, so
+     content width (and the width the square profile plots size to) never changes when a scrollbar appears, and
+     content scrolls inside the strip without ever growing it sideways. The strip's own width is untouched. */
+  /* Prompt 157 follow-up: the gutter is reserved on BOTH edges and the scrollbar is a thin 8 px one, so the content's left and right margins are equal (the right-only 17 px
+     gutter made every row end 17 px further from the border than it starts). INSPECTOR_CHROME in shared/displayLayout.ts mirrors these numbers. */
+  scrollbar-gutter: stable both-edges;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.bs-inspector-stack::-webkit-scrollbar {
+  width: 8px;
+}
+.bs-inspector-stack::-webkit-scrollbar-track {
+  background: transparent;
+}
+.bs-inspector-stack::-webkit-scrollbar-thumb {
+  background: var(--bs-border-strong);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.bs-inspector-stack::-webkit-scrollbar-thumb:hover {
+  background: var(--bs-text-3);
+  background-clip: content-box;
+}

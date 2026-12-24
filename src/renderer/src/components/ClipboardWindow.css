@@ -1,0 +1,204 @@
+/* §3.7 — the Clipboard mini window. position: fixed with its own rectangle only: nothing else here receives pointer events, so
+   everything outside the window still reaches the canvas. ~85 % opaque until hovered or focused. */
+.bs-clipboard-window {
+  position: fixed;
+  z-index: 150;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-modal-radius);
+  box-shadow: var(--bs-panel-shadow);
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg);
+  opacity: 0.85;
+  /* MOT-2: hover feedback in at once, out in --bs-dur-exit */
+  transition: opacity var(--bs-dur-exit) var(--bs-ease-exit);
+  user-select: none;
+}
+
+.bs-clipboard-window:hover,
+.bs-clipboard-window:focus-within {
+  opacity: 1;
+  transition-duration: 0s;
+}
+
+.bs-clipboard-window--collapsed {
+  max-height: none;
+}
+
+.bs-clipboard-header {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-4) var(--bs-space-8) var(--bs-space-4) var(--bs-space-8);
+  cursor: grab;
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-clipboard-window--collapsed .bs-clipboard-header {
+  border-bottom: 0;
+}
+
+.bs-clipboard-header:active {
+  cursor: grabbing;
+}
+
+.bs-clipboard-title {
+  flex: 1;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.bs-clipboard-clear {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.bs-clipboard-collapse {
+  width: 20px;
+  cursor: pointer;
+}
+
+.bs-clipboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  padding: var(--bs-space-8);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.bs-clipboard-empty {
+  margin: 0;
+  padding: var(--bs-space-4) var(--bs-space-2);
+  color: var(--bs-fg-muted);
+  line-height: 1.4;
+}
+
+.bs-clip-card {
+  position: relative;
+  padding: var(--bs-space-4) var(--bs-space-8) var(--bs-space-4);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-bg-panel);
+  cursor: pointer;
+}
+
+.bs-clip-card:hover:not(.bs-clip-card--disabled) {
+  background: var(--bs-row-hover);
+  border-color: var(--bs-primary);
+}
+
+.bs-clip-card--disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.bs-clip-remove {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 18px;
+  cursor: pointer;
+}
+
+.bs-clip-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--bs-space-2) var(--bs-space-16) var(--bs-space-4) 0;
+}
+
+.bs-clip-thumb {
+  max-width: 96px;
+  max-height: 64px;
+  object-fit: contain;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  background: repeating-conic-gradient(var(--bs-checker-dark) 0% 25%, var(--bs-checker-light) 0% 50%) 50% / 10px 10px;
+}
+
+.bs-clip-thumb--empty {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+}
+
+.bs-clip-grid-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  gap: var(--bs-space-2);
+}
+
+.bs-clip-grid {
+  display: grid;
+  gap: var(--bs-space-2);
+  background: var(--bs-border-strong);
+  border: 1px solid var(--bs-border-strong);
+}
+
+.bs-clip-grid-cell {
+  min-width: 0;
+  padding: 0 var(--bs-space-2);
+  background: var(--bs-bg-panel);
+  font-size: var(--bs-font-11);
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-clip-grid-more {
+  grid-column: 1 / -1;
+  background: var(--bs-bg-panel);
+  text-align: center;
+  font-size: var(--bs-font-11);
+  line-height: 10px;
+}
+
+.bs-clip-dims {
+  align-self: flex-end;
+  font-size: var(--bs-font-11);
+  color: var(--bs-fg-muted);
+}
+
+.bs-clip-shape {
+  color: var(--bs-text-slate);
+}
+
+.bs-clip-counts {
+  font-weight: 600;
+  text-align: center;
+}
+
+.bs-clip-meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bs-space-4);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-11);
+}
+
+.bs-clip-kind {
+  font-weight: 700;
+  color: var(--bs-text-3);
+}
+
+.bs-clip-source {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-clip-hint {
+  margin-top: var(--bs-space-2);
+  font-size: var(--bs-font-11);
+  color: var(--bs-warning-text);
+}

@@ -1,0 +1,120 @@
+/* MOT-2 allow-list (Prompt 276): the collapse / expand of a docked pane tweens width (height for the bottom strip) because the canvas beside it must
+   grow into the space; a transform would leave a hole. The pane is empty while it moves (its content mounts after). Never while the divider is dragged
+   (--resizing): direct manipulation is not eased. */
+.bs-collapsible-pane {
+  flex: none;
+  transition: width var(--bs-dur-fast) var(--bs-ease-move);
+}
+
+.bs-collapsible-pane--vertical {
+  transition: height var(--bs-dur-fast) var(--bs-ease-move);
+}
+
+.bs-collapsible-pane--resizing {
+  transition: none;
+}
+
+/* R3-PANELS Task 1b — bottom orientation (the quantification results strip). ThreePaneLayout.css's
+   .bs-pane-boundary/.bs-divider/.bs-collapse-chevron are unscoped-by-side and written for a
+   vertical (left/right) divider; these overrides live here instead of there, scoped entirely to
+   the --bottom modifier, so left/right callers (ThreePaneLayout.tsx) are untouched. */
+.bs-pane-boundary--bottom {
+  width: auto;
+  height: 1px;
+}
+
+.bs-pane-boundary--bottom .bs-divider {
+  top: -3px;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 7px;
+  cursor: row-resize;
+}
+
+.bs-pane-boundary--bottom .bs-collapse-chevron {
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.bs-pane-boundary--bottom.bs-pane-boundary--collapsed {
+  width: auto;
+  height: 24px;
+  min-height: 24px;
+  align-self: stretch;
+}
+
+.bs-pane-boundary--bottom .bs-collapse-bump {
+  flex-direction: row;
+}
+
+.bs-pane-boundary--bottom .bs-collapse-bump__label {
+  writing-mode: horizontal-tb;
+}
+
+.bs-pane-boundary--bottom .bs-collapse-bump__triangle {
+  border-top: 5px solid currentColor;
+  border-bottom: none;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+
+/* A collapsed pane stays discoverable without giving its child content bespoke chrome. */
+.bs-pane-boundary--collapsed {
+  width: 24px;
+  min-width: 24px;
+  align-self: stretch;
+}
+
+.bs-collapse-bump {
+  width: 100%;
+  height: 100%;
+  padding: var(--bs-space-8) 0;
+  border: 0;
+  background: var(--bs-bg-sunken-3);
+  color: var(--bs-text-slate);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bs-space-8);
+}
+
+.bs-collapse-bump:hover {
+  background: var(--bs-hover);
+  color: var(--bs-text-strong);
+}
+
+.bs-collapse-bump:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+.bs-collapse-bump__label {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  writing-mode: vertical-rl;
+  font-size: var(--bs-font-11);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.bs-collapse-bump__triangle {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.bs-pane-boundary--left .bs-collapse-bump__triangle {
+  border-right: 5px solid currentColor;
+}
+
+.bs-pane-boundary--right .bs-collapse-bump__triangle {
+  border-left: 5px solid currentColor;
+}

@@ -1,0 +1,8 @@
+/* Prompt 175 (FA-4): the open-from-Windows question (app chrome; follows the theme). The box and buttons are DeleteCropConfirmModal's. */
+.bs-open-files-names {
+  margin: 0;
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  overflow-wrap: anywhere;
+}
+

@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:blotstudio:schema:review-manifest:1",
+  "title": "BlotStudio review package manifest (manifest.json), format version 1",
+  "description": "The first file in a .blotreview package (a zip file). It lists every other file in the package with its size and SHA-256, so a reader can detect damage or simple changes. It does not prove who made the package. It supports submission and peer review.",
+  "type": "object",
+  "properties": {
+    "packageFormatVersion": {
+      "title": "Package format version",
+      "description": "Version of this format. A field that is removed or changes meaning raises it; a new optional field does not.",
+      "type": "integer",
+      "const": 1
+    },
+    "app": {
+      "title": "App",
+      "description": "The program that wrote the package.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "The name of the program: always BlotStudio.",
+          "type": "string",
+          "const": "BlotStudio"
+        },
+        "version": {
+          "title": "Version",
+          "description": "The BlotStudio version, for example 0.2.2.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "schemaVersion": {
+      "title": "Library schema version",
+      "description": "Version of the database layout of the library copy inside the package (library/). Only BlotStudio needs it.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "title": "Created at",
+      "description": "When the package was made: local time as ISO-8601 with its offset from UTC.",
+      "type": "string"
+    },
+    "figureCount": {
+      "title": "Figure count",
+      "description": "Number of figures in the package.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "imageCount": {
+      "title": "Image count",
+      "description": "Number of original images in the package.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "albumName": {
+      "title": "Album name",
+      "description": "Name of the album the figures came from; null when the author chose a selection of figures.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "files": {
+      "title": "Files",
+      "description": "Every file in the package except manifest.json itself.",
+      "type": "array",
+      "items": {
+        "title": "File",
+        "description": "One file in the package.",
+        "type": "object",
+        "properties": {
+          "path": {
+            "title": "Path",
+            "description": "Where the file is inside the package: forward slashes, relative to the package root.",
+            "type": "string"
+          },
+          "sizeBytes": {
+            "title": "Size in bytes",
+            "description": "Size of the file in bytes.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "title": "SHA-256",
+            "description": "Lower-case hexadecimal SHA-256 of the file's bytes.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "path",
+          "sizeBytes",
+          "sha256"
+        ]
+      }
+    }
+  },
+  "required": [
+    "packageFormatVersion",
+    "app",
+    "schemaVersion",
+    "createdAt",
+    "figureCount",
+    "imageCount",
+    "albumName",
+    "files"
+  ]
+}

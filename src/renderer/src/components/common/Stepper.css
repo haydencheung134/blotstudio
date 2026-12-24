@@ -1,0 +1,104 @@
+.bs-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-2);
+}
+
+.bs-stepper-btn {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: var(--bs-font-13);
+  color: var(--bs-fg);
+  flex: none;
+}
+
+.bs-stepper-btn:hover:not(:disabled) {
+  background: var(--bs-row-hover);
+}
+
+.bs-stepper-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bs-stepper-input {
+  width: 44px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--bs-font-12);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-4) var(--bs-space-2);
+}
+
+.bs-stepper-input:focus {
+  outline: 1px solid var(--bs-primary);
+  background: var(--bs-bg-panel);
+}
+
+.bs-stepper-input:disabled {
+  opacity: 0.5;
+}
+
+/* §8.6: neutral adjustment values are ordinary text; any non-neutral value changes both
+   colour and weight together as one state signal. */
+.bs-stepper-input--adjusted {
+  color: var(--bs-attention);
+  font-weight: 700;
+}
+
+/* UI-34 (Prompt 173): the stacked variant - small up / down arrows at the field's right edge, inside its border, like a native number box */
+.bs-stepper--stacked {
+  position: relative;
+}
+
+.bs-stepper--stacked .bs-stepper-input {
+  padding-right: var(--bs-space-16); /* room for the 12px arrow column */
+}
+
+.bs-stepper-spin {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.bs-stepper-spin__btn {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--bs-text-3);
+  cursor: pointer;
+}
+
+.bs-stepper-spin__btn svg {
+  width: 7px;
+  height: 4px;
+  fill: currentColor;
+}
+
+.bs-stepper-spin__btn:hover:not(:disabled) {
+  background: var(--bs-row-hover);
+  color: var(--bs-fg);
+}
+
+.bs-stepper-spin__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

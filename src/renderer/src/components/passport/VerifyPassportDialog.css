@@ -1,0 +1,70 @@
+/* Prompt 165 - the Verify passport result window. Shell: .bs-paste-edits (PasteEditsDialog.css); theme tokens only. */
+.bs-verify {
+  width: 560px;
+}
+
+.bs-verify-summary {
+  margin: 0 0 var(--bs-space-4);
+  font-size: var(--bs-font-13);
+  font-weight: 600;
+}
+
+.bs-verify-summary--ok {
+  color: var(--bs-success-text);
+}
+
+.bs-verify-summary--diff {
+  color: var(--bs-warning-text);
+}
+
+.bs-verify-heading {
+  margin: var(--bs-space-12) 0 var(--bs-space-4);
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  color: var(--bs-fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bs-verify-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bs-verify-row {
+  display: grid;
+  /* Prompt 239: the title keeps at least 40 % of the row, so a long status (`Decoder updated since export (...)`) wraps instead of squeezing the title */
+  grid-template-columns: minmax(40%, 1fr) auto;
+  gap: var(--bs-space-2) var(--bs-space-12);
+  padding: var(--bs-space-4) 0;
+  border-top: 1px solid var(--bs-border);
+}
+
+.bs-verify-row-title {
+  overflow-wrap: anywhere;
+}
+
+.bs-verify-row-status {
+  text-align: right;
+  color: var(--bs-text-3);
+}
+
+.bs-verify-row--matches .bs-verify-row-status {
+  color: var(--bs-success-text);
+}
+
+.bs-verify-row--differs .bs-verify-row-status,
+.bs-verify-row--missing .bs-verify-row-status,
+.bs-verify-row--changed .bs-verify-row-status {
+  color: var(--bs-warning-text);
+}
+
+.bs-verify-row-details {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 0 0 var(--bs-space-12);
+  color: var(--bs-text-3);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

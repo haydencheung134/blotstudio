@@ -1,0 +1,132 @@
+/* Prompt 135 - the histogram of the display-range tool (§8.6B.2) */
+.bs-display-histogram {
+  display: block;
+  overflow: visible;
+  max-width: none;
+  user-select: none;
+  touch-action: none;
+}
+.bs-display-histogram--disabled {
+  opacity: 0.5;
+}
+.bs-display-histogram__plot {
+  fill: var(--bs-bg-subtle);
+  stroke: var(--bs-divider);
+}
+.bs-display-histogram__bars {
+  fill: var(--bs-text-faint);
+}
+.bs-display-histogram__outside {
+  fill: rgba(0, 0, 0, 0.08);
+}
+.bs-display-histogram__curve {
+  fill: none;
+  stroke: var(--bs-accent);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.bs-display-histogram__edge {
+  stroke: var(--bs-text-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+}
+/* DP-22 / DP-23 (Prompt 157): Min / Max rounded right triangles and the Gamma knob, in theme tokens (chrome, not data); hover / active / focus change the GLYPH only - the hit
+   area is never painted. The 1 px outline in the panel colour keeps a glyph readable over the plot edge and the dashed lines. */
+.bs-display-histogram__handle {
+  cursor: ew-resize;
+  outline: none;
+  pointer-events: none;
+}
+.bs-display-histogram__glyph {
+  fill: var(--bs-text-2);
+  stroke: var(--bs-bg-panel);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.bs-display-histogram__knob {
+  fill: var(--bs-bg-panel);
+  stroke: var(--bs-accent);
+  stroke-width: 2;
+}
+.bs-display-histogram__handle--hover .bs-display-histogram__glyph,
+.bs-display-histogram__handle--active .bs-display-histogram__glyph,
+.bs-display-histogram__handle:focus-visible .bs-display-histogram__glyph {
+  fill: var(--bs-accent);
+}
+.bs-display-histogram__handle--hover .bs-display-histogram__knob,
+.bs-display-histogram__handle--active .bs-display-histogram__knob,
+.bs-display-histogram__handle:focus-visible .bs-display-histogram__knob {
+  fill: var(--bs-accent);
+}
+.bs-display-histogram__focus {
+  display: none;
+  fill: none;
+  stroke: var(--bs-focus);
+  stroke-width: 1.5;
+}
+.bs-display-histogram__handle:focus-visible .bs-display-histogram__focus {
+  display: inline;
+}
+.bs-display-histogram__plot-hit,
+.bs-display-histogram__strip-hit {
+  fill: transparent;
+  cursor: ew-resize;
+}
+/* DP-29: one channel of the combined graph - its tint ink, semi-transparent, with its top contour */
+.bs-display-histogram__layer-fill {
+  fill-opacity: 0.32;
+}
+.bs-display-histogram__layer-line {
+  fill: none;
+  stroke-width: 1;
+  stroke-opacity: 0.9;
+  vector-effect: non-scaling-stroke;
+}
+.bs-display-histogram__tick line {
+  stroke: var(--bs-fg-muted);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.bs-display-histogram__ticks {
+  position: relative;
+  font-size: var(--bs-font-12);
+  line-height: 16px;
+  color: var(--bs-fg-muted);
+  user-select: none;
+  overflow: visible; /* Prompt 255 (HT-1): the numbers are lifted into the handle strip's lower part */
+  pointer-events: none; /* ... and never take a press from the strip under them */
+}
+.bs-display-histogram__tick-label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* DP-17: the Zoom glyph's own slim row above the graph, right-aligned at the content's top-right corner */
+.bs-display-histogram__top {
+  display: flex;
+  justify-content: flex-end;
+  height: 22px;
+  box-sizing: content-box;
+}
+/* the plot's wrapper carries the Zoom glyph at its top right (DP-6) */
+.bs-display-histogram-wrap {
+  position: relative;
+  min-width: 0;
+}
+.bs-display-zoom-glyph {
+  width: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+
+/* the log x axis switch: a text button the height of the Zoom glyph, to its left */
+.bs-display-logx {
+  width: auto;
+  margin-right: var(--bs-space-4);
+}

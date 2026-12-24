@@ -1,0 +1,744 @@
+{
+ "note": "GOLDEN outputs of the OLD display pipeline (Prompt 133 step 0). Do not regenerate after the engine switch.",
+ "created": "2026-12-02T00:21:38.653Z",
+ "entries": [
+  {
+   "image": "u8rgb",
+   "setting": {
+    "name": "neutral",
+    "contrast": 1,
+    "brightness": 1,
+    "inverted": 0
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8rgb.neutral.canvas.png",
+    "width": 200,
+    "height": 150,
+    "rawSha256": "75116e63865be4e408d8d8348ec2b5b9dc10a3851e4ecb20ce521e6527ab112c"
+   },
+   "export": {
+    "file": "u8rgb.neutral.export.png",
+    "width": 140,
+    "height": 105,
+    "channels": 3,
+    "rawSha256": "174e925625c72b8098363edfc4ae6edff9e55b49187f8bb00ad8aa213bb03f1b"
+   },
+   "thumb": {
+    "file": "u8rgb.neutral.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "329dee130cee24e97f7e4def86bb22fff35cc3792b6f644c6a96c98f4ef7c57d"
+   }
+  },
+  {
+   "image": "u8rgb",
+   "setting": {
+    "name": "c1.5",
+    "contrast": 1.5,
+    "brightness": 1,
+    "inverted": 0
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8rgb.c1.5.canvas.png",
+    "width": 200,
+    "height": 150,
+    "rawSha256": "f623d635a46e2fae79794142bec64ddb3229eb450a078c57aaacb54327223688"
+   },
+   "export": {
+    "file": "u8rgb.c1.5.export.png",
+    "width": 140,
+    "height": 105,
+    "channels": 3,
+    "rawSha256": "d07ca08a33e2f033e160c5e2513865720ed215079ba7c1fa9de59b83de20e0e9"
+   },
+   "thumb": {
+    "file": "u8rgb.c1.5.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "a2eb690420437f2759cc4e9c173fc472b79508dc11d8cc7642f319ad13ffae30"
+   }
+  },
+  {
+   "image": "u8rgb",
+   "setting": {
+    "name": "c2-b0.8",
+    "contrast": 2,
+    "brightness": 0.8,
+    "inverted": 0
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8rgb.c2-b0.8.canvas.png",
+    "width": 200,
+    "height": 150,
+    "rawSha256": "6e9afe7d3bbf9281c66b1257cad68bf80192765d4ed8899ca5a35a978abe9352"
+   },
+   "export": {
+    "file": "u8rgb.c2-b0.8.export.png",
+    "width": 140,
+    "height": 105,
+    "channels": 3,
+    "rawSha256": "3c5354550e24cac7271252df143b1084a762631485019227ed8ef5eccf20e1af"
+   },
+   "thumb": {
+    "file": "u8rgb.c2-b0.8.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "439816bd44189b9e198ee165dec9980b97859c5268ee32411cbc9eab141d8e27"
+   }
+  },
+  {
+   "image": "u8rgb",
+   "setting": {
+    "name": "c0.7-b1.3",
+    "contrast": 0.7,
+    "brightness": 1.3,
+    "inverted": 0
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8rgb.c0.7-b1.3.canvas.png",
+    "width": 200,
+    "height": 150,
+    "rawSha256": "d98f2dbd5e73ac912fe75bbae18d33042a4af2da8e60282d524a0cea5012f43a"
+   },
+   "export": {
+    "file": "u8rgb.c0.7-b1.3.export.png",
+    "width": 140,
+    "height": 105,
+    "channels": 3,
+    "rawSha256": "e14164fe36e331fdad264f9893cedb7610423e29e9f3d65852fd7706dc9e9ee2"
+   },
+   "thumb": {
+    "file": "u8rgb.c0.7-b1.3.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "6186219b2535ffd219999780a3a07b94db4effd1a1fa7cff4810b102c0051d41"
+   }
+  },
+  {
+   "image": "u8rgb",
+   "setting": {
+    "name": "c3-b1.2-inv",
+    "contrast": 3,
+    "brightness": 1.2,
+    "inverted": 1
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8rgb.c3-b1.2-inv.canvas.png",
+    "width": 200,
+    "height": 150,
+    "rawSha256": "be7d55197b1d4c16ed8944d7469571803bef59eb2f1f6145e3bfb364cbad12cd"
+   },
+   "export": {
+    "file": "u8rgb.c3-b1.2-inv.export.png",
+    "width": 140,
+    "height": 105,
+    "channels": 3,
+    "rawSha256": "be0741905db9b9583e66a0838ced7c6f866055f1ad0f6f729766e7b0b466b4f6"
+   },
+   "thumb": {
+    "file": "u8rgb.c3-b1.2-inv.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "d9cdda6aa05aa9c8f9059dab454f752e669956c1971394027a30bd79822e3718"
+   }
+  },
+  {
+   "image": "u8rgb",
+   "setting": {
+    "name": "neutral-inv",
+    "contrast": 1,
+    "brightness": 1,
+    "inverted": 1
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8rgb.neutral-inv.canvas.png",
+    "width": 200,
+    "height": 150,
+    "rawSha256": "5693c74fc3ff1d22c445d4323242370eee247382cc95d4937a1196b6d4a344c1"
+   },
+   "export": {
+    "file": "u8rgb.neutral-inv.export.png",
+    "width": 140,
+    "height": 105,
+    "channels": 3,
+    "rawSha256": "734c31472ca110767c93e73ed10813f6e8435023c27cb374a855815da0e3a1d9"
+   },
+   "thumb": {
+    "file": "u8rgb.neutral-inv.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "34043aa5a1fc4d76877ee2588f7f3c59625dc9756fa655aa6f9caa0c181254e2"
+   }
+  },
+  {
+   "image": "u8grey",
+   "setting": {
+    "name": "neutral",
+    "contrast": 1,
+    "brightness": 1,
+    "inverted": 0
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8grey.neutral.canvas.png",
+    "width": 160,
+    "height": 120,
+    "rawSha256": "a85c8ef1808857064c6bfaa98e2a4caf0a3081eb089d21ad011e4bbb882bc5af"
+   },
+   "export": {
+    "file": "u8grey.neutral.export.png",
+    "width": 112,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "ab52aa7bbe849371688e21f4c4c7ad7ccf2292f9c06f6d58e44a267423e3f9e7"
+   },
+   "thumb": {
+    "file": "u8grey.neutral.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "66de2b4aff2dcd542e7b017ce47d7ee3196bd639f03ffe037320dd8f05ac9e89"
+   }
+  },
+  {
+   "image": "u8grey",
+   "setting": {
+    "name": "c1.5",
+    "contrast": 1.5,
+    "brightness": 1,
+    "inverted": 0
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8grey.c1.5.canvas.png",
+    "width": 160,
+    "height": 120,
+    "rawSha256": "12facf7bb94f6051defc91bf8a5e9f14f4be88e65c0a87d1b599f328e92c1b86"
+   },
+   "export": {
+    "file": "u8grey.c1.5.export.png",
+    "width": 112,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "c0d8c04b6508b41cee377f0b033ab39ae9a80c4a769519dc90844318318e3352"
+   },
+   "thumb": {
+    "file": "u8grey.c1.5.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "b920890ba22d130b67d0c49ab7c312a27ee2cdf0ac8f20b6bd087f0e36647e92"
+   }
+  },
+  {
+   "image": "u8grey",
+   "setting": {
+    "name": "c2-b0.8",
+    "contrast": 2,
+    "brightness": 0.8,
+    "inverted": 0
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8grey.c2-b0.8.canvas.png",
+    "width": 160,
+    "height": 120,
+    "rawSha256": "6dd06193d2cc112bd947bf3fe1222352110956f6e0e5bbb83c01fed04fe5c50d"
+   },
+   "export": {
+    "file": "u8grey.c2-b0.8.export.png",
+    "width": 112,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "b1c60e6baa0c633943db0dec67be18baab52ae5267541ef712d2e2bb5f7c500e"
+   },
+   "thumb": {
+    "file": "u8grey.c2-b0.8.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "32c78e82dad5b20ac4c090322fca3f77447137c2cb6390796ff0bd2bf29adb6b"
+   }
+  },
+  {
+   "image": "u8grey",
+   "setting": {
+    "name": "c0.7-b1.3",
+    "contrast": 0.7,
+    "brightness": 1.3,
+    "inverted": 0
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8grey.c0.7-b1.3.canvas.png",
+    "width": 160,
+    "height": 120,
+    "rawSha256": "16509a20e66bb3fc720a0d55a237cc813ddb31db23362231ccb985999c6873eb"
+   },
+   "export": {
+    "file": "u8grey.c0.7-b1.3.export.png",
+    "width": 112,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "00eaafe7ba7a8426c9469d650fff8e31d6ddd195a90d02540920ee1f1a75cbcc"
+   },
+   "thumb": {
+    "file": "u8grey.c0.7-b1.3.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "9e1dffccd6290ee6c345f7b5b946ad5654bde3c318fe5f47e6a5495a0cfda5a0"
+   }
+  },
+  {
+   "image": "u8grey",
+   "setting": {
+    "name": "c3-b1.2-inv",
+    "contrast": 3,
+    "brightness": 1.2,
+    "inverted": 1
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8grey.c3-b1.2-inv.canvas.png",
+    "width": 160,
+    "height": 120,
+    "rawSha256": "01c40c670d5f38bfe550a1f699b411630356a6744eec3c3e3e0a942452fb05fc"
+   },
+   "export": {
+    "file": "u8grey.c3-b1.2-inv.export.png",
+    "width": 112,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "b70de8682862c84cbf9e6a4ae9ddbea9e3e841a990cb3f3787ba9b93a4be1174"
+   },
+   "thumb": {
+    "file": "u8grey.c3-b1.2-inv.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "55a1528b1e914bf638d912a13406027d163bcac4c6f7afa576da8ee65de101cc"
+   }
+  },
+  {
+   "image": "u8grey",
+   "setting": {
+    "name": "neutral-inv",
+    "contrast": 1,
+    "brightness": 1,
+    "inverted": 1
+   },
+   "pixelFormat": "uchar",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u8grey.neutral-inv.canvas.png",
+    "width": 160,
+    "height": 120,
+    "rawSha256": "aaaea5ecfd47316723aec7279d03ae720c11c2d0a8cc5d38ecc827f0c2dbe4f2"
+   },
+   "export": {
+    "file": "u8grey.neutral-inv.export.png",
+    "width": 112,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "5cc67307de3eae2c30b61e47def4b3d790e67457f7575529d15f6220a71a5c33"
+   },
+   "thumb": {
+    "file": "u8grey.neutral-inv.thumb.png",
+    "width": 48,
+    "height": 36,
+    "rawSha256": "e7a5404e9f44b6fb7d5a74660fbefb033e4041a6c3330616b9bf6bfa3ddd5163"
+   }
+  },
+  {
+   "image": "u16",
+   "setting": {
+    "name": "neutral",
+    "contrast": 1,
+    "brightness": 1,
+    "inverted": 0
+   },
+   "pixelFormat": "ushort",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u16.neutral.canvas.png",
+    "width": 256,
+    "height": 128,
+    "rawSha256": "477c6d9d1cf184b35b410ae45c2e23ca856426e691c071fb0c2aa1272fd5221b"
+   },
+   "export": {
+    "file": "u16.neutral.export.png",
+    "width": 179,
+    "height": 90,
+    "channels": 3,
+    "rawSha256": "985a5770ea75e03522dbae2e3211207261fc340fe7ffddadf0e6090aac522fa6"
+   },
+   "thumb": {
+    "file": "u16.neutral.thumb.png",
+    "width": 48,
+    "height": 24,
+    "rawSha256": "ddebca3524ea80f7e5c9ae8532ffe878c5e3801304b704082fb799fdbaec487d"
+   }
+  },
+  {
+   "image": "u16",
+   "setting": {
+    "name": "c1.5",
+    "contrast": 1.5,
+    "brightness": 1,
+    "inverted": 0
+   },
+   "pixelFormat": "ushort",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u16.c1.5.canvas.png",
+    "width": 256,
+    "height": 128,
+    "rawSha256": "79f042779e26c42049ef191e897a78aa250d61f146ec0fb795a1eed9e5412eb1"
+   },
+   "export": {
+    "file": "u16.c1.5.export.png",
+    "width": 179,
+    "height": 90,
+    "channels": 3,
+    "rawSha256": "0f604b03759f9118ba9ed9bd220fb042950b18321a194cd5e3c15f9499751fc2"
+   },
+   "thumb": {
+    "file": "u16.c1.5.thumb.png",
+    "width": 48,
+    "height": 24,
+    "rawSha256": "0ee0c7ac0933cd2c9de481994bf578c44ac305c8b99c0baf4b95701bb50c9476"
+   }
+  },
+  {
+   "image": "u16",
+   "setting": {
+    "name": "c2-b0.8",
+    "contrast": 2,
+    "brightness": 0.8,
+    "inverted": 0
+   },
+   "pixelFormat": "ushort",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u16.c2-b0.8.canvas.png",
+    "width": 256,
+    "height": 128,
+    "rawSha256": "79f042779e26c42049ef191e897a78aa250d61f146ec0fb795a1eed9e5412eb1"
+   },
+   "export": {
+    "file": "u16.c2-b0.8.export.png",
+    "width": 179,
+    "height": 90,
+    "channels": 3,
+    "rawSha256": "0f604b03759f9118ba9ed9bd220fb042950b18321a194cd5e3c15f9499751fc2"
+   },
+   "thumb": {
+    "file": "u16.c2-b0.8.thumb.png",
+    "width": 48,
+    "height": 24,
+    "rawSha256": "0ee0c7ac0933cd2c9de481994bf578c44ac305c8b99c0baf4b95701bb50c9476"
+   }
+  },
+  {
+   "image": "u16",
+   "setting": {
+    "name": "c0.7-b1.3",
+    "contrast": 0.7,
+    "brightness": 1.3,
+    "inverted": 0
+   },
+   "pixelFormat": "ushort",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u16.c0.7-b1.3.canvas.png",
+    "width": 256,
+    "height": 128,
+    "rawSha256": "81b947cc27d13d4b9a01ba2535327e68c8415738b81884cdb630b8dd628abb41"
+   },
+   "export": {
+    "file": "u16.c0.7-b1.3.export.png",
+    "width": 179,
+    "height": 90,
+    "channels": 3,
+    "rawSha256": "30396ca0fed94f63b737ce066b05ca09b567b211690ea5cbbdd00967d3a9ca3f"
+   },
+   "thumb": {
+    "file": "u16.c0.7-b1.3.thumb.png",
+    "width": 48,
+    "height": 24,
+    "rawSha256": "c131cabf97cc4d33b7dfa0002670777a2a35c2b5ec72a728a598abea6bc18ca6"
+   }
+  },
+  {
+   "image": "u16",
+   "setting": {
+    "name": "c3-b1.2-inv",
+    "contrast": 3,
+    "brightness": 1.2,
+    "inverted": 1
+   },
+   "pixelFormat": "ushort",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u16.c3-b1.2-inv.canvas.png",
+    "width": 256,
+    "height": 128,
+    "rawSha256": "b5a41c3758763bbec72769fab4a2533bf2db0b6312d93d25a695f9e4b9e02260"
+   },
+   "export": {
+    "file": "u16.c3-b1.2-inv.export.png",
+    "width": 179,
+    "height": 90,
+    "channels": 3,
+    "rawSha256": "eeeb77ddeea53b3c72731f9ccd219000e9d7b88652c634e3fd4c2cf2243713ee"
+   },
+   "thumb": {
+    "file": "u16.c3-b1.2-inv.thumb.png",
+    "width": 48,
+    "height": 24,
+    "rawSha256": "04180f81a6cabae4e47c629c06d966d37ec745a50900658258fb5a0fbf6c8f20"
+   }
+  },
+  {
+   "image": "u16",
+   "setting": {
+    "name": "neutral-inv",
+    "contrast": 1,
+    "brightness": 1,
+    "inverted": 1
+   },
+   "pixelFormat": "ushort",
+   "legacyWindow": null,
+   "canvas": {
+    "file": "u16.neutral-inv.canvas.png",
+    "width": 256,
+    "height": 128,
+    "rawSha256": "479e85782b91298269d00dbd49638467de1b732dda40f3b6585a08e12823fbf9"
+   },
+   "export": {
+    "file": "u16.neutral-inv.export.png",
+    "width": 179,
+    "height": 90,
+    "channels": 3,
+    "rawSha256": "6e13ba4eea54b54506ddbb1b4f39689e45162237e32a2b91d9854d2745c9fdcb"
+   },
+   "thumb": {
+    "file": "u16.neutral-inv.thumb.png",
+    "width": 48,
+    "height": 24,
+    "rawSha256": "768f170a4ad5d206c528818bd27c1570e3bdc1b518345f2ea81043f61e45959b"
+   }
+  },
+  {
+   "image": "f32",
+   "setting": {
+    "name": "neutral",
+    "contrast": 1,
+    "brightness": 1,
+    "inverted": 0
+   },
+   "pixelFormat": "float",
+   "legacyWindow": {
+    "min": 4.30759585631466,
+    "max": 3192.507042856424
+   },
+   "canvas": {
+    "file": "f32.neutral.canvas.png",
+    "width": 200,
+    "height": 120,
+    "rawSha256": "fe279d80b15fc3a343a946a1f66f7139611838744e56633a88e002aff0df0a3d"
+   },
+   "export": {
+    "file": "f32.neutral.export.png",
+    "width": 140,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "1905336612a2612bb5e8bc85b1f5d135f7d8cf49d1ba300a843443502764242d"
+   },
+   "thumb": {
+    "file": "f32.neutral.thumb.png",
+    "width": 48,
+    "height": 29,
+    "rawSha256": "0c7bb6db373644f28a0edd13f9bcbf167e4affac9966b8eda846b0edaa8dfa10"
+   }
+  },
+  {
+   "image": "f32",
+   "setting": {
+    "name": "c1.5",
+    "contrast": 1.5,
+    "brightness": 1,
+    "inverted": 0
+   },
+   "pixelFormat": "float",
+   "legacyWindow": {
+    "min": 4.30759585631466,
+    "max": 3192.507042856424
+   },
+   "canvas": {
+    "file": "f32.c1.5.canvas.png",
+    "width": 200,
+    "height": 120,
+    "rawSha256": "522d8fa22f2d5b9f3ab99a2d34d76dd55b46e2416c855b58a441c77a5e5a7a15"
+   },
+   "export": {
+    "file": "f32.c1.5.export.png",
+    "width": 140,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "562a232d6e98978dbe938a6905a2a9f042fd2eb61cd18e8832d5c130df8e11b4"
+   },
+   "thumb": {
+    "file": "f32.c1.5.thumb.png",
+    "width": 48,
+    "height": 29,
+    "rawSha256": "f0324fc16a62f43cda877be754acc0b9bca89d97868143a8ea19b3833f14f10b"
+   }
+  },
+  {
+   "image": "f32",
+   "setting": {
+    "name": "c2-b0.8",
+    "contrast": 2,
+    "brightness": 0.8,
+    "inverted": 0
+   },
+   "pixelFormat": "float",
+   "legacyWindow": {
+    "min": 4.30759585631466,
+    "max": 3192.507042856424
+   },
+   "canvas": {
+    "file": "f32.c2-b0.8.canvas.png",
+    "width": 200,
+    "height": 120,
+    "rawSha256": "e830b1ff9d6d8668fd15bbd1fc2a72818fb5c7552bf18b7b0d968c75616f9f2e"
+   },
+   "export": {
+    "file": "f32.c2-b0.8.export.png",
+    "width": 140,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "bcdacc1d47569bbef9e3609dbbc0f74b79a414999f8e6c933beaf4976067c06f"
+   },
+   "thumb": {
+    "file": "f32.c2-b0.8.thumb.png",
+    "width": 48,
+    "height": 29,
+    "rawSha256": "7666b79247afe93d5ff14fdaef9952ee74dfdfc518b528c8e076e9e4d34d8f17"
+   }
+  },
+  {
+   "image": "f32",
+   "setting": {
+    "name": "c0.7-b1.3",
+    "contrast": 0.7,
+    "brightness": 1.3,
+    "inverted": 0
+   },
+   "pixelFormat": "float",
+   "legacyWindow": {
+    "min": 4.30759585631466,
+    "max": 3192.507042856424
+   },
+   "canvas": {
+    "file": "f32.c0.7-b1.3.canvas.png",
+    "width": 200,
+    "height": 120,
+    "rawSha256": "8f4618e1e62a0aa2ea1368672ee8f74356cb6f8cc51ac6599b01ae7a497fae67"
+   },
+   "export": {
+    "file": "f32.c0.7-b1.3.export.png",
+    "width": 140,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "fdfa56aa8a4906c544aec7a79156a734a6ba94bd09dcf8e7ce23d4f4814fa321"
+   },
+   "thumb": {
+    "file": "f32.c0.7-b1.3.thumb.png",
+    "width": 48,
+    "height": 29,
+    "rawSha256": "c2300d12d30b0b217823668d73e99df7a9122850c252f36ec385db02eb36ee4f"
+   }
+  },
+  {
+   "image": "f32",
+   "setting": {
+    "name": "c3-b1.2-inv",
+    "contrast": 3,
+    "brightness": 1.2,
+    "inverted": 1
+   },
+   "pixelFormat": "float",
+   "legacyWindow": {
+    "min": 4.30759585631466,
+    "max": 3192.507042856424
+   },
+   "canvas": {
+    "file": "f32.c3-b1.2-inv.canvas.png",
+    "width": 200,
+    "height": 120,
+    "rawSha256": "a2950b3802fa21a7a92b13d399bcea779b1f95a3a73a3d226505dafaf30526ec"
+   },
+   "export": {
+    "file": "f32.c3-b1.2-inv.export.png",
+    "width": 140,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "1a85716f5ae4ee9ea88cfde2f54d0a2079081a585f59482a5a069b7f60dd2ee0"
+   },
+   "thumb": {
+    "file": "f32.c3-b1.2-inv.thumb.png",
+    "width": 48,
+    "height": 29,
+    "rawSha256": "3c43308e7c3b1aa40eed0155a56081c326d36e437b9931a1c78fb4b6cbac396e"
+   }
+  },
+  {
+   "image": "f32",
+   "setting": {
+    "name": "neutral-inv",
+    "contrast": 1,
+    "brightness": 1,
+    "inverted": 1
+   },
+   "pixelFormat": "float",
+   "legacyWindow": {
+    "min": 4.30759585631466,
+    "max": 3192.507042856424
+   },
+   "canvas": {
+    "file": "f32.neutral-inv.canvas.png",
+    "width": 200,
+    "height": 120,
+    "rawSha256": "914828b562b5b957843b64cdc01f396332a8c6055cc4aa7006ebef1499dd4aa3"
+   },
+   "export": {
+    "file": "f32.neutral-inv.export.png",
+    "width": 140,
+    "height": 84,
+    "channels": 3,
+    "rawSha256": "b2a96d06e3c03a093fff3e2545996902e417e0ecb7eccc64ac5f5af4d09090a3"
+   },
+   "thumb": {
+    "file": "f32.neutral-inv.thumb.png",
+    "width": 48,
+    "height": 29,
+    "rawSha256": "1d898ce04b11500d005da3e7c352a35dd3187e29d7f0f4cefd254d6ea3a1d603"
+   }
+  }
+ ]
+}

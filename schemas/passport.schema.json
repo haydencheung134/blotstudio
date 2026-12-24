@@ -1,0 +1,1591 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:blotstudio:schema:passport:1",
+  "title": "BlotStudio Figure Passport (passport.json), version 1",
+  "description": "The machine-readable record BlotStudio writes with an exported figure: which source images and which pixels each panel came from, how they were displayed, and the file checksums. It supports submission and peer review: a reader or a script can check the figure against the originals. The same document appears in the export folder, in the library copy, in the full copy from \"Get Figure Passport\", and (without the exported file's hash and size) inside an exported PNG, SVG or TIFF.",
+  "type": "object",
+  "properties": {
+    "passportVersion": {
+      "title": "Passport version",
+      "description": "Version of this format. A field that is removed or changes meaning raises it; a new optional field does not.",
+      "type": "integer",
+      "const": 1
+    },
+    "passportId": {
+      "title": "Passport id",
+      "description": "A random identifier (UUID) made for this passport. The exported file, its embedded copy and the library copy share it.",
+      "type": "string"
+    },
+    "copy": {
+      "title": "Copy",
+      "description": "sidecar: the passport file beside or in the library; embedded: the copy stored inside the exported picture, which has no hash or size of the picture itself.",
+      "type": "string",
+      "enum": [
+        "sidecar",
+        "embedded"
+      ]
+    },
+    "app": {
+      "title": "App",
+      "description": "The program that wrote the passport.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "The name of the program: always BlotStudio.",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "description": "The BlotStudio version, for example 0.2.2.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "exportedAt": {
+      "title": "Exported at",
+      "description": "When the figure was exported: local time as ISO-8601 with its offset from UTC, for example 2026-12-06T14:03:00.000+01:00.",
+      "type": "string"
+    },
+    "figure": {
+      "title": "Figure",
+      "description": "The figure in the library.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "title": "Figure id",
+          "description": "Internal identifier of the figure in the library.",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "description": "The figure's name as the author gave it.",
+          "type": "string"
+        },
+        "lockedAt": {
+          "title": "Locked at",
+          "description": "When the figure was locked (frozen for submission) as an ISO-8601 time; null when it is not locked.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceChangedSinceLock": {
+          "title": "Source changed since lock",
+          "description": "True when a source image was changed after the figure was locked.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "lockedAt",
+        "sourceChangedSinceLock"
+      ]
+    },
+    "export": {
+      "title": "Export",
+      "description": "How the picture was exported.",
+      "type": "object",
+      "properties": {
+        "format": {
+          "title": "Format",
+          "description": "File format of the exported picture: png, svg, tiff or pdf; null for a passport-only export.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "png",
+            "svg",
+            "tiff",
+            "pdf",
+            null
+          ]
+        },
+        "scale": {
+          "title": "Scale",
+          "description": "Exported pixels per figure unit: 3 for PNG and TIFF, 1 (user units) for SVG. Null for a passport-only export.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "background": {
+          "title": "Background",
+          "description": "The picture's background: transparent or white; null for a passport-only export.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "transparent",
+            "white",
+            null
+          ]
+        },
+        "widthPx": {
+          "title": "Width",
+          "description": "Width of the exported picture in pixels (SVG: user units); null when no picture was exported.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "heightPx": {
+          "title": "Height",
+          "description": "Height of the exported picture in pixels (SVG: user units); null when no picture was exported.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "failedCropCells": {
+          "title": "Failed crops",
+          "description": "Number of crops that could not be drawn and were left blank. 0 is normal.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "format",
+        "scale",
+        "background",
+        "widthPx",
+        "heightPx",
+        "failedCropCells"
+      ]
+    },
+    "exportedFile": {
+      "title": "Exported file",
+      "description": "The picture file this passport belongs to; null for a passport-only export or a copy to the clipboard.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "name": {
+          "title": "Name",
+          "description": "File name of the exported picture (no folder).",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "title": "Size in bytes",
+          "description": "Size of the file in bytes; null in the embedded copy (it cannot contain its own size).",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sha256": {
+          "title": "SHA-256",
+          "description": "Lower-case hexadecimal SHA-256 of the file's bytes; null in the embedded copy.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "libraryPath": {
+          "title": "Library path",
+          "description": "Set when the exported file is inside the library: its path from the library folder, forward slashes, for example Exports/Fig 1/Fig 1.png.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sizeBytes",
+        "sha256"
+      ]
+    },
+    "exportedTo": {
+      "title": "Exported to",
+      "description": "Where the export went when it was not a file the author chose: clipboard (Copy) or review-package (the package's standard picture). Absent for an ordinary file.",
+      "type": "string",
+      "enum": [
+        "clipboard",
+        "review-package"
+      ]
+    },
+    "figurePicture": {
+      "title": "Figure picture",
+      "description": "Name of a picture of the figure kept inside the passport folder for the readable report (the library copy). Absent when the report uses the exported file next to the folder.",
+      "type": "string"
+    },
+    "libraryCopy": {
+      "title": "Library copy",
+      "description": "Only in a full copy from \"Get Figure Passport\": the library copy of the passport that matches this one (the figure has not changed since that export). Absent when none matches.",
+      "type": "object",
+      "properties": {
+        "folder": {
+          "title": "Folder",
+          "description": "Folder of that copy inside the library, for example passports/Fig 1.",
+          "type": "string"
+        },
+        "passportId": {
+          "title": "Passport id",
+          "description": "The passportId of that copy.",
+          "type": "string"
+        },
+        "exportedAt": {
+          "title": "Exported at",
+          "description": "When that copy was written (ISO-8601 with offset).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "folder",
+        "passportId",
+        "exportedAt"
+      ]
+    },
+    "sharedFrom": {
+      "title": "Shared from",
+      "description": "Only for a figure added to this library from a share (Open shared file): where it came from. Absent otherwise.",
+      "type": "object",
+      "properties": {
+        "library": {
+          "title": "Library",
+          "description": "The name of the library the share was made from.",
+          "type": "string"
+        },
+        "sharedAt": {
+          "title": "Shared at",
+          "description": "When the share was made (ISO-8601 with offset).",
+          "type": "string"
+        },
+        "shareId": {
+          "title": "Share id",
+          "description": "The share's own identifier (UUID), from its share.json.",
+          "type": "string"
+        },
+        "originalId": {
+          "title": "Original id",
+          "description": "The item's id in the library it was shared from.",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "SHA-256",
+          "description": "Images only: the SHA-256 of the raw file as shared.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "library",
+        "sharedAt",
+        "shareId",
+        "originalId"
+      ]
+    },
+    "panels": {
+      "title": "Panels",
+      "description": "One entry per crop shown in the figure, in reading order (P1, P2, ...).",
+      "type": "array",
+      "items": {
+        "title": "Panel",
+        "description": "One crop shown in the figure, with everything needed to find, repeat and check it.",
+        "type": "object",
+        "properties": {
+          "panel": {
+            "title": "Panel label",
+            "description": "The panel's name, P1, P2 and so on, numbered in reading order (row by row, left to right).",
+            "type": "string",
+            "pattern": "^P[0-9]+$"
+          },
+          "cellId": {
+            "title": "Cell id",
+            "description": "Internal identifier of the figure cell the crop sits in. Stable for that cell inside the library.",
+            "type": "string"
+          },
+          "grid": {
+            "title": "Grid position",
+            "description": "Where the crop sits in the figure grid, counted from 1.",
+            "type": "object",
+            "properties": {
+              "row": {
+                "title": "Row",
+                "description": "Row of the figure, 1 = top row.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "column": {
+                "title": "Column",
+                "description": "Column of the figure, 1 = first column.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "row",
+              "column"
+            ]
+          },
+          "rectInExport": {
+            "title": "Rectangle in the exported file",
+            "description": "Where the crop picture sits in the exported file: pixels for PNG and TIFF, SVG user units for SVG, from the top-left corner. Null when no layout was measured (passport-only export).",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "x": {
+                "title": "x",
+                "description": "Distance of the crop picture's left edge from the left edge of the exported file.",
+                "type": "number"
+              },
+              "y": {
+                "title": "y",
+                "description": "Distance of the crop picture's top edge from the top edge of the exported file.",
+                "type": "number"
+              },
+              "width": {
+                "title": "width",
+                "description": "Width of the crop picture in the exported file.",
+                "type": "number"
+              },
+              "height": {
+                "title": "height",
+                "description": "Height of the crop picture in the exported file.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          },
+          "rendered": {
+            "title": "Rendered",
+            "description": "False when the crop could not be drawn and was left blank in the exported file.",
+            "type": "boolean"
+          },
+          "sourceIndex": {
+            "title": "Source number",
+            "description": "The number (index) of the entry in the top-level sources list that this crop was cut from.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "image": {
+            "title": "Image",
+            "description": "The source image the crop was cut from, as stored in the library.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "title": "Image id",
+                "description": "Internal identifier of the image in the library.",
+                "type": "string"
+              },
+              "originalFileName": {
+                "title": "Original file name",
+                "description": "File name of the image as imported (name only, no folder).",
+                "type": "string"
+              },
+              "fileSizeBytes": {
+                "title": "File size in bytes",
+                "description": "Size in bytes of the original file.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "contentHash": {
+                "title": "Content hash",
+                "description": "Lower-case hexadecimal SHA-256 the library uses to identify this image: of the file's bytes, or for one channel of a multi-channel container the SHA-256 of \"<file SHA-256>:<channel number>\". See the source's contentHashKind.",
+                "type": "string"
+              },
+              "mimeType": {
+                "title": "MIME type",
+                "description": "Media type of the original file, for example image/tiff.",
+                "type": "string"
+              },
+              "pixelFormat": {
+                "title": "Pixel format",
+                "description": "Kind of numbers the file stores per pixel: uchar (8-bit), ushort (16-bit) or float (32-bit floating point); null when unknown.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bitDepth": {
+                "title": "Bit depth",
+                "description": "The same in words: 8-bit, 16-bit or 32-bit float; null when unknown.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "orientedWidth": {
+                "title": "Width in pixels",
+                "description": "Width of the source image in pixels after the stored rotation or mirroring was applied. All crop coordinates refer to this oriented image.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "orientedHeight": {
+                "title": "Height in pixels",
+                "description": "Height of the source image in pixels after the stored rotation or mirroring was applied.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "pixelSizeUm": {
+                "title": "Pixel size",
+                "description": "Size of one pixel in micrometres, when the file states its resolution; null otherwise.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "x": {
+                    "title": "x",
+                    "description": "Width of one pixel in micrometres.",
+                    "type": "number"
+                  },
+                  "y": {
+                    "title": "y",
+                    "description": "Height of one pixel in micrometres.",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "originalFileName",
+              "fileSizeBytes",
+              "contentHash",
+              "mimeType",
+              "pixelFormat",
+              "bitDepth",
+              "orientedWidth",
+              "orientedHeight",
+              "pixelSizeUm"
+            ]
+          },
+          "acquisition": {
+            "title": "Acquisition",
+            "description": "How the image was scanned, taken from the instrument file when it says. Private fields (scanner user name, comments, raw metadata) are never written. Null when the image has no acquisition record.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "sourceKind": {
+                "title": "Source kind",
+                "description": "The kind of instrument file the image was read from, for example licor-zip.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sourceFileName": {
+                "title": "Instrument file name",
+                "description": "Name (no folder) of the instrument file or archive the image was read from.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sourceSha256": {
+                "title": "Instrument file SHA-256",
+                "description": "Lower-case hexadecimal SHA-256 of that instrument file.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "vendor": {
+                "title": "Vendor",
+                "description": "Maker of the scanner or imager.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model": {
+                "title": "Model",
+                "description": "Model of the scanner or imager.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "instrumentName": {
+                "title": "Instrument name",
+                "description": "Name the lab gave the instrument, when the file states one.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "softwareVersion": {
+                "title": "Software version",
+                "description": "Version of the acquisition software, when stated.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "firmwareVersion": {
+                "title": "Firmware version",
+                "description": "Firmware version of the instrument, when stated.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "acquiredAt": {
+                "title": "Acquired at",
+                "description": "When the scan was made, written exactly as the instrument file states it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scanAreaName": {
+                "title": "Scan area name",
+                "description": "Name of the scan area, when stated.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "sourceKind",
+              "sourceFileName",
+              "sourceSha256",
+              "vendor",
+              "model",
+              "instrumentName",
+              "softwareVersion",
+              "firmwareVersion",
+              "acquiredAt",
+              "scanAreaName"
+            ]
+          },
+          "channel": {
+            "title": "Channel",
+            "description": "The detection channel of the image; null when the image has none.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "label": {
+                "title": "Label",
+                "description": "The channel's name as shown in BlotStudio, for example IRDye 800.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rawLabel": {
+                "title": "Raw label",
+                "description": "The channel label exactly as the instrument file states it, for example 785Ex-820Em.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "excitationNm": {
+                "title": "Excitation (nm)",
+                "description": "Excitation wavelength in nanometres, when known.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "emissionNm": {
+                "title": "Emission (nm)",
+                "description": "Emission wavelength in nanometres, when known.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "rawLabel",
+              "excitationNm",
+              "emissionNm"
+            ]
+          },
+          "imageSet": {
+            "title": "Image set",
+            "description": "The set of channels (for example one membrane scanned in two colours) the image belongs to; null when it is on its own.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "title": "Set name",
+                "description": "Name of the set.",
+                "type": "string"
+              },
+              "channelSlot": {
+                "title": "Channel slot",
+                "description": "Which channel of the set this image is, for example C2.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "channelSlot"
+            ]
+          },
+          "orientation": {
+            "title": "Orientation",
+            "description": "The rotation or mirroring stored for the image before cropping.",
+            "type": "object",
+            "properties": {
+              "code": {
+                "title": "Code",
+                "description": "The EXIF orientation number, 1 to 8 (1 = as stored; 5 = mirrored left-right then rotated 90 degrees clockwise). 0 is written for an image with no orientation.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8
+              },
+              "words": {
+                "title": "In words",
+                "description": "The same orientation in plain words.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "words"
+            ]
+          },
+          "crop": {
+            "title": "Crop",
+            "description": "The frame that was cut from the image and how it was scaled into the figure.",
+            "type": "object",
+            "properties": {
+              "frame": {
+                "title": "Frame",
+                "description": "The crop frame exactly as stored, in pixels of the oriented source image: the middle of its left and right edges. The frame's thickness is frameHeightPx.",
+                "type": "object",
+                "properties": {
+                  "leftEdgeCenter": {
+                    "title": "Point",
+                    "description": "Middle of the frame's left edge.",
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "title": "x",
+                        "description": "Horizontal position in pixels of the oriented source image, counted from its left edge.",
+                        "type": "number"
+                      },
+                      "y": {
+                        "title": "y",
+                        "description": "Vertical position in pixels of the oriented source image, counted from its top edge.",
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ]
+                  },
+                  "rightEdgeCenter": {
+                    "title": "Point",
+                    "description": "Middle of the frame's right edge.",
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "title": "x",
+                        "description": "Horizontal position in pixels of the oriented source image, counted from its left edge.",
+                        "type": "number"
+                      },
+                      "y": {
+                        "title": "y",
+                        "description": "Vertical position in pixels of the oriented source image, counted from its top edge.",
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ]
+                  }
+                },
+                "required": [
+                  "leftEdgeCenter",
+                  "rightEdgeCenter"
+                ]
+              },
+              "frameHeightPx": {
+                "title": "Frame thickness (px)",
+                "description": "Thickness of the frame (its size across the length) in source pixels.",
+                "type": "number"
+              },
+              "fromLockSnapshot": {
+                "title": "From lock snapshot",
+                "description": "True when the figure was locked and the frame is the one saved at lock time rather than the current one.",
+                "type": "boolean"
+              },
+              "cellWidth": {
+                "title": "Cell width",
+                "description": "Width in figure units the crop frame is fitted to; null when no layout was measured.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "derived": {
+                "title": "Derived numbers",
+                "description": "Numbers calculated from the frame, for readers who do not want to do the geometry; null when none were calculated.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "centre": {
+                    "title": "Point",
+                    "description": "Centre of the frame.",
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "title": "x",
+                        "description": "Horizontal position in pixels of the oriented source image, counted from its left edge.",
+                        "type": "number"
+                      },
+                      "y": {
+                        "title": "y",
+                        "description": "Vertical position in pixels of the oriented source image, counted from its top edge.",
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ]
+                  },
+                  "length": {
+                    "title": "Length (px)",
+                    "description": "Length of the frame along its long side in source pixels.",
+                    "type": "number"
+                  },
+                  "thickness": {
+                    "title": "Thickness (px)",
+                    "description": "Thickness of the frame in source pixels; null when unknown.",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "angleDeg": {
+                    "title": "Angle (degrees)",
+                    "description": "Rotation of the frame in degrees, clockwise as seen on screen; 0 = horizontal.",
+                    "type": "number"
+                  },
+                  "corners": {
+                    "title": "Corners",
+                    "description": "The four corners of the frame in source pixels; null when the thickness is unknown.",
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "title": "Corner",
+                      "description": "One corner of the frame.",
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "title": "x",
+                          "description": "Horizontal position in source pixels.",
+                          "type": "number"
+                        },
+                        "y": {
+                          "title": "y",
+                          "description": "Vertical position in source pixels.",
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "centre",
+                  "length",
+                  "thickness",
+                  "angleDeg",
+                  "corners"
+                ]
+              },
+              "nativePxPerFigureUnit": {
+                "title": "Source pixels per figure unit",
+                "description": "Length of the frame divided by the cell width: how many source pixels fill one figure unit. Null when no layout was measured.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cropOutputPxPerFigureUnit": {
+                "title": "Output pixels per figure unit",
+                "description": "How many pixels of the exported file show one figure unit of this crop (3 for PNG); null when no file was exported.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "frame",
+              "frameHeightPx",
+              "fromLockSnapshot",
+              "cellWidth",
+              "derived",
+              "nativePxPerFigureUnit",
+              "cropOutputPxPerFigureUnit"
+            ]
+          },
+          "cropPixels": {
+            "title": "Crop pixels",
+            "description": "A fingerprint of the exact source samples under the frame, so the crop can be re-checked against the original. Null when the original is missing or the layout is unknown.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "sha256": {
+                "title": "SHA-256",
+                "description": "Lower-case hexadecimal SHA-256 of the raw samples of the box, in the layout described below.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "layout": {
+                "title": "Layout",
+                "description": "How the samples were arranged for hashing, for example row-major W x H x C.",
+                "type": "string"
+              },
+              "sampleType": {
+                "title": "Sample type",
+                "description": "The number type of one sample: uint8, uint16le (16-bit unsigned, little-endian) or float32le (32-bit IEEE float, NaN and Inf kept as stored).",
+                "type": "string",
+                "enum": [
+                  "uint8",
+                  "uint16le",
+                  "float32le"
+                ]
+              },
+              "channels": {
+                "title": "Channels",
+                "description": "Number of samples per pixel (1 = greyscale, 3 = RGB, 4 = RGBA).",
+                "type": "integer",
+                "minimum": 1
+              },
+              "box": {
+                "title": "Box",
+                "description": "The window of the oriented source image that was hashed, in source pixels.",
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "title": "Left",
+                    "description": "First column of the box, in source pixels.",
+                    "type": "integer"
+                  },
+                  "top": {
+                    "title": "Top",
+                    "description": "First row of the box, in source pixels.",
+                    "type": "integer"
+                  },
+                  "width": {
+                    "title": "Width",
+                    "description": "Width of the box in source pixels.",
+                    "type": "integer"
+                  },
+                  "height": {
+                    "title": "Height",
+                    "description": "Height of the box in source pixels.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "left",
+                  "top",
+                  "width",
+                  "height"
+                ]
+              },
+              "boxIsBoundingBoxOfRotatedFrame": {
+                "title": "Box is a bounding box",
+                "description": "True when the frame is rotated: the box then also holds a few pixels outside the crop.",
+                "type": "boolean"
+              },
+              "clampedToImage": {
+                "title": "Clamped to image",
+                "description": "True when the frame reaches past the image edge and the box was cut off at the edge.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sha256",
+              "layout",
+              "sampleType",
+              "channels",
+              "box",
+              "boxIsBoundingBoxOfRotatedFrame",
+              "clampedToImage"
+            ]
+          },
+          "display": {
+            "title": "Display settings",
+            "description": "How the image was shown before cropping. Applied to the whole image, never to the crop alone.",
+            "type": "object",
+            "properties": {
+              "min": {
+                "title": "Black point",
+                "description": "Pixel value shown as black (white when inverted), in the image's own units.",
+                "type": "number"
+              },
+              "max": {
+                "title": "White point",
+                "description": "Pixel value shown as white (black when inverted), in the image's own units.",
+                "type": "number"
+              },
+              "gamma": {
+                "title": "Gamma",
+                "description": "Display gamma: output = input^(1/gamma). 1 = linear.",
+                "type": "number"
+              },
+              "inverted": {
+                "title": "Inverted",
+                "description": "True when the picture is shown inverted (dark bands on a light background).",
+                "type": "boolean"
+              },
+              "fromLockSnapshot": {
+                "title": "From lock snapshot",
+                "description": "True when these settings are the ones saved when the figure was locked.",
+                "type": "boolean"
+              },
+              "disclosureLines": {
+                "title": "Disclosure lines",
+                "description": "Plain sentences about the display settings (for the figure legend).",
+                "type": "array",
+                "items": {
+                  "title": "Line",
+                  "description": "One plain sentence about the display settings.",
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "min",
+              "max",
+              "gamma",
+              "inverted",
+              "fromLockSnapshot",
+              "disclosureLines"
+            ]
+          },
+          "saturation": {
+            "title": "Saturation",
+            "description": "How many pixels sit at the detector's maximum (where the detector stopped counting).",
+            "type": "object",
+            "properties": {
+              "value": {
+                "title": "Detector maximum",
+                "description": "The largest value the detector can report, when the file or instrument states it; null otherwise.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "wholeImage": {
+                "title": "Whole image",
+                "description": "Saturated pixels in the whole image; null when no detector maximum is known.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "count": {
+                    "title": "Count",
+                    "description": "Number of pixels at or above the detector maximum.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "fraction": {
+                    "title": "Fraction",
+                    "description": "That count as a fraction of all pixels (0 to 1).",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "count",
+                  "fraction"
+                ]
+              },
+              "withinCropBox": {
+                "title": "Within the crop box",
+                "description": "Number of samples at or above the detector maximum inside the hashed box; null when unknown.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "wholeImage",
+              "withinCropBox"
+            ]
+          },
+          "renderedAs": {
+            "title": "Rendered as",
+            "description": "Whether the panel is drawn in greyscale or in colour in the figure.",
+            "type": "string",
+            "enum": [
+              "greyscale",
+              "colour"
+            ]
+          },
+          "tintOnCanvasOnly": {
+            "title": "Canvas tint",
+            "description": "A colour the image is tinted with on screen, as hex; it never reaches figures. Null when none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "description": "The names the author gave the crop.",
+            "type": "object",
+            "properties": {
+              "protein": {
+                "title": "Protein",
+                "description": "The protein name shown for the crop.",
+                "type": "string"
+              },
+              "entryName": {
+                "title": "Entry name",
+                "description": "The name of the entry (lane or sample) the crop belongs to.",
+                "type": "string"
+              },
+              "cropName": {
+                "title": "Crop name",
+                "description": "The name of the crop itself.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "protein",
+              "entryName",
+              "cropName"
+            ]
+          },
+          "mwValuesShownKda": {
+            "title": "Molecular weights shown (kDa)",
+            "description": "Molecular-weight values drawn next to this crop, in kilodaltons.",
+            "type": "array",
+            "items": {
+              "title": "Value",
+              "description": "One molecular weight in kilodaltons (kDa).",
+              "type": "number"
+            }
+          },
+          "quantificationRegions": {
+            "title": "Quantification regions",
+            "description": "Number of measured regions the image has.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "replacements": {
+            "title": "Replacements",
+            "description": "The records of source-file replacements for this image, oldest first. Absent when there are none.",
+            "type": "array",
+            "items": {
+              "title": "Replacement record",
+              "description": "One time the source file of this image was replaced by another file (older BlotStudio versions only; the oldest record comes first).",
+              "type": "object",
+              "properties": {
+                "replacedAt": {
+                  "title": "Replaced at",
+                  "description": "When the file was replaced, as an ISO-8601 time in UTC.",
+                  "type": "string"
+                },
+                "oldFileName": {
+                  "title": "Old file name",
+                  "description": "Name of the file that was replaced (name only, no folder), or null when unknown.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "oldSha256": {
+                  "title": "Old SHA-256",
+                  "description": "Lower-case hexadecimal SHA-256 of the replaced file, or null when unknown.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "oldSizeBytes": {
+                  "title": "Old size in bytes",
+                  "description": "Size of the replaced file in bytes, or null when unknown.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "oldWidth": {
+                  "title": "Old width",
+                  "description": "Width in pixels of the replaced image after orientation, or null when unknown.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "oldHeight": {
+                  "title": "Old height",
+                  "description": "Height in pixels of the replaced image after orientation, or null when unknown.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "newFileName": {
+                  "title": "New file name",
+                  "description": "Name of the new file (name only, no folder), or null when unknown.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "newSha256": {
+                  "title": "New SHA-256",
+                  "description": "Lower-case hexadecimal SHA-256 of the new file, or null when unknown.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "newSizeBytes": {
+                  "title": "New size in bytes",
+                  "description": "Size of the new file in bytes, or null when unknown.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "newWidth": {
+                  "title": "New width",
+                  "description": "Width in pixels of the new image after orientation, or null when unknown.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "newHeight": {
+                  "title": "New height",
+                  "description": "Height in pixels of the new image after orientation, or null when unknown.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "positions": {
+                  "title": "Positions",
+                  "description": "What happened to the crop frames and marks: kept at the same pixel positions, or scaled to the new image size.",
+                  "type": "string",
+                  "enum": [
+                    "kept",
+                    "scaled"
+                  ]
+                },
+                "clampedCount": {
+                  "title": "Clamped count",
+                  "description": "How many frames or marks had to be moved to stay inside the new image.",
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "replacedAt",
+                "oldFileName",
+                "oldSha256",
+                "oldSizeBytes",
+                "oldWidth",
+                "oldHeight",
+                "newFileName",
+                "newSha256",
+                "newSizeBytes",
+                "newWidth",
+                "newHeight",
+                "positions",
+                "clampedCount"
+              ]
+            }
+          },
+          "decoder": {
+            "title": "Decoder",
+            "description": "The program part that turned the original file into the pixels this panel was cut from. Verify uses it to tell a newer decoder from a changed figure. Absent in a passport written before this was recorded (read it as version 1).",
+            "type": "object",
+            "properties": {
+              "id": {
+                "title": "Decoder id",
+                "description": "Name of the decoder, for example sharp (the image library used for ordinary TIFF, PNG and JPEG files) or the name of an instrument-format reader.",
+                "type": "string"
+              },
+              "version": {
+                "title": "Decoder version",
+                "description": "Version of that decoder: a whole number for BlotStudio's own readers, or the library's version text for sharp.",
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "version"
+            ]
+          },
+          "antibody": {
+            "title": "Antibody",
+            "description": "The antibody record of the crop. A record for the reader: Verify does not compare it. Absent when the crop has none.",
+            "type": "object",
+            "properties": {
+              "antibody": {
+                "title": "Antibody",
+                "description": "Name of the antibody.",
+                "type": "string"
+              },
+              "productCode": {
+                "title": "Product code",
+                "description": "The supplier's catalogue number.",
+                "type": "string"
+              },
+              "dilution": {
+                "title": "Dilution",
+                "description": "Dilution used, for example 1:5000.",
+                "type": "string"
+              },
+              "supplier": {
+                "title": "Supplier",
+                "description": "Company the antibody came from.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "antibody",
+              "productCode",
+              "dilution",
+              "supplier"
+            ]
+          }
+        },
+        "required": [
+          "panel",
+          "cellId",
+          "grid",
+          "rectInExport",
+          "rendered",
+          "sourceIndex",
+          "image",
+          "acquisition",
+          "channel",
+          "imageSet",
+          "orientation",
+          "crop",
+          "cropPixels",
+          "display",
+          "saturation",
+          "renderedAs",
+          "tintOnCanvasOnly",
+          "label",
+          "mwValuesShownKda",
+          "quantificationRegions"
+        ]
+      }
+    },
+    "sources": {
+      "title": "Sources",
+      "description": "One entry per original image the panels were cut from, in order of first use.",
+      "type": "array",
+      "items": {
+        "title": "Source",
+        "description": "One original image file the figure was made from, with its check result at export time.",
+        "type": "object",
+        "properties": {
+          "index": {
+            "title": "Source number",
+            "description": "Number of this source (1, 2, ...) in order of first use. Panels point to it with sourceIndex.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "imageId": {
+            "title": "Image id",
+            "description": "Internal identifier of the image in the library.",
+            "type": "string"
+          },
+          "originalFileName": {
+            "title": "Original file name",
+            "description": "File name of the image as imported (name only).",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "description": "Result of checking the original at export time: matches (its hash is the library's), differs, missing (file not found) or not-checkable (for example an SVG that was converted on import and not kept).",
+            "type": "string",
+            "enum": [
+              "matches",
+              "differs",
+              "missing",
+              "not-checkable"
+            ]
+          },
+          "statusNote": {
+            "title": "Status note",
+            "description": "A sentence explaining the status when it needs one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contentHash": {
+            "title": "Content hash",
+            "description": "Lower-case hexadecimal hash the library uses for this source; what it is made of is given by contentHashKind.",
+            "type": "string"
+          },
+          "contentHashKind": {
+            "title": "Content hash kind",
+            "description": "file: SHA-256 of the file's bytes; container-channel: SHA-256 of \"<file SHA-256>:<channel number>\" for one channel of a multi-channel file; svg-source: of an SVG the app converted to a picture.",
+            "type": "string",
+            "enum": [
+              "file",
+              "container-channel",
+              "svg-source"
+            ]
+          },
+          "channelIndex": {
+            "title": "Channel number",
+            "description": "For container-channel only: which channel of the file this source is. Null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "file": {
+            "title": "File",
+            "description": "The original as a file next to the passport (or in the library, see libraryPath); null when the original is missing.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "fileName": {
+                "title": "File name",
+                "description": "Where the file is, relative to the folder that holds passport.json (forward slashes), for example source/01_blot.tif or ../../assets/originals/ab/abcd.tif.",
+                "type": "string"
+              },
+              "sizeBytes": {
+                "title": "Size in bytes",
+                "description": "Size of the file in bytes.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "title": "SHA-256",
+                "description": "Lower-case hexadecimal SHA-256 of the file's bytes.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "fileName",
+              "sizeBytes",
+              "sha256"
+            ]
+          },
+          "companions": {
+            "title": "Companion files",
+            "description": "Extra files the original needs to be decoded, for example a Typhoon .inf beside the .img.",
+            "type": "array",
+            "items": {
+              "title": "Source file",
+              "description": "One file the passport describes: a copy of an original, or a companion file needed to decode it.",
+              "type": "object",
+              "properties": {
+                "fileName": {
+                  "title": "File name",
+                  "description": "Where the file is, relative to the folder that holds passport.json (forward slashes), for example source/01_blot.tif or ../../assets/originals/ab/abcd.tif.",
+                  "type": "string"
+                },
+                "sizeBytes": {
+                  "title": "Size in bytes",
+                  "description": "Size of the file in bytes.",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "title": "SHA-256",
+                  "description": "Lower-case hexadecimal SHA-256 of the file's bytes.",
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "fileName",
+                "sizeBytes",
+                "sha256"
+              ]
+            }
+          },
+          "cropsPicture": {
+            "title": "Crops picture",
+            "description": "Path, relative to the passport folder, of the picture of this source with its crops marked; null when none was drawn.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "panels": {
+            "title": "Panels",
+            "description": "The panel labels (P1, P2, ...) cut from this source.",
+            "type": "array",
+            "items": {
+              "title": "Panel label",
+              "description": "One panel label such as P1.",
+              "type": "string"
+            }
+          },
+          "packagePath": {
+            "title": "Package path",
+            "description": "Only in a review package: where the original is inside the package (library/assets/originals/..., forward slashes). Absent elsewhere.",
+            "type": "string"
+          },
+          "libraryPath": {
+            "title": "Library path",
+            "description": "Only in the library's own copy of a passport: where the original is inside the library (assets/originals/..., forward slashes). Absent elsewhere.",
+            "type": "string"
+          },
+          "sharedFrom": {
+            "title": "Shared from",
+            "description": "Only for a source image added to this library from a share: where it came from. Absent otherwise.",
+            "type": "object",
+            "properties": {
+              "library": {
+                "title": "Library",
+                "description": "The name of the library the share was made from.",
+                "type": "string"
+              },
+              "sharedAt": {
+                "title": "Shared at",
+                "description": "When the share was made (ISO-8601 with offset).",
+                "type": "string"
+              },
+              "shareId": {
+                "title": "Share id",
+                "description": "The share's own identifier (UUID), from its share.json.",
+                "type": "string"
+              },
+              "originalId": {
+                "title": "Original id",
+                "description": "The item's id in the library it was shared from.",
+                "type": "string"
+              },
+              "sha256": {
+                "title": "SHA-256",
+                "description": "Images only: the SHA-256 of the raw file as shared.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "library",
+              "sharedAt",
+              "shareId",
+              "originalId"
+            ]
+          }
+        },
+        "required": [
+          "index",
+          "imageId",
+          "originalFileName",
+          "status",
+          "statusNote",
+          "contentHash",
+          "contentHashKind",
+          "channelIndex",
+          "file",
+          "companions",
+          "cropsPicture",
+          "panels"
+        ]
+      }
+    },
+    "legend": {
+      "title": "Legend",
+      "description": "Text that can be pasted into a figure legend and a methods section.",
+      "type": "object",
+      "properties": {
+        "legendText": {
+          "title": "Legend text",
+          "description": "Plain-text sentences describing each panel and its display settings.",
+          "type": "string"
+        },
+        "methodsText": {
+          "title": "Methods text",
+          "description": "Plain-text paragraph for a methods section: the software version, display settings, crop scaling and how sources are identified.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "legendText",
+        "methodsText"
+      ]
+    },
+    "reportFiles": {
+      "title": "Report files",
+      "description": "The readable report files written beside passport.json (passport.html, passport.pdf). Absent in the embedded copy.",
+      "type": "array",
+      "items": {
+        "title": "File name",
+        "description": "The name of one report file, without a folder.",
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "title": "Warnings",
+      "description": "Problems met while writing the passport folder, for example a PDF that could not be written. Absent when there were none.",
+      "type": "array",
+      "items": {
+        "title": "Warning",
+        "description": "One plain sentence naming the problem.",
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "passportVersion",
+    "passportId",
+    "copy",
+    "app",
+    "exportedAt",
+    "figure",
+    "export",
+    "exportedFile",
+    "panels",
+    "sources",
+    "legend"
+  ]
+}

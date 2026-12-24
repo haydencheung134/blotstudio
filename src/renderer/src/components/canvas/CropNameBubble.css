@@ -1,0 +1,77 @@
+/* §8.3.9 */
+
+.bs-crop-name-bubble-pivot {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  z-index: 12; /* above the crop overlay canvas and its handles, below the magnification control */
+}
+
+.bs-crop-name-bubble,
+.bs-crop-name-bubble-measure {
+  box-sizing: border-box;
+  font: inherit;
+  font-family: var(--bs-control-font-family);
+  font-size: var(--bs-control-font-size);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  white-space: pre;
+}
+
+/* §8.3.10 — the input now sits inside SuggestInput's wrapper, which takes over the absolute anchor. */
+.bs-suggest.bs-crop-name-bubble-wrap {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+}
+
+.bs-crop-name-bubble {
+  position: relative;
+  background: color-mix(in srgb, var(--bs-white) 50%, transparent);
+  border-color: var(--bs-primary); /* inactive (shown, not focused) */
+  color: var(--bs-fg);
+  min-width: 1px;
+}
+
+.bs-crop-name-bubble:focus {
+  outline: none;
+  border-color: var(--bs-warning); /* active/focused — existing amber token */
+}
+
+.bs-crop-name-bubble::placeholder {
+  color: var(--bs-text-disabled);
+}
+
+.bs-crop-name-bubble-measure {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* §8.3.9 rev-158 — display-only region-membership chips. Positioned from the measured input
+   width so they remain immediately beside an auto-sizing, rotated name bubble. */
+.bs-crop-name-bubble-channel-chips {
+  user-select: none;
+  position: absolute;
+  bottom: 0;
+  display: inline-flex;
+  gap: var(--bs-space-2);
+  align-items: center;
+}
+
+.bs-crop-name-bubble-channel-chip {
+  padding: var(--bs-space-2) var(--bs-space-4);
+  border: 1px solid var(--bs-divider);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bs-white) 82%, transparent);
+  color: var(--bs-text-muted);
+  font-family: var(--bs-control-font-family);
+  font-size: var(--bs-font-11);
+  line-height: 1.15;
+  white-space: nowrap;
+}

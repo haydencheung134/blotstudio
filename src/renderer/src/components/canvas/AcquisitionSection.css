@@ -1,0 +1,65 @@
+/* §8.2.5 (Prompt 120) - the Acquisition section body. The section chrome is the shared InspectorSection (CropCard.css); only the contents are new.
+   Text is selectable (the inspector otherwise sets user-select: none on some controls). */
+.bs-acq-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  font-size: var(--bs-font-12);
+  user-select: text;
+}
+
+.bs-acq-details-rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-2);
+}
+
+.bs-acq-details-row {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: var(--bs-space-4);
+}
+
+.bs-acq-details-row dt {
+  color: var(--bs-fg-muted);
+}
+
+.bs-acq-details-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bs-acq-details-channels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+.bs-acq-details-channel {
+  font-weight: 600;
+}
+
+.bs-acq-details-settings {
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-11);
+  overflow-wrap: anywhere;
+}
+
+.bs-acq-details-copy {
+  align-self: flex-start;
+  border: 1px solid var(--bs-divider);
+  background: var(--bs-bg-panel);
+  border-radius: var(--bs-radius-control);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--bs-font-12);
+}
+
+.bs-acq-details-copy:hover {
+  background: var(--bs-row-hover);
+}

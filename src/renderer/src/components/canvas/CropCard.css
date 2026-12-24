@@ -1,0 +1,206 @@
+/* §8.1 — the crop card's own collapsible "Crop" section, rendered by CropCard.tsx for BOTH the
+   standalone-image and the image-set path (the Channels panel no longer wraps it in its own
+   Section). Heading row mirrors the Channels panel's section headings so the three inspector
+   sections read as one system; the section body owns the 12px inset (matching the Adjustments
+   section), so the inner .bs-crop-card contributes no padding of its own — previously the set
+   path stacked the Section's 12px AND the card's 12px for a doubled 24px inset. */
+.bs-crop-card-section {
+  border-top: 1px solid var(--bs-divider);
+  margin-top: -1px; /* overlap the preceding section's own bottom border to a single hairline */
+}
+
+.bs-crop-card-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-8) var(--bs-space-12);
+}
+
+.bs-crop-card-section-head:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-crop-card-section-toggle {
+  flex: 1;
+  /* Prompt 194: a long collapsed summary (the antibody line) shrinks inside the pane with its own ellipsis instead of running past the inspector's edge */
+  min-width: 0;
+  overflow: hidden;
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: var(--bs-font-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--bs-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bs-crop-card-section-body {
+  padding: 0 var(--bs-space-12) var(--bs-space-12);
+}
+
+.bs-crop-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+}
+
+/* Inline lock/unlock toggle on the "Crop" section header row (§8.3.5). Uses the same 🔒/🔓
+   padlock glyphs as the My Figures toolbar's Lock figure control. */
+.bs-crop-card-lock-btn {
+  flex: none;
+  cursor: pointer;
+}
+
+.bs-crop-card-section-title {
+  font-weight: 600;
+  margin-top: var(--bs-space-4);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bs-crop-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-2);
+}
+
+/* Two fields per line (Length+Height, Left X+Left Y, etc.) — each field keeps equal width and
+   its own readout stays directly under it, not spanning the row. */
+.bs-crop-field-row {
+  display: flex;
+  gap: var(--bs-space-8);
+}
+
+.bs-crop-field-row > .bs-crop-field,
+.bs-crop-field-row > .bs-crop-field-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bs-crop-field-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-2);
+}
+
+.bs-crop-field-label {
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-3);
+}
+
+.bs-crop-field-input {
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-4) var(--bs-space-4);
+  font: inherit;
+}
+
+.bs-crop-field-input:disabled {
+  background: var(--bs-bg-sunken);
+  color: var(--bs-text-disabled);
+}
+
+.bs-crop-channel-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-4);
+}
+
+.bs-crop-channel-bubble {
+  min-width: 32px;
+  border: 1px solid var(--bs-divider);
+  border-radius: 999px;
+  padding: var(--bs-space-2) var(--bs-space-8);
+  background: var(--bs-bg-panel);
+  color: var(--bs-text);
+  font: inherit;
+  font-size: var(--bs-font-12);
+  cursor: pointer;
+}
+
+.bs-crop-channel-bubble--applied {
+  border-color: var(--bs-accent-fill);
+  background: var(--bs-accent-fill);
+  color: var(--bs-on-accent);
+}
+
+/* §8.4.4 multi-selection mixed state: the applied colour as a dashed ring, never filled. */
+.bs-crop-channel-bubble--partial {
+  border: 1.5px dashed var(--bs-primary);
+  color: var(--bs-primary);
+}
+
+.bs-crop-channel-bubble--wide {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-crop-channel-bubble:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.bs-crop-channel-metadata-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-12);
+}
+
+.bs-crop-channel-metadata-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+.bs-crop-channel-metadata-channel {
+  color: var(--bs-text-muted);
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bs-crop-orphan-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  padding: var(--bs-space-8);
+  border: 1px solid var(--bs-attention);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-attention-soft);
+}
+
+.bs-crop-field-error {
+  color: var(--bs-danger);
+  font-size: var(--bs-font-11);
+}
+
+.bs-crop-field-readout {
+  font-size: var(--bs-font-11);
+  color: var(--bs-fg-muted);
+}
+
+.bs-crop-card-notes {
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-4);
+  font: inherit;
+  min-height: 60px;
+  resize: vertical;
+}
+
+/* The shared tag input (common/TagInput) renders the chips and suggestions; this is only the
+   crop card's field-name label above it. */
+.bs-crop-card-tags-label {
+  display: block;
+}

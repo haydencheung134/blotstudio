@@ -1,0 +1,177 @@
+.bs-import-strip {
+  /* ONE control height for the address bar, its triangle, the pin and the search field (the smallest of them: the
+     nav buttons' 24px), so they sit flush and nothing clips. */
+  --bs-import-control-h: 24px;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--bs-divider);
+  background: var(--bs-bg-panel);
+}
+
+.bs-import-strip-header {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  min-height: 32px;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  font-size: var(--bs-font-13);
+}
+
+.bs-import-strip-header-actions,
+.bs-import-strip-nav-controls,
+.bs-import-strip-path-input-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.bs-import-strip-header-actions { gap: var(--bs-space-2); }
+.bs-import-strip-header-actions { flex: none; }
+.bs-import-strip-header-actions .bs-filenav-nav-btn {
+  width: 20px;
+}
+/* K-6: back / forward / up are one joined group (buttons.css .bs-btn-joined), each target 28 px wide and high, the arrow drawn at the glyph size (16 px, was 12) */
+.bs-import-strip-nav-controls { gap: 0; }
+/* K-5: the field, the ▾ and the open button are one control at the BTN-1 regular height */
+.bs-import-strip-pathbar { --bs-import-control-h: 28px; }
+.bs-import-strip-joined-btn { cursor: pointer; }
+
+/* Thin vertical divider (with spacing) so the hide-strip triangle reads as its own control. */
+.bs-import-strip-actions-divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--bs-space-4);
+  background: var(--bs-divider);
+}
+
+/* The wrap (address bar + triangle) is the positioning context of the places menu, so the menu aligns to the ADDRESS
+   BAR's left edge and is at least as wide as it. */
+.bs-import-strip-path-input-wrap { position: relative; flex: 1; min-width: 0; }
+.bs-import-strip-path-input-wrap .bs-filenav-path-input {
+  flex: 1;
+  height: var(--bs-import-control-h);
+  padding: 0 var(--bs-space-8);
+  box-sizing: border-box;
+}
+.bs-import-strip-places-wrap { position: static; }
+.bs-import-strip-places-btn { cursor: pointer; }
+
+.bs-import-strip-path-input-wrap .bs-filenav-path-input {
+  border-radius: var(--bs-radius-control) 0 0 var(--bs-radius-control);
+  border-color: var(--bs-border-strong);
+}
+
+.bs-import-strip-places-menu {
+  position: absolute;
+  z-index: 10;
+  /* Open upward: the Import strip is always docked at the bottom of the navigator
+     pane, so a downward menu is clipped by the pane's own overflow at short window
+     heights (its lower entries fall past the viewport). The tree above always has
+     room for the 200px menu. */
+  top: auto;
+  bottom: calc(100% + 3px);
+  left: 0;
+  right: auto;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(420px, 90vw);
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  box-shadow: var(--bs-panel-shadow);
+  padding: var(--bs-space-4);
+}
+
+.bs-import-strip-places-menu button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 0;
+  border-radius: var(--bs-radius-input);
+  background: transparent;
+  padding: var(--bs-space-4) var(--bs-space-4);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bs-import-strip-places-menu button:hover { background: var(--bs-row-hover); }
+
+.bs-import-strip-pathbar { padding: var(--bs-space-4) var(--bs-space-8); }
+.bs-import-strip-icon-btn {
+  min-width: 26px;
+  box-sizing: border-box;
+}
+
+.bs-import-strip-listing {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--bs-space-4) var(--bs-space-8);
+}
+
+.bs-import-strip-listing .bs-filenav-empty { padding: var(--bs-space-12); }
+.bs-import-strip-listing .bs-filenav-entry { padding: var(--bs-space-4) var(--bs-space-4); }
+.bs-import-strip-footer { justify-content: flex-end; padding: var(--bs-space-4) var(--bs-space-8); gap: var(--bs-space-8); }
+.bs-import-strip-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.bs-import-strip-search .bs-entry-search {
+  padding: 0;
+  border: 0;
+}
+
+.bs-import-strip-search .bs-entry-search input {
+  height: var(--bs-import-control-h);
+  padding: 0 var(--bs-space-4);
+  box-sizing: border-box;
+}
+
+/* A path too long for the address bar, shown in full on hover: an overlay above everything (fixed, portalled to
+   <body>), wraps if needed, takes no layout space and ignores the pointer, so it never causes a shift. */
+.bs-import-strip-path-overlay {
+  position: fixed;
+  z-index: 500;
+  max-width: min(560px, 90vw);
+  box-sizing: border-box;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+  font-size: var(--bs-font-12);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.bs-import-strip-clear {
+  cursor: pointer;
+}
+/* SC-7 (Prompt 156): rows have ONE fixed height so the listing can be windowed exactly (shared/importStripWindow.ts, IMPORT_ROW_HEIGHT = 28) */
+.bs-import-strip-listing .bs-filenav-entry {
+  height: 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+  flex: none;
+}
+
+/* UI-20 (Prompt 172): `Show hidden folders` under the places, after a hairline; a fixed-width tick column so the label never moves. */
+.bs-import-strip-places-sep {
+  display: block;
+  height: 1px;
+  margin: var(--bs-space-4) 0;
+  background: var(--bs-divider);
+}
+
+.bs-import-strip-places-check {
+  display: inline-block;
+  width: 1.2em;
+}

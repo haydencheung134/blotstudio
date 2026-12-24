@@ -1,0 +1,44 @@
+/* Prompt 222 (MG-4) - the merged-cell warning. .bs-modal-overlay (backdrop / centering) is the shared one (DuplicateResolutionModal.css). */
+
+.bs-merge-blocked-modal {
+  background: var(--bs-bg-panel);
+  color: var(--bs-text-strong);
+  border-radius: var(--bs-modal-radius);
+  box-shadow: var(--bs-panel-shadow);
+  width: 420px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: var(--bs-space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-12);
+  font-size: var(--bs-font-13);
+}
+
+.bs-merge-blocked-modal-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--bs-font-15);
+}
+
+.bs-merge-blocked-modal-text {
+  margin: 0;
+}
+
+.bs-merge-blocked-modal-list {
+  margin: 0;
+  padding-left: var(--bs-space-16);
+}
+
+.bs-merge-blocked-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--bs-space-8);
+  margin-top: var(--bs-space-4);
+}
+
+.bs-merge-blocked-modal-btn {
+  cursor: pointer;
+}
+

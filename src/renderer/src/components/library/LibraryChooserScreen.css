@@ -1,0 +1,155 @@
+.bs-library-chooser {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--bs-bg-panel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bs-library-chooser-panel {
+  width: 560px;
+  max-width: 90vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-modal-radius);
+  box-shadow: var(--bs-panel-shadow);
+  padding: var(--bs-space-24);
+}
+
+.bs-library-chooser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--bs-space-16);
+}
+
+.bs-library-chooser-title {
+  margin: 0;
+  font-size: var(--bs-font-15);
+  font-weight: 600;
+}
+
+.bs-library-chooser-close {
+  cursor: pointer;
+}
+
+.bs-library-chooser-section-label {
+  margin: 0 0 var(--bs-space-8);
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  color: var(--bs-fg-muted);
+}
+
+.bs-library-chooser-list {
+  list-style: none;
+  margin: 0 0 var(--bs-space-16);
+  padding: 0;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  overflow: hidden;
+}
+
+.bs-library-chooser-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(160px, 2fr) 96px 24px;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-8) var(--bs-space-8);
+  cursor: pointer;
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-library-chooser-row:last-child {
+  border-bottom: none;
+}
+
+.bs-library-chooser-row:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-library-chooser-row--opening {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.bs-library-chooser-row--missing {
+  color: var(--bs-text-disabled);
+}
+
+.bs-library-chooser-row-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-library-chooser-row-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg-muted);
+}
+
+.bs-library-chooser-row--missing .bs-library-chooser-row-path {
+  color: var(--bs-danger-text);
+}
+
+.bs-library-chooser-row-date {
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg-muted);
+  text-align: right;
+}
+
+.bs-library-chooser-row-remove {
+  cursor: pointer;
+}
+
+.bs-library-chooser-error {
+  margin: 0 0 var(--bs-space-12);
+  color: var(--bs-danger);
+  font-size: var(--bs-control-font-size);
+}
+
+/* Prompt 274 (SH-4): `Open shared file` with no library open: which library to open next */
+.bs-library-chooser-note {
+  margin: 0 0 var(--bs-space-12);
+  color: var(--bs-fg);
+  font-size: var(--bs-control-font-size);
+}
+
+.bs-library-chooser-actions {
+  display: flex;
+  flex-wrap: wrap; /* Prompt 274: four buttons (+ `Open shared file`) sit two by two */
+  gap: var(--bs-space-8);
+}
+
+.bs-library-chooser-btn {
+  flex: 1 1 40%;
+  cursor: pointer;
+}
+
+/* Prompt 196 (RP-27): a review package on the recent list is tagged (the name is its file name without `.blotreview`) */
+.bs-library-chooser-row-cell {
+  display: flex;
+  flex-wrap: wrap; /* the tag drops under a long name rather than squeezing it to one letter */
+  align-items: center;
+  gap: var(--bs-space-4) var(--bs-space-8);
+  min-width: 0;
+}
+.bs-library-chooser-row-cell .bs-library-chooser-row-name {
+  min-width: 0;
+}
+.bs-library-chooser-row-tag {
+  flex: none;
+  padding: 0 var(--bs-space-8);
+  border: 1px solid var(--bs-temporary-text);
+  border-radius: 999px;
+  font-size: var(--bs-font-12);
+  color: var(--bs-temporary-text);
+  white-space: nowrap;
+}

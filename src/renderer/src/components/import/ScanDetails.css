@@ -1,0 +1,47 @@
+/* Prompt 146 - the collapsed `Show all scan details` disclosure (import card + Inspector) */
+.bs-scan-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  font-size: var(--bs-font-12);
+}
+.bs-scan-details__toggle {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  padding: var(--bs-space-2) 0;
+  font-size: var(--bs-font-12);
+  cursor: pointer;
+  color: var(--bs-text-2);
+}
+.bs-scan-details__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  user-select: text;
+}
+.bs-scan-details__heading {
+  font-weight: 600;
+}
+.bs-scan-details__notes ul {
+  margin: var(--bs-space-2) 0 0;
+  padding-left: var(--bs-space-16);
+  color: var(--bs-text-3);
+}
+.bs-scan-details__text {
+  margin: 0;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  max-height: 220px;
+  overflow: auto;
+  background: var(--bs-bg-sunken-2);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: var(--bs-font-11);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bs-scan-details__copy {
+  align-self: flex-start;
+  cursor: pointer;
+}

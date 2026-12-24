@@ -1,0 +1,303 @@
+.bs-adjustments {
+  padding: var(--bs-space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-12);
+}
+
+/* One level above the crop card's Dimensions/Positions/Notes/Tags section titles — matches
+   .bs-crop-card-heading's size for the same "module heading" level in the inspector. */
+.bs-adjustments-heading {
+  font-weight: 600;
+  font-size: var(--bs-font-15);
+}
+
+.bs-adjustments-invert {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  font-size: var(--bs-font-13);
+}
+
+.bs-adjustments-reset {
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+/* Prompt 133 - the minimal display-range controls (§8.6B) */
+.bs-display-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+}
+/* DP-20 (Prompt 157): a lone image's file name - one line, ellipsis (the full name is the tooltip). User feedback 2026-12-05: the same look as the file name on a set's channel card
+   (.bs-channels-panel-filename: muted, 11 px, regular weight) */
+.bs-display-controls-head {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--bs-text-muted);
+  font-size: var(--bs-font-11);
+  user-select: none;
+}
+.bs-display-controls-buttons {
+  display: flex;
+  gap: var(--bs-space-4);
+}
+.bs-display-gamma-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+}
+.bs-display-orange {
+  color: var(--bs-warning-text-3);
+  font-weight: 700;
+}
+.bs-display-disclosure {
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+  line-height: 1.35;
+}
+.bs-display-disclosure--warning {
+  color: var(--bs-warning-text-2);
+}
+.bs-display-notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  font-size: var(--bs-font-12);
+  padding: var(--bs-space-8);
+  border: 1px solid var(--bs-warning-soft);
+  background: var(--bs-attention-soft);
+  border-radius: var(--bs-radius-control);
+}
+
+/* Prompt 135 - the full display panel (§8.6B.1) */
+.bs-display-auto {
+  position: relative;
+  display: inline-flex;
+}
+
+.bs-display-auto__menu {
+  /* DP-5: rendered in a portal on document.body with fixed coordinates, so no panel border / overflow can clip it */
+  position: fixed;
+  z-index: 1000;
+  min-width: 250px;
+  max-width: calc(100vw - 16px);
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  box-shadow: var(--bs-shadow-raised);
+  display: flex;
+  flex-direction: column;
+  padding: var(--bs-space-2);
+}
+.bs-display-auto__item {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  font-size: var(--bs-font-13);
+  cursor: pointer;
+  border-radius: 4px;
+}
+.bs-display-auto__item:hover,
+.bs-display-auto__item:focus-visible {
+  outline: none;
+  background: var(--bs-row-hover);
+}
+.bs-display-muted {
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+}
+.bs-display-saturation {
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  color: var(--bs-danger);
+}
+.bs-display-bc__toggle {
+  border: 0;
+  background: transparent;
+  padding: var(--bs-space-2) 0;
+  font-size: var(--bs-font-13);
+  cursor: pointer;
+  text-align: left;
+}
+.bs-display-bc__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  padding: var(--bs-space-4) 0 var(--bs-space-2) var(--bs-space-12);
+}
+.bs-display-bc__row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  font-size: var(--bs-font-13);
+  gap: var(--bs-space-8);
+}
+.bs-display-checks {
+  display: flex;
+  gap: var(--bs-space-16);
+  flex-wrap: wrap;
+}
+/* Prompt 142 - the compact Min / Max / Gamma row (DP-7); DP-24 (Prompt 157): three EQUAL columns filling the content width (FIELD_GAP in shared/displayLayout.ts) */
+
+.bs-display-params {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bs-space-4);
+  align-items: end;
+}
+.bs-display-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-2);
+  min-width: 0;
+  font-size: var(--bs-font-11);
+  color: var(--bs-text-3);
+}
+/* the label never widens its field: one line, the `mixed` marker shortens with an ellipsis (its tooltip keeps the full text) */
+.bs-display-field__label {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 14px;
+}
+.bs-display-field__label .bs-display-mixed {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bs-display-field .bs-stepper {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+.bs-display-field .bs-stepper-btn {
+  display: none; /* compact: the value is typed, dragged on the graph, or stepped with the arrow keys / the wheel-free hover arrows */
+}
+.bs-display-field .bs-stepper-input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--bs-divider);
+  background: var(--bs-bg-panel);
+  padding: var(--bs-space-2) var(--bs-space-4);
+}
+/* DP-28: the graph's own space while nothing has been drawn yet (GRAPH_H, set inline), so the rows below never move when it arrives */
+.bs-display-graph-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+}
+.bs-display-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+/* Prompt 143 - the `mixed` marker, the Editing chip row */
+.bs-display-mixed {
+  margin-left: var(--bs-space-4);
+  font-size: var(--bs-font-11);
+  font-style: italic;
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+}
+.bs-editing-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  flex-wrap: wrap;
+  font-size: var(--bs-font-12);
+}
+.bs-editing-row__label {
+  color: var(--bs-text-3);
+  margin-right: var(--bs-space-2);
+}
+.bs-editing-chip {
+  border: 1px solid var(--bs-divider);
+  background: var(--bs-bg-panel);
+  border-radius: 999px;
+  padding: var(--bs-space-2) var(--bs-space-8);
+  font-size: var(--bs-font-12);
+  cursor: pointer;
+}
+.bs-editing-chip:hover {
+  background: var(--bs-row-hover);
+}
+.bs-editing-chip--on {
+  background: var(--bs-accent-soft-2);
+  border-color: var(--bs-accent-border-2);
+  font-weight: 600;
+}
+
+/* DP-25 / DP-26 (Prompt 157): ONE action row under the fields - Auto ▾, the Invert and Clipping icon toggles, Reset at the right end. Fixed widths (ACTION_ROW in shared/displayLayout.ts),
+   one height (24 px), never wraps: the narrowest row (lone image, 154 px) fits the 198 px content of a 240 px strip. */
+.bs-display-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--bs-space-4);
+  min-width: 0;
+  height: 24px;
+}
+.bs-display-actions .bs-adjustments-reset {
+  flex: none;
+  align-self: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.bs-display-actions .bs-display-auto__main {
+  width: 44px;
+}
+.bs-display-actions .bs-display-auto__arrow {
+  width: 18px;
+}
+.bs-display-actions .bs-display-icon {
+  position: relative;
+  width: 24px;
+}
+.bs-display-actions .bs-display-reset {
+  margin-left: auto;
+}
+/* a mixed Invert across the targeted channels: a small dot on the icon (the tooltip says so) */
+.bs-display-icon__mixed {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--bs-accent);
+}
+
+/* Prompt 157 follow-up: the mixed-Invert warning of a set, under all the display controls */
+.bs-display-polarity-note {
+  margin-top: var(--bs-space-8);
+}
+
+/* user request 2026-12-05: a lone image's tint row (the set channel cards' control), under the display controls */
+.bs-adjustments-tint { display: flex; align-items: center; flex-wrap: wrap; gap: var(--bs-space-8); margin: var(--bs-space-8) 0 var(--bs-space-12); }
+.bs-adjustments-tint__label { color: var(--bs-text-muted); font-size: var(--bs-font-11); }
+.bs-adjustments-tint .bs-channel-tints { flex: 1 1 auto; flex-wrap: wrap; min-width: 0; }
+
+/* Prompt 167 (RP-11): what differs from the author's display in a review package (muted, never an error colour) */
+.bs-adjustments-explored {
+  font-size: var(--bs-font-11);
+  color: var(--bs-fg-muted);
+  font-style: italic;
+  margin: -2px 0 var(--bs-space-4);
+}
+
+/* UI-15 (Prompt 172): the strip with no image open - one muted line. */
+.bs-adjustments-empty {
+  margin: 0;
+  color: var(--bs-fg-muted);
+}

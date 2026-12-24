@@ -1,0 +1,93 @@
+# Figures
+
+A figure in BlotStudio is a grid of cells, much like a spreadsheet: crops go into cells, and the cells around them hold lane labels, protein names, MW labels and other text. You build figures in the `My Figures` tab.
+
+The tab has three parts: the `Figure library` on the left (your figures, folders and templates), the crop pane (`Crops` and `Shapes`) next to it, and the figure grid in the middle, with the figure's `Notes`, `Tags` and `Dates` on the right.
+
+![A figure being built: a cropped band in a grid of labelled cells, with the Finish button at the top](../images/figure-builder.png)
+
+## Make a new figure
+
+1. In the `Figure library`, press `New figure ▾`.
+2. Choose `Blank`, `Based on previous figure` (the same layout as the figure you made last) or `From template`.
+3. Type a `Title` and the `Number of lanes`. `Notes` and `Tags` are optional.
+4. Press `Create figure`. The empty grid opens.
+
+To keep a layout for later, right-click a figure and choose `New template from figure`, or press `New template ▾`. Templates are listed under `Templates`.
+
+## Put a crop in a cell
+
+1. Find the crop in the `Crops` pane. Click `Name`, `Edited`, `Created` or `Tags` to sort the list.
+2. Drag the crop onto a cell of the grid.
+3. The crop fills the cell. If it has MW marks, its MW labels appear beside it (see [Molecular weight markers](mw-markers.md)).
+
+To replace the crop in a cell, select a crop in the pane, right-click the cell and choose `Set image`. Right-click a crop cell and choose `Go to source` to open the image it came from.
+
+## Type text in a cell
+
+1. Click a cell and type in the long field above the grid (`Type cell text…`).
+2. Or press Enter (or F2) to type in the cell itself.
+3. Use the toolbar for bold (Ctrl+B), italic (Ctrl+I), underline (Ctrl+U), superscript, subscript, font, size, colour and fill. Ctrl+Shift+> and Ctrl+Shift+< change the size one step.
+4. The alignment buttons place the text in the cell; the angle options turn it, for example for lane labels written at 45 degrees.
+
+As you type, BlotStudio suggests protein names, entry names and other words it has seen in the library. Turn this off under `Settings > Text prediction`.
+
+## Add, remove and merge cells
+
+- `+ Row` and `+ Column` in the toolbar add a row or a column at the end. Right-click a cell for `+ row above`, `+ row below`, `+ column left`, `+ column right`, `Delete column`, `Delete row` and `Clear content`.
+- To merge, select a block of cells by dragging across them, and press `Merge cells` (Ctrl+M). `Split cells` (Ctrl+Shift+M) undoes it.
+- The `Cell size` button sets the `Width`, `Height`, `Row spacing` and `Column spacing`.
+
+## Select cells that are not next to each other
+
+Hold Ctrl and click each cell. The selection can be any shape: an L, two separate blocks, single scattered cells. Text formatting and borders apply to every selected cell. Copy, cut and `Merge cells` need one rectangular block.
+
+## Add borders
+
+1. Select one or more cells (a block, or Ctrl-click for any shape).
+2. Open the `Borders` button.
+3. Pick a preset: `Outside` draws the outline of each group of selected cells, `Inside` the lines between selected cells, `All` both, `Top`, `Bottom`, `Left` or `Right` one side of each group, and `None` clears the borders of the selected cells. A preset whose sides are already painted shows pressed (dashed outline when only some are); click it again to remove those sides.
+4. Choose `Solid` or `Dashed`, the `Thickness` and the `Colour`.
+
+The same menu sets `Width %` and `Height %` (how much of the edge the line covers) and a `Bracket` at the line ends, on every painted side: a positive value turns the ends into the cell, a negative value out of it. Tick marks have their own `Tick marks` button beside it: one `Tick mark` toggle per side and the `Tick length`. One Ctrl+Z undoes the whole change. To shorten the border of one cell only, right-click it and choose `Border length`.
+
+![The Borders menu open on a selected cell](../images/figures-borders.png)
+
+## Draw shapes, arrows and charts
+
+1. Open the `Shapes` tab of the crop pane.
+2. Choose `Rectangle`, `Oval`, `Line`, `Arrow` or `Text box` and drag on the figure.
+3. Select a shape to change its `Border colour`, `Fill colour`, `Thickness`, `Dash` and `Corner radius`. Delete removes the selected shape.
+
+The same tab holds `Trends` and `Brackets` (ready-made marks you drop on the figure) and `Chart`, which inserts a live bar chart of a quantified image. See [Quantification](quantification.md#change-a-chart-in-a-figure).
+
+## Check how it will look
+
+Press the gridlines button (Ctrl+G) to hide the grid lines and see the figure exactly as it will be saved. Press it again to show them.
+
+## Lock a figure
+
+Press `Lock` in the figure toolbar (its tooltip says `Lock figure`), or right-click the figure in the `Figure library` and choose `Lock figure`. A locked figure cannot be edited, and it also protects what it uses:
+
+- its crops cannot be moved, resized, turned or deleted on their images (dragging one offers `Make a copy`);
+- the display, tints and orientation of its images are frozen;
+- if it holds a chart, the regions of the charted image are frozen too.
+
+The tooltip of each frozen control says `Used in locked figure` and names the figure. Press `Unlock` (`Unlock figure`) to edit again. Creating a review package locks its figures, so what you sent stays as you sent it.
+
+## Organise figures
+
+Right-click a figure in the `Figure library` for `Rename`, `Duplicate`, `Duplicate (without images)`, `Edit tags`, `Lock figure` and `Delete`. Press `+ New folder` beside the search box (or right-click empty space for `New folder`) to add a folder inside the selected one, then drag figures into folders. The column headings sort the list. The same keys work as in the image library: Up and Down move the selection (nothing opens until you press Enter), Right and Left open and close folders, F2 renames and Delete moves the selected items to the Recycle Bin.
+
+## Good to know
+
+- **Figures use the crops, not copies.** Change a crop's position or the image's display and every unlocked figure that uses it follows. Lock a figure to freeze it.
+- **Undo.** Ctrl+Z undoes the last change to the figure. A figure is saved as you work; there is no separate save step for the figure itself.
+- **Finished figures.** To save a picture of the figure, copy it or send it to a reviewer, use `Finish ▾`. See [Finish and export](finish-and-export.md).
+
+## See also
+
+- [Crops and display](crops-and-display.md)
+- [Molecular weight markers](mw-markers.md)
+- [Quantification](quantification.md)
+- [Finish and export](finish-and-export.md)

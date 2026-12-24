@@ -1,0 +1,49 @@
+/* .bs-modal-overlay (position/backdrop/centering) is shared with DuplicateResolutionModal.css. */
+.bs-cite-modal {
+  background: var(--bs-bg-panel);
+  border-radius: var(--bs-modal-radius);
+  box-shadow: var(--bs-panel-shadow);
+  width: 480px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: var(--bs-space-16);
+  font-size: var(--bs-control-font-size);
+  color: var(--bs-fg);
+  line-height: 1.5;
+}
+
+.bs-cite-modal p {
+  margin: 0 0 var(--bs-space-12);
+}
+
+.bs-cite-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--bs-space-12);
+}
+
+.bs-cite-modal-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--bs-font-15);
+}
+
+.bs-cite-modal-close {
+  cursor: pointer;
+}
+
+.bs-cite-modal-list {
+  margin: 0 0 var(--bs-space-12);
+  padding-left: var(--bs-space-16);
+}
+
+.bs-cite-modal-list li {
+  margin-bottom: var(--bs-space-4);
+}
+
+.bs-cite-modal-footer {
+  color: var(--bs-fg-muted);
+  margin-bottom: 0;
+}

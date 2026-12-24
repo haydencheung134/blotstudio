@@ -1,0 +1,38 @@
+.bs-panel-hover-preview {
+  position: fixed;
+  z-index: 2147483647;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  box-shadow: var(--bs-panel-shadow);
+  padding: var(--bs-space-4);
+  pointer-events: none;
+  line-height: 0;
+}
+
+.bs-panel-hover-preview::before,
+.bs-panel-hover-preview::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: translateY(-50%);
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+
+.bs-panel-hover-preview::before {
+  left: -9px;
+  border-right: 9px solid var(--bs-divider);
+}
+
+.bs-panel-hover-preview::after {
+  left: -7px;
+  border-right: 8px solid var(--bs-bg-panel);
+}
+
+.bs-panel-hover-preview img {
+  display: block;
+  object-fit: contain;
+}

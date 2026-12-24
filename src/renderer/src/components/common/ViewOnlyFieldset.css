@@ -1,0 +1,20 @@
+/* Prompt 184: a fieldset used only to disable a group; no border, margin or padding of its own */
+.bs-view-only-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.bs-view-only-fieldset--off {
+  opacity: 0.55;
+}
+.bs-view-only-fieldset--off textarea,
+.bs-view-only-fieldset--off input,
+.bs-view-only-fieldset--off select,
+.bs-view-only-fieldset--off button {
+  cursor: default;
+}
+
+.bs-view-only-fieldset--contents {
+  display: contents;
+}

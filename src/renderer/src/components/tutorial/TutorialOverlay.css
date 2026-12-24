@@ -1,0 +1,534 @@
+/* Prompt 181 (TU-2): the tutorial layer (app chrome; follows the theme). Only the card and the pill take the pointer; the ring and the arrow let it through
+   to the real control. */
+.bs-tutorial-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+}
+.bs-tutorial-ring {
+  position: fixed;
+  border: 2px solid var(--bs-accent);
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--bs-accent) 25%, transparent);
+  pointer-events: none;
+  /* MOT-2 allow-list (Prompt 276): the step ring follows its control, whose box is polled a few times a second; the short tween joins the polled positions so
+     the ring glides rather than jumps. A new step's ring is drawn afresh (no tween between steps). It is an empty fixed box on its own layer, so the layout
+     cost is nil, and it is never the thing being dragged. */
+  transition: left var(--bs-dur-fast) var(--bs-ease-move), top var(--bs-dur-fast) var(--bs-ease-move), width var(--bs-dur-fast) var(--bs-ease-move), height var(--bs-dur-fast) var(--bs-ease-move);
+}
+:root[data-motion='reduced'] .bs-tutorial-ring,
+:root[data-motion='off'] .bs-tutorial-ring {
+  transition: none;
+}
+.bs-tutorial-arrow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Prompt 210 (TU-29): the card's arrow is dotted like the drag guide (2 px accent, dash 4 / 4) on a white halo; its head is the accent with a white edge */
+.bs-tutorial-arrow line {
+  fill: none;
+  stroke-linecap: butt;
+}
+.bs-tutorial-arrow .bs-tutorial-arrow-halo {
+  stroke: var(--bs-white);
+  stroke-width: 4;
+  opacity: 0.85;
+}
+.bs-tutorial-arrow .bs-tutorial-arrow-line {
+  stroke: var(--bs-accent);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+.bs-tutorial-arrow marker path {
+  fill: var(--bs-accent);
+  stroke: var(--bs-white);
+  stroke-width: 1;
+}
+.bs-tutorial-card,
+.bs-tutorial-pill {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  pointer-events: auto;
+  background: var(--bs-bg-panel);
+  color: var(--bs-fg);
+  border: 1px solid var(--bs-border);
+  border-radius: 8px;
+  box-shadow: var(--bs-shadow-raised);
+}
+.bs-tutorial-card {
+  /* Prompt 224 (spec Rev 302 TU-55): wider for the bigger text (DEFAULT at most 420 px; never wider than the window allows) */
+  width: min(420px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: var(--bs-space-12) var(--bs-space-16);
+  font-size: var(--bs-font-13);
+}
+/* Prompt 210 (TU-30): a wrong move turns the card's border orange (2 px: the 1 px border plus a 1 px outline right outside it, so nothing moves) until the next
+   accepted action or a step change. Orange = temporary. */
+.bs-tutorial-card.bs-tutorial-card--wrong {
+  border-color: var(--bs-attention);
+  outline: 1px solid var(--bs-attention);
+}
+.bs-tutorial-pill {
+  padding: var(--bs-space-4) var(--bs-space-12);
+  cursor: pointer;
+}
+.bs-tutorial-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bs-space-8);
+}
+/* Prompt 217 (TU-38): `Step x of y` sits between the two arrows in the card's bottom row */
+.bs-tutorial-card-kicker {
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-15);
+  line-height: 32px;
+  white-space: nowrap;
+}
+/* Prompt 224 (spec Rev 302 TU-55): the title and the step's text 1.5 x and more of the old 15 / 13 px (DEFAULT 24 px title, 20 px body) */
+.bs-tutorial-card-title {
+  margin: 0 0 var(--bs-space-8);
+  font-size: 24px;
+  line-height: 1.25;
+}
+.bs-tutorial-card-text {
+  margin: 0 0 var(--bs-space-12);
+  font-size: 20px;
+  line-height: 1.4;
+}
+/* Prompt 224 (TU-54): `Use ← → to move between steps`, once, on the first card of a tour (muted, small) */
+.bs-tutorial-card-keys {
+  margin: 0 0 var(--bs-space-8);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-13);
+}
+/* Prompt 224 (TU-60): `Watch first` while the first demo play holds presses back (muted, not a wrong move: no orange border) */
+.bs-tutorial-watch {
+  margin: 0 0 var(--bs-space-8);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-15);
+}
+.bs-tutorial-card-wait {
+  margin: 0 0 var(--bs-space-8);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+/* Prompt 198 (TU-6): the card shows one step; `‹` and `›` are the only step controls (plain buttons, never filled).
+   Prompt 217 (spec Rev 301 TU-38): ONE bottom row `‹  Step x of y  ›`, the last thing in the card (so it sits on the card's bottom edge whatever the text length): the
+   arrows are 32 px buttons with a 20 px glyph (twice and more the old 15 px); `Show me again` has its slot at the row's right end from the start (DEFAULT: disabled
+   until the first play ends), so the card's size never changes when it becomes live. The row is 32 px high in every state. */
+.bs-tutorial-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Prompt 224 (TU-62): `‹ Step x of y ›` sits in the middle of the card */
+  gap: var(--bs-space-4);
+  height: 32px;
+  margin-top: var(--bs-space-8);
+}
+.bs-tutorial-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px; /* Prompt 221: 20 px drew a glyph only about 1.3 times the old one; 30 px is twice and more (TU-38) */
+  cursor: pointer;
+}
+
+/* Prompt 224 (TU-62): `Show me again` and `Next` sit at the row's ends without moving the centred `‹ Step x of y ›` (taken out of the flow) */
+.bs-tutorial-nav-row {
+  position: relative;
+}
+.bs-tutorial-nav-row .bs-tutorial-show-again {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.bs-tutorial-nav-row .bs-tutorial-next {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* Prompt 224 (TU-62): one drawn chevron for both arrows (mirrored), 0.6 em high: the same size, weight and height on the row's middle */
+.bs-tutorial-nav-chevron {
+  display: block;
+  width: 0.4em;
+  height: 0.6em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bs-tutorial-show-again:disabled {
+  opacity: 0.5;
+  cursor: default;
+  text-decoration: none;
+}
+/* Prompt 217 (TU-41): links to other tours - text links in the accent's text colour, underlined, 12 px or larger (not buttons: nothing filled) */
+.bs-tutorial-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-4) var(--bs-space-12);
+  margin: 0 0 var(--bs-space-8);
+}
+.bs-tutorial-tour-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--bs-accent-text);
+  font: inherit;
+  font-size: var(--bs-font-13);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.bs-tutorial-tour-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.bs-tutorial-link {
+  background: none;
+  border: none;
+  padding: var(--bs-space-2) 0;
+  color: var(--bs-fg-muted);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  font-size: var(--bs-font-12);
+}
+.bs-tutorial-link:hover {
+  color: var(--bs-fg);
+  text-decoration: underline;
+}
+/* Prompt 198 (TU-10): the tour list in the start modal (shown only with more than one tour) */
+.bs-tutorial-flow-list {
+  list-style: none;
+  margin: 0 0 var(--bs-space-8);
+  padding: 0;
+}
+.bs-tutorial-flow-list button {
+  width: 100%;
+  margin-bottom: var(--bs-space-4);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border: 1px solid var(--bs-border);
+  border-radius: 4px;
+  background: var(--bs-bg-input);
+  color: var(--bs-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bs-tutorial-flow-list button[aria-pressed='true'] {
+  border-color: var(--bs-accent);
+}
+/* Prompt 200 (TU-12): a tour row - the title, `optional`, one line, the step count under it */
+.bs-tutorial-flow-list button > span {
+  display: block;
+  margin-top: var(--bs-space-2);
+  color: var(--bs-fg);
+  font-weight: normal;
+}
+.bs-tutorial-flow-list button > .bs-tutorial-flow-optional {
+  display: inline;
+  margin-top: 0;
+  color: var(--bs-fg-muted);
+}
+.bs-tutorial-flow-count {
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg-muted);
+}
+/* Prompt 198 (TU-7): `Done ✓` for about a second before the next step starts */
+.bs-tutorial-done {
+  margin: 0 0 var(--bs-space-8);
+  color: var(--bs-fg);
+  font-weight: 600;
+}
+.bs-tutorial-actions {
+  display: flex;
+  gap: var(--bs-space-8);
+  justify-content: flex-end;
+}
+.bs-tutorial-btn {
+  cursor: pointer;
+}
+
+/* Prompt 187 (TU-5): the dim over everything that is not relevant to the step. It only paints; the blocking is done by the overlay's capture listeners (tutorialSpotlight.ts),
+   so the wheel, scrolling and the menus the control opens are never held up by it. The dim is the shadow colour, not a theme colour of the figures (app chrome). */
+.bs-tutorial-dim {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bs-tutorial-dim > rect {
+  fill: color-mix(in srgb, var(--bs-black) 40%, transparent);
+}
+.bs-tutorial-card-types {
+  margin: 0 0 var(--bs-space-8);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  line-height: 1.4;
+  word-spacing: 0.15em;
+}
+
+/* Prompt 199 (TU-11): the demonstration cursor. An original pointer (white, outlined in the accent colour), in the tutorial layer, never takes a press.
+   Its position is set on every animation frame, so it has no transition on left / top; only the opacity fades (--bs-dur-fast). */
+.bs-tutorial-demo {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transition: opacity var(--bs-dur-fast) var(--bs-ease-move);
+}
+/* Prompt 210 (TU-27): a 32 px arrow (the 24-unit drawing at 4/3), white fill, a 2 px near-black outline, a 1 px white halo outside it and a soft shadow: it reads on
+   light and dark blots. Its tip (3, 2 in the drawing) is the point it shows. */
+.bs-tutorial-demo-cursor {
+  position: absolute;
+  left: -4px;
+  top: -2.67px;
+  overflow: visible;
+  transform-origin: 4px 2.67px;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--bs-black) 45%, transparent));
+}
+.bs-tutorial-demo-cursor path {
+  stroke-linejoin: round;
+}
+.bs-tutorial-demo-cursor .bs-tutorial-demo-cursor-halo {
+  fill: none;
+  stroke: var(--bs-white);
+  stroke-width: 3;
+}
+.bs-tutorial-demo-cursor .bs-tutorial-demo-cursor-body {
+  fill: var(--bs-white);
+  stroke: color-mix(in srgb, var(--bs-black) 92%, var(--bs-white));
+  stroke-width: 1.5;
+}
+/* Prompt 210 (TU-27): the press ring: 36 px, a 3 px accent stroke with a 1 px white halo on each side (never orange) */
+.bs-tutorial-demo-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  border: 3px solid var(--bs-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--bs-white), inset 0 0 0 1px var(--bs-white);
+  transform: translate(-50%, -50%);
+}
+.bs-tutorial-demo-caption,
+.bs-tutorial-demo-keycap {
+  position: absolute;
+  left: 26px;
+  top: 20px;
+  padding: var(--bs-space-2) var(--bs-space-8);
+  border: 1px solid var(--bs-border);
+  border-radius: 4px;
+  background: var(--bs-bg-panel);
+  color: var(--bs-fg);
+  font: inherit;
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bs-tutorial-demo-keycap {
+  border-bottom-width: 2px;
+}
+.bs-tutorial-trail {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transition: opacity var(--bs-dur-fast) var(--bs-ease-move);
+}
+.bs-tutorial-trail polyline {
+  fill: none;
+  stroke: var(--bs-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 2 4;
+}
+
+/* Prompt 204 (TU-18): the start ring of a drag step - a small accent ring on the point the press must start at (not orange: orange means temporary).
+   Prompt 217 (spec Rev 301 TU-39): the ONE press mark of every press point (clicks, drag starts, a key step's control) uses this look: an accent circle with a white
+   halo; where a circle would cover a control's text it is a ring round the control instead (same stroke, the control's corners). */
+.bs-tutorial-startring {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid var(--bs-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--bs-white), inset 0 0 0 1px var(--bs-white), 0 0 0 4px color-mix(in srgb, var(--bs-accent) 25%, transparent);
+  pointer-events: none;
+}
+.bs-tutorial-startring.bs-tutorial-press-mark--ring {
+  border-radius: 6px;
+}
+/* Prompt 204 (TU-18): the one-line refusal hint under the card's text, for two seconds */
+.bs-tutorial-hint {
+  margin: 0 0 var(--bs-space-8);
+  color: var(--bs-fg);
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+}
+/* Prompt 205 (TU-21): the demo's own shape layer (drawn by cropRender's drawCropOverlay; pointer-events none, like the trail) */
+.bs-tutorial-demo-draw {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Prompt 210 (TU-28): the guide of a drag step: the dotted path of each drag (2 px accent, dash 4 / 4, on a white halo) and a 12 px accent dot with a white ring
+   at every press point. Under the demo cursor, above the image; it never takes the pointer. */
+.bs-tutorial-guide {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.bs-tutorial-guide polyline {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+.bs-tutorial-guide .bs-tutorial-guide-halo {
+  stroke: var(--bs-white);
+  stroke-width: 4;
+  opacity: 0.85;
+}
+.bs-tutorial-guide .bs-tutorial-guide-line {
+  stroke: var(--bs-accent);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+/* Prompt 210 (TU-32): a callout's label beside its target (12 px text, one line) */
+.bs-tutorial-callout-label {
+  position: fixed;
+  max-width: 320px;
+  padding: var(--bs-space-2) var(--bs-space-8);
+  border: 1px solid var(--bs-accent);
+  border-radius: 4px;
+  background: var(--bs-bg-panel);
+  color: var(--bs-fg);
+  font-size: var(--bs-font-12);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Prompt 217 (spec Rev 301 TU-44): the tour picker opened from inside a tour is above the tutorial layer (z 900) and its dim */
+.bs-modal-overlay.bs-tutorial-picker-overlay {
+  z-index: 960;
+}
+
+/* Prompt 224 (spec Rev 302 TU-56): the number of a press on a step with several presses, in the middle of its circle (on a ring: a badge at its left edge); the presses
+   that are not next are dimmer until their turn */
+.bs-tutorial-press-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--bs-dur-fast) var(--bs-ease-move);
+}
+.bs-tutorial-press-num
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--bs-space-4);
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--bs-accent-fill);
+  color: var(--bs-on-accent);
+  font-size: var(--bs-font-13);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 0 0 1px var(--bs-white);
+ite;
+}
+.bs-tutorial-press-mark--ring {
+  justify-content: flex-start;
+}
+.bs-tutorial-press-mark--ring .bs-tutorial-press-number {
+  transform: translateX(calc(-100% - 2px));
+}
+.bs-tutorial-press-mark--later {
+  opacity: 0.45;
+}
+/* Prompt 224 (spec Rev 302 TU-57): a ring on a thing the step's text names that nothing else points at (the step ring's look, thinner) */
+.bs-tutorial-show-ring {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid var(--bs-accent);
+  border-radius: 6px;
+  pointer-events: none;
+}
+/* Prompt 224 (spec Rev 302 TU-61): the confetti burst, in a box above the card that clips at the card's top edge (never over the card), no pointer */
+.bs-tutorial-confetti {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bs-tutorial-confetti-piece {
+  position: absolute;
+  bottom: 0;
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+  opacity: 0;
+  animation-name: bs-tutorial-confetti;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.bs-tutorial-confetti-piece--wide {
+  width: 9px;
+  height: 6px;
+}
+@keyframes bs-tutorial-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--bs-confetti-dx) * 0.6), calc(-1 * var(--bs-confetti-rise))) rotate(calc(var(--bs-confetti-rot) * 0.5));
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--bs-confetti-dx), 8px) rotate(var(--bs-confetti-rot));
+  }
+}
+/* Motion Reduced (or Follow Windows with Windows' animations off): no confetti; the finished card gives one accent glow that fades (a highlight fade, MOT-2
+   exception). Prompt 276 (MOT-3): it was a scale pulse; Reduced has no scale. With Motion Off the glow is not drawn (duration 0). */
+.bs-tutorial-card--pulse {
+  animation: bs-tutorial-pulse var(--bs-dur-highlight) var(--bs-ease-move) 1;
+}
+@keyframes bs-tutorial-pulse {
+  0% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--bs-accent) 45%, transparent), var(--bs-shadow-raised);
+  }
+  100% {
+    box-shadow: 0 0 0 4px transparent, var(--bs-shadow-raised);
+  }
+}
+
+/* TU-38 (Prompt 221): the step arrows `‹ ›` are drawn at twice the label size and more, in a 32 px square. BTN-3 allow-list (verify-button-system): the
+   only bs-btn whose glyph and square are larger than the shared sizes. */
+.bs-btn.bs-tutorial-nav {
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 30px;
+  line-height: 1;
+}

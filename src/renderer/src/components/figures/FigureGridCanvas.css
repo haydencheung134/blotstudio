@@ -1,0 +1,1054 @@
+.bs-figure-grid-pane {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.bs-figure-grid-empty {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-control-font-size);
+}
+
+.bs-figure-grid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--bs-space-4);
+  column-gap: var(--bs-space-4);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  background: var(--bs-bg-panel);
+  flex-shrink: 0;
+}
+
+/* The crop/shape browser is a sibling pane. Only while one of this toolbar's own absolute
+   popovers is open, raise the toolbar's stacking context above that pane so an edge-adjacent
+   menu is not hidden behind it. */
+.bs-figure-grid-toolbar--popover-open {
+  position: relative;
+  z-index: 100;
+}
+
+/* Toolbar menus are portalled to document.body so fullscreen layout and the adjacent crop/shape
+   pane cannot clip or out-stack them. The inline fixed position comes from the trigger's current
+   viewport rectangle; keep this below the app's modal layer (z-index: 200). */
+.bs-figure-grid-toolbar-popover {
+  position: fixed;
+  z-index: 150;
+}
+
+/* Invisible hover bridge: the popover is portalled to <body>, detached from its trigger button,
+   and now sits flush under it (ToolbarPopover positions at the anchor's exact bottom). This thin
+   strip extends the popover's own hover hit-area a few px UP into the button and out past each
+   side, so a quick diagonal from button to menu never lands on a sub-pixel dead row that would
+   fire the menu's mouseleave. Kept shallow (≈7px) so it barely intrudes on the button's own click
+   target; the ~140ms close grace in FigureGridCanvas.tsx is the primary anti-flicker mechanism. */
+.bs-figure-grid-toolbar-popover::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: -7px;
+  height: 9px;
+}
+
+.bs-figure-grid-toolbar-popover > .bs-figure-grid-align-menu,
+.bs-figure-grid-toolbar-popover > .bs-figure-grid-cellsize-menu,
+.bs-figure-grid-toolbar-popover > .bs-figure-grid-borders-menu,
+.bs-figure-grid-toolbar-popover > .bs-figure-grid-export-menu {
+  position: static;
+  margin: 0;
+}
+
+/* §10.9's `Export ▾` — same position:relative wrap + position:absolute item-list shape as
+   PanelList's own `New Panel ▾` menu (.bs-panel-list-newbtn-wrap/-newmenu), reused here rather
+   than inventing a second dropdown-menu convention (Cell Size's own popover, §10.7.2, is for
+   numeric steppers specifically, not a short list of actions). */
+.bs-figure-grid-export-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-export-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  margin: var(--bs-space-2) 0 0;
+  padding: var(--bs-space-2) 0;
+  list-style: none;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+  /* Loosely fit the item text ("as PNG" / "as SVG") rather than a fixed 140px block. */
+  min-width: max-content;
+}
+
+.bs-figure-grid-export-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: var(--bs-space-4) var(--bs-space-12);
+  cursor: pointer;
+  font-size: var(--bs-control-font-size);
+  white-space: nowrap;
+}
+
+.bs-figure-grid-export-menu button:hover,
+.bs-figure-grid-export-menu button[data-demo-hover] {
+  background: var(--bs-row-hover);
+}
+
+/* Prompt 188 (FN-1): the `Finish ▾` split button - the label part is the default action, the arrow opens the menu. It is the one filled (primary) control of the toolbar; the two halves
+   share one rounded shape with a hairline between them. */
+.bs-figure-grid-finish-wrap {
+  display: inline-flex;
+  align-items: stretch;
+}
+/* Prompt 284 (K-12): the remembered format is the segmented row at the TOP of the menu (FormatRow.css); its buttons are not menu rows */
+.bs-figure-grid-export-menu .bs-format-row { padding: var(--bs-space-2) var(--bs-space-8) var(--bs-space-4); }
+
+/* Prompt 161 - the line between the file exports and the Figure Passport items. */
+.bs-figure-grid-export-menu-separator {
+  height: 1px;
+  margin: var(--bs-space-2) var(--bs-space-8);
+  background: var(--bs-border-strong);
+}
+
+/* Editable title bubble. Grows to fit the FULL title (field-sizing: content, Chromium 123+ /
+   Electron 33) instead of truncating at a fixed width, capped so a very long name can't shove
+   the toolbar off. A grey border is always visible, turning blue on hover/focus. Default
+   (still-untitled) name stays greyed until renamed. */
+.bs-figure-grid-title-input {
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--bs-control-font-size);
+  font-family: var(--bs-control-font-family);
+  margin-right: var(--bs-space-8);
+  field-sizing: content;
+  width: auto;
+  min-width: 110px;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: var(--bs-space-2) var(--bs-space-4);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  background: transparent;
+  color: var(--bs-fg);
+}
+
+.bs-figure-grid-title-input:hover,
+.bs-figure-grid-title-input:focus {
+  border-color: var(--bs-primary);
+}
+
+.bs-figure-grid-title-input:focus {
+  outline: none;
+}
+
+.bs-figure-grid-title-input--default {
+  color: var(--bs-text-disabled);
+}
+
+/* §10.0 — read-only "last edited at <date time>" next to the title. */
+.bs-figure-grid-title-editedat {
+  flex-shrink: 0;
+  margin-right: var(--bs-space-8);
+  color: var(--bs-text-disabled);
+  font-style: italic;
+  font-size: var(--bs-font-12);
+  white-space: nowrap;
+}
+
+.bs-figure-grid-toolbar-btn {
+  cursor: pointer;
+}
+
+/* Icon-only toolbar buttons (e.g. Clear formatting) — keep the glyph optically centred and free of
+   the inline-SVG baseline gap that would otherwise make the button a touch taller than its
+   text-labelled siblings. */
+.bs-figure-grid-toolbar-btn > svg {
+  display: block;
+}
+
+/* Prompt 193 (D1): the Finish button rules must come AFTER the base `.bs-figure-grid-toolbar-btn` (same specificity, so the later rule wins): before, the base rule's transparent background and border
+   and its radius shorthand won and the filled primary button was invisible (white text on a transparent fill). */
+
+/* §10.7's bold/italic/underline toggles and the 9-position alignment picker share this "on"
+   state — a subtle tinted background + primary-colour border, the same convention this app's
+   other toggle-style controls use rather than inventing a second highlight style. */
+
+/* P55: a readable text-labelled toggle, deliberately using the same active treatment as B/I/U. */
+.bs-figure-grid-toolbar-btn--wrap {
+  font-weight: 600;
+}
+
+/* §10.7.5 — text-colour control: an "A" over a thin bar of the current colour, sitting flush
+   with the other single-glyph toolbar buttons. The native <input type=color> is a programmatic
+   picker host only (invisible, non-tabbable) — the button's onClick opens it. */
+.bs-figure-grid-textcolor-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-textcolor-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.bs-figure-grid-textcolor-glyph {
+  font-weight: 700;
+  font-size: var(--bs-control-font-size);
+  line-height: 11px; /* BTN-1: the 11 px glyph line, the shared 4 px gap and the 5 px bar fill the 20 px line of a 28 px button */
+}
+
+.bs-figure-grid-textcolor-bar {
+  width: 14px;
+  height: 3px;
+  border-radius: 1px;
+  border: 1px solid color-mix(in srgb, var(--bs-black) 25%, transparent);
+}
+
+.bs-figure-grid-fillcolor-bar--none {
+  /* no fill: a white bar with a red slash instead of a colour */
+  background: linear-gradient(to top right, transparent calc(50% - 0.75px), var(--bs-missing-slash) calc(50% - 0.75px), var(--bs-missing-slash) calc(50% + 0.75px), transparent calc(50% + 0.75px)), var(--bs-missing-paper);
+}
+
+.bs-figure-grid-textcolor-btn:disabled .bs-figure-grid-textcolor-bar {
+  opacity: 0.4;
+}
+
+.bs-figure-grid-textcolor-input {
+  position: absolute;
+  left: 6px;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+
+.bs-figure-grid-toolbar-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: var(--bs-space-2) var(--bs-space-4);
+  background: var(--bs-divider);
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-align-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--bs-space-2);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-align-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: var(--bs-bg-panel);
+  color: var(--bs-text-2);
+  cursor: pointer;
+}
+
+.bs-figure-grid-align-btn:hover:not(:disabled) {
+  background: var(--bs-row-hover);
+}
+
+.bs-figure-grid-align-btn:disabled {
+  cursor: not-allowed;
+  color: var(--bs-text-disabled);
+}
+
+.bs-figure-grid-align-btn--active {
+  background: var(--bs-selection);
+  color: var(--bs-primary);
+}
+
+/* Post-launch addition, per explicit user request — the toolbar shows only the 3 middle-row
+   (vertically-centred) alignment options by default, in the same bordered "box" the full 3x3 grid
+   already used, plus a small expand toggle; the full ALIGNMENT_GRID is reachable via
+   .bs-figure-grid-align-menu below (same position:relative wrap + position:absolute panel shape
+   as Cell Size/Borders/Export). */
+.bs-figure-grid-align-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-align-grid-compact {
+  display: flex;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  overflow: hidden;
+}
+
+.bs-figure-grid-align-expand-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  cursor: pointer;
+}
+
+.bs-figure-grid-align-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  margin: 0;
+  padding: var(--bs-space-4);
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+}
+
+/* Font-size Stepper, inline in the plain toolbar row (unlike Cell Size/Borders' own Steppers,
+   which sit inside a dropdown panel) — flex-shrink:0 so it keeps its own width rather than being
+   squeezed by the row's other flex children. */
+.bs-figure-grid-fontsize-stepper {
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-fontstepper-control {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-2);
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-fontstepper-icon {
+  display: flex;
+  align-items: center;
+  color: var(--bs-text-3);
+  flex-shrink: 0;
+}
+
+/* §10.7.3's font-family dropdown — same shape/sizing as PanelList's own mode-picker <select>
+   (.bs-panel-list-mode). */
+.bs-figure-grid-fontfamily-select {
+  width: 104px;
+  max-width: 104px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-2) var(--bs-space-4);
+  font-size: var(--bs-control-font-size);
+  background: var(--bs-bg-input);
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-fontfamily-select:disabled {
+  color: var(--bs-text-disabled);
+  cursor: not-allowed;
+}
+
+/* §10.7.2's `Cell Size ▾` dropdown — same open/close-on-button-toggle pattern and visual shape
+   (position:relative wrap + position:absolute panel) as PanelList's own `New Panel ▾` menu
+   (PanelList.css's `.bs-panel-list-newbtn-wrap`/`-newmenu`), reused here rather than inventing a
+   second dropdown convention. */
+.bs-figure-grid-cellsize-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-cellsize-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  margin: var(--bs-space-2) 0 0;
+  padding: var(--bs-space-8) var(--bs-space-12);
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  min-width: 232px;
+}
+
+.bs-figure-grid-cellsize-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bs-space-12);
+}
+
+/* Every numeric row in Cell Size and Borders shares the final shared-Stepper footprint
+   (26 + 1 + 44 + 1 + 26px). A fixed label column and reset slot keep the minus/input/plus
+   cluster in the same vertical columns without affecting the Border length popup's variable rows. */
+.bs-figure-grid-cellsize-menu > .bs-figure-grid-cellsize-row,
+.bs-figure-grid-borders-menu > .bs-figure-grid-cellsize-row {
+  display: grid;
+  grid-template-columns: 96px max-content 22px;
+  align-items: center;
+  justify-content: start;
+  column-gap: var(--bs-space-8);
+}
+
+/* Prompt 293 (H-2): Cell size rows are icon | word | stepper | reset, each in one column */
+.bs-figure-grid-cellsize-menu > .bs-figure-grid-cellsize-row.bs-figure-grid-cellsize-row--words {
+  grid-template-columns: 16px 104px max-content 22px;
+}
+.bs-figure-grid-cellsize-word {
+  white-space: nowrap;
+}
+
+.bs-figure-grid-cellsize-label {
+  font-size: var(--bs-control-font-size);
+  color: var(--bs-text-2);
+}
+
+/* Per-field reset — sits right after the Stepper's own [+] button on the same row. */
+.bs-figure-grid-cellsize-revert {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Row-spacing-override popup (see spacingOverridePopup's own comment in FigureGridCanvas.tsx for
+   why this exists instead of window.prompt()) — position:fixed at the right-click point, same
+   panel chrome as the Cell Size menu above. */
+.bs-figure-grid-spacing-popup {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-8) var(--bs-space-8);
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+}
+
+.bs-figure-grid-spacing-popup-label {
+  font-size: var(--bs-control-font-size);
+  color: var(--bs-text-2);
+  white-space: nowrap;
+}
+
+.bs-figure-grid-spacing-popup-done {
+  cursor: pointer;
+}
+
+/* §10.7.1's entry bar — "docked directly below the formatting toolbar, spanning the grid
+   canvas's width". The 13px/18px typography is mirrored by ENTRY_BAR_FONT_SIZE/LINE_HEIGHT;
+   ENTRY_BAR_MIN_HEIGHT/MAX_HEIGHT are applied as inline `style.height` by the sizing effect. */
+.bs-figure-grid-entrybar-row {
+  position: relative; /* anchors the script preview over the field */
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  background: var(--bs-bg-input);
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-entrybar {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  /* Prompt 288 (C-2, C-3): one fixed height, the startup one (18 px line + 6 px padding above and below + 2 px border), whatever is selected or typed; the
+     text is left / top aligned in the padding box and a long or multi-line text scrolls inside the field (to the caret, as a native field does). */
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  padding: calc(var(--bs-space-4) + var(--bs-space-2)) var(--bs-space-8);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  font: inherit;
+  font-size: var(--bs-font-13);
+  font-family: var(--bs-control-font-family);
+  line-height: 18px;
+  color: var(--bs-fg);
+  text-align: left;
+  resize: none;
+  overflow: hidden;
+}
+
+.bs-figure-grid-entrybar:focus {
+  outline: none;
+  border-color: var(--bs-primary);
+}
+
+.bs-figure-grid-entrybar:disabled {
+  background: var(--bs-bg-subtle);
+  color: var(--bs-text-disabled);
+  cursor: not-allowed;
+}
+
+/* P4.3 — the preview is painted beneath, and scroll-synchronised with, its native textarea.
+   It deliberately cannot receive focus or pointer input: native selection/caret/IME remain on
+   the textarea, whose glyph fill alone becomes transparent while this layer is present. */
+.bs-figure-grid-script-preview {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background: var(--bs-bg-panel);
+  z-index: 4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.bs-figure-grid-script-preview--no-wrap {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.bs-figure-grid-script-preview-line {
+  white-space: inherit;
+}
+
+.bs-figure-grid-script-preview-run {
+  position: relative;
+}
+
+/* P4.3 correction: the inert preview paints the visible feedback at the script run's own
+   reduced/shifted geometry. The native textarea still owns the DOM selection; its ordinary
+   baseline selection paint is made transparent only while this replacement layer exists. */
+/* Prompt 288 (C-1): this rule had lost its `{` (and `--selected` its `ed`), so the CSS parser swallowed it AND the entry bar preview rule below as one invalid
+   rule: the entry bar's visible text was drawn at the field's corner with no padding while the native caret stood in the padded box. */
+.bs-figure-grid-script-preview-run--selected {
+  background: var(--bs-accent-fill);
+  color: var(--bs-on-accent);
+  /* The parent retains the editor's line-height/layout. This local line box scales the blue
+     rectangle with the selected run's own font, so sub/sup feedback is not an old-baseline,
+     full-size textarea rectangle. */
+  line-height: 1.4em;
+}
+
+/* Exactly over the textarea (the row's padding), with the textarea's own padding and border width, so the visible text is where the native caret is. */
+.bs-figure-grid-script-preview--entrybar {
+  inset: var(--bs-space-4) var(--bs-space-8);
+  padding: calc(var(--bs-space-4) + var(--bs-space-2)) var(--bs-space-8);
+  border: 1px solid transparent;
+  border-radius: var(--bs-radius-input);
+}
+
+.bs-figure-grid-textarea--script-preview {
+  position: relative;
+  z-index: 5;
+  background: transparent;
+}
+
+.bs-figure-grid-textarea--script-preview::selection {
+  background: transparent;
+  color: transparent;
+}
+
+.bs-figure-grid-textarea--script-preview::-moz-selection {
+  background: transparent;
+  color: transparent;
+}
+
+/* Cosmetic "you can type here" invite — an empty, editable cell is selected but not yet being
+   edited. Amber is an idle-selection affordance, distinct from the blue :focus state above. */
+.bs-figure-grid-entrybar--empty-hint {
+  border-color: var(--bs-warning);
+}
+
+/* Motion Off (MOT-3): the caret stays drawn, it does not blink */
+:root[data-motion='off'] .bs-figure-grid-script-preview-caret {
+  animation: none;
+}
+
+.bs-figure-grid-magnification {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+}
+
+.bs-figure-grid-workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.bs-figure-grid-scroll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  /* No browser scroll anchoring: a height-handle drag resizes the canvas, and the browser must not nudge the scroll position to compensate. */
+  overflow-anchor: none;
+  /* K-4 (Prompt 285): Settings > Appearance `Figure editor background`. `White, classic` (the default, no attribute yet) is the look before Prompt 277: the
+     pane's panel colour (white in the light themes), so the grey row / column strip stands out on it again. `Grey, themed` is SURF-1's page layer. */
+  background: var(--bs-bg-panel);
+  display: flex;
+  /* "safe" falls back to start-alignment once content overflows, so the leading edge never
+     becomes unreachable by scrolling — plain center would clip it (Chromium 115+, well within
+     this app's Electron 33 baseline). Centers on BOTH axes, unlike the single-axis margin:auto
+     pattern ImageCanvas.css uses. */
+  align-items: safe center;
+  justify-content: safe center;
+}
+
+:root[data-figure-editor-bg='themed'] .bs-figure-grid-scroll {
+  background: var(--bs-canvas-surround);
+}
+
+/* Shrink-to-fit wrapper around the canvas — gives the inline text-edit overlay (§10.7.1) a
+   `position:relative` anchor exactly matching the canvas's own rendered footprint, so the
+   overlay's `left`/`top` can be plain logical-coordinate math (AXIS_STRIP_THICKNESS + cell rect,
+   scaled by renderScale) with no separate "where is the canvas within its centered/scrolling
+   parent" offset to account for. */
+.bs-figure-grid-canvas-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.bs-figure-grid-canvas {
+  display: block;
+  cursor: cell;
+  flex-shrink: 0;
+}
+
+/* The canvas is focusable only to receive grid keyboard shortcuts. Its cell/range selection is
+   the visible affordance, so suppress Chromium's native focus outline around the whole canvas. */
+.bs-figure-grid-canvas:focus {
+  outline: none;
+}
+
+/* §10.7.1's inline grid overlay — "appears directly on top of the cell being edited, sized to
+   the cell's current on-screen rect", with its OWN internal scroll (not auto-expanding like the
+   entry bar) since growing it would push against/overlap neighbouring cells. */
+.bs-figure-grid-text-overlay {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--bs-space-2) var(--bs-space-4);
+  border: 1.5px solid var(--bs-primary);
+  outline: none;
+  /* the text is typed on the figure paper, which never follows the theme */
+  background: var(--bs-figure-paper);
+  font: inherit;
+  font-size: var(--bs-control-font-size);
+  font-family: var(--bs-control-font-family);
+  color: var(--bs-figure-ink);
+  resize: none;
+  overflow: auto;
+  z-index: 5;
+}
+
+/* P4.1 — only the CELL editor maps its content box directly onto the canvas cell. Keep the
+   shared Text Box overlay's established padding/border untouched: it has separate geometry and
+   is not part of this narrowly-scoped live cell-text parity change. An outline paints without
+   consuming any cell-space, unlike the old 1.5px border. */
+.bs-figure-grid-text-overlay--cell {
+  padding: 0;
+  border: 0;
+  outline: 1.5px solid var(--bs-primary);
+}
+
+/* The inline script preview is the visible glyph layer while the native textarea retains
+   selection, caret, IME, clipboard, and editing ownership. The base textarea rule occurs later
+   in the cascade than the general script-preview rule, so restate transparency here to prevent
+   the textarea's white background from painting over that preview. */
+.bs-figure-grid-text-overlay--cell.bs-figure-grid-textarea--script-preview {
+  background: transparent;
+}
+
+.bs-figure-grid-script-preview--cell {
+  padding: 0;
+}
+
+/* §10.6.1 rev 178 (FIG-52) — the Text Box editor must look like the committed result. The
+   committed canvas text starts exactly at the shape's own box edge (drawShapeText lays out against
+   the full local rect, no inset), so the editor adds no padding, and its primary-colour cue is an
+   outline (consumes no space) rather than a border. Both layers are transparent so the shape's real
+   fill / border / corner radius show through; only the caret (textColor) and the selection
+   highlight remain as editor cues. Scoped to the shape editor: the shared base rules above, which
+   cell/entry-bar editors rely on, are unchanged. */
+.bs-figure-grid-text-overlay--shape {
+  padding: 0;
+  border: 0;
+  outline: 1.5px solid var(--bs-primary);
+}
+
+.bs-figure-grid-text-overlay--shape.bs-figure-grid-textarea--script-preview {
+  background: transparent;
+}
+
+.bs-figure-grid-script-preview--shape {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* §10.7.5's `Borders ▾` — same position:relative wrap + position:absolute panel shape as Cell
+   Size's own dropdown (.bs-figure-grid-cellsize-wrap/-menu) above, reused rather than inventing a
+   third dropdown-panel convention. */
+.bs-figure-grid-borders-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.bs-figure-grid-borders-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  margin: var(--bs-space-2) 0 0;
+  padding: var(--bs-space-8) var(--bs-space-12);
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  min-width: 232px;
+}
+
+.bs-figure-grid-borders-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--bs-space-2);
+}
+
+.bs-figure-grid-borders-preset-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.bs-figure-grid-tick-glyphs {
+  display: inline-flex;
+  gap: var(--bs-space-2);
+  margin-left: auto;
+}
+
+.bs-figure-grid-tick-btn {
+  width: 28px;
+}
+
+.bs-figure-grid-tick-btn--mixed {
+  border-style: dashed;
+  border-color: var(--bs-primary);
+}
+
+/* Prompt 295 (B-3): a Borders preset whose edges are painted shows the one on look, with an accent outline so it stands at least
+   3:1 from an unpressed button; mixed = a lighter on fill with a dashed outline */
+.bs-figure-grid-borders-preset-btn[data-border-preset][aria-pressed='true'] {
+  --bs-btn-border: var(--bs-accent);
+}
+.bs-figure-grid-borders-preset-btn[data-border-preset][aria-pressed='mixed'] {
+  --bs-btn-bg: color-mix(in srgb, var(--bs-accent-soft) 50%, transparent);
+  --bs-btn-fg: var(--bs-accent-text);
+  --bs-btn-border: var(--bs-accent);
+  border-style: dashed;
+}
+
+.bs-figure-grid-borders-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+}
+
+.bs-figure-grid-borders-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  font-size: var(--bs-control-font-size);
+  color: var(--bs-text-2);
+  cursor: pointer;
+}
+
+/* Native colour input — no bespoke picker convention exists anywhere else in this app yet (§10.7.5
+   spec text), so this is deliberately plain and unstyled beyond a consistent size/border. */
+.bs-figure-grid-borders-row > .bs-figure-grid-borders-colour,
+.bs-figure-grid-borders-row > .bs-colour-picker {
+  margin-left: auto; /* the colour button sits at the right edge of its row */
+}
+
+.bs-figure-grid-borders-colour {
+  width: 32px;
+  height: 22px;
+  padding: var(--bs-space-2);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-bg-panel);
+  cursor: pointer;
+}
+
+/* §10.7.5's `Border length` popup — same position:fixed chrome as .bs-figure-grid-spacing-popup
+   above, but COLUMN-laid-out (one Stepper row per currently-visible edge, not always exactly one
+   field) — .bs-figure-grid-cellsize-menu's own layout, not spacing-popup's single-row one. */
+.bs-figure-grid-borderlength-popup {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-8) var(--bs-space-8);
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+  min-width: 180px;
+}
+
+/* §8.3.10 — the toolbar title's SuggestInput wrapper: sized by the (auto-width) input inside it. */
+.bs-suggest.bs-figure-grid-title-suggest {
+  display: inline-block;
+  flex: none;
+}
+
+/* §8.3.10 rev 209 — the greyed completion appended after the text in a cell editing surface's preview layer. */
+/* Zero layout width: the completion hangs past the typed text instead of widening the line. The native caret (laid out from the textarea, which holds only the
+   typed text) then stays right after the last typed character in centred / right-aligned cells too, instead of drifting by half the completion's width. */
+.bs-figure-grid-script-preview-ghost {
+  color: var(--bs-text-disabled);
+  display: inline-block;
+  width: 0;
+  overflow: visible;
+  white-space: pre;
+}
+
+/* 10.7.7.1 - the Angle menu: the same popover card as Cell Size / Borders (white card, border, shadow), compact inside. */
+.bs-figure-grid-toolbar-popover > .bs-figure-grid-angle-menu {
+  position: static;
+  margin: 0;
+}
+
+.bs-figure-grid-angle-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  margin: var(--bs-space-2) 0 0;
+  padding: var(--bs-space-8) var(--bs-space-8);
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  min-width: 200px;
+}
+
+.bs-figure-grid-angle-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+}
+
+.bs-figure-grid-angle-row .bs-figure-grid-cellsize-label {
+  min-width: 28px;
+}
+
+.bs-figure-grid-angle-row--footer {
+  justify-content: space-between;
+}
+
+/* Prompt 289 (R-1, R-4): the dividers between Other angle, the quick angles and the anchor part, the `Anchor text` heading, and one label width for
+   its two rows so their controls line up. */
+.bs-figure-grid-angle-divider {
+  height: 1px;
+  margin: var(--bs-space-2) 0;
+  background: var(--bs-divider);
+}
+.bs-figure-grid-angle-heading {
+  font-size: var(--bs-control-font-size);
+  font-weight: 600;
+  color: var(--bs-text-strong);
+}
+.bs-figure-grid-angle-row--anchor .bs-figure-grid-cellsize-label {
+  min-width: 112px;
+  white-space: nowrap;
+}
+
+.bs-figure-grid-angle-segmented {
+  display: inline-flex;
+}
+
+.bs-figure-grid-angle-seg {
+  padding: var(--bs-space-2) var(--bs-space-8);
+  border: 1px solid var(--bs-divider);
+  background: var(--bs-bg-panel);
+  color: var(--bs-text-2);
+  font: inherit;
+  font-size: var(--bs-font-12); /* Prompt 287: 12 px, the smallest text size (was 11) */
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.bs-figure-grid-angle-seg:first-child {
+  border-radius: var(--bs-radius-input) 0 0 var(--bs-radius-input);
+}
+
+.bs-figure-grid-angle-seg:last-child {
+  border-radius: 0 var(--bs-radius-input) var(--bs-radius-input) 0;
+}
+
+.bs-figure-grid-angle-seg + .bs-figure-grid-angle-seg {
+  border-left: 0;
+}
+
+.bs-figure-grid-angle-seg--on {
+  background: var(--bs-row-hover);
+  border-color: var(--bs-primary);
+  color: var(--bs-primary);
+  box-shadow: inset 0 0 0 1px var(--bs-primary);
+}
+
+.bs-figure-grid-angle-seg:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 3 x 3 cell-point picker: a small cell-shaped frame; all nine points the same size, so the border midpoints are as easy to hit as the corners. */
+.bs-figure-grid-angle-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 22px);
+  grid-template-rows: repeat(3, 16px);
+  gap: var(--bs-space-2);
+  padding: var(--bs-space-2);
+  border: 1px solid var(--bs-border-strong);
+  background: var(--bs-bg-subtle);
+}
+
+.bs-figure-grid-angle-point {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bs-figure-grid-angle-point > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--bs-text-disabled);
+}
+
+.bs-figure-grid-angle-point:hover:not(:disabled) {
+  background: var(--bs-row-hover);
+}
+
+.bs-figure-grid-angle-point:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -1px;
+}
+
+.bs-figure-grid-angle-point--on {
+  border-color: var(--bs-primary);
+  background: var(--bs-row-hover);
+}
+
+.bs-figure-grid-angle-point--on > span {
+  width: 7px;
+  height: 7px;
+  background: var(--bs-danger);
+}
+
+.bs-figure-grid-angle-preview {
+  flex: none;
+  margin-left: auto;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-bg-sunken);
+}
+
+.bs-btn.bs-figure-grid-angle-reset {
+  /* Prompt 293 (H-4): the standard outlined button, its outline drawn darker so it reads at 3:1 against the menu */
+  --bs-btn-border: color-mix(in srgb, var(--bs-fg) 60%, var(--bs-bg-panel));
+  cursor: pointer;
+}
+
+.bs-figure-grid-anchored-hint {
+  flex: none;
+  padding: var(--bs-space-2) var(--bs-space-4);
+  border-radius: 8px;
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent-text);
+  font-size: var(--bs-font-11);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 10.7.7.1 - the toolbar Angle unit: the rotation stepper with its triangle, which drops the anchor menu from the toolbar row. */
+.bs-figure-grid-angle-unit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-2);
+  flex-shrink: 0;
+}
+
+/* The preview's own caret, drawn while a word contains sub/superscript runs (the native caret is laid out from full-size glyphs and would sit
+   beside the characters actually shown). Zero layout width; blinks like the native one. */
+.bs-figure-grid-script-preview-caret {
+  display: inline-block;
+  width: 0;
+  height: 1.2em;
+  margin-right: -1px;
+  border-left: 1px solid currentColor;
+  vertical-align: text-bottom;
+  animation: bs-script-caret-blink var(--bs-dur-caret) steps(1) infinite;
+}
+
+@keyframes bs-script-caret-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Prompt 287 (K-13..K-15): the ▾ after a picked icon (Rotate text, Borders, Tick marks, Cell size); the bs-btn already centres icon and ▾ on one middle line */
+.bs-figure-grid-caret {
+  font-size: var(--bs-font-12);
+  line-height: 1;
+}
+.bs-figure-grid-icon-label {
+  display: inline-flex;
+  align-items: center;
+}
+.bs-figure-grid-angle-row--other .bs-figure-grid-cellsize-label {
+  white-space: nowrap;
+}

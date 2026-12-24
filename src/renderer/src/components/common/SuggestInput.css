@@ -1,0 +1,99 @@
+/* §8.3.10 — SuggestInput: wrapper, inline ghost layer, and the suggestion list. */
+
+.bs-suggest {
+  position: relative;
+  display: block;
+}
+
+/* Inline rename inputs (flex rows): the wrapper takes the input's place in the row. */
+.bs-suggest--fill {
+  flex: 1;
+  min-width: 0;
+}
+
+.bs-suggest--fill > input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* The ghost layer carries the SAME class as the input, so its padding / border / font / alignment
+   are exactly the input's; everything visible about the box itself is then switched off. */
+.bs-suggest-ghost-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: transparent !important;
+  text-overflow: clip;
+}
+
+.bs-suggest--overflow .bs-suggest-ghost-layer {
+  overflow: visible;
+}
+
+.bs-suggest-ghost-content {
+  display: inline-block;
+}
+
+.bs-suggest-ghost-typed {
+  visibility: hidden;
+}
+
+.bs-suggest-ghost-text {
+  color: var(--bs-text-disabled);
+}
+
+/* Fixed to the viewport (portalled to <body>) so the inspector pane and canvas cannot clip it. */
+.bs-suggest-list {
+  position: fixed;
+  z-index: 1000;
+  list-style: none;
+  margin: 0;
+  padding: var(--bs-space-4) 0;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+  max-width: 420px;
+  font-size: var(--bs-font-12);
+}
+
+.bs-suggest-option {
+  padding: var(--bs-space-4) var(--bs-space-8);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Prompt 218 (TU-48): the list the demonstration opens sits just under the tutorial layer (z 900), so the demo cursor is drawn ABOVE it, never under it; the layer's dim
+   has a hole for it, so it is not dimmed */
+.bs-suggest-list--demo {
+  z-index: 899;
+}
+/* the demo's typed letters in a field: the field looks focused (UI only; nothing is focused) */
+.bs-suggest input[data-demo-typing] {
+  border-color: var(--bs-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-accent) 30%, transparent);
+}
+
+.bs-suggest-option--active,
+.bs-suggest-option:hover,
+.bs-suggest-option[data-demo-hover] {
+  background: var(--bs-row-hover);
+}
+
+.bs-suggest-option strong {
+  font-weight: 700;
+}

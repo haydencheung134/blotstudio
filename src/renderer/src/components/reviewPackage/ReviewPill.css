@@ -1,0 +1,49 @@
+/* Prompt 174 (RP-15), look from Prompt 183 (RP-17), moved into the title bar by Prompt 196 (RP-23, RP-24): the review-package pill (app chrome; follows the theme -
+   figures and exports never see it). Resting: a 2 px --bs-attention outline (RP-24 amended, Prompt 203) and the --bs-temporary-text label (at least 4.5:1 on the title bar in every theme).
+   Exploring: the --bs-attention fill with the --bs-on-attention ink (at least 4.5:1 per theme); the button inside is outlined in that ink. --bs-temporary and
+   Quantify's outline are not used here. */
+.bs-review-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-4) var(--bs-space-12);
+  border: 2px solid var(--bs-attention);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bs-temporary-text);
+  font-size: var(--bs-font-12);
+  white-space: nowrap;
+}
+.bs-review-pill--exploring {
+  background: var(--bs-attention);
+  color: var(--bs-on-attention);
+  padding-left: var(--bs-space-12);
+  padding-right: var(--bs-space-4);
+}
+/* Equal padding on all four sides of the button (one spacing token) */
+.bs-review-pill button {
+  cursor: pointer;
+}
+
+.bs-review-pill__short {
+  display: none;
+}
+/* Prompt 236 (IR-2): `Re-draw and compare` - outlined in the pill's own ink, so it reads in both states (the title bar in the resting state, the orange fill while exploring) */
+
+
+/* resting: the pill has no fill, so the button sits a little in from the outline as in the exploring state */
+.bs-review-pill:not(.bs-review-pill--exploring) {
+  padding-right: var(--bs-space-4);
+}
+
+/* Prompt 196 (RP-23): below 1100 px the title bar (the bs-topbar container, 1075.98 px of content) shortens the words to `Exploring` + `Restore`; the tooltip and accessible name keep the whole text */
+@container bs-topbar (max-width: 1075.98px) {
+  .bs-review-pill__lead,
+  .bs-review-pill__full {
+    display: none;
+  }
+  .bs-review-pill__short {
+    display: inline;
+  }
+}

@@ -1,0 +1,253 @@
+/* §3.7 — the Settings window. .bs-modal-overlay (backdrop / centering) is the shared one (DuplicateResolutionModal.css). */
+.bs-settings-modal {
+  background: var(--bs-bg-panel);
+  border-radius: var(--bs-modal-radius);
+  box-shadow: var(--bs-panel-shadow);
+  /* Prompt 250 (SP-1): wider, with the list of pages on the left; a fixed height (up to 85 % of the app window) so the list and Close stay put between pages */
+  width: 880px;
+  max-width: 92vw;
+  height: min(720px, 85vh);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--bs-control-font-size);
+  color: var(--bs-fg);
+}
+
+.bs-settings-header {
+  padding: var(--bs-space-16) var(--bs-space-16) var(--bs-space-8);
+}
+
+.bs-settings-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--bs-font-15);
+}
+
+/* Prompt 250 (SP-1, SP-2): the list strip (200 px) and the page beside it; only the page scrolls */
+.bs-settings-columns {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  border-top: 1px solid var(--bs-divider);
+}
+
+.bs-settings-nav {
+  flex: 0 0 200px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-2);
+  padding: var(--bs-space-8);
+  overflow-y: auto;
+  border-right: 1px solid var(--bs-divider);
+}
+
+.bs-settings-nav-item {
+  text-align: left;
+  border: 0;
+  border-radius: var(--bs-radius-control);
+  background: transparent;
+  color: var(--bs-fg);
+  font: inherit;
+  font-size: var(--bs-font-13);
+  padding: var(--bs-space-8) var(--bs-space-12);
+  cursor: pointer;
+  box-shadow: inset 3px 0 0 transparent;
+}
+
+.bs-settings-nav-item:hover {
+  background: var(--bs-row-hover);
+}
+
+/* the window's one standout: the selected chip look (accent wash, accent text, accent bar), never orange */
+.bs-settings-nav-item--selected,
+.bs-settings-nav-item--selected:hover {
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent-text);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--bs-accent);
+}
+
+/* Prompt 260 (W-3): the ring shows only on the selected entry, only while the keyboard is used (a press on another page moves focus there) */
+.bs-settings-nav-item--selected:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: -2px;
+}
+
+.bs-settings-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--bs-space-4) var(--bs-space-16) var(--bs-space-12);
+}
+
+/* A titled section: the window takes further sections later by adding more of these. */
+.bs-settings-section {
+  padding: var(--bs-space-8) 0;
+  border-top: 1px solid var(--bs-divider);
+}
+
+.bs-settings-section:first-child {
+  border-top: 0;
+}
+
+/* Prompt 250 (SP-1): the section's title is its page's heading */
+.bs-settings-section-title {
+  margin: 0 0 var(--bs-space-8);
+  font-size: var(--bs-font-15);
+  font-weight: 600;
+  color: var(--bs-fg);
+}
+
+.bs-settings-check {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-4) 0;
+  cursor: pointer;
+}
+
+.bs-settings-check--master {
+  font-weight: 600;
+}
+
+/* The per-kind checkboxes are indented under the master and greyed (their states kept) while it is off. */
+.bs-settings-kinds {
+  margin-left: var(--bs-space-24);
+}
+
+.bs-settings-kinds--off {
+  opacity: 0.5;
+}
+
+.bs-settings-kinds--off .bs-settings-check {
+  cursor: default;
+}
+
+.bs-settings-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--bs-space-8) var(--bs-space-16) var(--bs-space-16);
+  border-top: 1px solid var(--bs-divider);
+}
+
+.bs-settings-close {
+  cursor: pointer;
+}
+
+.bs-settings-note { margin: var(--bs-space-4) 0 0 var(--bs-space-24); font-size: var(--bs-font-12); line-height: 1.4; color: var(--bs-text-g66); }
+
+/* Prompt 148 - Settings > Storage */
+.bs-settings-storage {
+  border-collapse: collapse;
+  font-size: var(--bs-font-13);
+  margin: var(--bs-space-4) 0 var(--bs-space-8);
+}
+.bs-settings-storage td {
+  padding: var(--bs-space-2) var(--bs-space-12) var(--bs-space-2) 0;
+}
+.bs-settings-storage td:nth-child(2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bs-settings-storage-note {
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+.bs-settings-storage-sub td:first-child {
+  padding-left: var(--bs-space-8);
+  color: var(--bs-text-3);
+}
+.bs-settings-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+/* Prompt 181 (TU-3): the tutorial's start row */
+.bs-settings-tutorial {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  flex-wrap: wrap;
+}
+
+/* KB-4 (Prompt 203): the keyboard shortcut list - one group per place, a key and what it does on each row (read only) */
+.bs-shortcut-group {
+  margin-top: var(--bs-space-8);
+}
+
+.bs-shortcut-group-title {
+  margin: 0 0 var(--bs-space-4);
+  font-size: var(--bs-font-12);
+  font-weight: 700;
+}
+
+.bs-shortcut-list {
+  margin: 0;
+}
+
+.bs-shortcut-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: var(--bs-space-8);
+  align-items: baseline;
+  padding: var(--bs-space-4) 0;
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-shortcut-row dt,
+.bs-shortcut-row dd {
+  margin: 0;
+  font-size: var(--bs-font-12);
+}
+
+.bs-shortcut-row kbd {
+  font-family: inherit;
+  padding: 0 var(--bs-space-4);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-bg-panel);
+  color: var(--bs-fg);
+  white-space: nowrap;
+}
+
+/* Prompt 231 (AI-12): Settings > AI assistants - the call log list and the Connect area */
+.bs-settings-ai-row { margin-top: var(--bs-space-4); }
+.bs-ai-connect-title { margin: var(--bs-space-12) 0 var(--bs-space-4) var(--bs-space-24); }
+.bs-ai-log { margin: var(--bs-space-4) 0 0 var(--bs-space-24); padding: var(--bs-space-4) var(--bs-space-8); max-height: 160px; overflow-y: auto; list-style: none; border: 1px solid var(--bs-divider); border-radius: var(--bs-radius-control); font-size: var(--bs-font-12); line-height: 1.4; }
+.bs-ai-log-row { padding: var(--bs-space-2) 0; overflow-wrap: anywhere; }
+.bs-ai-log-time { font-variant-numeric: tabular-nums; color: var(--bs-text-g66); }
+.bs-ai-log-tool { font-weight: 600; }
+.bs-ai-path { overflow-wrap: anywhere; font-weight: 600; }
+#bs-settings-ai .bs-settings-tutorial { margin-left: var(--bs-space-24); }
+/* Prompt 233 (AI-20): the ticks, the three steps (their buttons beside step 2), the Claude Code line and the last-used line */
+#bs-settings-ai .bs-settings-kinds .bs-settings-note { margin-left: 0; }
+.bs-ai-steps { margin: var(--bs-space-4) 0 0; padding: 0 0 0 calc(var(--bs-space-24) + var(--bs-space-16)); font-size: var(--bs-font-13); line-height: 1.4; }
+.bs-ai-step { padding: var(--bs-space-2) 0; }
+.bs-ai-step-buttons { display: inline-flex; flex-wrap: wrap; gap: var(--bs-space-8); margin-left: var(--bs-space-8); vertical-align: middle; }
+.bs-ai-code .bs-settings-close { margin-left: var(--bs-space-4); }
+.bs-ai-last-used { margin-top: var(--bs-space-12); }
+#bs-settings-ai .bs-settings-confirm .bs-settings-tutorial { margin-left: 0 }
+#bs-settings-ai .bs-settings-confirm { margin-left: var(--bs-space-24); }
+/* Prompt 234 (AI-21): `Prepare all figures now` (and `Stop`) under the `Figures and charts` tick, with its progress line, indented to the tick's text */
+#bs-settings-ai .bs-settings-kinds .bs-ai-prepare { margin: var(--bs-space-2) 0 var(--bs-space-4) var(--bs-space-24); }
+#bs-settings-ai .bs-settings-kinds .bs-ai-prepare-progress { margin-left: var(--bs-space-24); font-variant-numeric: tabular-nums; }
+
+/* Prompt 286 (K-19): Settings > Import `Watch a folder` */
+.bs-settings-watch-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--bs-space-8);
+  margin: var(--bs-space-4) 0;
+}
+
+.bs-settings-watch-path {
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-muted);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1 1 200px;
+}

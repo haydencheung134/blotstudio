@@ -1,0 +1,97 @@
+.bs-profile-plot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+.bs-profile-plot__label {
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+  font-size: var(--bs-font-11);
+  font-weight: 600;
+}
+
+.bs-profile-plot__svg {
+  /* §8.9.8 item 6 (rev 169) — square, sized in px by the caller (ProfilePlotProps.size), matched
+     to the Quant Invert card's measured width; width/height attributes on the element itself do
+     the actual sizing, this just stops the SVG from claiming block-level extra space. */
+  display: block;
+  overflow: visible;
+}
+
+.bs-profile-plot__placeholder {
+  height: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+  font-size: var(--bs-font-11);
+  font-style: italic;
+}
+
+.bs-profile-plot__axis {
+  stroke: var(--bs-divider);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.bs-profile-plot__tick {
+  fill: var(--bs-text-muted, var(--bs-fg-muted));
+  font-size: 6px;
+}
+
+.bs-profile-plot__tick--y {
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+.bs-profile-plot__tick--x {
+  text-anchor: middle;
+}
+
+.bs-profile-plot__area {
+  /* fill AND opacity set inline per element (ProfilePlot.tsx's AREA_FILL_OPACITY) — colour varies
+     per curve, and opacity varies single-vs-stacked, so neither belongs as a fixed value here. */
+  stroke: none;
+}
+
+.bs-profile-plot__baseline {
+  stroke: var(--bs-text-muted, var(--bs-fg-muted));
+  stroke-width: 1;
+  stroke-dasharray: 2 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.bs-profile-plot__hit {
+  cursor: pointer;
+}
+
+.bs-profile-plot__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-4);
+  margin-top: var(--bs-space-2);
+}
+
+.bs-profile-plot__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  border: none;
+  background: transparent;
+  padding: var(--bs-space-2) var(--bs-space-4);
+  border-radius: var(--bs-radius-control);
+  font-size: var(--bs-font-11);
+  color: var(--bs-text);
+  cursor: pointer;
+}
+
+.bs-profile-plot__legend-item:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-profile-plot__legend-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}

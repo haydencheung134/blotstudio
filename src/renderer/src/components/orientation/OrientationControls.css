@@ -1,0 +1,16 @@
+.bs-orientation {
+  display: flex;
+  gap: var(--bs-space-4);
+}
+
+.bs-orientation-btn {
+  width: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.bs-orientation-btn--text {
+  width: auto;
+}

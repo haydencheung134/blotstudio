@@ -1,0 +1,170 @@
+.bs-panel-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-right: 1px solid var(--bs-divider);
+}
+
+.bs-panel-list-library-header {
+  min-height: 32px;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  font-size: var(--bs-font-13);
+}
+
+.bs-panel-list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-panel-list-newbtn-wrap {
+  position: relative;
+}
+
+.bs-panel-list-newbtn {
+  cursor: pointer;
+}
+
+.bs-panel-list-newmenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  margin: var(--bs-space-2) 0 0;
+  padding: var(--bs-space-4) 0;
+  list-style: none;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+  min-width: 200px;
+}
+
+.bs-panel-list-newmenu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: var(--bs-space-4) var(--bs-space-12);
+  cursor: pointer;
+  font-size: var(--bs-control-font-size);
+}
+
+.bs-panel-list-newmenu button:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-panel-list-mode {
+  margin-left: auto;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-2) var(--bs-space-4);
+  font-size: var(--bs-control-font-size);
+}
+
+.bs-panel-list-scroll {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.bs-panel-list-empty {
+  padding: var(--bs-space-16);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+
+.bs-panel-list-row:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-panel-list-row--selected {
+  background: var(--bs-row-hover);
+}
+
+/* Rev 326 A-3 (Prompt 270): the OPEN figure is a thin accent bar at the left edge (a lighter look); the arrow-key / click selection keeps the full highlight. */
+.bs-panel-list-row--open::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--bs-accent);
+  pointer-events: none;
+}
+
+.bs-panel-list-row--empty-folder {
+  color: var(--bs-text-muted);
+  cursor: default;
+  font-style: italic;
+  pointer-events: none;
+}
+
+.bs-panel-list-badge {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bs-panel-list-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.bs-panel-list-rename-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  border: 1px solid var(--bs-primary);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-2) var(--bs-space-4);
+}
+
+.bs-panel-tag-editor {
+  background: var(--bs-bg-panel);
+  border-radius: var(--bs-modal-radius);
+  box-shadow: var(--bs-panel-shadow);
+  width: 360px;
+  max-width: 90vw;
+  padding: var(--bs-space-16);
+}
+
+.bs-panel-tag-editor-title {
+  margin: 0 0 var(--bs-space-12);
+  font-size: var(--bs-font-15);
+}
+
+.bs-panel-tag-editor-message {
+  color: var(--bs-text-muted);
+  margin: 0;
+}
+
+.bs-panel-tag-editor form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-12);
+}
+
+.bs-panel-tag-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--bs-space-8);
+}
+
+.bs-panel-tag-editor-btn {
+  cursor: pointer;
+}
+

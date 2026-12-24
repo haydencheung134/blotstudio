@@ -1,0 +1,62 @@
+.bs-toast-host {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  z-index: 100;
+}
+
+.bs-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  background: var(--bs-toast-bg);
+  color: var(--bs-on-accent);
+  padding: var(--bs-space-8) var(--bs-space-12);
+  border-radius: var(--bs-radius-control);
+  box-shadow: var(--bs-panel-shadow);
+  font-size: var(--bs-font-13);
+  max-width: min(360px, calc(100vw - 32px));
+}
+
+/* Prompt 169: a message listing several problems keeps one per line */
+.bs-toast > span {
+  white-space: pre-line;
+}
+
+.bs-toast--error {
+  background: var(--bs-toast-danger-bg);
+}
+
+.bs-toast-dismiss {
+  cursor: pointer;
+}
+
+/* UI-31 (Prompt 173): a toast's action buttons (`Show in folder`, `Open passport`, `Undo`) on their own row under the message */
+.bs-toast--actions {
+  flex-wrap: wrap;
+  /* Prompt 193: three buttons (`Show in folder`, `Open passport`, `Save a copy elsewhere`) fit one row; the toast never leaves the window */
+  max-width: min(440px, calc(100vw - 32px));
+}
+
+.bs-toast--actions > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bs-toast-actions {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap; /* Prompt 193: a row too narrow for every button wraps instead of running off the window */
+  justify-content: flex-end;
+  gap: var(--bs-space-8);
+}
+
+.bs-toast-action {
+  flex: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+

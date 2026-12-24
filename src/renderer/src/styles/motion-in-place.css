@@ -1,0 +1,190 @@
+/* MOT-4..MOT-8 (Prompt 280, spec Rev 328): motion where it explains a change. Loaded last (main.tsx). The entrances are keyframes that play when the element gets
+   its box, so the thing is clickable in its first frame; nothing here holds input. Movement uses the `scale` / `translate` properties, which add to an element's own
+   `transform` (a centred dialog stays centred). Reduced swaps every entrance for a fade (no scale, no translate); Off draws none. state/motionInPlace.ts adds the
+   menu origin, the closing fades, the drag lift and the thumbnail fades. */
+
+@keyframes bs-menu-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes bs-dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes bs-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes bs-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bs-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* MOT-6: the accent-soft wash fades to the element's own background */
+@keyframes bs-motion-flash {
+  from {
+    background-color: var(--bs-accent-soft);
+  }
+}
+/* MOT-8: a loading indicator is hidden for its first 300 ms (quick work shows none) */
+@keyframes bs-loading-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* MOT-4 menus, ▾ lists and right-click menus: from the trigger (state/motionInPlace.ts writes --bs-motion-origin), scale 0.96 -> 1 with a fade */
+.bs-context-menu,
+.bs-display-auto__menu,
+.bs-ladder-picker,
+.bs-figure-grid-toolbar-popover,
+.bs-gallery-savemenu,
+.bs-panel-list-newmenu,
+.bs-import-strip-places-menu,
+.bs-colour-picker__popover,
+.bs-topbar-history-menu {
+  transform-origin: var(--bs-motion-origin, 0 0);
+  animation: bs-menu-in var(--bs-dur-fast) var(--bs-ease-enter);
+}
+
+/* MOT-4 dialogs: scale 0.98 -> 1 with a fade, the backdrop on the same timing (a modal grows from its centre) */
+.bs-modal-overlay > *,
+.bs-split-overlay > *,
+[role='dialog'][aria-modal='true'],
+[role='alertdialog'] {
+  animation: bs-dialog-in var(--bs-dur-base) var(--bs-ease-enter);
+}
+.bs-modal-overlay,
+.bs-split-overlay,
+.bs-paused-overlay {
+  animation: bs-fade-in var(--bs-dur-base) var(--bs-ease-enter);
+}
+
+/* MOT-4 toasts: 8 px up with a fade */
+.bs-toast {
+  animation: bs-toast-in var(--bs-dur-base) var(--bs-ease-enter);
+}
+
+/* Reduced: the same entrances as fades only (at most 120 ms); Off: none */
+:root[data-motion='reduced'] .bs-context-menu,
+:root[data-motion='reduced'] .bs-display-auto__menu,
+:root[data-motion='reduced'] .bs-ladder-picker,
+:root[data-motion='reduced'] .bs-figure-grid-toolbar-popover,
+:root[data-motion='reduced'] .bs-gallery-savemenu,
+:root[data-motion='reduced'] .bs-panel-list-newmenu,
+:root[data-motion='reduced'] .bs-import-strip-places-menu,
+:root[data-motion='reduced'] .bs-colour-picker__popover,
+:root[data-motion='reduced'] .bs-topbar-history-menu,
+:root[data-motion='reduced'] .bs-modal-overlay > *,
+:root[data-motion='reduced'] .bs-split-overlay > *,
+:root[data-motion='reduced'] [role='dialog'][aria-modal='true'],
+:root[data-motion='reduced'] [role='alertdialog'],
+:root[data-motion='reduced'] .bs-toast {
+  animation-name: bs-fade-in;
+}
+:root[data-motion='off'] .bs-context-menu,
+:root[data-motion='off'] .bs-display-auto__menu,
+:root[data-motion='off'] .bs-ladder-picker,
+:root[data-motion='off'] .bs-figure-grid-toolbar-popover,
+:root[data-motion='off'] .bs-gallery-savemenu,
+:root[data-motion='off'] .bs-panel-list-newmenu,
+:root[data-motion='off'] .bs-import-strip-places-menu,
+:root[data-motion='off'] .bs-colour-picker__popover,
+:root[data-motion='off'] .bs-topbar-history-menu,
+:root[data-motion='off'] .bs-modal-overlay > *,
+:root[data-motion='off'] .bs-split-overlay > *,
+:root[data-motion='off'] [role='dialog'][aria-modal='true'],
+:root[data-motion='off'] [role='alertdialog'],
+:root[data-motion='off'] .bs-toast,
+:root[data-motion='off'] .bs-modal-overlay,
+:root[data-motion='off'] .bs-split-overlay,
+:root[data-motion='off'] .bs-paused-overlay {
+  animation: none;
+}
+
+/* MOT-4 the close: a removed menu / dialog / toast is put back as an inert ghost that fades out in --bs-dur-exit, then removed (never with Off) */
+.bs-motion-ghost {
+  animation: bs-fade-out var(--bs-dur-exit) var(--bs-ease-exit) forwards !important;
+  pointer-events: none !important;
+}
+.bs-motion-ghost * {
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
+
+/* MOT-6: an added item, or the item an Undo / Redo changed, flashes once (600 ms, colour only, so Reduced keeps it; Off draws none) */
+.bs-motion-flash {
+  animation: bs-motion-flash var(--bs-dur-highlight) var(--bs-ease-move);
+}
+/* the figure is drawn on a canvas: the wash is a veil over the changed cells, never taking a press */
+.bs-motion-flash-veil {
+  position: absolute;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bs-accent-fill) 24%, transparent);
+  animation: bs-fade-out var(--bs-dur-highlight) var(--bs-ease-move) forwards;
+}
+:root[data-motion='off'] .bs-motion-flash,
+:root[data-motion='off'] .bs-motion-flash-veil {
+  animation: none;
+}
+
+/* MOT-7: the dragged thing lifts at once (the browser's drag image follows the pointer, never eased) and settles on drop */
+[data-motion-lifted='true'] {
+  box-shadow: var(--bs-shadow-lift) !important;
+  transition: none !important;
+}
+[data-motion-settling='true'] {
+  transition: box-shadow var(--bs-dur-fast) var(--bs-ease-move) !important;
+}
+
+/* MOT-8: a thumbnail fades in once loaded, in the box it already has (the canvas image never fades) */
+.bs-motion-thumb-in {
+  animation: bs-fade-in var(--bs-dur-fast) var(--bs-ease-enter);
+}
+:root[data-motion='off'] .bs-motion-thumb-in {
+  animation: none;
+}
+
+/* MOT-8: the Gallery's busy placeholder appears only after 300 ms, then shimmers */
+.bs-gallery-card-placeholder--busy {
+  animation:
+    bs-loading-appear 0s linear var(--bs-delay-loading) backwards,
+    bs-gallery-shimmer var(--bs-dur-shimmer) linear var(--bs-delay-loading) infinite;
+}
+
+/* MOT-5: `Copy` reads `Copied` for 1.5 s; the hidden other word shares the grid cell, so the button keeps its width */
+.bs-copied-label {
+  display: inline-grid;
+}
+.bs-copied-label > span,
+.bs-copied-label::after {
+  grid-area: 1 / 1;
+}
+.bs-copied-label::after {
+  content: attr(data-other);
+  visibility: hidden;
+}
+
+/* MOT-6: rows and cards just added (imported images, a share's items, a new figure, a new crop: the existing `--new` mark) flash once as they get the mark */
+.bs-tree-row--new,
+.bs-panel-list-row--new,
+.bs-crop-browser-item--new {
+  animation: bs-motion-flash var(--bs-dur-highlight) var(--bs-ease-move);
+}
+:root[data-motion='off'] .bs-tree-row--new,
+:root[data-motion='off'] .bs-panel-list-row--new,
+:root[data-motion='off'] .bs-crop-browser-item--new {
+  animation: none;
+}

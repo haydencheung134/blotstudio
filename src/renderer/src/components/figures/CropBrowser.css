@@ -1,0 +1,850 @@
+.bs-crop-browser {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-right: 1px solid var(--bs-divider);
+}
+
+.bs-crop-browser-tabs {
+  display: flex;
+  gap: var(--bs-space-2);
+  padding: var(--bs-space-4) var(--bs-space-4);
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-crop-browser-tabs button {
+  min-width: 0;
+  border: 0;
+  border-radius: var(--bs-radius-input);
+  background: transparent;
+  color: var(--bs-text-3);
+  cursor: pointer;
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  padding: var(--bs-space-4) var(--bs-space-4);
+}
+
+.bs-crop-browser-tabs button[aria-selected='true'] {
+  background: var(--bs-row-hover);
+  color: var(--bs-primary);
+}
+
+.bs-crop-browser-tab-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.bs-crop-browser-tab-panel[hidden] {
+  display: none;
+}
+
+/* §10.0.2 — compact sort control: a row of small pill buttons, not a wide table header (this is
+   a 200px sidebar, §3.3). `.bs-crop-sort-btn` supplies the pill's own sizing/spacing;
+   TreeColumnHeader's own shared classes (bs-tree-col-header/-arrow, from FilesystemTree.css)
+   still supply the arrow/highlight treatment unchanged. */
+.bs-crop-sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-2);
+  padding: var(--bs-space-2) var(--bs-space-4);
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-crop-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--bs-font-11);
+  line-height: 14px;
+  padding: 0 var(--bs-space-4);
+  white-space: nowrap;
+}
+
+.bs-crop-sort-btn .bs-tree-col-arrow {
+  width: 6px;
+  height: 9px;
+  margin-left: var(--bs-space-2);
+}
+
+.bs-crop-browser-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.bs-crop-browser-empty {
+  padding: var(--bs-space-16);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+
+.bs-crop-browser-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--bs-divider);
+  background: transparent;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  cursor: pointer;
+  gap: var(--bs-space-8);
+}
+
+/* §10.0.2 — 48x48 medium thumbnail. */
+.bs-crop-browser-item-thumb {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  background: repeating-conic-gradient(var(--bs-checker-dark) 0% 25%, var(--bs-checker-light) 0% 50%) 50% / 12px 12px;
+}
+
+.bs-crop-browser-item-thumb--empty {
+  display: block;
+}
+
+.bs-crop-browser-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-2);
+}
+
+.bs-crop-browser-item:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-crop-browser-item--selected {
+  background: var(--bs-row-hover);
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+.bs-crop-browser-item--new {
+  box-shadow: inset 3px 0 0 var(--bs-primary);
+}
+
+/* 2026-08-26 — "pointed at" from a grid-cell click, distinct from --selected's stronger
+   armed-for-insertion outline (both can coexist on the same card without visually conflicting). */
+.bs-crop-browser-item--highlighted {
+  background: var(--bs-accent-soft-3);
+  border-left: 3px solid var(--bs-primary);
+  padding-left: var(--bs-space-4);
+}
+
+.bs-crop-browser-item-name {
+  font-size: var(--bs-control-font-size);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-crop-browser-item-protein {
+  font-size: var(--bs-font-11);
+  color: var(--bs-fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-crop-browser-indicator {
+  /* UI-4: replaces the pager - always visible under the scrolling list */
+  flex: none;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-top: 1px solid var(--bs-divider);
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-3);
+  text-align: center;
+  background: var(--bs-bg-panel);
+}
+
+/* P6.1 — the relocated, icon-only cell-shape palette. */
+.bs-trend-shapes-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--bs-space-8);
+}
+
+.bs-trend-shapes-section-label {
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-11);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bs-trend-shapes-file-input {
+  display: none;
+}
+
+.bs-trend-shapes-user-icons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bs-space-4);
+}
+
+.bs-trend-shapes-user-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  width: 100%;
+  gap: var(--bs-space-4);
+}
+
+.bs-trend-shapes-user-icon {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bs-space-2);
+  padding: var(--bs-space-2);
+  border-radius: var(--bs-radius-input);
+  cursor: grab;
+  user-select: none;
+}
+
+.bs-trend-shapes-user-icon:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-trend-shapes-user-icon:active {
+  cursor: grabbing;
+}
+
+.bs-trend-shapes-user-icon img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.bs-trend-shapes-user-icon span {
+  width: 100%;
+  overflow: hidden;
+  color: var(--bs-text-3);
+  font-size: var(--bs-font-11);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-trend-shapes-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: var(--bs-space-4);
+}
+
+.bs-trend-shapes-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: var(--bs-radius-input);
+  cursor: grab;
+  user-select: none;
+}
+
+.bs-trend-shapes-icon:hover {
+  background: var(--bs-row-hover);
+}
+
+/* An armed Trend Shape (click to arm, then draw across a cell range). */
+.bs-trend-shapes-icon--armed,
+.bs-trend-shapes-icon--armed:hover {
+  background: var(--bs-tool-on-bg, var(--bs-accent-soft));
+  box-shadow: inset 0 0 0 1px var(--bs-tool-on-border);
+}
+
+.bs-trend-shapes-icon:active {
+  cursor: grabbing;
+}
+
+.bs-trend-shapes-panel-shape-tool {
+  appearance: none;
+  cursor: pointer;
+}
+
+.bs-trend-shapes-panel-shape-tool:active {
+  cursor: pointer;
+}
+
+.bs-trend-shapes-panel-shape-style {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  padding: var(--bs-space-4);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+}
+
+.bs-trend-shapes-panel-shape-style-row {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  gap: var(--bs-space-4);
+}
+
+.bs-trend-shapes-panel-shape-style-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--bs-text-3);
+  font-size: var(--bs-font-11);
+}
+
+.bs-trend-shapes-panel-shape-colour {
+  width: 32px;
+  height: 22px;
+  padding: var(--bs-space-2);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-bg-panel);
+  cursor: pointer;
+}
+
+/* §10.6.1 rev 178 (FIG-53) — Fill colour: the native swatch with a 'No fill' toggle beside it.
+   While fill is null the swatch shows a diagonal slash (the "none" treatment). */
+.bs-trend-shapes-panel-shape-fill-swatch {
+  position: relative;
+  display: inline-flex;
+}
+
+.bs-trend-shapes-panel-shape-fill-swatch--none::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: var(--bs-radius-input);
+  background: linear-gradient(to top right, transparent calc(50% - 1px), var(--bs-missing-slash) calc(50% - 1px), var(--bs-missing-slash) calc(50% + 1px), transparent calc(50% + 1px)), var(--bs-missing-paper);
+  pointer-events: none;
+}
+
+.bs-trend-shapes-panel-shape-nofill {
+  margin-left: var(--bs-space-4);
+  padding: var(--bs-space-2) var(--bs-space-8);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-bg-panel);
+  color: var(--bs-text-3);
+  font-size: var(--bs-font-11);
+  cursor: pointer;
+}
+
+.bs-trend-shapes-panel-shape-nofill--on {
+  border-color: var(--bs-accent-fill);
+  background: var(--bs-accent-fill);
+  color: var(--bs-on-accent);
+}
+
+.bs-trend-shapes-panel-shape-dash-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  color: var(--bs-text-3);
+  font-size: var(--bs-font-11);
+}
+
+.bs-trend-shapes-colour {
+  width: 32px;
+  height: 22px;
+  padding: var(--bs-space-2);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-bg-panel);
+  cursor: pointer;
+}
+
+/* ---- §10.0.2 rev 213 — view modes, slider, recently-edited marker, keyboard focus ---------------------------------------------- */
+
+/* The 4-stop view slider: a thin strip under the sort pills. A native range input (snaps, keyboard accessible), with tick marks. */
+.bs-crop-view-slider {
+  /* UI-29 (Prompt 173): the knob is drawn here, so its width is KNOWN; ticks and labels are placed from it (shared/cropBrowserView.ts CROP_VIEW_KNOB_PX) */
+  --bs-crop-view-knob: 14px;
+  flex: none;
+  padding: var(--bs-space-2) var(--bs-space-12) var(--bs-space-4);
+  border-top: 1px solid var(--bs-divider);
+}
+
+.bs-crop-view-track {
+  position: relative;
+  height: 16px;
+}
+
+.bs-crop-view-track input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.bs-crop-view-track input[type='range']::-webkit-slider-runnable-track {
+  /* as high as the knob, so the knob sits centred with no offset; the visible 4px line is a centred band */
+  height: var(--bs-crop-view-knob);
+  background: linear-gradient(var(--bs-divider), var(--bs-divider)) center / 100% 4px no-repeat;
+}
+
+.bs-crop-view-track input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--bs-crop-view-knob);
+  height: var(--bs-crop-view-knob);
+  border: 2px solid var(--bs-primary);
+  border-radius: 50%;
+  background: var(--bs-bg-panel);
+}
+
+.bs-crop-view-track input[type='range']:focus-visible {
+  outline: none;
+}
+
+.bs-crop-view-track input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--bs-accent-soft);
+}
+
+/* each tick sits at its stop: knob / 2 + (width - knob) x i / (n - 1), set inline (viewStopCss) */
+.bs-crop-view-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bs-crop-view-tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 4px;
+  margin-left: -0.5px;
+  background: var(--bs-text-disabled);
+}
+
+.bs-crop-view-tick--on {
+  background: var(--bs-primary);
+}
+
+/* The name of each view under its tick: the same box and the same inline position as the ticks; the first starts at its tick, the last ends at it, the middle ones are centred. */
+.bs-crop-view-labels {
+  position: relative;
+  height: 14px;
+}
+
+.bs-crop-view-label--start {
+  transform: none;
+}
+
+.bs-crop-view-label--middle {
+  transform: translateX(-50%);
+}
+
+.bs-crop-view-label--end {
+  transform: translateX(-100%);
+}
+
+.bs-crop-view-label {
+  position: absolute;
+  top: 0;
+  border: 0;
+  background: transparent;
+  padding: 0; /* UI-29: the text itself starts / ends exactly at its tick */
+  color: var(--bs-fg-muted);
+  font: inherit;
+  font-size: var(--bs-font-11);
+  line-height: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bs-crop-view-label--on {
+  color: var(--bs-primary);
+  font-weight: 600;
+}
+
+/* Roving keyboard focus: a ring that is distinct from the selected (armed) outline. */
+.bs-crop-browser-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bs-bg-panel), 0 0 0 4px var(--bs-focus);
+  z-index: 1;
+  position: relative;
+}
+
+/* The recently-edited marker: a thin teal outline whose strength fades with rank (set inline as --bs-crop-recent-opacity). It is
+   not rendered at all while the card is selected / highlighted / new (precedence in cropBrowserView.recentMarker). */
+.bs-crop-browser-item--recent {
+  outline: 1.5px solid color-mix(in srgb, var(--bs-recent) calc(var(--bs-crop-recent-opacity, 0.9) * 100%), transparent);
+  outline-offset: -2px;
+}
+
+.bs-crop-browser-item-name--recent {
+  font-style: italic;
+}
+
+/* ---- List: today's row, slimmed (48 px thumbnail, entry name with the protein below) ---- */
+.bs-crop-browser-item--list {
+  padding: var(--bs-space-4) var(--bs-space-8);
+}
+
+/* ---- Details: compact table rows. The pane is narrow, so the table scrolls sideways rather than squeezing its columns. ---- */
+.bs-crop-browser-scroll--details {
+  overflow-x: auto;
+}
+
+/* Column header row (Details only): sticky to the top, scrolls sideways with the rows; the borders between its cells drag to resize. */
+.bs-crop-details-header,
+.bs-crop-browser-item--details {
+  grid-template-columns: var(--bs-crop-details-cols);
+  min-width: var(--bs-crop-details-min);
+}
+
+.bs-crop-details-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-2) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  background: var(--bs-bg-subtle);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-11);
+  font-weight: 600;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.bs-crop-details-header-cell {
+  position: relative;
+  overflow: visible;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.bs-crop-details-header-cell--sortable {
+  cursor: pointer;
+}
+.bs-crop-details-header-cell--sortable:hover,
+.bs-crop-details-header-cell--sorted {
+  color: var(--bs-primary);
+}
+.bs-crop-details-header-cell .bs-tree-col-arrow {
+  width: 6px;
+  height: 9px;
+  margin-left: var(--bs-space-2);
+}
+
+.bs-crop-details-resize {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  right: -8px;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.bs-crop-details-resize::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 3px;
+  width: 1px;
+  background: var(--bs-divider);
+}
+
+.bs-crop-details-resize:hover::after {
+  background: var(--bs-primary);
+}
+
+.bs-crop-browser-item--details {
+  display: grid;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-2) var(--bs-space-8);
+  font-size: var(--bs-font-12);
+}
+
+.bs-crop-browser-detail-thumb {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  border: 1px solid var(--bs-divider);
+  border-radius: 3px;
+  background: repeating-conic-gradient(var(--bs-checker-dark) 0% 25%, var(--bs-checker-light) 0% 50%) 50% / 8px 8px;
+}
+
+.bs-crop-browser-detail-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bs-text-3);
+}
+
+.bs-crop-browser-detail-cell--date {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Cards (2 per row) and Large cards (1 per row): rounded, softly shadowed, thumbnail on top ---- */
+.bs-crop-browser-scroll--cards,
+.bs-crop-browser-scroll--largeCards {
+  display: grid;
+  align-content: start;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-8);
+}
+
+.bs-crop-browser-scroll--cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* CB-5 (Prompt 208): `Cards` is ONE column, so it is a plain column of cards, each at its own natural height and never shrunk. As a grid with auto rows, Chrome squeezed every row to a few dozen px
+   in a narrow pane (the cards' overflow: hidden gives them a minimum size of 0), which cut the picture and the whole text strip; a flex item with `flex: none` keeps its full height and the list scrolls. */
+.bs-crop-browser-scroll--largeCards {
+  display: flex;
+  flex-direction: column;
+  align-content: normal;
+}
+
+.bs-crop-browser-scroll--largeCards > .bs-crop-browser-item--largeCards {
+  flex: none;
+}
+
+.bs-crop-browser-scroll--cards {
+  grid-auto-rows: max-content;
+}
+
+.bs-crop-browser-item--cards,
+.bs-crop-browser-item--largeCards {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--bs-space-4);
+  /* SURF-1 / SURF-4 (Prompt 277): a card on the panel colour has one edge, its border; no shadow */
+  border: 1px solid var(--bs-border);
+  border-radius: 10px;
+  background: var(--bs-bg-panel);
+  padding: var(--bs-space-4);
+}
+
+.bs-crop-browser-item--cards:hover,
+.bs-crop-browser-item--largeCards:hover {
+  background: var(--bs-bg-panel);
+  border-color: var(--bs-border-strong);
+}
+
+.bs-crop-browser-card-thumb {
+  display: block;
+  width: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  background: repeating-conic-gradient(var(--bs-checker-dark) 0% 25%, var(--bs-checker-light) 0% 50%) 50% / 12px 12px;
+}
+
+.bs-crop-browser-item--cards .bs-crop-browser-card-thumb {
+  height: 72px;
+}
+
+/* GA-5 (Prompt 186): in `Cards` (id largeCards) the picture FILLS its card, edge to edge: the full card width at its own aspect (no fixed-height box with object-fit: contain, which
+   left a see-through margin above and below a wide crop). A very tall crop is cut at --bs-crop-card-max-h rather than growing the card without end. The card keeps its width (one
+   column of the grid, unchanged). */
+.bs-crop-browser-item--largeCards {
+  /* CB-1 (Prompt 197): the card has an inner padding of 6 px on top and both sides (4 + 2 from the scale); the picture sits inside it, so the card's rounded corner never cuts the crop */
+  --bs-crop-card-inset: calc(var(--bs-space-4) + var(--bs-space-2));
+  padding: var(--bs-crop-card-inset) var(--bs-crop-card-inset) 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.bs-crop-browser-item--largeCards .bs-crop-browser-card-thumb {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: none;
+}
+
+.bs-crop-browser-item--largeCards .bs-crop-browser-card-thumb--empty {
+  height: 150px;
+  border-radius: 4px;
+  background: var(--bs-bg-subtle);
+}
+
+/* CB-4 (Rev 298): the text strip starts exactly where the picture starts (the card's own inset is the only side padding, so the name, the tags and the picture share one left edge and one right edge) */
+.bs-crop-browser-item--largeCards .bs-crop-browser-card-text {
+  position: relative;
+  padding: var(--bs-space-4) 0 var(--bs-crop-card-inset);
+}
+
+.bs-crop-browser-card-thumb--empty {
+  display: block;
+}
+
+.bs-crop-browser-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-2);
+  min-width: 0;
+}
+
+.bs-crop-browser-card-text .bs-crop-browser-item-name,
+.bs-crop-browser-card-text .bs-crop-browser-item-protein {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* CB-3 (Rev 298): an unlabelled crop's name is muted (the same text colour as the protein line) */
+.bs-crop-browser-item-name--unlabelled {
+  color: var(--bs-fg-muted);
+}
+
+/* CB-2 (Rev 298): the tags of a card on one line; the ones that do not fit are a `+N` badge (the widths are measured by CropBrowser's CardTags) */
+.bs-crop-browser-card-tags {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--bs-space-4);
+  min-width: 0;
+  min-height: 18px;
+  overflow: hidden;
+}
+.bs-crop-browser-card-tag {
+  flex: none;
+  padding: 0 var(--bs-space-4);
+  border: 1px solid var(--bs-divider);
+  border-radius: 999px;
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  line-height: 16px;
+  white-space: nowrap;
+}
+.bs-crop-browser-card-tag--more {
+  color: var(--bs-fg);
+}
+/* the one tag that does not fit at all: cut with an ellipsis inside its own pill (the full text is the row's hover title) */
+.bs-crop-browser-card-tag--cut {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the hidden copy of the tag row that CardTags measures (never shown, never in the tab order) */
+.bs-crop-browser-card-tags-measure {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: var(--bs-space-4);
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* A selected / highlighted / new CARD keeps a visible state against the rounded shape. */
+.bs-crop-browser-item--cards.bs-crop-browser-item--selected,
+.bs-crop-browser-item--largeCards.bs-crop-browser-item--selected {
+  background: var(--bs-bg-panel);
+  outline-offset: -1px;
+  border-radius: 10px;
+}
+
+.bs-crop-browser-item--cards.bs-crop-browser-item--highlighted,
+.bs-crop-browser-item--largeCards.bs-crop-browser-item--highlighted {
+  border-left: 3px solid var(--bs-primary);
+  padding-left: var(--bs-space-4);
+}
+
+.bs-crop-browser-item--cards.bs-crop-browser-item--new,
+.bs-crop-browser-item--largeCards.bs-crop-browser-item--new {
+  box-shadow: inset 3px 0 0 var(--bs-primary);
+}
+
+.bs-crop-browser-item--cards.bs-crop-browser-item--recent,
+.bs-crop-browser-item--largeCards.bs-crop-browser-item--recent {
+  border-radius: 10px;
+}
+
+/* §10.6.2 - the Chart section of the shape inspector, the chart insert button and the source picker. */
+.bs-trend-shapes-chart-insert {
+  display: flex;
+  margin-top: var(--bs-space-4);
+}
+.bs-chart-status {
+  font-size: var(--bs-font-11);
+  color: var(--bs-text-2);
+}
+.bs-chart-status[data-state='sourceChanged'] {
+  color: var(--bs-warning-text-2);
+}
+.bs-chart-actions {
+  flex-wrap: wrap;
+}
+.bs-chart-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 150px;
+  font-size: var(--bs-font-11);
+}
+.bs-chart-number {
+  width: 52px;
+  font-size: var(--bs-font-11);
+}
+.bs-chart-note {
+  font-size: var(--bs-font-11);
+  color: var(--bs-fg-muted);
+  line-height: 1.3;
+}
+.bs-chart-source-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  padding: var(--bs-space-4);
+  margin-top: var(--bs-space-4);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  max-height: 200px;
+  overflow-y: auto;
+}
+.bs-chart-source-picker__item {
+  text-align: left;
+  padding: var(--bs-space-2) var(--bs-space-4);
+  font-size: var(--bs-font-11);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.bs-chart-source-picker__item:hover {
+  background: var(--bs-hover);
+}
+.bs-chart-source-picker__meta,
+.bs-chart-source-picker__note {
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-11);
+}
+
+/* Prompt 256 (RS-2): a crop whose image is missing its stored original - the thumbnail place says so (12 px, muted, never orange or red; wraps, never cut off) */
+.bs-crop-browser-thumb--missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: var(--bs-space-2);
+  background: var(--bs-bg-panel);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

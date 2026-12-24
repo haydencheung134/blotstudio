@@ -1,0 +1,102 @@
+// Prompt 133 step 0 - GOLDEN outputs of the OLD display pipeline (schema v26, nothing of the new engine wired in), written to scripts/golden-display/ with a SHA-256
+// manifest. Run ONCE, before any rendering path is changed; the new engine's tests compare against these files (AN-75). Per synthetic image (8-bit RGB, 8-bit
+// grey, 16-bit blot, float TIFF) and per gamma = 1 contrast / brightness / invert setting:
+//   canvas  - what the renderer showed: the display.jpg rendition (through the float window for floats), then the OLD LUT (buildAdjustmentLUT + applyLUT)
+//   export  - rasterizeCropToPngBuffer (Copy as Image / export) of an axis-aligned crop
+//   thumb   - rasterizeCropThumbnailPngBuffer (48 px)
+//   npx tsc -p tsconfig.scripts.json && env -u ELECTRON_RUN_AS_NODE npx electron out-scripts/scripts/capture-golden-display.js
+import { app } from 'electron'
+import sharp from 'sharp'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { openOrCreateProjectDatabase } from '../src/main/db/connection'
+import { commitImport } from '../src/main/import/importPipeline'
+import { sha256Stream } from '../src/main/import/hash'
+import { getDisplayImageDataUrl, getImage } from '../src/main/db/imageRepository'
+import { rasterizeCropThumbnailPngBuffer, rasterizeCropToPngBuffer } from '../src/main/export/rasterizeCrop'
+import { applyLUT, buildAdjustmentLUT } from '../src/shared/adjustments'
+import { buildGoldenImages, GOLDEN_SETTINGS, goldenCrop } from './helpers/goldenImages'
+
+const outDir = path.resolve(__dirname, '..', '..', 'scripts', 'golden-display')
+
+async function rawOf(png: Buffer): Promise<{ data: Buffer; width: number; height: number; channels: number }> {
+  const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true })
+  return { data, width: info.width, height: info.height, channels: info.channels }
+}
+const sha = (buffer: Buffer): string => createHash('sha256').update(buffer).digest('hex')
+
+async function run(): Promise<void> {
+  fs.mkdirSync(outDir, { recursive: true })
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-golden-'))
+  const src = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-golden-src-'))
+  const db = openOrCreateProjectDatabase(root)
+  const manifest: Record<string, unknown> = { note: 'GOLDEN outputs of the OLD display pipeline (Prompt 133 step 0). Do not regenerate after the engine switch.', created: new Date().toISOString(), entries: [] as unknown[] }
+  const entries = manifest.entries as unknown[]
+  try {
+    const images = await buildGoldenImages()
+    for (const image of images) {
+      const file = path.join(src, image.fileName)
+      fs.writeFileSync(file, image.bytes)
+      const result = await commitImport(db, root, [{ path: file, fileSizeBytes: image.bytes.length, hash: await sha256Stream(file), mimeType: image.mimeType }], null)
+      assert(result.importedCount === 1, `imported ${image.key}`)
+      const id = result.imageIds[0]
+      const row0 = getImage(db, id)!
+      fs.writeFileSync(path.join(outDir, `${image.key}.source${path.extname(image.fileName)}`), image.bytes)
+      const crop = goldenCrop(image.width, image.height)
+      for (const setting of GOLDEN_SETTINGS) {
+        db.prepare('UPDATE images SET gamma = 1.0, contrast = ?, brightness = ?, inverted = ? WHERE id = ?').run(setting.contrast, setting.brightness, setting.inverted, id)
+        const row = getImage(db, id)!
+        // canvas: display rendition, then the old LUT in the renderer (RGBA)
+        const display = Buffer.from((await getDisplayImageDataUrl(db, root, id)).split(',')[1], 'base64')
+        const { data, info } = await sharp(display).removeAlpha().toColourspace('srgb').ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+        const rgba = new Uint8ClampedArray(data.buffer, data.byteOffset, data.length)
+        applyLUT(rgba, 4, buildAdjustmentLUT(1, setting.contrast, setting.brightness, setting.inverted === 1, 255))
+        const canvasPng = await sharp(Buffer.from(rgba.buffer, rgba.byteOffset, rgba.length), { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer()
+        // export + thumbnail
+        const annotation = { tool: 'rectangle' as const, geometry_json: JSON.stringify(crop) }
+        const exportPng = await rasterizeCropToPngBuffer(root, { ...row, inverted: row.inverted as 0 | 1 }, annotation)
+        const thumbPng = await rasterizeCropThumbnailPngBuffer(root, { ...row, inverted: row.inverted as 0 | 1 }, annotation, 48)
+        const base = `${image.key}.${setting.name}`
+        for (const [kind, png] of [['canvas', canvasPng], ['export', exportPng], ['thumb', thumbPng]] as const) {
+          fs.writeFileSync(path.join(outDir, `${base}.${kind}.png`), png)
+        }
+        const [c, e, t] = await Promise.all([rawOf(canvasPng), rawOf(exportPng), rawOf(thumbPng)])
+        entries.push({
+          image: image.key,
+          setting,
+          pixelFormat: row0.pixel_format,
+          legacyWindow: row0.display_min === null ? null : { min: row0.display_min, max: row0.display_max },
+          canvas: { file: `${base}.canvas.png`, width: c.width, height: c.height, rawSha256: sha(c.data) },
+          export: { file: `${base}.export.png`, width: e.width, height: e.height, channels: e.channels, rawSha256: sha(e.data) },
+          thumb: { file: `${base}.thumb.png`, width: t.width, height: t.height, rawSha256: sha(t.data) }
+        })
+      }
+    }
+    fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 1))
+    console.log(`capture-golden-display: wrote ${entries.length} entries (${images.length} images x ${GOLDEN_SETTINGS.length} settings x 3 outputs) to ${outDir}`)
+  } finally {
+    db.close()
+    for (const dir of [root, src]) {
+      try {
+        fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+      } catch {
+        // harmless temp folder
+      }
+    }
+  }
+}
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(`FAIL: ${message}`)
+}
+
+void app.whenReady().then(async () => {
+  try {
+    await run()
+    app.exit(0)
+  } catch (error) {
+    console.error(error)
+    app.exit(1)
+  }
+})

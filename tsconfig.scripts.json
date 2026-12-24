@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "outDir": "out-scripts",
+    "rootDir": ".",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": [
+    "src/main/db/**/*.ts",
+    "src/main/project/**/*.ts",
+    "src/main/import/**/*.ts",
+    "src/main/export/**/*.ts",
+    "src/main/settings/**/*.ts",
+    "src/main/quantification/**/*.ts",
+    "src/main/types/**/*.d.ts",
+    "src/shared/**/*.ts",
+    "scripts/**/*.ts"
+  ]
+}

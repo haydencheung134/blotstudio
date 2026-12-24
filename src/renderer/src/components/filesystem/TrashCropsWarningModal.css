@@ -1,0 +1,34 @@
+.bs-trash-crops-warning-modal {
+  background: var(--bs-bg-panel);
+  border-radius: var(--bs-modal-radius);
+  box-shadow: var(--bs-panel-shadow);
+  width: 420px;
+  max-width: 90vw;
+  padding: var(--bs-space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-16);
+}
+
+.bs-trash-crops-warning-modal-title,
+.bs-trash-crops-warning-modal-copy {
+  margin: 0;
+}
+
+.bs-trash-crops-warning-modal-list {
+  margin: -4px 0;
+  max-height: 160px;
+  overflow-y: auto;
+  padding-left: var(--bs-space-24);
+}
+
+.bs-trash-crops-warning-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--bs-space-8);
+}
+
+.bs-trash-crops-warning-modal-btn {
+  cursor: pointer;
+}
+

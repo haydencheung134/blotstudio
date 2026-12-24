@@ -1,0 +1,49 @@
+.bs-myfigures {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.bs-pane--panel-list,
+.bs-pane--crop-browser {
+  height: 100%;
+}
+
+/* The panel list owns its own virtualized vertical scroller. Keep the generic resizable pane
+   from becoming a second scroll owner without changing overflow behaviour for other panes. */
+.bs-pane.bs-pane--panel-list {
+  overflow: hidden;
+}
+
+.bs-myfigures-canvas-area {
+  position: relative; /* Prompt 174 pinned the review pill here; Prompt 196 moved it to the title bar, the rule stays as it was */
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.bs-myfigures-empty {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-control-font-size);
+}
+
+/* Prompt 222 (MG-1): the figure grid's error boundary message, in place of the grid (never a blank window). */
+.bs-figure-grid-error {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--bs-space-16);
+  box-sizing: border-box;
+  text-align: center;
+  color: var(--bs-text-strong);
+  font-size: var(--bs-font-13);
+}

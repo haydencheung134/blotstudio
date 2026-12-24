@@ -1,0 +1,180 @@
+/* BTN-1..BTN-4 (Prompt 278, spec Rev 328): the one button system. Every renderer <button> carries `bs-btn` (a button that looks like one) or `bs-btn-bare`
+   (a control drawn as something else: a menu entry, row, tab, segment, swatch, chip, handle or link; its own class draws it). A component class on a
+   `bs-btn` keeps only position and layout (verify-button-system checks it).
+   Variants: secondary (the default, no modifier), `bs-btn--primary` (at most one per view or dialog), `bs-btn--quiet` (no fill, no border: toolbars,
+   close crosses), `bs-btn--danger` (in place of primary in a destructive dialog). Sizes: regular 28 px, `bs-btn--sm` 24 px; `bs-btn--icon` is the square
+   at the same height (it must have an accessible name). `bs-btn--split-main` + `bs-btn--split-arrow`: one split button (`Finish ▾`), joined, one ring
+   per part. Toggle-on: `bs-btn--on` or aria-pressed="true", one look for every on / off tool button.
+   States (BTN-2): hover one step (in at 0 ms, out in --bs-dur-exit), pressed one step further at 0 ms (no scale), the focus ring 2 px --bs-focus at a
+   2 px offset, disabled opacity 0.45 with not-allowed (the reason tooltip stays on the element). */
+.bs-btn {
+  --bs-btn-bg: var(--bs-bg-panel);
+  --bs-btn-fg: var(--bs-fg);
+  --bs-btn-border: var(--bs-border-strong);
+  --bs-btn-hover: color-mix(in srgb, var(--bs-fg) 7%, var(--bs-bg-panel));
+  --bs-btn-press: color-mix(in srgb, var(--bs-fg) 14%, var(--bs-bg-panel));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bs-space-4);
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: var(--bs-space-2) var(--bs-space-12);
+  border: 1px solid var(--bs-btn-border);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-btn-bg);
+  color: var(--bs-btn-fg);
+  font-family: inherit;
+  font-size: var(--bs-font-13);
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color var(--bs-dur-exit) var(--bs-ease-exit), border-color var(--bs-dur-exit) var(--bs-ease-exit), color var(--bs-dur-exit) var(--bs-ease-exit);
+}
+.bs-btn:hover:not(:disabled):not([aria-disabled='true']),
+.bs-btn[data-demo-hover] {
+  background: var(--bs-btn-hover);
+  transition-duration: 0ms;
+}
+.bs-btn:active:not(:disabled):not([aria-disabled='true']) {
+  background: var(--bs-btn-press);
+  transition-duration: 0ms;
+}
+.bs-btn:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+.bs-btn:disabled,
+.bs-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* variants */
+.bs-btn--primary {
+  --bs-btn-bg: var(--bs-accent-fill);
+  --bs-btn-fg: var(--bs-on-accent);
+  --bs-btn-border: var(--bs-accent-fill);
+  --bs-btn-hover: color-mix(in srgb, var(--bs-black) 12%, var(--bs-accent-fill));
+  --bs-btn-press: color-mix(in srgb, var(--bs-black) 24%, var(--bs-accent-fill));
+}
+.bs-btn--danger {
+  --bs-btn-bg: var(--bs-danger);
+  --bs-btn-fg: var(--bs-on-accent);
+  --bs-btn-border: var(--bs-danger);
+  --bs-btn-hover: color-mix(in srgb, var(--bs-black) 12%, var(--bs-danger));
+  --bs-btn-press: color-mix(in srgb, var(--bs-black) 24%, var(--bs-danger));
+}
+.bs-btn--quiet {
+  --bs-btn-bg: transparent;
+  --bs-btn-fg: currentColor;
+  --bs-btn-border: transparent;
+  --bs-btn-hover: color-mix(in srgb, currentColor 10%, transparent);
+  --bs-btn-press: color-mix(in srgb, currentColor 18%, transparent);
+}
+/* toggle-on: one look for every on / off tool button */
+.bs-btn--on,
+.bs-btn[aria-pressed='true'] {
+  --bs-btn-bg: var(--bs-accent-soft);
+  --bs-btn-fg: var(--bs-accent-text);
+  --bs-btn-border: var(--bs-accent-soft);
+  --bs-btn-hover: color-mix(in srgb, var(--bs-accent-text) 8%, var(--bs-accent-soft));
+  --bs-btn-press: color-mix(in srgb, var(--bs-accent-text) 16%, var(--bs-accent-soft));
+}
+/* Prompt 287 (I-3, the user: "no need button outline"): a quiet toggle whose icon already shows the state (the filled star) keeps the on colour but draws no fill or border */
+.bs-btn--quiet.bs-btn--state-in-icon[aria-pressed='true'] {
+  --bs-btn-bg: transparent;
+  --bs-btn-border: transparent;
+  --bs-btn-hover: color-mix(in srgb, currentColor 10%, transparent);
+  --bs-btn-press: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+/* sizes */
+.bs-btn--sm {
+  min-height: 24px;
+  padding: var(--bs-space-2) var(--bs-space-8);
+  font-size: var(--bs-font-12);
+  line-height: 16px;
+}
+.bs-btn--icon {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+}
+.bs-btn--icon.bs-btn--sm {
+  width: 24px;
+  min-width: 24px;
+}
+/* an icon square whose icon is a text glyph (×, ‹, ›, +): the glyph is drawn larger than the label size */
+.bs-btn--glyph {
+  font-size: var(--bs-font-16);
+  line-height: 1;
+}
+.bs-btn > svg {
+  display: block;
+  flex: none;
+}
+/* Prompt 287 (I-21, I-23, I-24): an icon beside its words inside a button; both on the button's middle line (the user: "vertically aligned through the middle") */
+.bs-icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  line-height: 1;
+}
+.bs-icon-label > svg {
+  display: block;
+  flex: none;
+}
+
+/* a joined group (K-5, K-6): the buttons (and a text field) in `.bs-btn-joined` share their borders (1 px overlap), one rounded outer shape; `--join-start` / `--join-end` mark the two ends */
+.bs-btn-joined { display: flex; align-items: center; }
+.bs-btn-joined .bs-btn {
+  margin-left: -1px;
+  border-radius: 0;
+}
+.bs-btn-joined .bs-btn.bs-btn--join-start {
+  margin-left: 0;
+  border-top-left-radius: var(--bs-radius-control);
+  border-bottom-left-radius: var(--bs-radius-control);
+}
+.bs-btn-joined .bs-btn.bs-btn--join-end {
+  border-top-right-radius: var(--bs-radius-control);
+  border-bottom-right-radius: var(--bs-radius-control);
+}
+
+/* the split button: the default action and its joined ▾ part, the same height, one focus ring per part */
+.bs-btn--split-main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.bs-btn--split-arrow {
+  margin-left: -1px;
+  padding-left: var(--bs-space-4);
+  padding-right: var(--bs-space-4);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.bs-btn--primary.bs-btn--split-arrow,
+.bs-btn--danger.bs-btn--split-arrow {
+  border-left-color: color-mix(in srgb, var(--bs-on-accent) 40%, var(--bs-btn-bg));
+}
+
+/* bs-btn-bare: a <button> drawn as something else. Zero specificity, so its own class wins everywhere; it brings the shared focus ring and disabled look. */
+:where(.bs-btn-bare) {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+:where(.bs-btn-bare):focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}
+:where(.bs-btn-bare):disabled {
+  cursor: not-allowed;
+}

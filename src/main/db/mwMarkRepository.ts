@@ -1,0 +1,375 @@
+import crypto from 'node:crypto'
+import type Database from 'better-sqlite3'
+import { mutate, mutateMany, type MutationChange } from './mutate'
+import type { CreateMwMarkInput, MwMarkRow } from '../../shared/mwMarkTypes'
+
+function row(db: Database.Database, id: string): MwMarkRow | undefined { return db.prepare('SELECT * FROM mw_marks WHERE id = ?').get(id) as MwMarkRow | undefined }
+
+function activeAnnotationIdsForImage(db: Database.Database, imageId: string): string[] {
+  return (db.prepare('SELECT id FROM annotations WHERE image_id = ? AND is_orphaned = 0').all(imageId) as Array<{ id: string }>).map((annotation) => annotation.id)
+}
+
+function markGroupsForIds(db: Database.Database, requestedIds: readonly string[]): MwMarkRow[][] {
+  const groups: MwMarkRow[][] = []
+  const seen = new Set<string>()
+  for (const id of [...new Set(requestedIds)]) {
+    const mark = row(db, id)
+    if (!mark) continue
+    const key = mark.linked_group_id ?? mark.id
+    if (seen.has(key)) continue
+    seen.add(key)
+    groups.push(mark.linked_group_id === null
+      ? [mark]
+      : db.prepare('SELECT * FROM mw_marks WHERE linked_group_id = ?').all(mark.linked_group_id) as MwMarkRow[])
+  }
+  return groups
+}
+
+function planSetMwMarkAttachments(
+  db: Database.Database,
+  marks: readonly MwMarkRow[],
+  autoAttach: boolean,
+  explicitAnnotationIds: readonly string[] = []
+): MutationChange[] {
+  if (marks.length === 0) return []
+  const markIds = marks.map((mark) => mark.id)
+  const explicitByImage = new Map<string, string[]>()
+  if (!autoAttach && explicitAnnotationIds.length > 0) {
+    const placeholders = explicitAnnotationIds.map(() => '?').join(', ')
+    const rows = db.prepare(
+      `SELECT id, image_id FROM annotations WHERE id IN (${placeholders}) AND is_orphaned = 0`
+    ).all(...explicitAnnotationIds) as Array<{ id: string; image_id: string }>
+    for (const annotation of rows) {
+      const ids = explicitByImage.get(annotation.image_id)
+      if (ids) ids.push(annotation.id)
+      else explicitByImage.set(annotation.image_id, [annotation.id])
+    }
+  }
+  const desired = new Set<string>()
+  for (const mark of marks) {
+    const annotationIds = autoAttach
+      ? activeAnnotationIdsForImage(db, mark.image_id)
+      : explicitByImage.get(mark.image_id) ?? []
+    for (const annotationId of annotationIds) desired.add(`${mark.id}::${annotationId}`)
+  }
+  const placeholders = markIds.map(() => '?').join(', ')
+  const existing = db.prepare(
+    `SELECT mw_mark_id, annotation_id FROM mw_mark_crops WHERE mw_mark_id IN (${placeholders})`
+  ).all(...markIds) as Array<{ mw_mark_id: string; annotation_id: string }>
+  const existingKeys = new Set(existing.map((attachment) => `${attachment.mw_mark_id}::${attachment.annotation_id}`))
+  return [
+    ...marks.map((mark): MutationChange => ({
+      tableName: 'mw_marks',
+      entityId: mark.id,
+      updateFn: () => db.prepare('UPDATE mw_marks SET auto_attach = ? WHERE id = ?').run(autoAttach ? 1 : 0, mark.id)
+    })),
+    ...existing.filter((attachment) => !desired.has(`${attachment.mw_mark_id}::${attachment.annotation_id}`)).map((attachment): MutationChange => ({
+      tableName: 'mw_mark_crops',
+      entityId: `${attachment.mw_mark_id}::${attachment.annotation_id}`,
+      updateFn: () => db.prepare('DELETE FROM mw_mark_crops WHERE mw_mark_id = ? AND annotation_id = ?').run(attachment.mw_mark_id, attachment.annotation_id)
+    })),
+    ...[...desired].filter((key) => !existingKeys.has(key)).map((key): MutationChange => {
+      const [markId, annotationId] = key.split('::')
+      return {
+        tableName: 'mw_mark_crops',
+        entityId: key,
+        updateFn: () => db.prepare('INSERT INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(markId, annotationId)
+      }
+    })
+  ]
+}
+
+// Prompt 145: a mark placed in an image set is ONE logical mark stored as one row per channel (a linked group). Its kDa value is a property of the whole group, so every
+// reader resolves it through the group: a row's own value, else the first value any row of its group holds. (Before Prompt 145 only the row on the channel that was open
+// when the mark was placed / edited carried the value, so any other channel - viewed alone, or hidden-then-shown, or in a figure crop - showed `Unlabelled`.)
+export function groupValue(db: Database.Database, mark: Pick<MwMarkRow, 'value_kda' | 'linked_group_id'>): number | null {
+  if (mark.value_kda !== null || mark.linked_group_id === null) return mark.value_kda
+  const sibling = db.prepare('SELECT value_kda FROM mw_marks WHERE linked_group_id = ? AND value_kda IS NOT NULL ORDER BY rowid LIMIT 1').get(mark.linked_group_id) as { value_kda: number } | undefined
+  return sibling?.value_kda ?? null
+}
+// the same rule as an SQL expression over `mw_marks` aliased `m` (for readers that select rows directly)
+export { GROUP_VALUE_SQL } from './mwGroupValueSql' // Prompt 230: moved (unchanged) so read-only readers need not import this module
+
+export function listMwMarks(db: Database.Database, imageId: string): MwMarkRow[] {
+  const marks = db.prepare('SELECT * FROM mw_marks WHERE image_id = ?').all(imageId) as MwMarkRow[]
+  const attachments = db.prepare('SELECT annotation_id FROM mw_mark_crops WHERE mw_mark_id = ?')
+  return marks.map((mark) => ({ ...mark, value_kda: groupValue(db, mark), attached_annotation_ids: (attachments.all(mark.id) as Array<{ annotation_id: string }>).map((row) => row.annotation_id) }))
+}
+
+// §8.4/§8.4.3: single click, not drag. Standalone marks start unlabelled; ladder marks may supply
+// the source channel's value atomically. Label offsets always start at zero.
+export function createMwMark(db: Database.Database, input: CreateMwMarkInput): MwMarkRow {
+  const sourceImage = db.prepare('SELECT id, image_set_id, pixel_width, pixel_height FROM images WHERE id = ?').get(input.imageId) as
+    | { id: string; image_set_id: string | null; pixel_width: number; pixel_height: number }
+    | undefined
+  if (!sourceImage) throw new Error(`Image not found: ${input.imageId}`)
+  const members = sourceImage.image_set_id
+    ? db.prepare(`SELECT i.id, i.pixel_width, i.pixel_height FROM images i
+        JOIN filesystem_items f ON f.id = i.id
+        WHERE i.image_set_id = ? AND f.is_archived = 0 AND i.channel_slot IS NOT NULL
+        ORDER BY CAST(SUBSTR(i.channel_slot, 2) AS INTEGER), i.uploaded_at, i.id`).all(sourceImage.image_set_id) as Array<{ id: string; pixel_width: number; pixel_height: number }>
+    : [sourceImage]
+  const groupId = members.length > 1 ? crypto.randomUUID() : null
+  const sourceMarkId = crypto.randomUUID()
+  const changes: MutationChange[] = []
+  let sourceAttachments: string[] = []
+
+  for (const member of members) {
+    const markId = member.id === input.imageId ? sourceMarkId : crypto.randomUUID()
+    const targetAnnotationIds = activeAnnotationIdsForImage(db, member.id)
+    if (member.id === input.imageId) sourceAttachments = targetAnnotationIds
+    const x = input.position.x * (member.pixel_width / sourceImage.pixel_width)
+    const y = input.position.y * (member.pixel_height / sourceImage.pixel_height)
+    const valueKda = input.valueKda ?? null // every channel row of the mark carries the value (Prompt 145)
+    changes.push(
+      { tableName: 'mw_marks', entityId: markId, updateFn: () => db.prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, label_offset_x, label_offset_y, linked_group_id) VALUES (?,?,?,?,?,0,0,?)').run(markId, member.id, x, y, valueKda, groupId) },
+      ...targetAnnotationIds.map((annotationId) => ({ tableName: 'mw_mark_crops', entityId: `${markId}::${annotationId}`, updateFn: () => db.prepare('INSERT OR IGNORE INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(markId, annotationId) }))
+    )
+  }
+  mutateMany(db, changes)
+  return { ...row(db, sourceMarkId)!, attached_annotation_ids: sourceAttachments }
+}
+
+export function setMwMarkChannelMembership(db: Database.Database, sourceMarkIds: string[], targetImageId: string, applied: boolean): void {
+  const changes: MutationChange[] = []
+  const processedGroups = new Set<string>()
+  for (const sourceMarkId of [...new Set(sourceMarkIds)]) {
+    const source = db.prepare('SELECT * FROM mw_marks WHERE id = ?').get(sourceMarkId) as MwMarkRow | undefined
+    if (!source) continue
+    const sourceImage = db.prepare('SELECT image_set_id, pixel_width, pixel_height FROM images WHERE id = ?').get(source.image_id) as
+      | { image_set_id: string | null; pixel_width: number; pixel_height: number }
+      | undefined
+    const target = db.prepare('SELECT image_set_id, pixel_width, pixel_height FROM images WHERE id = ?').get(targetImageId) as
+      | { image_set_id: string | null; pixel_width: number; pixel_height: number }
+      | undefined
+    if (!sourceImage?.image_set_id || !target || target.image_set_id !== sourceImage.image_set_id) continue
+
+    const groupKey = source.linked_group_id ?? source.id
+    if (processedGroups.has(groupKey)) continue
+    processedGroups.add(groupKey)
+    const groupRows = source.linked_group_id
+      ? db.prepare('SELECT * FROM mw_marks WHERE linked_group_id = ?').all(source.linked_group_id) as MwMarkRow[]
+      : [source]
+    const existing = groupRows.find((mark) => mark.image_id === targetImageId)
+
+    if (!applied) {
+      if (!existing || groupRows.length <= 1) continue
+      changes.push({ tableName: 'mw_marks', entityId: existing.id, updateFn: () => db.prepare('DELETE FROM mw_marks WHERE id = ?').run(existing.id) })
+      continue
+    }
+    if (existing) continue
+
+    const groupId = source.linked_group_id ?? crypto.randomUUID()
+    if (!source.linked_group_id) {
+      changes.push({ tableName: 'mw_marks', entityId: source.id, updateFn: () => db.prepare('UPDATE mw_marks SET linked_group_id = ? WHERE id = ?').run(groupId, source.id) })
+    }
+    const newId = crypto.randomUUID()
+    // An explicit mark can be applied to another channel, but gets no automatic crop links there;
+    // its crop set stays exactly what Bind to crop… established.
+    const attachments = source.auto_attach === 1 ? activeAnnotationIdsForImage(db, targetImageId) : []
+    changes.push(
+      { tableName: 'mw_marks', entityId: newId, updateFn: () => db.prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, label_offset_x, label_offset_y, auto_attach, linked_group_id) VALUES (?,?,?,?,?,?,?,?,?)').run(newId, targetImageId, source.position_x * (target.pixel_width / sourceImage.pixel_width), source.position_y * (target.pixel_height / sourceImage.pixel_height), groupValue(db, source), source.label_offset_x, source.label_offset_y, source.auto_attach, groupId) },
+      ...attachments.map((annotationId) => ({ tableName: 'mw_mark_crops', entityId: `${newId}::${annotationId}`, updateFn: () => db.prepare('INSERT OR IGNORE INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(newId, annotationId) }))
+    )
+  }
+  if (changes.length > 0) mutateMany(db, changes)
+}
+
+export function attachMwMarksToCrop(db: Database.Database, markIds: string[], annotationId: string): void {
+  const ids = [...new Set(markIds)]
+  if (ids.length === 0) return
+  mutateMany(db, ids.map((id) => ({ tableName: 'mw_mark_crops', entityId: `${id}::${annotationId}`, updateFn: () => db.prepare('INSERT OR IGNORE INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(id, annotationId) })))
+}
+
+// §8.4/§8.5: binding turns off automatic attachment for every channel row of each selected mark
+// region, then makes the selected crop rows its complete explicit membership.
+export function bindMwMarksToCrops(db: Database.Database, markIds: string[], annotationIds: string[]): void {
+  const changes = markGroupsForIds(db, markIds).flatMap((group) => planSetMwMarkAttachments(db, group, false, annotationIds))
+  if (changes.length > 0) mutateMany(db, changes)
+}
+
+// §8.4/§8.5: unbinding restores automatic attachment and re-derives every channel row's complete
+// non-orphan crop membership in the same undoable mutation.
+export function unbindMwMarks(db: Database.Database, markIds: string[]): void {
+  const changes = markGroupsForIds(db, markIds).flatMap((group) => planSetMwMarkAttachments(db, group, true))
+  if (changes.length > 0) mutateMany(db, changes)
+}
+
+// §8.4: commit-on-blur from the value bubble. mw_marks has no last_edited_at column (unlike
+// annotations) — position/creation time is all this table tracks.
+// Prompt 145: the value belongs to the whole linked group (every channel row of the mark): ONE undo step writes all of them.
+export function updateMwMarkValue(db: Database.Database, id: string, valueKda: number | null): void {
+  const current = row(db, id)
+  const ids = current?.linked_group_id ? (db.prepare('SELECT id FROM mw_marks WHERE linked_group_id = ?').all(current.linked_group_id) as Array<{ id: string }>).map((r) => r.id) : [id]
+  if (ids.length <= 1) {
+    mutate(db, 'mw_marks', id, () => db.prepare('UPDATE mw_marks SET value_kda = ? WHERE id = ?').run(valueKda, id))
+    return
+  }
+  mutateMany(db, ids.map((markId): MutationChange => ({ tableName: 'mw_marks', entityId: markId, updateFn: () => db.prepare('UPDATE mw_marks SET value_kda = ? WHERE id = ?').run(valueKda, markId) })))
+}
+
+// Dragging the dot (or its edge-connector line) repositions the mark — one write per drag
+// gesture, one undo step.
+//
+// §8.5 — propagates through an already-linked group, same scaling logic as annotations'
+// updateAnnotation, composed into the SAME mutateMany() so the primary move and every propagated
+// sibling write land in one undo step.
+export function updateMwMarkPosition(db: Database.Database, id: string, positionX: number, positionY: number): void {
+  const current = db.prepare('SELECT * FROM mw_marks WHERE id = ?').get(id) as MwMarkRow | undefined
+  if (!current) return
+  const changes: MutationChange[] = [
+    { tableName: 'mw_marks', entityId: id, updateFn: () => db.prepare('UPDATE mw_marks SET position_x = ?, position_y = ? WHERE id = ?').run(positionX, positionY, id) }
+  ]
+  if (current.linked_group_id !== null) {
+    const sourceImage = db.prepare('SELECT pixel_width, pixel_height FROM images WHERE id = ?').get(current.image_id) as
+      | { pixel_width: number; pixel_height: number }
+      | undefined
+    if (sourceImage) {
+      const siblings = db.prepare('SELECT * FROM mw_marks WHERE linked_group_id = ? AND id != ?').all(current.linked_group_id, id) as MwMarkRow[]
+      for (const sibling of siblings) {
+        const targetImage = db.prepare('SELECT pixel_width, pixel_height FROM images WHERE id = ?').get(sibling.image_id) as
+          | { pixel_width: number; pixel_height: number }
+          | undefined
+        if (!targetImage) continue
+        const scaleX = targetImage.pixel_width / sourceImage.pixel_width
+        const scaleY = targetImage.pixel_height / sourceImage.pixel_height
+        changes.push({
+          tableName: 'mw_marks',
+          entityId: sibling.id,
+          updateFn: () => db.prepare('UPDATE mw_marks SET position_x = ?, position_y = ? WHERE id = ?').run(positionX * scaleX, positionY * scaleY, sibling.id)
+        })
+      }
+    }
+  }
+  mutateMany(db, changes)
+}
+
+// §8.5 — "Apply to channel(s)" for one or more selected marks (§8.4's marquee multi-select
+// batches N source marks into this same call). Each source mark forms its OWN independent group
+// with its own siblings — marks are independent point annotations, not one composite entity — but
+// every resulting write across every source/target pair is composed into ONE mutateMany(), one
+// undo step for the whole batched action.
+export function applyMwMarksToChannels(db: Database.Database, sourceMarkIds: string[], targetImageIds: string[]): void {
+  if (sourceMarkIds.length === 0 || targetImageIds.length === 0) return
+  const changes: MutationChange[] = []
+  for (const sourceMarkId of sourceMarkIds) {
+    const source = db.prepare('SELECT * FROM mw_marks WHERE id = ?').get(sourceMarkId) as MwMarkRow | undefined
+    if (!source) continue
+    const sourceImage = db.prepare('SELECT pixel_width, pixel_height FROM images WHERE id = ?').get(source.image_id) as
+      | { pixel_width: number; pixel_height: number }
+      | undefined
+    if (!sourceImage) continue
+
+    const groupId = source.linked_group_id ?? crypto.randomUUID()
+    if (source.linked_group_id === null) {
+      changes.push({ tableName: 'mw_marks', entityId: sourceMarkId, updateFn: () => db.prepare('UPDATE mw_marks SET linked_group_id = ? WHERE id = ?').run(groupId, sourceMarkId) })
+    }
+    // Defensive: skip a target that already has a sibling in THIS source mark's own group — same
+    // reasoning as applyAnnotationToChannels' identical guard.
+    const alreadyLinkedImageIds =
+      source.linked_group_id !== null
+        ? new Set((db.prepare('SELECT image_id FROM mw_marks WHERE linked_group_id = ?').all(source.linked_group_id) as Array<{ image_id: string }>).map((r) => r.image_id))
+        : new Set<string>()
+    for (const targetImageId of targetImageIds) {
+      if (alreadyLinkedImageIds.has(targetImageId)) continue
+      const targetImage = db.prepare('SELECT pixel_width, pixel_height FROM images WHERE id = ?').get(targetImageId) as
+        | { pixel_width: number; pixel_height: number }
+        | undefined
+      if (!targetImage) continue
+      const scaleX = targetImage.pixel_width / sourceImage.pixel_width
+      const scaleY = targetImage.pixel_height / sourceImage.pixel_height
+      const newId = crypto.randomUUID()
+      const targetAnnotationIds = source.auto_attach === 1 ? activeAnnotationIdsForImage(db, targetImageId) : []
+      changes.push(
+        {
+          tableName: 'mw_marks',
+          entityId: newId,
+          updateFn: () =>
+            db
+              .prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, label_offset_x, label_offset_y, auto_attach, linked_group_id) VALUES (?,?,?,?,?,0,0,?,?)')
+              .run(newId, targetImageId, source.position_x * scaleX, source.position_y * scaleY, groupValue(db, source), source.auto_attach, groupId)
+        },
+        ...targetAnnotationIds.map((annotationId) => ({ tableName: 'mw_mark_crops', entityId: `${newId}::${annotationId}`, updateFn: () => db.prepare('INSERT OR IGNORE INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(newId, annotationId) }))
+      )
+    }
+  }
+  if (changes.length === 0) return
+  mutateMany(db, changes)
+}
+
+// §8.5 — for the "Apply to channel(s)" picker: union of image ids that already have a sibling
+// in ANY of the given source marks' own linked groups (a marquee multi-select can span marks with
+// different/no existing groups) — excluded from the picker, same "already-linked channels
+// excluded" convention as the crop version.
+export function getMwMarkLinkedSiblingImageIds(db: Database.Database, sourceMarkIds: string[]): string[] {
+  const result = new Set<string>()
+  for (const id of sourceMarkIds) {
+    const source = db.prepare('SELECT linked_group_id FROM mw_marks WHERE id = ?').get(id) as { linked_group_id: string | null } | undefined
+    if (!source || source.linked_group_id === null) continue
+    for (const r of db.prepare('SELECT image_id FROM mw_marks WHERE linked_group_id = ?').all(source.linked_group_id) as Array<{ image_id: string }>) {
+      result.add(r.image_id)
+    }
+  }
+  return [...result]
+}
+
+// §8.5 — "Unlink from other channels" for a mark: cheap, spec explicitly calls for including it.
+export function unlinkMwMarkFromGroup(db: Database.Database, id: string): void {
+  mutate(db, 'mw_marks', id, () => db.prepare('UPDATE mw_marks SET linked_group_id = NULL WHERE id = ?').run(id))
+}
+
+// Dragging the value bubble away from its auto-repel position — stored as a LOCAL (crop-frame)
+// offset added on top of the auto-computed position, so it rotates correctly if the crop's own
+// angle later changes. One write per drag gesture, one undo step.
+export function updateMwMarkLabelOffset(db: Database.Database, id: string, offsetX: number, offsetY: number): void {
+  mutate(db, 'mw_marks', id, () => db.prepare('UPDATE mw_marks SET label_offset_x = ?, label_offset_y = ? WHERE id = ?').run(offsetX, offsetY, id))
+}
+
+// A delete removes the whole cross-channel mark, not just the channel row clicked on. The
+// attachment rows are included as no-op changes so their ON DELETE CASCADE removal is preserved
+// by undo/redo as well.
+function planDeleteMwMarks(db: Database.Database, requestedIds: readonly string[]): MutationChange[] {
+  const markIds = new Set<string>()
+  for (const requestedId of requestedIds) {
+    const mark = row(db, requestedId)
+    if (!mark) continue
+    if (mark.linked_group_id === null) {
+      markIds.add(mark.id)
+      continue
+    }
+    for (const sibling of db.prepare('SELECT id FROM mw_marks WHERE linked_group_id = ?').all(mark.linked_group_id) as Array<{ id: string }>) {
+      markIds.add(sibling.id)
+    }
+  }
+  const ids = [...markIds]
+  if (ids.length === 0) return []
+  const placeholders = ids.map(() => '?').join(', ')
+  const attachments = db.prepare(
+    `SELECT mw_mark_id, annotation_id FROM mw_mark_crops WHERE mw_mark_id IN (${placeholders})`
+  ).all(...ids) as Array<{ mw_mark_id: string; annotation_id: string }>
+  return [
+    ...attachments.map((attachment): MutationChange => ({
+      tableName: 'mw_mark_crops',
+      entityId: `${attachment.mw_mark_id}::${attachment.annotation_id}`,
+      updateFn: () => {}
+    })),
+    ...ids.map((id): MutationChange => ({
+      tableName: 'mw_marks',
+      entityId: id,
+      updateFn: () => db.prepare('DELETE FROM mw_marks WHERE id = ?').run(id)
+    }))
+  ]
+}
+
+// §8.4/§8.5: no confirmation modal — deleting one visible sibling deletes its whole mark region.
+export function deleteMwMark(db: Database.Database, id: string): void {
+  const changes = planDeleteMwMarks(db, [id])
+  if (changes.length > 0) mutateMany(db, changes)
+}
+
+// §8.4/§8.5's marquee multi-select — Delete/Backspace or right-click "Delete markers" with 2+
+// marks removes every selected mark's channel siblings in ONE mutateMany()/one undo step.
+export function deleteMwMarks(db: Database.Database, ids: string[]): void {
+  const changes = planDeleteMwMarks(db, ids)
+  if (changes.length > 0) mutateMany(db, changes)
+}

@@ -1,0 +1,153 @@
+/* Prompt 189 (WM-1), rebuilt by Prompt 197 (WM-3, WM-4): the workflow map on the empty canvas. App chrome: it follows the theme (tokens only). One stroke weight for the boxes and the
+   arrows; nothing moves or animates; there is no hide. */
+/* the frame is the query container: its width is the empty centre's width, so the stack rule (below 640 px) reads the centre itself */
+.bs-workflow-map-frame {
+  /* one stroke for the boxes and the arrows; 1.5 px is drawn as 1 px at 100% scale (Chromium), so the two would differ on screen */
+  --bs-workflow-stroke: 2px;
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+}
+
+.bs-workflow-map {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--bs-space-16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bs-space-16);
+  color: var(--bs-fg);
+  font-size: var(--bs-control-font-size);
+}
+
+.bs-workflow-map__title {
+  margin: 0;
+  font-size: var(--bs-font-15);
+  font-weight: 600;
+  color: var(--bs-text-strong);
+}
+
+/* the row: three boxes joined by arrows, then an arrow out to the lighter Review box. The cells are transparent to the flex row, so every box and arrow is one item. */
+.bs-workflow-map__flow {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 880px;
+  min-width: 0;
+}
+
+.bs-workflow-map__cell {
+  display: contents;
+}
+
+.bs-workflow-map__box {
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bs-space-4);
+  padding: var(--bs-space-8);
+  border: var(--bs-workflow-stroke) solid var(--bs-fg-muted);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-bg-app);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.bs-workflow-map__box:hover {
+  background: var(--bs-hover);
+}
+
+.bs-workflow-map__box:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}
+
+/* the next step, outside the three tabs: a dashed outline and muted text, so it reads as lighter than the boxes */
+.bs-workflow-map__box--next {
+  background: transparent;
+  border-style: dashed;
+}
+
+.bs-workflow-map__box--next .bs-workflow-map__name {
+  font-weight: 400;
+  color: var(--bs-text-3);
+}
+
+.bs-workflow-map__name {
+  font-weight: 600;
+  color: var(--bs-text-strong);
+}
+
+.bs-workflow-map__line {
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-3);
+}
+
+.bs-workflow-map__arrow {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: var(--bs-space-4);
+  fill: none;
+  stroke: var(--bs-fg-muted);
+  stroke-width: var(--bs-workflow-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bs-workflow-map__arrow--muted {
+  stroke: var(--bs-text-3);
+}
+
+.bs-workflow-map__arrow--down {
+  display: none;
+}
+
+/* the narrowest centre: the three boxes and Review stack top to bottom, the arrows point down, Review last */
+@container (max-width: 639px) {
+  .bs-workflow-map__flow {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 420px;
+  }
+  .bs-workflow-map__arrow--right {
+    display: none;
+  }
+  .bs-workflow-map__arrow--down {
+    display: block;
+  }
+}
+
+.bs-workflow-map__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--bs-space-8);
+}
+
+.bs-workflow-map__actions .bs-empty-action {
+  margin-top: 0;
+}
+/* the one secondary action: outlined, not filled */
+
+
+/* WM-6 (Prompt 215): the app name and version, muted, centred under the map; not a control */
+.bs-workflow-map__version {
+  margin: 0;
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-3);
+  text-align: center;
+  user-select: text;
+}

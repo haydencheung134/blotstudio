@@ -1,0 +1,84 @@
+/* Prompt 236 (IR-2) - the `Re-draw and compare` window. Shell: .bs-paste-edits (PasteEditsDialog.css); theme tokens only. The one standout is a `Differs` line
+   (bold, the danger text colour); `Matches` stays quiet. Text is 12 px or larger. */
+.bs-redraw {
+  width: 600px;
+}
+
+.bs-redraw-intro {
+  margin-top: 0;
+}
+
+/* Q-1 (Prompt 242): the limit sentence under the result, secondary text (the note colour), 12 px */
+.bs-redraw-limit {
+  margin-top: var(--bs-space-8);
+  font-size: var(--bs-font-12);
+}
+
+.bs-redraw-progress,
+.bs-redraw-summary {
+  margin: var(--bs-space-8) 0 var(--bs-space-4);
+  font-size: var(--bs-font-13);
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-redraw-rows {
+  margin: var(--bs-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bs-redraw-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--bs-space-2) var(--bs-space-12);
+  padding: var(--bs-space-4) 0;
+  border-top: 1px solid var(--bs-border);
+}
+
+.bs-redraw-row-name {
+  overflow-wrap: anywhere;
+}
+
+.bs-redraw-row-status {
+  text-align: right;
+  color: var(--bs-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-redraw-row--differs .bs-redraw-row-status {
+  color: var(--bs-danger-text);
+  font-weight: 600;
+}
+
+.bs-redraw-row-detail {
+  grid-column: 1 / -1;
+  color: var(--bs-text-3);
+  font-size: var(--bs-font-12);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.bs-redraw-show {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.bs-redraw-picture {
+  grid-column: 1 / -1;
+  margin: var(--bs-space-4) 0 0;
+}
+
+.bs-redraw-picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 50vh;
+  object-fit: contain;
+  border: 1px solid var(--bs-border);
+}
+
+.bs-redraw-picture figcaption {
+  margin-top: var(--bs-space-2);
+  color: var(--bs-text-3);
+  font-size: var(--bs-font-12);
+}

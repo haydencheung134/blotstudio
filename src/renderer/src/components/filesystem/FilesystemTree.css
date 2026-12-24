@@ -1,0 +1,603 @@
+.bs-fstree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-right: 1px solid var(--bs-divider);
+}
+
+.bs-fstree-library-header {
+  min-height: 32px;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  font-size: var(--bs-font-13);
+}
+
+.bs-fstree-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-fstree-toolbar-search {
+  flex: 1 1 120px;
+  min-width: 70px;
+  max-width: 180px;
+}
+
+.bs-fstree-toolbar-search .bs-entry-search {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.bs-fstree-new-folder {
+  flex: none;
+  margin-left: auto;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bs-fstree-error {
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  color: var(--bs-danger-text);
+  font-size: var(--bs-font-12);
+}
+
+.bs-fstree-header-viewport {
+  flex: none;
+  min-width: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-fstree-header {
+  display: flex;
+  /* Prompt 171: the horizontal 6px stays - it lines the header up with the rows' JS padding (TREE_ROW_PADDING_PX) and the pinned Created-column
+     position (treeColumnLayout.ts); exempt from the spacing scale */
+  padding: var(--bs-space-4) 6px;
+  font-weight: 600;
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  will-change: transform;
+}
+
+.bs-fstree-scroll {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: auto;
+  min-height: 0;
+  outline-offset: -3px;
+}
+
+.bs-tree-scroll-content {
+  min-height: 100%;
+}
+
+.bs-fstree-scroll--file-drag {
+  outline: 2px dashed var(--bs-primary);
+}
+
+.bs-fstree-empty {
+  padding: var(--bs-space-16);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+
+.bs-tree-cell {
+  overflow: hidden;
+}
+
+/* §7.1.4 — explicit pixel width (not flex:1), driven inline by whichever tree's own
+   nameColumnWidth state (nameColumnResize.ts) applies it to both the header cell
+   (TreeColumnHeader.tsx) and every data row's own Name cell, so they stay pixel-aligned; this
+   value is only the fallback before that width is ever supplied. */
+.bs-tree-cell--name {
+  box-sizing: border-box;
+  flex: none;
+  width: 160px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  /* Positioning context for the per-row double-click-to-auto-fit handle (TreeRow.tsx) — the
+     header cell's own resizable variant already sets this via --resizable; every DATA row's own
+     Name cell needs it too now. */
+  position: relative;
+}
+
+.bs-tree-cell--folder {
+  box-sizing: border-box;
+  padding-right: var(--bs-space-16);
+}
+
+.bs-tree-cell--edited,
+.bs-tree-cell--created {
+  flex: none;
+  width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  display: flex;
+  align-items: center;
+}
+
+/* §7.1.4.1 (rev 205) — fixed spacing after the Edited column so the Uploaded/Created column starts off-screen at the default
+   navigator width and appears only on horizontal scroll. The value is ONE TypeScript constant (EDITED_TRAILING_SPACE_PX in
+   treeColumnLayout.ts), supplied as a variable on both the header and the rows so they stay aligned. */
+.bs-tree-cell--edited {
+  margin-right: var(--bs-tree-edited-space, 0px);
+}
+
+/* The Name column stays fixed (sticky-left) while the rest scrolls horizontally. It needs an opaque backing so scrolled cells do
+   not show through; it inherits the ROW's own background (hover / selected / drop highlights), and :where() keeps the
+   default white at zero specificity so every state class still wins. */
+:where(.bs-tree-row, .bs-panel-list-row) {
+  background: var(--bs-bg-panel);
+}
+
+/* The whole table (Name included) scrolls together; the Name cell is not sticky. Its overflow is visible so the disclosure
+   triangle can sit over the row's left padding (the name text truncates on its own element). */
+.bs-tree-row .bs-tree-cell--name,
+.bs-panel-list-row .bs-tree-cell--name {
+  overflow: visible;
+}
+
+.bs-tree-cell--tags {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  display: flex;
+  align-items: center;
+}
+
+/* §7.1.2 header UI — shared classes, applied by TreeColumnHeader.tsx in both Filesystem View
+   tree UIs. Inactive columns get neither background nor arrow/badge (plain header text). */
+.bs-tree-col-header {
+  cursor: pointer;
+  user-select: none;
+  border-radius: var(--bs-radius-input);
+}
+
+.bs-tree-col-header:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-tree-col-header--disabled,
+.bs-tree-col-header--disabled:hover {
+  background: transparent;
+  color: var(--bs-text-disabled);
+  cursor: default;
+}
+
+.bs-tree-col-header--primary {
+  background: var(--bs-selection);
+}
+
+/* §7.1.2 rev 205 — the sort indicator. A constant 8x12 box in every state (the glyphs inside change, the box never does). */
+.bs-tree-col-arrow {
+  flex: none;
+  display: inline-block;
+  width: 8px;
+  height: 12px;
+  margin-left: var(--bs-space-4);
+  vertical-align: middle;
+  color: var(--bs-border-strong);
+}
+
+.bs-tree-col-arrow--active {
+  color: var(--bs-primary, var(--bs-accent));
+}
+
+.bs-tree-col-header--disabled .bs-tree-col-arrow {
+  color: var(--bs-bg-muted);
+}
+
+/* §7.1.4 — the resize handle's own hit-target strip, positioned at the Name header cell's right
+   edge; invisible (no drawn glyph — the OS-native col-resize cursor is the affordance).
+   `right: 0` (not a negative offset) is required here: every `.bs-tree-cell` has
+   `overflow: hidden` (for name/tag text truncation), so a handle positioned to straddle OUTSIDE
+   this cell's own box (e.g. `right: -2px`) gets silently clipped by that overflow, leaving it
+   entirely un-hit-testable on the side that pokes into the next cell — confirmed via
+   elementFromPoint scanning across the handle's width, which resolved to the Edited cell for
+   every point past this cell's own right edge. Kept fully inside the box instead. */
+.bs-tree-col-header--resizable {
+  position: relative;
+}
+
+.bs-tree-col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 2;
+}
+
+/* Per-row double-click-to-auto-fit handle (Upload-and-Label's own TreeRow.tsx only, not shared
+   with PanelListRow) — same fully-inside-the-box positioning as the header's own resize handle
+   above (overflow:hidden clipping, row 41's own fix). Double-click only, no drag; the subtle
+   border-on-hover is the "temporary line" affordance, pure CSS so no extra state is needed. */
+.bs-tree-name-autofit-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 2;
+}
+
+.bs-tree-name-autofit-handle:hover {
+  border-right: 2px solid var(--bs-primary);
+}
+
+.bs-tree-row,
+.bs-panel-list-row {
+  --tree-row-padding: 6px; /* Prompt 171: exempt, as the header above (the rows' padding itself is TREE_ROW_PADDING_PX in treeRowLayout.ts) */
+  --indent-step: 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.bs-tree-row:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-tree-row--selected {
+  background: var(--bs-row-hover);
+}
+
+.bs-tree-row--empty-folder {
+  color: var(--bs-text-muted);
+  cursor: default;
+  font-style: italic;
+  pointer-events: none;
+}
+
+.bs-tree-row--new,
+.bs-panel-list-row--new {
+  box-shadow: inset 3px 0 0 var(--bs-primary);
+}
+
+/* GS-2: the entry a `Go to source` named. The accent selection colour with a 2 s pulse that ends transparent (the class is removed at 2 s). Not orange. The static
+   look (reduced motion) is the same tint and outline with no pulse, shown for the same 2 s. */
+.bs-tree-row--revealed {
+  background: var(--bs-selection);
+  box-shadow: inset 0 0 0 2px var(--bs-primary);
+  animation: bs-tree-reveal-pulse var(--bs-dur-locate) var(--bs-ease-move) forwards; /* a highlight fade (MOT-2 exception), not movement */
+}
+
+@keyframes bs-tree-reveal-pulse {
+  0% { background: var(--bs-selection); box-shadow: inset 0 0 0 2px var(--bs-primary); }
+  20% { background: transparent; box-shadow: inset 0 0 0 2px var(--bs-primary); }
+  45% { background: var(--bs-selection); box-shadow: inset 0 0 0 2px var(--bs-primary); }
+  100% { background: transparent; box-shadow: inset 0 0 0 0 transparent; }
+}
+
+:root[data-motion='reduced'] .bs-tree-row--revealed,
+:root[data-motion='off'] .bs-tree-row--revealed {
+  animation: none;
+}
+
+/* Prompt 261 (Rev 322 Q-5): the keyboard focus ring of a row in both browsers (keyboard only; a mouse click shows none). The accent on the row
+   colours is at least 3:1; no new colour. */
+.bs-tree-row:focus-visible,
+.bs-panel-list-row:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+.bs-tree-row--drop-ok,
+.bs-panel-list-row--drop-ok {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+.bs-tree-row--drop-rejected,
+.bs-panel-list-row--drop-rejected {
+  outline: 2px solid var(--bs-danger-text);
+  outline-offset: -2px;
+  cursor: not-allowed;
+}
+
+.bs-tree-row--reorder-before::before,
+.bs-panel-list-row--reorder-before::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--bs-primary);
+  pointer-events: none;
+}
+
+.bs-tree-row--reorder-after::after,
+.bs-panel-list-row--reorder-after::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-bottom: 2px solid var(--bs-primary);
+  pointer-events: none;
+}
+
+.bs-tree-toggle {
+  display: none;
+}
+
+/* Rows that cannot expand get only the spacer: nothing drawn and no space taken. */
+.bs-tree-disclosure-spacer {
+  display: none;
+}
+
+/* The one disclosure triangle (DisclosureTriangle.tsx): it takes NO layout space — it floats over the row's left edge (the
+   row's left padding), vertically centred, so the icon and name sit exactly where they did before it existed. */
+.bs-tree-disclosure {
+  position: absolute;
+  left: calc(var(--tree-indent, 0px) - 6px);
+  top: 50%;
+  width: 10px;
+  height: 14px;
+  margin: -7px 0 0 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--bs-text-slate);
+  cursor: pointer;
+}
+
+.bs-tree-disclosure svg {
+  display: block;
+  transition: transform var(--bs-dur-fast) var(--bs-ease-move);
+}
+
+.bs-tree-disclosure--open svg {
+  transform: rotate(90deg);
+}
+
+.bs-tree-disclosure:hover {
+  color: var(--bs-primary, var(--bs-accent));
+}
+
+.bs-tree-disclosure:focus-visible {
+  outline: 2px solid var(--bs-primary, var(--bs-accent));
+  outline-offset: -1px;
+}
+
+:root[data-motion='reduced'] .bs-tree-disclosure svg,
+:root[data-motion='off'] .bs-tree-disclosure svg {
+  transition: none;
+}
+
+.bs-tree-badge {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bs-tree-badge svg,
+.bs-panel-list-badge svg {
+  display: block;
+}
+
+.bs-tree-folder-icon {
+  cursor: pointer;
+}
+
+/* Expandable image set: the icon is part of the row (K-8: only the disclosure arrow opens the set; TreeRow keeps its full-row height). */
+.bs-tree-badge--set-toggle {
+  cursor: default;
+}
+
+.bs-tree-star {
+  flex: none;
+  border: none;
+  background: transparent;
+  color: var(--bs-border-strong);
+  font-size: var(--bs-font-13);
+  line-height: 1;
+  padding: 0 var(--bs-space-2);
+  cursor: pointer;
+}
+
+.bs-tree-star--active {
+  color: var(--bs-warning);
+  cursor: default;
+}
+
+.bs-tree-star:not(.bs-tree-star--active):hover {
+  color: var(--bs-warning);
+}
+
+.bs-tree-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.bs-tree-rename-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  border: 1px solid var(--bs-primary);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-2) var(--bs-space-4);
+}
+
+.bs-entry-search {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+}
+
+.bs-entry-search input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  font: inherit;
+  padding: var(--bs-space-4) var(--bs-space-4);
+}
+
+.bs-entry-search input:focus {
+  border-color: var(--bs-primary);
+  outline: none;
+}
+
+.bs-entry-search input::placeholder {
+  color: var(--bs-text-disabled);
+}
+
+.bs-entry-search-clear {
+  flex: none;
+  cursor: pointer;
+}
+
+.bs-entry-search-match {
+  background: var(--bs-selection);
+}
+
+/* Folder / image-set glyph swap on hover or expand: a brief, subtle pop; none with Motion Reduced / Off. */
+.bs-type-icon--swap {
+  animation: bs-type-icon-swap var(--bs-dur-fast) var(--bs-ease-enter);
+}
+
+@keyframes bs-type-icon-swap {
+  from {
+    transform: scale(0.88);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+:root[data-motion='reduced'] .bs-type-icon--swap,
+:root[data-motion='off'] .bs-type-icon--swap {
+  animation: none;
+}
+
+/* §8.2.4 — dragging files from the Import strip. A target row is highlighted soft blue; with Alt held an IMAGE row
+   turns orange with a `Replace` label. Between rows (manual order only) a 2px primary-blue insertion line with end dots. */
+.bs-tree-row--import-soft {
+  background: var(--bs-accent-soft);
+  outline: 1px solid var(--bs-accent-border);
+  outline-offset: -1px;
+}
+
+.bs-tree-row--import-replace {
+  background: var(--bs-attention-soft);
+  outline: 2px solid var(--bs-attention);
+  outline-offset: -2px;
+}
+
+/* The drop cue (glyph, plus the `Replace` label while Alt is held) at the row's right edge. The glyph swaps with a brief pop,
+   off under prefers-reduced-motion. */
+.bs-tree-drop-cue {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  pointer-events: none;
+}
+
+.bs-tree-drop-cue--combine {
+  color: var(--bs-accent);
+}
+
+.bs-tree-drop-cue--replace {
+  padding: var(--bs-space-2) var(--bs-space-8) var(--bs-space-2) var(--bs-space-4);
+  border-radius: 10px;
+  background: var(--bs-attention);
+  color: var(--bs-on-accent);
+}
+
+.bs-tree-drop-cue__glyph {
+  display: inline-flex;
+  animation: bs-drop-cue-swap var(--bs-dur-fast) var(--bs-ease-enter);
+}
+
+.bs-tree-drop-cue__label {
+  font-size: var(--bs-font-11);
+  font-weight: 700;
+}
+
+@keyframes bs-drop-cue-swap {
+  from {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+:root[data-motion='reduced'] .bs-tree-drop-cue__glyph,
+:root[data-motion='off'] .bs-tree-drop-cue__glyph {
+  animation: none;
+}
+
+.bs-tree-row--import-wedge-before::before,
+.bs-tree-row--import-wedge-after::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  height: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 3px 3px, var(--bs-primary) 3px, transparent 3.5px) left center / 6px 6px no-repeat,
+    radial-gradient(circle at 3px 3px, var(--bs-primary) 3px, transparent 3.5px) right center / 6px 6px no-repeat,
+    linear-gradient(var(--bs-primary), var(--bs-primary)) center / 100% 2px no-repeat;
+}
+
+.bs-tree-row--import-wedge-before::before { top: -3px; }
+.bs-tree-row--import-wedge-after::after { bottom: -3px; }
+
+/* §7.1.11 - the Spill switch in a browser header, and the muted folder path on a Spill row */
+.bs-fstree-library-header, .bs-panel-list-library-header { display: flex; align-items: center; justify-content: space-between; gap: var(--bs-space-8); }
+.bs-flat-toggle { display: inline-flex; align-items: center; gap: var(--bs-space-4); cursor: pointer; }
+
+.bs-flat-toggle__track { position: relative; width: 24px; height: 14px; border-radius: 999px; background: var(--bs-border-strong); transition: background-color var(--bs-dur-fast) var(--bs-ease-move); }
+.bs-flat-toggle__thumb { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--bs-bg-panel); transition: transform var(--bs-dur-fast) var(--bs-ease-move); }
+:root[data-motion='reduced'] .bs-flat-toggle__thumb,
+:root[data-motion='off'] .bs-flat-toggle__thumb { transition: none; }
+.bs-flat-toggle.is-on .bs-flat-toggle__track { background: var(--bs-accent-fill); }
+.bs-flat-toggle.is-on .bs-flat-toggle__thumb { transform: translateX(10px); }
+/* UI-3 (Prompt 147): the Spill origin is a compact, right-aligned, muted chip: it shrinks FIRST (flex-shrink 1000 against the title's 1), never takes more than 30% of the name
+   cell (the title keeps at least 70%), shows the parent folder's name only, and is not rendered at all in a narrow cell (flatView.showOriginChip). */
+.bs-tree-folder-path { flex: 0 1000 auto; min-width: 0; max-width: 30%; margin-left: auto; padding-left: var(--bs-space-8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bs-text-slate-faint); font-size: var(--bs-font-11); cursor: pointer; background: transparent; border: none; font-family: inherit; padding-right: var(--bs-space-2); border-radius: 3px; text-align: right; }
+.bs-tree-folder-path:hover { color: var(--bs-primary); text-decoration: underline; }

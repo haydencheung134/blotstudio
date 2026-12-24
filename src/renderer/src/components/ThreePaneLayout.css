@@ -1,0 +1,67 @@
+.bs-three-pane {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  /* Without this, the flex item takes its auto (min-content) width — which the
+     canvas <canvas> element's intrinsic pixel width forces wide — so the whole
+     three-pane row overflows the viewport once an image is open, pushing the
+     inspector off-screen and adding a horizontal body scrollbar. */
+  min-width: 0;
+}
+
+.bs-pane {
+  min-height: 0;
+  overflow: auto;
+  background: var(--bs-bg-panel);
+}
+
+.bs-pane--navigator {
+  overflow: hidden;
+}
+
+.bs-pane--canvas {
+  background: var(--bs-canvas-surround);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bs-pane--inspector {
+  border-left: 1px solid var(--bs-divider);
+  box-shadow: none; /* SURF-1 (Prompt 277): a pane sits on the panel colour with its divider; no shadow */
+}
+
+.bs-pane-boundary {
+  position: relative;
+  width: 1px;
+  background: var(--bs-divider);
+  box-shadow: none; /* SURF-1 (Prompt 277): a pane sits on the panel colour with its divider; no shadow */
+  flex: none;
+}
+
+.bs-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  width: 7px;
+  cursor: col-resize;
+}
+
+.bs-collapse-chevron {
+  position: absolute;
+  top: 8px;
+  left: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--bs-divider);
+  background: var(--bs-bg-panel);
+  cursor: pointer;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}

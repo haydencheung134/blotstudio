@@ -1,0 +1,220 @@
+/* §3.3 Visual design tokens — literal values, not approximations. */
+/* TH-1 (Prompt 149): the DEFAULT theme (Light Modern) as the no-JavaScript first paint. GENERATED from src/shared/themes.ts - verify-themes keeps it equal; the page applies the chosen theme over it. */
+:root {
+  --bs-bg-app: #f4f5f7;
+  --bs-bg-panel: #ffffff;
+  --bs-bg-raised: #ffffff;
+  --bs-bg-input: #ffffff;
+  --bs-bg-subtle: #f9fafb;
+  --bs-bg-sunken: #f3f4f6;
+  --bs-bg-sunken-2: #f4f5f7;
+  --bs-bg-sunken-3: #f9fafb;
+  --bs-bg-muted: #e5e7eb;
+  --bs-bg-muted-2: #f4f5f7;
+  --bs-hover: #f0f0f0;
+  --bs-canvas-surround: #f4f5f7;
+  --bs-border: #e0e0e0;
+  --bs-border-strong: #c7ccd4;
+  --bs-fg: #1a1a1a;
+  --bs-text-strong: #111827;
+  --bs-text-2: #374151;
+  --bs-text-3: #4b5563;
+  --bs-fg-muted: #646b78;
+  --bs-text-muted: #646b78;
+  --bs-text-faint: #646b78;
+  --bs-text-disabled: #8a919d;
+  --bs-text-g22: #1f2937;
+  --bs-text-g33: #1f2937;
+  --bs-text-g44: #374151;
+  --bs-text-g55: #4b5563;
+  --bs-text-g66: #646b78;
+  --bs-text-g77: #646b78;
+  --bs-text-g99: #646b78;
+  --bs-text-gaa: #646b78;
+  --bs-text-slate: #4b5563;
+  --bs-text-slate-faint: #646b78;
+  --bs-on-accent: #ffffff;
+  --bs-accent: #2563eb;
+  --bs-accent-soft: #dbeafe;
+  --bs-accent-soft-2: #e8f0fe;
+  --bs-accent-soft-3: #eff6ff;
+  --bs-accent-text: #1e3a8a;
+  --bs-accent-border: #93c5fd;
+  --bs-accent-border-2: #93b4f5;
+  --bs-selection: rgba(37, 99, 235, 0.16);
+  --bs-focus: #2563eb;
+  --bs-danger: #dc2626;
+  --bs-danger-text: #b91c1c;
+  --bs-warning: #d97706;
+  --bs-warning-text: #92400e;
+  --bs-warning-text-2: #a84e08;
+  --bs-warning-text-3: #a84e08;
+  --bs-warning-soft: #fde68a;
+  --bs-success: #16a34a;
+  --bs-success-text: #137339;
+  --bs-attention: #ea580c;
+  --bs-attention-soft: #fff7ed;
+  --bs-danger-soft: #fee2e2;
+  --bs-success-soft: #f0fdf4;
+  --bs-temporary: #c8450d;
+  --bs-temporary-text: #b73d0a;
+  --bs-on-temporary: #ffffff;
+  --bs-on-attention: #1a1a1a;
+  --bs-accent-fill: #2563eb;
+  --bs-shadow-raised: 0 4px 12px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --bs-shadow-lift: 0 12px 28px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.12);
+  --bs-gray-50: #f9fafb;
+  --bs-gray-100: #f4f5f7;
+  --bs-gray-200: #e5e7eb;
+  --bs-gray-300: #d1d5db;
+  --bs-gray-400: #8a919d;
+  --bs-gray-500: #646b78;
+  --bs-gray-600: #4b5563;
+  --bs-gray-700: #374151;
+  --bs-gray-800: #1f2937;
+  --bs-gray-900: #111827;
+}
+
+:root {
+  --bs-divider: var(--bs-border);
+  /* SURF-4 (Prompt 277): the shadows are none, --bs-shadow-raised and --bs-shadow-lift (theme tokens above). The old name stays an alias of the raised one. */
+  --bs-panel-shadow: var(--bs-shadow-raised);
+  /* SURF-2 (Prompt 277): the colours that do not follow the theme, as tokens (no renderer CSS file outside this one holds a raw colour; verify-no-raw-colours).
+     White and black for veils over an image and for the tutorial's drawn cursor and halos (mixed with color-mix, so one token gives every opacity). */
+  --bs-white: #ffffff;
+  --bs-black: #000000;
+  /* the transparency checkerboard behind a picture (the same in every theme, like the picture) */
+  --bs-checker-light: #ffffff;
+  --bs-checker-dark: #f3f4f6;
+  /* the toast: an intentionally inverted dark surface in every theme */
+  --bs-toast-bg: #1a1a1a;
+  --bs-toast-danger-bg: #7f1d1d;
+  /* the teal outline of a just-made crop in the crop browser */
+  --bs-recent: #0d9488;
+  /* the missing-picture mark: a white bar with a red slash (as figures draw it) */
+  --bs-missing-paper: #ffffff;
+  --bs-missing-slash: #dc2626;
+  /* the figure paper and its default text colour, for the text typed on a figure (figures never follow the theme) */
+  --bs-figure-paper: #ffffff;
+  --bs-figure-ink: #1a1a1a;
+  /* UI-12 / UI-13 (Prompt 171): the chrome's type scale (five sizes) and spacing scale (six steps). Theme-independent. Figure / export text and canvas
+     geometry do not use them. */
+  --bs-font-11: 11px;
+  --bs-font-12: 12px;
+  --bs-font-13: 13px;
+  --bs-font-15: 15px;
+  --bs-font-16: 16px;
+  --bs-space-2: 2px;
+  --bs-space-4: 4px;
+  --bs-space-8: 8px;
+  --bs-space-12: 12px;
+  --bs-space-16: 16px;
+  --bs-space-24: 24px;
+  --bs-control-font-size: var(--bs-font-13);
+  --bs-control-font-family:
+    -apple-system, 'Segoe UI', sans-serif;
+  --bs-row-hover: var(--bs-hover);
+  --bs-primary: var(--bs-accent);
+  --bs-export: var(--bs-success);
+  --bs-unsaved: var(--bs-warning);
+  --bs-radius-control: 6px;
+  --bs-radius-input: 4px;
+  --bs-header-height: 44px;
+  --bs-nav-width-default: 300px;
+  --bs-nav-width-min: 220px;
+  --bs-nav-width-max: 420px;
+  --bs-crop-browser-width: 200px;
+  --bs-inspector-width: 230px;
+  --bs-modal-overlay: rgba(0, 0, 0, 0.4);
+  --bs-modal-radius: 8px;
+  --bs-multi-nav-width-min: 180px;
+  --bs-multi-nav-width-max: 500px;
+  --bs-row-height: 28px;
+  /* MOT-1 (Prompt 276, spec Rev 328): the motion tokens, one set for every theme. Every transition / animation duration in the renderer is one of these (or 0);
+     verify-motion-rules checks it. Exit is the shortest: things leave faster than they arrive. No ease-in for anything that enters. */
+  --bs-dur-exit: 90ms;
+  --bs-dur-fast: 120ms;
+  --bs-dur-base: 160ms;
+  --bs-dur-max: 200ms;
+  --bs-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --bs-ease-move: cubic-bezier(0.25, 1, 0.5, 1);
+  --bs-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* The only durations over 200 ms (MOT-2): highlight fades (MOT-6; the Go to source pulse, the finished-tour card), loading indicators and text carets. Not movement. */
+  --bs-dur-highlight: 600ms;
+  --bs-dur-locate: 2000ms;
+  --bs-dur-spin: 700ms;
+  --bs-dur-shimmer: 1400ms;
+  --bs-dur-caret: 1060ms;
+  /* MOT-8 (Prompt 280): a loading indicator waits this long before it shows, so quick work shows none. A delay, not a movement: Motion leaves it alone. */
+  --bs-delay-loading: 300ms;
+}
+
+/* MOT-3 (Prompt 276): Settings > Appearance > Motion, written by state/motion.ts as data-motion on <html> (Follow Windows resolves to full or reduced).
+   Reduced: colour and opacity feedback at most 120 ms; every movement (translate, scale, rotate) is switched off by the rule beside it (`:root[data-motion='reduced']`). */
+:root[data-motion='reduced'] {
+  --bs-dur-base: var(--bs-dur-fast);
+  --bs-dur-max: var(--bs-dur-fast);
+}
+
+/* Off: every duration 0 (the tokens, and a safety net for anything else); the caret stays drawn; a spinner is replaced by the static `Loading…` text (D-2, Prompt 282).
+   Reduced leaves --bs-dur-spin alone: spinners keep turning (they say work is happening). */
+:root[data-motion='off'] {
+  --bs-dur-exit: 0ms;
+  --bs-dur-fast: 0ms;
+  --bs-dur-base: 0ms;
+  --bs-dur-max: 0ms;
+  --bs-dur-highlight: 0ms;
+  --bs-dur-locate: 0ms;
+  --bs-dur-spin: 0ms;
+  --bs-dur-shimmer: 0ms;
+  --bs-dur-caret: 0ms;
+}
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+/* MOT-2: no transitions while the theme changes (state/theme.ts sets data-theme-switching for one frame): the new colours land at once, no whole-window fade. */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bs-bg-app);
+  color: var(--bs-fg);
+  font-family: var(--bs-control-font-family);
+  font-size: var(--bs-control-font-size);
+}
+
+button {
+  font: inherit;
+}
+
+/* K-17 (Prompt 283): a native field, dropdown or text area otherwise gets the browser's own font (system-ui at 13.33 px) and looks out of place next to the UI font.
+   Every one starts from the app's UI font and the control size; a component class may set a size from the type scale. A font PICKER previews a font on its own
+   <option> entries (inline style), never on the closed control. */
+select,
+input,
+textarea,
+option,
+optgroup {
+  font-family: var(--bs-control-font-family);
+  font-size: var(--bs-control-font-size);
+}

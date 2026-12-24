@@ -1,0 +1,145 @@
+.bs-filenav-pathbar {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  padding: var(--bs-space-8);
+  border-bottom: 1px solid var(--bs-divider);
+  position: relative;
+}
+
+.bs-filenav-nav-btn {
+  width: 26px;
+  cursor: pointer;
+}
+
+.bs-filenav-path-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  font: inherit;
+}
+
+.bs-filenav-pin-btn {
+  cursor: pointer;
+}
+
+.bs-filenav-pin-btn--on {
+  /* UI-5: pressed look - shaded with the accent-soft token and slightly inset */
+  box-shadow: none; /* SURF-4 (Prompt 277): the pressed look is the accent-soft fill and the accent border; no inner shadow */
+}
+.bs-pin-icon {
+  display: block;
+}
+
+.bs-filenav-patherror {
+  color: var(--bs-danger-text);
+  font-size: var(--bs-font-12);
+  padding: var(--bs-space-4) var(--bs-space-8);
+}
+
+.bs-filenav-empty {
+  padding: var(--bs-space-24);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-13);
+  text-align: center;
+}
+
+.bs-filenav-error {
+  color: var(--bs-danger-text);
+}
+
+.bs-filenav-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.bs-filenav-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--bs-radius-input);
+  text-align: left;
+  font: inherit;
+  width: 100%;
+  user-select: none;
+}
+
+.bs-filenav-entry:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-filenav-entry--selected {
+  background: var(--bs-selection);
+}
+
+.bs-filenav-entry--disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bs-filenav-entry-badge {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bs-filenav-entry-badge svg {
+  display: block;
+}
+
+.bs-filenav-entry-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-filenav-badge {
+  flex: none;
+  font-size: var(--bs-font-11);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-2) var(--bs-space-4);
+  border: none;
+}
+
+.bs-filenav-badge--possible {
+  background: var(--bs-attention-soft);
+  color: var(--bs-warning-text);
+  cursor: pointer;
+}
+
+.bs-filenav-badge--confirmed {
+  background: var(--bs-danger-soft);
+  color: var(--bs-danger-text);
+}
+
+.bs-filenav-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-12);
+  padding: var(--bs-space-8) var(--bs-space-12);
+  border-top: 1px solid var(--bs-divider);
+}
+
+.bs-filenav-btn {
+  cursor: pointer;
+}
+
+/* Prompt 136 - the muted discovery hint after a scan archive (.zip) in the Import strip */
+.bs-filenav-entry-hint {
+  flex: 0 0 auto;
+  margin-left: var(--bs-space-4);
+  font-size: var(--bs-font-11);
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+  white-space: nowrap;
+}

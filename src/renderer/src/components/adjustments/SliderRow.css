@@ -1,0 +1,71 @@
+.bs-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+.bs-slider-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-3);
+}
+
+.bs-slider-row-controls {
+  width: 100%;
+}
+
+.bs-slider-row-controls input[type='range'] {
+  width: 100%;
+  margin: 0;
+}
+
+/* DP-14 (Prompt 151) / DP-30 (Prompt 157): the Gamma / Brightness / Contrast slider rows */
+.bs-display-bcsliders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-12);
+  padding-bottom: var(--bs-space-4); /* room for the centre tick under the last track */
+}
+.bs-display-bcrow {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  gap: var(--bs-space-4);
+}
+/* the label column: the name at the content left edge, an optional value read-out (Gamma) at its right end; the track always starts and ends at the same x (DP-18, DP-30) */
+.bs-display-bcrow__label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--bs-space-4);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--bs-font-12);
+}
+.bs-display-bcrow__name {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+.bs-display-bcrow__value {
+  font-variant-numeric: tabular-nums;
+}
+.bs-display-bcrow__track {
+  position: relative;
+  display: block;
+}
+.bs-display-bcrow__track input[type='range'] {
+  width: 100%;
+  margin: 0;
+}
+.bs-display-bcrow__tick {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  font-size: var(--bs-font-11);
+  line-height: 1;
+  color: var(--bs-fg-muted);
+}

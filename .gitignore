@@ -1,0 +1,46 @@
+# dependencies and build output
+node_modules/
+out/
+out-scripts*/
+dist/
+/release/
+
+# root documents: only the four public files are kept, every other planner file stays out
+/*.md
+/*.png
+!/README.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/THIRD_PARTY_NOTICES.md
+
+# planning, test pictures and working folders (never committed)
+/wave-*/
+/qa-shots/
+/Screenshot of errors/
+/Article claude draft
+/.claude/
+
+# dev-only sample data and protected folders (never committed, never packaged)
+/G2I project/
+/floorplan/
+/test-corpus/
+/Raw file examples/
+test-corpus/
+Raw file examples/
+
+# per-project runtime data (created when a BlotStudio project is opened, not part of the app source)
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite*
+*.bak
+.blotstudio-open-*.json
+
+# logs, secrets and editor or system files
+*.log
+.env*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,224 @@
+.bs-ladder-title-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 15px;
+}
+
+.bs-mw-ladder-panel .bs-draggable-floating-panel-titlebar {
+  height: 48px;
+  padding-top: var(--bs-space-4);
+  padding-bottom: var(--bs-space-4);
+}
+
+.bs-ladder-title-picker {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-radius-input);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bs-ladder-title-picker:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-ladder-content {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: var(--bs-space-2);
+}
+
+.bs-ladder-reference-viewport {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--bs-bg-panel);
+}
+
+.bs-ladder-reference-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--bs-bg-panel);
+}
+
+.bs-ladder-reference-crop {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+}
+
+.bs-ladder-reference-image {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bs-ladder-value {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  min-width: 39px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-2);
+  transform: translateY(-50%);
+  padding: var(--bs-space-2) var(--bs-space-2);
+  border: 0;
+  border-radius: 999px;
+  background: var(--bs-bg-panel);
+  color: var(--bs-fg);
+  font-size: var(--bs-font-11);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bs-ladder-value::before {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 4px;
+  border-top: 1px solid currentColor;
+}
+
+.bs-ladder-value:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-ladder-value--active,
+.bs-ladder-value--active:hover {
+  background: var(--bs-accent-fill);
+  color: var(--bs-on-accent);
+  font-weight: 700;
+}
+
+.bs-ladder-value--placed {
+  border: 1.5px solid var(--bs-primary);
+  background: var(--bs-bg-sunken);
+  color: var(--bs-fg);
+  font-weight: 400;
+}
+
+.bs-ladder-value--placed .bs-ladder-value-check {
+  color: var(--bs-success-text);
+  font-weight: 700;
+}
+
+.bs-ladder-value-check {
+  width: 10px;
+  flex: none;
+  text-align: center;
+}
+
+.bs-ladder-empty-action {
+  cursor: pointer;
+}
+
+.bs-ladder-footer {
+  flex: none;
+  display: flex;
+  padding: var(--bs-space-16);
+}
+
+.bs-ladder-do
+  min-width: 0;
+  flex: 1;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border: 1px solid var(--bs-primary);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-accent-fill);
+  color: var(--bs-on-accent);
+  cursor: pointer;
+er;
+}
+
+.bs-ladder-picker {
+  position: absolute;
+  top: 47px;
+  left: -1px;
+  z-index: 4;
+  width: min(360px, calc(100vw - 16px));
+  max-height: min(430px, calc(100vh - 60px));
+  box-sizing: border-box;
+  overflow: auto;
+  padding: var(--bs-space-8);
+  border: 1px solid var(--bs-divider);
+  border-radius: 0 0 var(--bs-modal-radius) var(--bs-modal-radius);
+  background: var(--bs-bg-panel);
+  box-shadow: var(--bs-shadow-raised);
+}
+
+.bs-ladder-picker-category + .bs-ladder-picker-category {
+  margin-top: var(--bs-space-8);
+}
+
+.bs-ladder-picker-category-label {
+  margin: 0 var(--bs-space-4) var(--bs-space-4);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12); /* Prompt 212 (TU-35): the list's text is 12 px or larger (it was 11 px) */
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bs-ladder-picker-row {
+  width: 100%;
+  min-height: var(--bs-row-height);
+  display: block;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  border: 0;
+  border-radius: var(--bs-radius-control);
+  background: transparent;
+  color: var(--bs-fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bs-ladder-picker-row:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-ladder-picker-empty {
+  padding: var(--bs-space-4) var(--bs-space-8);
+  color: var(--bs-text-disabled);
+  font-size: var(--bs-font-12);
+}
+
+/* The options menu shown on its own (before any ladder is chosen): a floating card where the window would open. */
+.bs-ladder-chooser {
+  position: fixed;
+  z-index: 90;
+}
+
+.bs-ladder-chooser .bs-ladder-picker {
+  position: static;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-modal-radius);
+}
+
+/* Prompt 220 (spec Rev 301 TU-52, C-42): the panel's title list in its own top layer (a portal under <body>), placed by MwLadderPanel.tsx under the panel's title bar.
+   Prompt 227 (spec Rev 302 TU-67, L-1): just UNDER the tutorial layer (z 900), like the suggestion list (SuggestInput.css, 899): a portal is a hole in the tutorial's dim (never
+   shaded), the tutorial's frame goes round it (data-tutorial-ring-part), and the press circle on a ladder row and the demo cursor are drawn on top of it. Above everything else. */
+.bs-ladder-picker-layer {
+  position: fixed;
+  z-index: 899;
+}
+.bs-ladder-picker-layer .bs-ladder-picker {
+  position: static;
+}

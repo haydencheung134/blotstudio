@@ -1,0 +1,80 @@
+/* Prompt 273 (SH-2) - the share dialog and its progress line. Shell: .bs-paste-edits (PasteEditsDialog.css); theme tokens only. */
+.bs-share-dialog {
+  width: 500px;
+}
+
+.bs-share-tick {
+  display: block;
+  margin: var(--bs-space-4) 0;
+}
+
+.bs-share-saveto {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  margin: var(--bs-space-8) 0 var(--bs-space-4);
+}
+
+.bs-share-saveto-label {
+  flex: none;
+  color: var(--bs-fg-muted);
+}
+
+.bs-share-saveto-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--bs-fg);
+}
+
+.bs-share-refusal {
+  margin: var(--bs-space-4) 0;
+  color: var(--bs-fg);
+  font-weight: 600;
+}
+
+.bs-share-list {
+  margin: var(--bs-space-2) 0 var(--bs-space-8);
+  padding-left: var(--bs-space-16);
+  max-height: 160px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.bs-share-progress {
+  position: fixed;
+  left: 50%;
+  bottom: var(--bs-space-16);
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  max-width: 90vw;
+  padding: var(--bs-space-8) var(--bs-space-12);
+  border: 1px solid var(--bs-border);
+  border-radius: 6px;
+  background: var(--bs-bg-panel);
+  box-shadow: var(--bs-panel-shadow);
+  color: var(--bs-fg);
+  font-size: var(--bs-control-font-size);
+}
+
+.bs-share-progress-label {
+  overflow-wrap: anywhere;
+}
+
+/* Prompt 274 (SH-4): the `Into` folder of `Add <name> to this library?` */
+.bs-share-into {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--bs-control-font-size);
+}
+
+/* Prompt 274 (SH-6): `Shared from <library> on <date>`, one secondary line */
+.bs-shared-from {
+  margin: var(--bs-space-4) var(--bs-space-8);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  overflow-wrap: anywhere;
+}

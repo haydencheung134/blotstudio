@@ -1,0 +1,74 @@
+/* §8.3.8.1 — the one tag input's styles (migrated from CropCard.css's .bs-crop-card-tag* and
+   TagChipInput.css's .bs-tag-chip*; neither remains). */
+
+.bs-tag-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+.bs-tag-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-4);
+}
+
+.bs-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  background: var(--bs-row-hover);
+  border-radius: 999px;
+  padding: var(--bs-space-2) var(--bs-space-4) var(--bs-space-2) var(--bs-space-8);
+  font-size: var(--bs-font-12);
+  transition: background-color var(--bs-dur-max) var(--bs-ease-move);
+}
+
+/* A duplicate was typed: the existing chip is briefly highlighted instead of adding another. */
+.bs-tag-chip--flash {
+  background: var(--bs-warning-soft);
+}
+
+.bs-tag-chip button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--bs-font-13);
+  line-height: 1;
+  padding: 0;
+}
+
+.bs-tag-input-wrap {
+  position: relative;
+}
+
+.bs-tag-input-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
+  list-style: none;
+  margin: var(--bs-space-2) 0 0;
+  padding: var(--bs-space-4) 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.bs-tag-input-option {
+  padding: var(--bs-space-4) var(--bs-space-8);
+  cursor: pointer;
+}
+
+.bs-tag-input-option--active,
+.bs-tag-input-option:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-tag-input-option--create {
+  color: var(--bs-primary);
+}

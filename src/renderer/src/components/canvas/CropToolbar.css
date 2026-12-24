@@ -1,0 +1,432 @@
+/* §8.3 "Toolbar layout" (rev 197-199). The row is positioned by its parent (.bs-image-canvas-overlay-row in
+   ImageCanvas.css): no `top`/`left` here, so nothing overlaps the magnification control and the row wraps in a
+   narrow pane instead of clipping. */
+.bs-crop-toolbar,
+.bs-tool-picker__list {
+  /* Every toggled-on button uses this lighter, softer blue. Quantify (a different kind of function) has its own.
+     Also set on the pop-up list, which is portalled to <body> and so outside the toolbar. */
+  --bs-tool-on-bg: var(--bs-accent-soft);
+  --bs-tool-on-border: var(--bs-accent-border);
+  --bs-tool-on-fg: var(--bs-accent-text);
+  --bs-quant-fg: var(--bs-temporary-text); /* SURF-5 (Prompt 277): was a fixed #9a3412, 2.4:1 on the dark panels */
+  /* Prompt 183 (RP-17): Quantify's orange is THE shared orange (temporary, nothing is saved): --bs-temporary */
+  --bs-quant-accent: var(--bs-temporary);
+}
+
+.bs-crop-toolbar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-4);
+  min-width: 0;
+  pointer-events: auto;
+  background: var(--bs-bg-panel);
+  /* A full pill, the same rounding as the magnification control. */
+  border-radius: 999px;
+  box-shadow: var(--bs-panel-shadow);
+  /* Less on the left, so the Quantify outline's curve sits concentric with the bar's own end curve. */
+  padding: var(--bs-space-4) var(--bs-space-8) var(--bs-space-4) var(--bs-space-4);
+}
+
+.bs-crop-toolbar-btn {
+  box-sizing: border-box;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Toggled on: a lighter, softer blue (not the solid primary with white text). */
+
+/* Quantify is a different kind of function (a mode, not a drawing tool). In Quantify mode: a CONTINUOUS orange outline with
+   rounded corners (an inset ring, so the button never changes size). UI-22 (Prompt 172): an image that already has
+   quantification regions shows only a small dot on the button in the normal bar (rev 199 / 202 used the outline). */
+.bs-crop-toolbar-btn--quantify-on,
+.bs-crop-toolbar-btn--quantify-on:hover {
+  background: var(--bs-bg-panel);
+  border-color: transparent;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--bs-quant-accent);
+  color: var(--bs-quant-fg);
+}
+
+/* Prompt 183 (RP-19): in a review package an image with stored regions shows the same orange outline instead of the dot (not filled when explored: the pill says so). */
+.bs-crop-toolbar-btn--quantify-regions,
+.bs-crop-toolbar-btn--quantify-regions:hover {
+  box-shadow: inset 0 0 0 2px var(--bs-quant-accent);
+  color: var(--bs-temporary-text);
+}
+
+/* Quantify: extra side padding so the orange outline sits clear of the word (and the dot sits in it). */
+.bs-crop-toolbar-btn--quantify {
+  position: relative;
+  padding: var(--bs-space-4) var(--bs-space-16);
+}
+
+/* UI-22: the "has regions" dot, absolutely placed in the right padding - the button never changes size. */
+.bs-crop-toolbar-quantify-dot {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--bs-quant-accent);
+  pointer-events: none;
+}
+
+/* A thin vertical divider between options. */
+.bs-toolbar-divider {
+  align-self: center;
+  flex: none;
+  width: 1px;
+  height: 18px;
+  background: var(--bs-divider);
+}
+
+/* Quantify mode, in two beats: (1) the Crop and MW marker pickers collapse and Quantify slides to the bar's left
+   border; (2) only THEN does the sub-bar expand rightwards. Leaving reverses it: the sub-bar retracts first,
+   then the pickers return. A state's transition is the one used when ENTERING it, so each expanded state waits
+   200 ms (the other part's collapse) before it starts; collapsed states start at once. --bs-dur-max each, the move curve;
+   instant with Motion Reduced / Off. Collapsed content is visibility:hidden (not clickable or focusable).
+   MOT-2 allow-list (Prompt 276): max-width and margin are transitioned because the bar itself changes length (the neighbours must close up while the
+   pickers fold away); a transform would leave the gap. The parts hold only buttons, so there is no text reflow inside them. */
+.bs-toolbar-collapsible {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  max-width: 760px;
+  opacity: 1;
+  visibility: visible;
+  transition: max-width var(--bs-dur-max) var(--bs-ease-move) var(--bs-dur-max), opacity var(--bs-dur-max) var(--bs-ease-move) var(--bs-dur-max), margin var(--bs-dur-max) var(--bs-ease-move) var(--bs-dur-max), visibility 0s linear 0s;
+}
+
+.bs-toolbar-collapsible--collapsed {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  transition: max-width var(--bs-dur-max) var(--bs-ease-move) 0s, opacity var(--bs-dur-max) var(--bs-ease-move) 0s, margin var(--bs-dur-max) var(--bs-ease-move) 0s, visibility 0s linear var(--bs-dur-max);
+}
+
+.bs-toolbar-subbar {
+  white-space: nowrap;
+  /* Room between every control and the dividers around it (Region, Use as control, …). */
+  gap: var(--bs-space-4);
+}
+
+/* The Region picker keeps clear of the divider before it (its highlight ring must not touch the line). */
+.bs-toolbar-subbar .bs-tool-picker {
+  padding: 0 var(--bs-space-8);
+}
+
+/* Motion Reduced / Off (MOT-3; Follow Windows with Windows' animations off is Reduced) */
+:root[data-motion='reduced'] .bs-toolbar-collapsible,
+:root[data-motion='reduced'] .bs-toolbar-collapsible--collapsed,
+:root[data-motion='off'] .bs-toolbar-collapsible,
+:root[data-motion='off'] .bs-toolbar-collapsible--collapsed {
+  transition: none;
+}
+:root[data-motion='reduced'] .bs-tool-picker__label,
+:root[data-motion='reduced'] .bs-tool-picker__list,
+:root[data-motion='off'] .bs-tool-picker__label,
+:root[data-motion='off'] .bs-tool-picker__list {
+  animation: none;
+  transition: none;
+}
+
+/* Signal | Background: a two-way SWITCH (constant dimensions: no weight/size change between the two states) (either/or, like an Apple segmented control). The highlight is one thumb
+   that slides into the chosen position. No divider between the two options. */
+.bs-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  min-height: 28px;
+  margin: 0;
+  padding: var(--bs-space-2);
+  box-sizing: border-box;
+  background: var(--bs-bg-muted);
+  border-radius: 999px;
+}
+
+.bs-switch__thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 999px;
+  background: var(--bs-tool-on-bg);
+  box-shadow: inset 0 0 0 1px var(--bs-tool-on-border);
+  transition: transform var(--bs-dur-base) var(--bs-ease-move);
+}
+
+.bs-switch[data-value='background'] .bs-switch__thumb {
+  transform: translateX(100%);
+}
+
+.bs-switch__option {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  padding: 0 var(--bs-space-12);
+  font: inherit;
+  font-size: var(--bs-control-font-size);
+  color: var(--bs-text-2);
+  cursor: pointer;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.bs-switch__option[aria-checked='true'] {
+  color: var(--bs-tool-on-fg);
+}
+
+:root[data-motion='reduced'] .bs-switch__thumb,
+:root[data-motion='off'] .bs-switch__thumb {
+  transition: none;
+}
+
+/* --- pop-up picker ------------------------------------------------------------------------------------------------
+   The bar is a static prefix plus the current entry. Only the entry is a button, and only it moves. */
+.bs-tool-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  min-height: 28px;
+  padding: 0 var(--bs-space-4);
+  box-sizing: border-box;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* The whole segment between two dividers is the hit box. While its tool is on it takes the soft blue. */
+.bs-tool-picker--active,
+.bs-tool-picker--active:hover {
+  background: var(--bs-tool-on-bg);
+  box-shadow: inset 0 0 0 1px var(--bs-tool-on-border);
+  color: var(--bs-tool-on-fg);
+}
+
+/* Plain, bold, static text (never moves), but part of the hit box. */
+.bs-tool-picker__prefix {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  font-size: var(--bs-control-font-size);
+  font-weight: 700;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* The entry has exactly the list row's padding and spacing and the list's width (hidden copies of every row size
+   it), so the open list lines up with it and never sticks out over its neighbours. */
+.bs-tool-picker__entry {
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 0;
+  padding: 0 var(--bs-space-4);
+  min-height: 28px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: var(--bs-control-font-size);
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  display: inline-grid;
+  align-items: center;
+  text-align: left;
+}
+
+.bs-tool-picker__entry > * {
+  grid-area: 1 / 1;
+}
+
+/* Prompt 240 (IR-18): the small triangle right of the entry's text; it opens the list on a click. 13 px, the toolbar's own colour (contrast as the text's). */
+.bs-tool-picker__more {
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0 var(--bs-space-4);
+  min-height: 28px;
+  min-width: 20px;
+  font: inherit;
+  font-size: var(--bs-control-font-size);
+  line-height: 1;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bs-tool-picker__more:hover:not(:disabled) {
+  background: var(--bs-row-hover);
+}
+
+.bs-tool-picker__more:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* Hovering the entry shades ONLY the entry (the word area), exactly like a hovered row of the list. */
+.bs-tool-picker__entry:hover {
+  background: var(--bs-row-hover);
+}
+
+.bs-tool-picker--active .bs-tool-picker__entry:hover {
+  background: var(--bs-accent-border);
+}
+
+.bs-tool-picker__sizer {
+  visibility: hidden;
+  display: inline-flex;
+  gap: var(--bs-space-12);
+  height: 0;
+  overflow: hidden;
+}
+
+.bs-tool-picker__entry--none {
+  color: var(--bs-text-disabled);
+}
+
+.bs-tool-picker__label {
+  display: inline-block;
+  animation: bs-picker-slide-in var(--bs-dur-fast) var(--bs-ease-enter);
+}
+
+/* Choosing an entry slides it into the bar's position. */
+@keyframes bs-picker-slide-in {
+  from {
+    transform: translateY(var(--bs-picker-slide-from, 100%));
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* The closed Crop bar's "Crop full image is on" dot (static, beside the prefix). */
+.bs-tool-picker__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bs-accent);
+  flex: none;
+}
+
+/* The fanned-out list: a free-floating overlay portalled to <body> with fixed coordinates, so it is never clipped
+   by the canvas and covers everything else. Flush: rows run edge to edge inside a 1px border (no padding); the
+   list, not the bar, defines the left/right boundaries. Its top is set inline so the current row sits exactly on
+   the entry (shifted only to stay inside the window). Row geometry (28px rows, 1px border, 9px divider) mirrors
+   shared/toolbarPicker.ts. */
+.bs-tool-picker__list {
+  position: fixed;
+  z-index: 400;
+  box-sizing: border-box;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  box-shadow: var(--bs-panel-shadow);
+  padding: 0;
+  overflow: hidden;
+  animation: bs-picker-fan var(--bs-dur-fast) var(--bs-ease-enter);
+  /* The slide is quick (--bs-dur-exit, 90 ms); the unused rows retract into the chosen one a little slower (--bs-dur-fast, 120 ms = RETRACT_MS). */
+  transition: transform var(--bs-dur-exit) var(--bs-ease-move), clip-path var(--bs-dur-fast) var(--bs-ease-move);
+}
+
+/* After a choice the list slides into line with the bar while the unused rows retract into it; it ignores the pointer meanwhile. */
+.bs-tool-picker__list--settling {
+  pointer-events: none;
+}
+
+@keyframes bs-picker-fan {
+  from {
+    transform: scaleY(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.bs-tool-picker__row-wrap {
+  display: block;
+}
+
+.bs-tool-picker__divider {
+  height: 1px;
+  background: var(--bs-divider);
+  margin: var(--bs-space-4) 0;
+}
+
+.bs-tool-picker__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bs-space-12);
+  width: 100%;
+  height: 28px;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: 0 var(--bs-space-4);
+  font: inherit;
+  font-size: var(--bs-control-font-size);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bs-tool-picker__row:hover:not(:disabled),
+.bs-tool-picker__row[data-demo-hover]:not(:disabled),
+.bs-tool-picker__row--highlight {
+  background: var(--bs-row-hover);
+}
+
+/* The current (radio) entry stays visibly marked (a left bar, so no size changes), even when the list was shifted
+   to fit the window. */
+.bs-tool-picker__row--checked {
+  box-shadow: inset 3px 0 0 var(--bs-tool-on-border);
+}
+
+/* `Crop full image` when on: the soft blue plus a tick. */
+.bs-tool-picker__row--on,
+.bs-tool-picker__row--on:hover:not(:disabled) {
+  background: var(--bs-tool-on-bg);
+  color: var(--bs-tool-on-fg);
+}
+
+.bs-tool-picker__row:disabled {
+  color: var(--bs-text-disabled);
+  cursor: default;
+}
+
+.bs-tool-picker__row:focus-visible,
+.bs-tool-picker__entry:focus-visible {
+  outline: 2px solid var(--bs-tool-on-border);
+  outline-offset: -2px;
+}
+
+/* §8.9.15 - the Signal | Background switch while several regions are selected: greyed out, not clickable */
+.bs-switch--disabled { opacity: 0.45; cursor: not-allowed; }
+.bs-switch--disabled .bs-switch__option { cursor: not-allowed; pointer-events: none; }
+
+/* Prompt 184 (RP-16): a picker that cannot act in a review package: its current entry still shows, greyed, and it does not open */
+.bs-tool-picker--disabled {
+  opacity: 0.55;
+}
+.bs-tool-picker--disabled .bs-tool-picker__entry {
+  cursor: default;
+}
+
+/* Prompt 212 (TU-37): the Region picker's wrapper (its tutorial zone) lays the picker out as before */
+.bs-toolbar-quant-region {
+  display: flex;
+  align-items: center;
+}

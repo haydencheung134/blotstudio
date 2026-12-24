@@ -1,0 +1,129 @@
+/* §8.2.5.4 - the acquisition preview card. Reuses .bs-modal-overlay / .bs-dup-modal (DuplicateResolutionModal.css); only the contents are new. */
+.bs-acq-modal {
+  width: 640px;
+}
+
+.bs-acq-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-4) var(--bs-space-12);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-13);
+}
+
+.bs-acq-areas {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-12);
+  min-height: 0;
+}
+
+.bs-acq-area {
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  padding: var(--bs-space-8) var(--bs-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+.bs-acq-area-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bs-space-8);
+}
+
+.bs-acq-area-summary {
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-13);
+}
+
+.bs-acq-comment {
+  color: var(--bs-text-2);
+  font-size: var(--bs-font-13);
+}
+
+.bs-acq-channels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+.bs-acq-channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bs-space-8);
+}
+
+.bs-acq-channel label {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  min-width: 0;
+}
+
+.bs-acq-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--bs-divider);
+}
+
+.bs-acq-channel-label {
+  font-weight: 600;
+  flex: none;
+}
+
+.bs-acq-channel-file {
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-acq-status {
+  flex: none;
+  font-size: var(--bs-font-12);
+  color: var(--bs-success-text);
+}
+
+.bs-acq-status--existing {
+  color: var(--bs-fg-muted);
+  max-width: 260px;
+  text-align: right;
+}
+
+.bs-acq-reason {
+  margin: 0;
+  color: var(--bs-warning-text);
+  font-size: var(--bs-font-13);
+}
+
+.bs-acq-warnings {
+  margin: 0;
+  padding-left: var(--bs-space-16);
+  color: var(--bs-warning-text);
+  font-size: var(--bs-font-12);
+}
+
+/* Prompt 140 - the muted line naming Empiria analysis sidecars that are not imported */
+.bs-acq-note {
+  margin: var(--bs-space-2) 0 var(--bs-space-8);
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+}
+
+/* IM-4 (Prompt 154): `Restore instead` beside an `In the Recycle Bin` row */
+.bs-acq-restore {
+  margin-left: var(--bs-space-8);
+  cursor: pointer;
+}
+

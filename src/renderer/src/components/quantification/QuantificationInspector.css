@@ -1,0 +1,157 @@
+.bs-quant-inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--bs-space-8) var(--bs-space-12);
+  gap: var(--bs-space-12);
+}
+
+.bs-quant-inspector__heading {
+  font-size: var(--bs-font-12);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--bs-text);
+}
+
+.bs-quant-inspector__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+}
+
+.bs-quant-inspector__section-title {
+  font-size: var(--bs-font-11);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+}
+
+.bs-quant-inspector__empty {
+  color: var(--bs-text-muted, var(--bs-fg-muted));
+  font-size: var(--bs-font-12);
+}
+
+.bs-quant-channel-list, .bs-quant-channel-chip {
+  user-select: none;
+}
+
+.bs-quant-channel-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bs-space-4);
+}
+
+.bs-quant-channel-chip {
+  border: 1px solid var(--bs-divider);
+  border-radius: 12px;
+  padding: var(--bs-space-2) var(--bs-space-8);
+  background: var(--bs-bg-panel);
+  color: var(--bs-text);
+  font: inherit;
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bs-quant-channel-chip--active {
+  border-color: var(--bs-primary);
+  background: var(--bs-row-hover);
+  color: var(--bs-primary);
+}
+
+/* Deliberately distinct from the plain-checkbox display Invert (AdjustmentsPanel/ChannelsPanel): a quiet card
+   (neutral border + padding), not just a label+checkbox, so a user cannot mistake this for the display-only toggle
+   it replaces for the duration of Quantify mode. Calm, not alarming (rev 200): neutral tokens only, with the primary
+   accent on the CHECKED state. Colours only: the layout, padding, border width and label size are unchanged, because
+   this card's rendered width is what the square profile plots size to (§8.9.8). */
+.bs-quant-invert-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-bg-panel);
+  padding: var(--bs-space-8) var(--bs-space-8);
+  cursor: pointer;
+}
+
+.bs-quant-invert-toggle:has(input:checked) {
+  border-color: var(--bs-primary);
+}
+
+.bs-quant-invert-toggle__label {
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  color: var(--bs-fg);
+}
+
+.bs-quant-inspector__section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bs-space-8);
+}
+
+.bs-quant-stack-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  font-size: var(--bs-font-11);
+  color: var(--bs-text);
+  cursor: pointer;
+}
+
+.bs-quant-inspector__profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-12);
+}
+
+.bs-quant-inspector__profile-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-4);
+  padding-top: var(--bs-space-4);
+  border-top: 1px solid var(--bs-divider);
+}
+
+.bs-quant-inspector__profile-entry:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.bs-quant-inspector__profile-entry-label {
+  font-size: var(--bs-font-11);
+  font-weight: 700;
+  color: var(--bs-text);
+}
+
+/* §8.9.15 - the Value picker above the bar graph and the chart strip directly under it */
+.bs-quant-chart { display: flex; flex-direction: column; gap: var(--bs-space-4); margin-top: var(--bs-space-8); }
+.bs-quant-chart__value { font-size: var(--bs-font-12); color: var(--bs-text-g44); }
+.bs-quant-chart__value select { font: inherit; max-width: 100%; }
+.bs-quant-chart__strip { display: flex; flex-wrap: wrap; gap: var(--bs-space-4); }
+.bs-quant-chart__strip button { flex: 1 1 auto; cursor: pointer; white-space: nowrap; }
+
+/* §8.9.3 (rev 235): BAND COLOUR. Same neutral card (the plots size from its width); the card now stacks the segment row and a muted helper. */
+.bs-band-colour {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--bs-space-4);
+  cursor: default;
+}
+.bs-band-colour:has(input:checked) { border-color: var(--bs-divider); }
+.bs-band-colour__row { display: flex; align-items: center; gap: var(--bs-space-8); }
+.bs-band-colour__segments { display: flex; border: 1px solid var(--bs-divider); border-radius: var(--bs-radius-input); overflow: hidden; }
+.bs-band-colour__segment {
+  border: 0;
+  background: var(--bs-bg-panel);
+  padding: var(--bs-space-2) var(--bs-space-12);
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg);
+  cursor: pointer;
+}
+.bs-band-colour__segment + .bs-band-colour__segment { border-left: 1px solid var(--bs-divider); }
+.bs-band-colour__segment--active { background: var(--bs-row-hover); color: var(--bs-primary); font-weight: 600; }
+.bs-band-colour__segment:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+.bs-band-colour__helper { font-size: var(--bs-font-11); line-height: 1.35; color: var(--bs-fg-muted); }

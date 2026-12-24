@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'">
+<title>BlotStudio passport verifier</title>
+<!--
+  Prompt 243 (spec Rev 312 IR-11) - the offline verifier page. One self-contained file: no external script, style, font or image, no network request.
+  It checks a .blotreview package, an exported PNG / SVG / TIFF with its embedded passport, or a passport.json with the files it names, against the SHA-256 hashes
+  written in them. The rules are the app's (src/main/passport/verifyPassport.ts sourceRow / exportedFileRow, src/main/reviewPackage/openPackage.ts manifest check,
+  src/shared/sourceKind.ts lines); the test passport-verifier-page proves the page and the app give the same per-file answers.
+-->
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; color: #1f2328; font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 24px 48px; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  h2 { font-size: 17px; margin: 0 0 6px; overflow-wrap: anywhere; }
+  h3 { font-size: 15px; margin: 16px 0 6px; overflow-wrap: anywhere; }
+  .proves { margin: 0 0 16px; color: #3d4450; max-width: 80ch; }
+  .drop { border: 2px dashed #8c959f; border-radius: 8px; padding: 20px; text-align: center; background: #f6f8fa; }
+  .drop.over { border-color: #1f2328; background: #eaeef2; }
+  .drop p { margin: 0 0 12px; font-size: 15px; }
+  button { font: inherit; font-size: 14px; padding: 6px 14px; border: 1px solid #8c959f; border-radius: 6px; background: #ffffff; color: #1f2328; cursor: pointer; margin: 0 4px; }
+  button:hover { background: #eaeef2; }
+  button:focus-visible { outline: 2px solid #0550ae; outline-offset: 2px; }
+  input[type=file] { display: none; }
+  .progress { min-height: 21px; margin: 12px 0 0; color: #3d4450; }
+  .overall { margin: 16px 0; padding: 12px 16px; border-radius: 8px; font-size: 16px; font-weight: 600; border-left: 6px solid; overflow-wrap: anywhere; }
+  .overall[data-state=ok] { color: #14632f; background: #e9f6ec; border-color: #15803d; }
+  .overall[data-state=bad], .overall[data-state=error] { color: #a31515; background: #fdecec; border-color: #b91c1c; }
+  .overall[data-state=note] { color: #1f2328; background: #f6f8fa; border-color: #8c959f; }
+  .overall[hidden] { display: none; }
+  section.result { border: 1px solid #d0d7de; border-radius: 8px; padding: 14px 16px; margin: 0 0 14px; }
+  .line { margin: 2px 0; overflow-wrap: anywhere; }
+  .note { color: #3d4450; }
+  .newer { color: #7a4a00; font-weight: 600; }
+  .error { color: #a31515; font-weight: 600; }
+  .hash { font-family: ui-monospace, Consolas, 'Courier New', monospace; font-size: 12px; overflow-wrap: anywhere; }
+  .facts { margin: 6px 0 4px; padding: 0; list-style: none; }
+  .facts li { margin: 2px 0; overflow-wrap: anywhere; }
+  .panel-facts { margin: 4px 0 4px 16px; padding: 0; list-style: disc; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; table-layout: fixed; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid #d8dee4; overflow-wrap: anywhere; font-size: 13px; }
+  th { font-size: 12px; color: #3d4450; font-weight: 600; }
+  th:nth-child(1) { width: 44%; } th:nth-child(2) { width: 18%; }
+  td.status { font-weight: 600; }
+  tr[data-status=matches] td.status { color: #14632f; }
+  tr[data-status=differs] td.status, tr[data-status=missing] td.status { color: #a31515; }
+  tr[data-status=not-provided] td.status, tr[data-status=not-checkable] td.status { color: #3d4450; font-weight: 400; }
+  td.detail { color: #3d4450; }
+</style>
+</head>
+<body data-state="idle">
+<main>
+  <h1>BlotStudio passport verifier</h1>
+  <p class="proves" id="proves">This page checks that files match the SHA-256 hashes written in the passport or package. It shows damage and simple changes. Someone who changes a file and rewrites the hashes would not be caught: compare the package's SHA-256 with the identifier the journal's submission system shows. It cannot re-draw a figure from its sources: open the package in BlotStudio and use Re-draw and compare. The passport supports submission and peer review; after publication the deposited source data is the record.</p>
+  <div class="drop" id="drop">
+    <p>Drop a review package, an exported figure, or a passport folder here</p>
+    <button type="button" id="choose-files">Choose files</button>
+    <button type="button" id="choose-folder">Choose a folder</button>
+    <input type="file" id="files" multiple>
+    <input type="file" id="folder" webkitdirectory multiple>
+  </div>
+  <p class="progress" id="progress" aria-live="polite"></p>
+  <div class="overall" id="overall" data-state="note" role="status" hidden></div>
+  <div id="results"></div>
+</main>
+<script>
+'use strict'
+;(function () {
+  // ---------------------------------------------------------------- versions this page knows (passportTypes.ts PASSPORT_VERSION, reviewPackageTypes.ts REVIEW_PACKAGE_FORMAT_VERSION)
+  var PASSPORT_VERSION = 1
+  var PACKAGE_FORMAT_VERSION = 1
+  var PNG_KEYWORD = 'BlotStudio-Passport'
+  var SVG_METADATA_ID = 'blotstudio-passport'
+  var COMPARE_HASH_LINE = "Compare this with the identifier the journal's submission system shows for your upload."
+  var NO_BROWSER = 'This browser cannot read the package; use a current Chrome, Edge or Firefox.'
+  var STATUS_TEXT = { matches: 'Matches', differs: 'Differs', missing: 'Missing', 'not-provided': 'Not provided', 'not-checkable': 'Not checkable here' }
+
+  var $ = function (id) { return document.getElementById(id) }
+  var progressEl = $('progress')
+  var overallEl = $('overall')
+  var resultsEl = $('results')
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag)
+    if (cls) e.className = cls
+    if (text !== undefined && text !== null) e.textContent = text
+    return e
+  }
+  function hex(buf) {
+    var b = new Uint8Array(buf)
+    var s = ''
+    for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16)
+    return s
+  }
+  function hasCrypto() { return typeof crypto !== 'undefined' && !!crypto.subtle }
+  async function sha256(bytes) { return hex(await crypto.subtle.digest('SHA-256', bytes)) }
+  async function sha256Text(text) { return sha256(new TextEncoder().encode(text)) }
+  var short = function (h) { return String(h).slice(0, 12) + '…' }
+  var baseName = function (p) { var s = String(p).split('/'); return s[s.length - 1] }
+  function normPath(p) {
+    var out = []
+    String(p).replace(/\\/g, '/').split('/').forEach(function (part) {
+      if (part === '' || part === '.') return
+      if (part === '..') { if (out.length && out[out.length - 1] !== '..') out.pop(); else out.push('..') } else out.push(part)
+    })
+    return out.join('/')
+  }
+  var dirOf = function (p) { var i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i) }
+  var joinPath = function (dir, rel) { return normPath(dir ? dir + '/' + rel : rel) }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many) }
+
+  // ---------------------------------------------------------------- the files given: { path (relative, '/'), size, read() -> ArrayBuffer }; hashes cached
+  function sourceOfFile(file, relPath) {
+    var item = { path: normPath(relPath || file.name), size: file.size, file: file, sha: null }
+    item.read = function () { return file.arrayBuffer() }
+    item.hash = async function () { if (item.sha === null) item.sha = await sha256(await item.read()); return item.sha }
+    return item
+  }
+
+  // ---------------------------------------------------------------- zip (a .blotreview): central directory, stored + deflated entries (DecompressionStream)
+  function u16(b, o) { return b[o] | (b[o + 1] << 8) }
+  function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0 }
+  function u64(b, o) { return u32(b, o) + u32(b, o + 4) * 4294967296 }
+  function ZipError(message) { this.message = message }
+  async function readZip(file) {
+    var size = file.size
+    if (size < 22) throw new ZipError('not-zip')
+    var tailStart = Math.max(0, size - 65557)
+    var tail = new Uint8Array(await file.slice(tailStart).arrayBuffer())
+    var eocd = -1
+    for (var i = tail.length - 22; i >= 0; i--) if (u32(tail, i) === 0x06054b50) { eocd = i; break }
+    if (eocd < 0) throw new ZipError('not-zip')
+    var count = u16(tail, eocd + 10)
+    var cdSize = u32(tail, eocd + 12)
+    var cdOffset = u32(tail, eocd + 16)
+    if (cdOffset === 0xffffffff || count === 0xffff || cdSize === 0xffffffff) {
+      // zip64: the locator just before the end record points at the zip64 end record
+      var loc = eocd - 20
+      if (loc < 0 || u32(tail, loc) !== 0x07064b50) throw new ZipError('not-zip')
+      var z64At = u64(tail, loc + 8)
+      var z = new Uint8Array(await file.slice(z64At, z64At + 56).arrayBuffer())
+      if (u32(z, 0) !== 0x06064b50) throw new ZipError('not-zip')
+      count = u64(z, 32)
+      cdSize = u64(z, 40)
+      cdOffset = u64(z, 48)
+    }
+    if (cdOffset + cdSize > size) throw new ZipError('not-zip')
+    var cd = new Uint8Array(await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer())
+    var entries = []
+    var p = 0
+    var decoder = new TextDecoder()
+    for (var n = 0; n < count; n++) {
+      if (p + 46 > cd.length || u32(cd, p) !== 0x02014b50) throw new ZipError('not-zip')
+      var method = u16(cd, p + 10)
+      var compSize = u32(cd, p + 20)
+      var uncompSize = u32(cd, p + 24)
+      var nameLen = u16(cd, p + 28)
+      var extraLen = u16(cd, p + 30)
+      var commentLen = u16(cd, p + 32)
+      var local = u32(cd, p + 42)
+      var name = decoder.decode(cd.subarray(p + 46, p + 46 + nameLen))
+      var x = p + 46 + nameLen
+      var xEnd = x + extraLen
+      while (x + 4 <= xEnd) {
+        var id = u16(cd, x)
+        var len = u16(cd, x + 2)
+        if (id === 1) {
+          var q = x + 4
+          if (uncompSize === 0xffffffff) { uncompSize = u64(cd, q); q += 8 }
+          if (compSize === 0xffffffff) { compSize = u64(cd, q); q += 8 }
+          if (local === 0xffffffff) { local = u64(cd, q); q += 8 }
+        }
+        x += 4 + len
+      }
+      entries.push({ name: name, method: method, compSize: compSize, size: uncompSize, local: local })
+      p += 46 + nameLen + extraLen + commentLen
+    }
+    return entries
+  }
+  async function zipEntryBytes(file, e) {
+    var lh = new Uint8Array(await file.slice(e.local, e.local + 30).arrayBuffer())
+    if (lh.length < 30 || u32(lh, 0) !== 0x04034b50) throw new ZipError('entry')
+    var start = e.local + 30 + u16(lh, 26) + u16(lh, 28)
+    var blob = file.slice(start, start + e.compSize)
+    if (e.method === 0) return blob.arrayBuffer()
+    if (e.method === 8) return new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()
+    throw new ZipError('method')
+  }
+  function zipItem(file, e) {
+    var item = { path: normPath(e.name), size: e.size, sha: null, bytes: null }
+    item.read = async function () { if (item.bytes) return item.bytes; return zipEntryBytes(file, e) }
+    item.hash = async function () { if (item.sha === null) item.sha = await sha256(await item.read()); return item.sha }
+    return item
+  }
+
+  // ---------------------------------------------------------------- embedded passports (embedCodecs.ts / tiffPassport.ts, read side)
+  function readPassportFromPng(b) {
+    var sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+    for (var i = 0; i < 8; i++) if (b[i] !== sig[i]) throw new Error('png')
+    var o = 8
+    while (o + 12 <= b.length) {
+      var len = ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0
+      var type = String.fromCharCode(b[o + 4], b[o + 5], b[o + 6], b[o + 7])
+      if (o + 12 + len > b.length) throw new Error('png')
+      if (type === 'iTXt') {
+        var start = o + 8
+        var end = start + len
+        var kwEnd = b.indexOf(0, start)
+        if (kwEnd >= 0 && kwEnd < end) {
+          var keyword = String.fromCharCode.apply(null, b.subarray(start, kwEnd))
+          var compressed = b[kwEnd + 1]
+          var langEnd = b.indexOf(0, kwEnd + 3)
+          var transEnd = langEnd >= 0 && langEnd < end ? b.indexOf(0, langEnd + 1) : -1
+          if (keyword === PNG_KEYWORD && transEnd >= 0 && transEnd < end) return compressed !== 0 ? '' : new TextDecoder().decode(b.subarray(transEnd + 1, end))
+        }
+      }
+      o += 12 + len
+      if (type === 'IEND') break
+    }
+    return null
+  }
+  function readPngDpi(b) {
+    var o = 8
+    while (o + 12 <= b.length) {
+      var len = ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0
+      var type = String.fromCharCode(b[o + 4], b[o + 5], b[o + 6], b[o + 7])
+      if (type === 'pHYs' && len === 9 && b[o + 16] === 1) return Math.round(u32be(b, o + 8) * 0.0254)
+      if (type === 'IEND' || type === 'IDAT') break
+      o += 12 + len
+    }
+    return null
+  }
+  function u32be(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0 }
+  function readPassportFromSvg(svg) {
+    var open = '<metadata id="' + SVG_METADATA_ID + '">'
+    var start = svg.indexOf(open)
+    if (start < 0) return null
+    var end = svg.indexOf('</metadata>', start)
+    if (end < 0) return null
+    var inner = svg.slice(start + open.length, end)
+    var text = ''
+    var re = /<!\[CDATA\[([\s\S]*?)\]\]>/g
+    var m
+    while ((m = re.exec(inner)) !== null) text += m[1]
+    return text
+  }
+  function tiffIfd0(b) {
+    if (b.length < 8) return null
+    var order = String.fromCharCode(b[0], b[1])
+    if (order !== 'II' && order !== 'MM') return null
+    var dv = new DataView(b.buffer, b.byteOffset, b.byteLength)
+    var little = order === 'II'
+    if (dv.getUint16(2, little) !== 42) return null
+    var at = dv.getUint32(4, little)
+    if (at + 2 > b.length) return null
+    var count = dv.getUint16(at, little)
+    if (at + 2 + count * 12 > b.length) return null
+    var tags = {}
+    for (var i = 0; i < count; i++) {
+      var e = at + 2 + i * 12
+      tags[dv.getUint16(e, little)] = { type: dv.getUint16(e + 2, little), count: dv.getUint32(e + 4, little), at: e + 8 }
+    }
+    return { dv: dv, little: little, tags: tags }
+  }
+  function readPassportFromTiff(b) {
+    var t = tiffIfd0(b)
+    if (!t) return null
+    var d = t.tags[270]
+    if (!d || d.type !== 2) return null
+    var at = d.count <= 4 ? d.at : t.dv.getUint32(d.at, t.little)
+    if (at + d.count > b.length) return null
+    var bytes = b.subarray(at, at + d.count)
+    var z = bytes.indexOf(0)
+    var text = new TextDecoder().decode(z >= 0 ? bytes.subarray(0, z) : bytes)
+    try { var j = JSON.parse(text); return j && typeof j === 'object' && typeof j.passportId === 'string' ? text : null } catch (e) { return null }
+  }
+  function readTiffDpi(b) {
+    var t = tiffIfd0(b)
+    if (!t || !t.tags[282] || t.tags[282].type !== 5) return null
+    var at = t.dv.getUint32(t.tags[282].at, t.little)
+    if (at + 8 > b.length) return null
+    var num = t.dv.getUint32(at, t.little)
+    var den = t.dv.getUint32(at + 4, t.little)
+    var unit = t.tags[296] ? t.dv.getUint16(t.tags[296].at, t.little) : 2
+    if (!den) return null
+    return Math.round(unit === 3 ? (num / den) * 2.54 : num / den)
+  }
+
+  // ---------------------------------------------------------------- passport facts (sourceKind.ts: saturationCannotText / lossySourceText)
+  function sourceContainer(mimeType, fileName) {
+    var mime = String(mimeType || '').toLowerCase()
+    if (mime === 'image/jpeg' || mime === 'image/jpg') return 'jpeg'
+    if (mime === 'image/gif') return 'gif'
+    if (mime === 'image/svg+xml' || /\.svg$/i.test(String(fileName || '').trim())) return 'svg'
+    if (mime === 'image/webp') return 'webp'
+    return 'other'
+  }
+  function saturationCannotText(panel) {
+    var img = panel.image || {}
+    var container = sourceContainer(img.mimeType, img.originalFileName)
+    var instrument = container === 'other' && (String(img.mimeType || '').toLowerCase().indexOf('application/') === 0 || !!panel.acquisition)
+    if (instrument) return null
+    if (img.pixelFormat === 'uchar') return 'Saturation cannot be assessed: the source is an 8-bit export.'
+    if (container === 'jpeg' || container === 'webp') return 'Saturation cannot be assessed: the source uses lossy compression.'
+    return null
+  }
+  function lossySourceText(panel) {
+    var img = panel.image || {}
+    switch (sourceContainer(img.mimeType, img.originalFileName)) {
+      case 'jpeg': return 'the source is a JPEG (lossy compression); use caution when quantifying.'
+      case 'webp': return 'the source is a WebP (lossy compression); use caution when quantifying.'
+      case 'svg': return 'the source is a drawing (SVG), not a scan.'
+      default: return null
+    }
+  }
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1) }
+  function num(n) { return typeof n === 'number' && isFinite(n) ? String(Number(n.toPrecision(6))) : String(n) }
+
+  function parsePassport(text) {
+    var json
+    try { json = JSON.parse(text) } catch (e) { return { error: 'not-json' } }
+    if (!json || typeof json !== 'object' || typeof json.passportId !== 'string' || !Array.isArray(json.panels)) return { error: 'not-passport' }
+    if (!Array.isArray(json.sources)) json.sources = []
+    return { json: json }
+  }
+
+  // ---------------------------------------------------------------- the rows (verifyPassport.ts exportedFileRow / sourceRow, same order and keys)
+  function row(key, title, status, details, statusText) { return { key: key, title: title, status: status, statusText: statusText || STATUS_TEXT[status], details: details || [] } }
+  // the file a row checked (one damaged file named once in the overall line, even when the manifest and a passport both check it)
+  function withFile(r, item) { r.file = item.path; return r }
+
+  // ctx: { find(ref, dir) -> item|null for a path relative to the passport folder, inContainer(ref) -> true when the file should be there (a missing one is Missing),
+  //        byName(names, sha) -> item|null for loose files }
+  async function exportedFileCheck(json, ctx, notes) {
+    var ef = json.exportedFile
+    var name = ef && ef.name ? ef.name : null
+    if (json.exportedTo === 'clipboard') { notes.push('Copied to the clipboard: no figure file.'); return null }
+    if (!json.export || json.export.format === null || name === null) { notes.push('Passport-only export: no figure file.'); return null }
+    var title = 'Exported file ' + name
+    if (ctx.embedded) return row('exported', title, 'not-checkable', ["The embedded copy has no hash of the file itself; it is only in the passport folder."])
+    var item = ctx.exportedItem()
+    if (!item) return row('exported', title, 'not-provided', ['Add ' + name + ' to check it.'])
+    var recorded = ef.sha256 || null
+    if (recorded === null) return row('exported', title, 'not-checkable', ['The passport has no hash of this file.'])
+    var sha
+    try { sha = await item.hash() } catch (e) { return withFile(row('exported', title, 'missing', ['The file could not be read.']), item) }
+    return withFile(sha === recorded ? row('exported', title, 'matches') : row('exported', title, 'differs', ['SHA-256 ' + short(sha) + ' (recorded ' + short(recorded) + ')']), item)
+  }
+
+  async function sourceCheck(s, ctx) {
+    var title = 'Source ' + String(s.index).padStart(2, '0') + ' ' + s.originalFileName
+    var key = 'source-' + s.index
+    if (!s.file) return row(key, title, 'missing', ['The original was missing from the library when the figure was exported.'])
+    var item = ctx.sourceItem(s)
+    if (!item) {
+      if (ctx.mustHave(s.file.fileName)) return row(key, title, 'missing', [(s.packagePath || s.libraryPath || s.file.fileName) + ' is not ' + (ctx.where || 'here') + '.'])
+      return row(key, title, 'not-provided', ['Add ' + baseName(s.libraryPath || s.packagePath || s.file.fileName) + ' to check it.'])
+    }
+    var details = []
+    var status = 'matches'
+    var sha
+    try { sha = await item.hash() } catch (e) { return row(key, title, 'missing', ['The file could not be read.']) }
+    if (sha !== s.file.sha256) {
+      status = 'differs'
+      details.push(baseName(s.file.fileName) + ': SHA-256 ' + short(sha) + ' (recorded ' + short(s.file.sha256) + ')')
+    } else if (s.contentHashKind === 'file') {
+      if (sha !== s.contentHash) { status = 'differs'; details.push('The copy does not match the library hash recorded at import.') }
+    } else if (s.contentHashKind === 'container-channel') {
+      var ch = s.channelIndex || 0
+      if ((await sha256Text(sha + ':' + ch)) !== s.contentHash) { status = 'differs'; details.push('The library key SHA-256("<file sha256>:' + ch + '") does not match.') }
+      else details.push('Channel ' + ch + ' of a multi-channel file: key SHA-256("<file sha256>:' + ch + '") matches.')
+    } else {
+      details.push('Drawn from an SVG at import; the SVG was not kept, so the library hash (of the SVG) cannot be checked against this PNG. The copy matches its recorded hash.')
+    }
+    var companions = s.companions || []
+    for (var i = 0; i < companions.length; i++) {
+      var c = companions[i]
+      var ci = ctx.companionItem(c)
+      if (!ci) {
+        if (ctx.mustHave(c.fileName)) { if (status === 'matches') status = 'missing'; details.push(baseName(c.fileName) + ' is not ' + (ctx.where || 'here') + '.') }
+        else details.push(baseName(c.fileName) + ' was not provided.')
+        continue
+      }
+      var cs = await ci.hash()
+      if (cs !== c.sha256) { status = 'differs'; details.push(baseName(c.fileName) + ': SHA-256 ' + short(cs) + ' (recorded ' + short(c.sha256) + ')') }
+    }
+    var text = status === 'matches' && s.contentHashKind === 'svg-source' ? 'Matches (copy only; library key not checkable)' : undefined
+    return withFile(row(key, title, status, details, text), item)
+  }
+
+  function pixelRows(json) {
+    return json.panels.filter(function (p) { return p && p.cropPixels }).map(function (p) {
+      return row('pixels-' + p.panel, p.panel + ' crop pixels · ' + ((p.image && p.image.originalFileName) || ''), 'not-checkable', ['A hash over decoded pixels: open the figure in BlotStudio and use Verify passport.'])
+    })
+  }
+
+  // The facts block of one passport: figure, export, each panel's source, hash, decoder, display numbers and the 8-bit / lossy lines.
+  function factsBlock(json, dpi) {
+    var ul = el('ul', 'facts')
+    var exp = json.export || {}
+    ul.appendChild(el('li', null, 'Figure: ' + ((json.figure && json.figure.name) || '?') + ' · exported ' + (json.exportedAt || '?') + (json.app ? ' by ' + json.app.name + ' ' + json.app.version : '')))
+    var size = exp.widthPx && exp.heightPx ? exp.widthPx + ' x ' + exp.heightPx + ' px' : null
+    var bits = [exp.format ? String(exp.format).toUpperCase() : 'no figure file', size, dpi ? dpi + ' dpi' : null].filter(Boolean)
+    ul.appendChild(el('li', null, 'Export: ' + bits.join(', ')))
+    var sourcesByIndex = {}
+    json.sources.forEach(function (s) { sourcesByIndex[s.index] = s })
+    json.panels.forEach(function (p) {
+      var img = p.image || {}
+      var li = el('li', null, (p.panel || '?') + ' · ' + (img.originalFileName || '?'))
+      var sub = el('ul', 'panel-facts')
+      var src = sourcesByIndex[p.sourceIndex]
+      var fileSha = src && src.file ? src.file.sha256 : img.contentHash
+      var h = el('li', null, 'SHA-256 ')
+      h.appendChild(el('span', 'hash', fileSha || '?'))
+      sub.appendChild(h)
+      if (p.decoder) sub.appendChild(el('li', null, 'Decoder ' + p.decoder.id + ', version ' + p.decoder.version))
+      var d = p.display
+      if (d) sub.appendChild(el('li', null, 'Display min ' + num(d.min) + ', max ' + num(d.max) + ', gamma ' + num(d.gamma) + (d.inverted ? ', inverted' : '')))
+      var sat = saturationCannotText(p)
+      if (sat) sub.appendChild(el('li', 'kind-line', sat))
+      var lossy = lossySourceText(p)
+      if (lossy) sub.appendChild(el('li', 'kind-line', cap(lossy)))
+      li.appendChild(sub)
+      ul.appendChild(li)
+    })
+    return ul
+  }
+
+  // ---------------------------------------------------------------- one section of the results
+  function newSection(kind, title) {
+    var s = el('section', 'result')
+    s.setAttribute('data-kind', kind)
+    s.appendChild(el('h2', null, title))
+    resultsEl.appendChild(s)
+    return { el: s, tables: [] }
+  }
+  function addLine(sec, text, cls) { var p = el('p', 'line' + (cls ? ' ' + cls : ''), text); sec.el.appendChild(p); return p }
+  function addTable(sec, heading, rows, group) {
+    if (heading) sec.el.appendChild(el('h3', null, heading))
+    if (rows.length === 0) return
+    var t = el('table')
+    if (group) t.setAttribute('data-group', group)
+    var head = el('tr')
+    ;['File', 'Result', 'Details'].forEach(function (h) { head.appendChild(el('th', null, h)) })
+    var thead = el('thead'); thead.appendChild(head); t.appendChild(thead)
+    var tb = el('tbody')
+    rows.forEach(function (r) {
+      var tr = el('tr')
+      tr.setAttribute('data-key', r.key)
+      tr.setAttribute('data-status', r.status)
+      tr.appendChild(el('td', 'name', r.title))
+      tr.appendChild(el('td', 'status', r.statusText))
+      tr.appendChild(el('td', 'detail', r.details.join(' ')))
+      tb.appendChild(tr)
+      allRows.push(r)
+    })
+    t.appendChild(tb)
+    sec.el.appendChild(t)
+  }
+  function newerLine(sec, what, version) { addLine(sec, 'Made by a newer BlotStudio (' + what + ' version ' + version + '): the hashes are checked; other facts may not be shown.', 'newer') }
+
+  var allRows = []
+  var errors = []
+  var sectionKinds = []
+  function setProgress(k, n) { progressEl.textContent = n > 0 ? 'Checking ' + k + ' of ' + n + '…' : '' }
+
+  // ---------------------------------------------------------------- a .blotreview package
+  async function checkPackage(file) {
+    var sec = newSection('package', 'Review package ' + file.name)
+    sectionKinds.push('package')
+    if (typeof DecompressionStream === 'undefined' || !hasCrypto() || !(window.Blob && Blob.prototype.stream)) { addLine(sec, NO_BROWSER, 'error'); errors.push(NO_BROWSER); return }
+    var entries
+    try { entries = await readZip(file) } catch (e) {
+      var m = 'This file is not a review package this page can read: it is not a zip file, or it is damaged or cut short.'
+      addLine(sec, m, 'error'); errors.push(m); return
+    }
+    var files = entries.filter(function (e) { return !/\/$/.test(e.name) }).map(function (e) { return zipItem(file, e) })
+    var byPath = {}
+    files.forEach(function (f) { byPath[f.path] = f })
+    var manifestItem = byPath['manifest.json']
+    var manifest = null
+    if (manifestItem) {
+      try { manifest = JSON.parse(new TextDecoder().decode(await manifestItem.read())) } catch (e) { manifest = null }
+    }
+    if (!manifest || !Array.isArray(manifest.files)) {
+      var nm = 'Not a review package: ' + (manifestItem ? 'its manifest.json cannot be read.' : 'this zip file has no manifest.json.')
+      addLine(sec, nm, 'error'); errors.push(nm); return
+    }
+    var pkgShaLine = addLine(sec, 'Package SHA-256: computing…')
+    if (typeof manifest.packageFormatVersion === 'number' && manifest.packageFormatVersion > PACKAGE_FORMAT_VERSION) newerLine(sec, 'package format', manifest.packageFormatVersion)
+    var facts = el('ul', 'facts')
+    facts.appendChild(el('li', null, 'Made by ' + ((manifest.app && manifest.app.name) || 'BlotStudio') + ' ' + ((manifest.app && manifest.app.version) || '?') + ' on ' + (manifest.createdAt || '?') + ' · ' + plural(manifest.figureCount || 0, 'figure', 'figures') + ', ' + plural(manifest.imageCount || 0, 'original image', 'original images')))
+    sec.el.appendChild(facts)
+
+    var unlisted = files.filter(function (f) { return f.path !== 'manifest.json' && !manifest.files.some(function (m) { return normPath(m.path) === f.path }) })
+    var passports = files.filter(function (f) { return /^standard\/[^/]+\/passport\.json$/.test(f.path) })
+    var total = manifest.files.length + unlisted.length + 1
+    var done = 0
+    // the package's own SHA-256 (IR-1): compare it with the journal's identifier
+    setProgress(++done, total)
+    var pkgSha = await sha256(await file.arrayBuffer())
+    pkgShaLine.textContent = ''
+    pkgShaLine.appendChild(document.createTextNode('Package SHA-256: '))
+    var hs = el('span', 'hash', pkgSha); hs.setAttribute('data-package-sha', pkgSha); pkgShaLine.appendChild(hs)
+    addLine(sec, COMPARE_HASH_LINE, 'note')
+
+    var rows = []
+    for (var i = 0; i < manifest.files.length; i++) {
+      var mf = manifest.files[i]
+      setProgress(++done, total)
+      var item = byPath[normPath(mf.path)]
+      if (!item) { rows.push(row('manifest:' + mf.path, mf.path, 'missing', ['Listed in the manifest but not in the package.'])); continue }
+      var sha
+      try { sha = await item.hash() } catch (e) { rows.push(row('manifest:' + mf.path, mf.path, 'missing', ['The file could not be read from the package.'])); continue }
+      if (sha === mf.sha256 && item.size === mf.sizeBytes) rows.push(withFile(row('manifest:' + mf.path, mf.path, 'matches'), item))
+      else {
+        var d = []
+        if (item.size !== mf.sizeBytes) d.push('Size ' + item.size + ' bytes (listed ' + mf.sizeBytes + ').')
+        if (sha !== mf.sha256) d.push('SHA-256 ' + short(sha) + ' (listed ' + short(mf.sha256) + ').')
+        rows.push(withFile(row('manifest:' + mf.path, mf.path, 'differs', d), item))
+      }
+    }
+    for (var u = 0; u < unlisted.length; u++) {
+      setProgress(++done, total)
+      rows.push(withFile(row('manifest:' + unlisted[u].path, unlisted[u].path, 'differs', ['In the package but not listed in the manifest.']), unlisted[u]))
+    }
+    var listedBad = rows.filter(function (r) { return r.status !== 'matches' }).length
+    addTable(sec, 'Files against manifest.json (' + (listedBad === 0 ? 'all ' + manifest.files.length + ' match' : listedBad + ' of ' + rows.length + ' do not match') + ')', rows, 'manifest')
+
+    // each figure's passport against its standard figure file and the originals in library/
+    for (var k = 0; k < passports.length; k++) {
+      var pj = passports[k]
+      var parsed = parsePassport(new TextDecoder().decode(await pj.read()))
+      var folder = dirOf(pj.path)
+      if (parsed.error) { addTable(sec, 'Figure passport ' + folder + ': ' + (parsed.error === 'not-json' ? 'passport.json is not valid JSON.' : 'passport.json is not a Figure Passport.'), []); continue }
+      var json = parsed.json
+      var notes = []
+      var ctx = {
+        where: 'in the package',
+        exportedItem: function () { return json.exportedFile && json.exportedFile.name ? byPath[joinPath(dirOf(folder), json.exportedFile.name)] || null : null },
+        sourceItem: function (s) { return byPath[joinPath(folder, s.file.fileName)] || null },
+        companionItem: function (c) { return byPath[joinPath(folder, c.fileName)] || null },
+        mustHave: function () { return true }
+      }
+      var prow = []
+      var ex = await exportedFileCheck(json, ctx, notes)
+      if (ex) prow.push(ex)
+      for (var si = 0; si < json.sources.length; si++) prow.push(await sourceCheck(json.sources[si], ctx))
+      prow = prow.concat(pixelRows(json))
+      var h3 = 'Figure ' + ((json.figure && json.figure.name) || folder) + ': its passport (' + folder + '/passport.json)'
+      addTable(sec, h3, prow, 'figure:' + ((json.figure && json.figure.name) || folder))
+      if (json.passportVersion > PASSPORT_VERSION) newerLine(sec, 'passport', json.passportVersion)
+      notes.forEach(function (n) { addLine(sec, n, 'note') })
+    }
+    if (passports.length === 0) addLine(sec, 'No figure passports were found in standard/.', 'note')
+  }
+
+  // ---------------------------------------------------------------- a passport.json (a folder or loose files)
+  async function checkPassportFile(item, pool, used) {
+    var dir = dirOf(item.path)
+    var text = new TextDecoder().decode(await item.read())
+    var parsed = parsePassport(text)
+    var sec = newSection('passport', 'Passport ' + item.path)
+    sectionKinds.push('passport')
+    if (parsed.error) {
+      var m = parsed.error === 'not-json' ? item.path + ' is not valid JSON: it may be damaged or cut short.' : item.path + ' is not a Figure Passport (it has no passport id or panels).'
+      addLine(sec, m, 'error'); errors.push(m); return null
+    }
+    var json = parsed.json
+    if (json.passportVersion > PASSPORT_VERSION) newerLine(sec, 'passport', json.passportVersion)
+    var exportedItem = findExported(json, dir, pool)
+    var dpi = null
+    if (exportedItem) { used.add(exportedItem); try { dpi = dpiOf(exportedItem.path, new Uint8Array(await exportedItem.read())) } catch (e) { dpi = null } }
+    sec.el.appendChild(factsBlock(json, dpi))
+    var folderGiven = dir !== '' && pool.some(function (f) { return f !== item && f.path.indexOf(dir + '/') === 0 })
+    var ctx = {
+      where: 'in the passport folder',
+      exportedItem: function () { return exportedItem },
+      sourceItem: function (s) { var f = locate(s.file.fileName, dir, pool, s.file.sha256, [s.originalFileName]); if (f) used.add(f); return f },
+      companionItem: function (c) { var f = locate(c.fileName, dir, pool, c.sha256, []); if (f) used.add(f); return f },
+      // a copy inside the folder (`source/...`) that the user gave as a whole folder must be there; a file outside it (the library's originals) was simply not given
+      mustHave: function (ref) { var p = joinPath(dir, ref); return folderGiven && p.indexOf('..') !== 0 && (dir === '' || p.indexOf(dir + '/') === 0) }
+    }
+    var notes = []
+    var rows = []
+    var ex = await exportedFileCheck(json, ctx, notes)
+    if (ex) rows.push(ex)
+    var done = 0
+    for (var i = 0; i < json.sources.length; i++) { setProgress(++done, json.sources.length); rows.push(await sourceCheck(json.sources[i], ctx)) }
+    rows = rows.concat(pixelRows(json))
+    addTable(sec, 'Files named by the passport', rows, 'passport')
+    notes.forEach(function (n) { addLine(sec, n, 'note') })
+    return json
+  }
+
+  // ---------------------------------------------------------------- an exported PNG / SVG / TIFF with its embedded passport
+  async function embeddedText(item) {
+    var ext = (item.path.split('.').pop() || '').toLowerCase()
+    var bytes = new Uint8Array(await item.read())
+    if (ext === 'png') return { text: readPassportFromPng(bytes), dpi: readPngDpi(bytes) }
+    if (ext === 'svg') return { text: readPassportFromSvg(new TextDecoder().decode(bytes)), dpi: null }
+    return { text: readPassportFromTiff(bytes), dpi: readTiffDpi(bytes) }
+  }
+  function dpiOf(p, bytes) {
+    var ext = (p.split('.').pop() || '').toLowerCase()
+    try { return ext === 'png' ? readPngDpi(bytes) : ext === 'tif' || ext === 'tiff' ? readTiffDpi(bytes) : null } catch (e) { return null }
+  }
+  async function checkEmbedded(item, json, dpi, pool, used) {
+    var sec = newSection('embedded', 'Exported figure ' + item.path)
+    sectionKinds.push('embedded')
+    addLine(sec, 'Read the passport copy embedded in the file.', 'note')
+    if (json.passportVersion > PASSPORT_VERSION) newerLine(sec, 'passport', json.passportVersion)
+    sec.el.appendChild(factsBlock(json, dpi))
+    var ctx = {
+      embedded: true,
+      exportedItem: function () { return item },
+      sourceItem: function (s) { var f = locate(s.file.fileName, null, pool, s.file.sha256, [s.originalFileName]); if (f) used.add(f); return f },
+      companionItem: function (c) { var f = locate(c.fileName, null, pool, c.sha256, []); if (f) used.add(f); return f },
+      mustHave: function () { return false }
+    }
+    var notes = []
+    var rows = []
+    var ex = await exportedFileCheck(json, ctx, notes)
+    if (ex) rows.push(ex)
+    for (var i = 0; i < json.sources.length; i++) { setProgress(i + 1, json.sources.length); rows.push(await sourceCheck(json.sources[i], ctx)) }
+    rows = rows.concat(pixelRows(json))
+    addTable(sec, 'Files named by the passport', rows, 'embedded')
+    notes.forEach(function (n) { addLine(sec, n, 'note') })
+  }
+
+  // ---------------------------------------------------------------- finding a named file among those given
+  // By its path from the passport folder first; else a loose file with the same hash, else one with the same name (it will then show as Differs).
+  function locate(ref, dir, pool, sha, otherNames) {
+    if (dir !== null) {
+      var p = joinPath(dir, ref)
+      for (var i = 0; i < pool.length; i++) if (pool[i].path === p) return pool[i]
+    }
+    var names = [baseName(ref)].concat(otherNames || []).map(function (n) { return String(n).toLowerCase() })
+    var candidates = pool.filter(function (f) { return names.indexOf(baseName(f.path).toLowerCase()) >= 0 })
+    var bySha = pool.filter(function (f) { return f.sha === sha })
+    if (bySha.length) return bySha[0]
+    return candidates.length ? candidates[0] : null
+  }
+  function findExported(json, dir, pool) {
+    var ef = json.exportedFile
+    if (!ef || !ef.name || json.exportedTo === 'clipboard') return null
+    var refs = []
+    if (typeof ef.libraryPath === 'string' && ef.libraryPath) refs.push(joinPath(joinPath(dir, '../..'), ef.libraryPath))
+    refs.push(joinPath(dir, '../' + ef.name))
+    for (var r = 0; r < refs.length; r++) for (var i = 0; i < pool.length; i++) if (pool[i].path === refs[r]) return pool[i]
+    var same = pool.filter(function (f) { return baseName(f.path) === ef.name })
+    if (same.length === 1) return same[0]
+    if (ef.sha256) { var bySha = pool.filter(function (f) { return f.sha === ef.sha256 }); if (bySha.length) return bySha[0] }
+    return same[0] || null
+  }
+
+  // ---------------------------------------------------------------- the run over everything given
+  var running = false
+  async function run(items) {
+    if (running || items.length === 0) return
+    running = true
+    document.body.setAttribute('data-state', 'checking')
+    resultsEl.textContent = ''
+    overallEl.hidden = true
+    allRows = []
+    errors = []
+    sectionKinds = []
+    try {
+      if (!hasCrypto()) { errors.push(NO_BROWSER); var s0 = newSection('error', 'Cannot check'); addLine(s0, NO_BROWSER, 'error'); return }
+      var packages = items.filter(function (f) { return /\.(blotreview|zip)$/i.test(f.path) })
+      var rest = items.filter(function (f) { return packages.indexOf(f) < 0 })
+      for (var i = 0; i < packages.length; i++) await checkPackage(packages[i].file)
+      // the loose files are hashed up front (one at a time) so a source can be found by its hash whatever its name
+      var others = rest.filter(function (f) { return !/(^|\/)passport\.json$/i.test(f.path) })
+      for (var h = 0; h < others.length; h++) { setProgress(h + 1, others.length); try { await others[h].hash() } catch (e) { /* unreadable: never matches */ } }
+      var used = new Set()
+      var passportIds = {}
+      // every passport.json, and any other .json given loose (not inside a folder)
+      var jsons = rest.filter(function (f) { return /(^|\/)passport\.json$/i.test(f.path) || (/\.json$/i.test(f.path) && f.path.indexOf('/') < 0) })
+      for (var j = 0; j < jsons.length; j++) {
+        used.add(jsons[j])
+        var pj = await checkPassportFile(jsons[j], rest, used)
+        if (pj) passportIds[pj.passportId] = true
+      }
+      var images = rest.filter(function (f) { return /\.(png|svg|tif|tiff)$/i.test(f.path) && !used.has(f) })
+      var unread = []
+      for (var k = 0; k < images.length; k++) {
+        var it = images[k]
+        if (used.has(it)) continue
+        var emb
+        try { emb = await embeddedText(it) } catch (e) { emb = { text: null } }
+        if (emb.text === null || emb.text === undefined) { unread.push(it); continue }
+        var parsed = parsePassport(emb.text)
+        if (parsed.error) { unread.push(it); continue }
+        if (passportIds[parsed.json.passportId]) continue // its passport folder was given too: checked there (the app reads the sidecar first)
+        used.add(it)
+        await checkEmbedded(it, parsed.json, emb.dpi, rest, used)
+      }
+      var unusedNotPassport = unread.filter(function (f) { return !used.has(f) })
+      if (sectionKinds.length === 0) {
+        var msg = unusedNotPassport.length
+          ? 'No Figure Passport was found in ' + unusedNotPassport.map(function (f) { return baseName(f.path) }).join(', ') + '.'
+          : 'Nothing here can be checked: drop a review package (.blotreview), an exported PNG / SVG / TIFF, or a passport folder.'
+        errors.push(msg)
+        var se = newSection('error', 'Nothing to check')
+        addLine(se, msg, 'error')
+      } else {
+        var leftover = rest.filter(function (f) { return !used.has(f) })
+        if (leftover.length) {
+          var sn = newSection('unused', 'Not named by any passport')
+          addLine(sn, leftover.map(function (f) { return f.path }).join(', '), 'note')
+        }
+      }
+    } catch (e) {
+      errors.push('The check stopped: a file could not be read.')
+      var sx = newSection('error', 'The check stopped')
+      addLine(sx, 'A file could not be read. Try again, or check fewer files at a time.', 'error')
+    } finally {
+      setProgress(0, 0)
+      showOverall()
+      document.body.setAttribute('data-state', 'done')
+      running = false
+    }
+  }
+
+  function showOverall() {
+    var bad = allRows.filter(function (r) { return r.status === 'differs' || r.status === 'missing' })
+    var matched = allRows.filter(function (r) { return r.status === 'matches' })
+    var notProvided = allRows.filter(function (r) { return r.status === 'not-provided' })
+    var text
+    var state
+    if (bad.length) {
+      var names = []
+      var seen = {}
+      bad.forEach(function (r) {
+        var id = r.file || r.title
+        if (seen[id]) return
+        seen[id] = true
+        names.push(r.file ? r.file : r.title.replace(/^(Exported file|Source \d+) /, ''))
+      })
+      var shown = names.slice(0, 8).join(', ') + (names.length > 8 ? ' and ' + (names.length - 8) + ' more' : '')
+      text = names.length === 1 ? '1 file does not match: ' + shown : names.length + ' files do not match: ' + shown
+      state = 'bad'
+    } else if (errors.length) {
+      text = errors[0]
+      state = 'error'
+    } else if (matched.length === 0) {
+      text = 'Nothing could be checked against a hash: add the passport folder or the files it names.'
+      state = 'note'
+    } else {
+      var onlyPackage = sectionKinds.length > 0 && sectionKinds.every(function (k) { return k === 'package' })
+      var manifestRows = allRows.filter(function (r) { return r.key.indexOf('manifest:') === 0 })
+      text = onlyPackage && sectionKinds.length === 1
+        ? 'All ' + manifestRows.length + ' files match the package\'s manifest.'
+        : (matched.length === 1 ? 'The 1 checked file matches.' : 'All ' + matched.length + ' checked files match.')
+      if (notProvided.length) text += ' ' + plural(notProvided.length, 'file was', 'files were') + ' not provided.'
+      state = 'ok'
+    }
+    overallEl.textContent = text
+    overallEl.setAttribute('data-state', state)
+    overallEl.hidden = false
+  }
+
+  // ---------------------------------------------------------------- input: file pickers and drag and drop (folders walked)
+  function fromInput(input) {
+    var list = []
+    for (var i = 0; i < input.files.length; i++) { var f = input.files[i]; list.push(sourceOfFile(f, f.webkitRelativePath || f.name)) }
+    input.value = ''
+    return list
+  }
+  $('choose-files').addEventListener('click', function () { $('files').click() })
+  $('choose-folder').addEventListener('click', function () { $('folder').click() })
+  $('files').addEventListener('change', function (e) { run(fromInput(e.target)) })
+  $('folder').addEventListener('change', function (e) { run(fromInput(e.target)) })
+
+  function readAllEntries(reader) {
+    return new Promise(function (resolve) {
+      var all = []
+      var next = function () {
+        reader.readEntries(function (batch) { if (batch.length === 0) resolve(all); else { all = all.concat(batch); next() } }, function () { resolve(all) })
+      }
+      next()
+    })
+  }
+  async function walk(entry, out) {
+    if (entry.isFile) {
+      await new Promise(function (resolve) { entry.file(function (f) { out.push(sourceOfFile(f, entry.fullPath.replace(/^\//, ''))); resolve() }, function () { resolve() }) })
+    } else if (entry.isDirectory) {
+      var children = await readAllEntries(entry.createReader())
+      for (var i = 0; i < children.length; i++) await walk(children[i], out)
+    }
+  }
+  var drop = $('drop')
+  ;['dragenter', 'dragover'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over') }) })
+  ;['dragleave', 'dragend'].forEach(function (t) { document.addEventListener(t, function () { drop.classList.remove('over') }) })
+  document.addEventListener('drop', async function (e) {
+    e.preventDefault()
+    drop.classList.remove('over')
+    var dt = e.dataTransfer
+    var out = []
+    var entries = []
+    if (dt.items && dt.items.length && dt.items[0].webkitGetAsEntry) {
+      for (var i = 0; i < dt.items.length; i++) { var en = dt.items[i].webkitGetAsEntry(); if (en) entries.push(en) }
+      for (var j = 0; j < entries.length; j++) await walk(entries[j], out)
+    } else {
+      for (var k = 0; k < dt.files.length; k++) out.push(sourceOfFile(dt.files[k], dt.files[k].name))
+    }
+    run(out)
+  })
+})()
+</script>
+</body>
+</html>

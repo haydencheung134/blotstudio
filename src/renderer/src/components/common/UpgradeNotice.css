@@ -1,0 +1,27 @@
+.bs-upgrade-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: var(--bs-modal-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bs-upgrade-notice__card {
+  background: var(--bs-bg-panel);
+  border-radius: var(--bs-radius-control, 6px);
+  padding: var(--bs-space-16) var(--bs-space-16);
+  max-width: 440px;
+  font-size: var(--bs-font-13);
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+}
+.bs-upgrade-notice__title {
+  font-weight: 600;
+  font-size: var(--bs-font-15);
+}
+.bs-upgrade-notice__card p {
+  margin: 0;
+}

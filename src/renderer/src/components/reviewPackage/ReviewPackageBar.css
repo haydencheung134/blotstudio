@@ -1,0 +1,25 @@
+/* Prompt 167 / 183: the red "altered" banner under the title bar (app chrome; follows the theme - figures and exports never see it). The rest of the old strip is the
+   title bar (Prompt 196: the pill; the details are in the Library window). */
+.bs-review-bar {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--bs-font-12);
+  border-bottom: 1px solid var(--bs-border);
+}
+.bs-review-bar__altered {
+  padding: var(--bs-space-8) var(--bs-space-12);
+  background: var(--bs-danger);
+  color: var(--bs-on-accent);
+}
+.bs-review-bar__toggle {
+  font-weight: 600;
+  cursor: pointer;
+}
+.bs-review-bar__altered ul {
+  margin: var(--bs-space-4) 0 var(--bs-space-2) var(--bs-space-16);
+  padding: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--bs-font-11);
+  max-height: 140px;
+  overflow: auto;
+}

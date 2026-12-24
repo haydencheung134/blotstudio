@@ -1,0 +1,70 @@
+.bs-mw-value-bubble-pivot {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  z-index: 12; /* above the crop overlay canvas and its handles, below the magnification control — same layer as the name bubble */
+}
+
+.bs-mw-value-bubble-border {
+  position: absolute;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--bs-white) 50%, transparent);
+  border: 1.5px solid var(--bs-primary); /* filled, unfocused */
+  border-radius: 6px;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  top: 0;
+  cursor: grab; /* the border/padding area is draggable — the text itself keeps the default text cursor */
+}
+
+.bs-mw-value-bubble-border--right {
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.bs-mw-value-bubble-border--left {
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.bs-mw-value-bubble-border:focus-within,
+.bs-mw-value-bubble-border--attention {
+  border-color: var(--bs-warning); /* focused, no value entered yet, or engaged (selected) — existing amber token */
+}
+
+.bs-mw-value-bubble,
+.bs-mw-value-bubble-measure {
+  box-sizing: border-box;
+  font: inherit;
+  font-family: var(--bs-control-font-family);
+  font-size: var(--bs-control-font-size);
+  white-space: pre;
+}
+
+.bs-mw-value-bubble {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--bs-fg);
+  min-width: 1px;
+}
+
+.bs-mw-value-bubble-border--left .bs-mw-value-bubble {
+  text-align: right;
+}
+
+.bs-mw-value-bubble:focus {
+  outline: none;
+}
+
+.bs-mw-value-bubble::placeholder {
+  color: var(--bs-text-disabled);
+}
+
+.bs-mw-value-bubble-measure {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

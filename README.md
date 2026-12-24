@@ -1,0 +1,71 @@
+# BlotStudio
+
+BlotStudio is an offline desktop app that takes raw gel, blot and microscopy scans to publication-ready figures: you import the instrument files, crop and label them, build a figure grid and export it at 300 dpi, all on your own computer.
+
+![A figure being built in BlotStudio: a cropped band in a grid of labelled cells, with the Finish button at the top](docs/images/figure-builder.png)
+
+## What it does
+
+- **Import instrument files.** Bring in scanner files and ordinary images, one at a time or as a whole folder. Files that hold several channels become one image set.
+- **Crop and adjust without changing the original.** Draw crops with the band tools, adjust black and white points and gamma, tint channels. The original file is never altered, and every change can be undone.
+- **Mark molecular weights.** Place ladder marks on the image and BlotStudio uses them to label your crops with molecular weights.
+- **Quantify bands.** Draw regions on the signal and the background, read the values and plot them as a chart in a figure.
+- **Build figure grids.** Place crops in a grid of cells, merge cells, add labels, brackets, arrows and text, and keep figures in folders and as templates.
+- **Finish and export at 300 dpi.** Save a figure as PNG, SVG or TIFF, copy it as an image, or save it into the library.
+- **Check your own work.** Every saved figure gets a Figure Passport that records its sources and settings, and a review package bundles a paper's figures into one file that a reviewer can open and check without the rest of your library.
+- **Let an AI assistant read your library.** If you choose, an AI assistant such as Claude Desktop can read names, notes and numbers (and, if you allow it, pictures). It can never change anything.
+
+## Supported files
+
+BlotStudio reads these files. Instrument files are recognised by their contents, not only by their extension.
+
+| File | What it is | How BlotStudio treats it |
+| --- | --- | --- |
+| `.gel` | Typhoon / Molecular Dynamics scan | Read at its full bit depth |
+| `.img` with `.inf` | Typhoon scan and its information file | The `.inf` must be beside the `.img`; `.set` series are read too |
+| `.1sc` | Bio-Rad Quantity One scan | Read at its full bit depth |
+| `.scn`, `.mscn` | Bio-Rad Image Lab scan (`.mscn` can hold several channels) | One image, or one image set with a channel per image |
+| `.zip` | LI-COR / Odyssey CLx scan archive | The `_700` and `_800` channels become one image set |
+| `.tif`, `.tiff` | TIFF images (8-bit, 16-bit and floating point) | A folder of same-size channel TIFFs becomes one image set; Thermo iBright 16-bit TIFFs are grouped into one scan |
+| `.png`, `.jpg`, `.jpeg` | Ordinary pictures | Imported as they are |
+| `.svg` | Vector picture | Turned into a picture when imported |
+
+Not supported: iBright `.g2i` files (BlotStudio says so and refuses them) and other instruments' formats that are not listed. If you have a file type you need, open a feature request (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## Install
+
+BlotStudio is built and tested on Windows 10 and 11.
+
+1. Open this repository's **Releases** page and download the newest `BlotStudio Setup <version>.exe`.
+2. Run it and follow the installer. You can choose the install folder.
+3. **Windows may stop the installer with a blue "Windows protected your PC" window.** The installer is not signed yet, so SmartScreen does not know it. Press `More info`, then `Run anyway`.
+4. Start BlotStudio and choose `Create new library`. The library is an ordinary folder you pick; it holds your database, copies of your originals and your saved figures. See [docs/install.md](docs/install.md) for the details, for moving a library and for keeping one in OneDrive.
+
+macOS and Linux: not tested yet.
+
+## Getting started
+
+BlotStudio has a tutorial that walks you through a sample library, step by step. Press `Start the tutorial` on the start page, or the `Tutorial` button in the top bar, at any time. A written version is in [docs/tutorial.md](docs/tutorial.md), and the other help pages are listed in [docs/README.md](docs/README.md).
+
+## Privacy
+
+BlotStudio keeps everything on your computer. In the code, BlotStudio makes no network connections: there is no update check, no telemetry, no crash reporting and no web request of any kind, and the app's pages are not allowed to load anything from the internet. The only code that reaches outside the app is this:
+
+- If a link inside the app opens a web page, your normal browser opens it (the browser, not BlotStudio, then connects).
+- AI assistant access is off until you turn it on in `Settings`, under `AI assistants`. It is a small read-only helper program that your AI app starts on your computer and talks to through standard input and output. It opens no network port. What is sent on to the AI app is whatever the assistant asks for and you have allowed, and that is then between you and that AI app.
+
+## Build from source
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for what you need, how to build and run the app, and how to run the tests.
+
+## Status
+
+Version 0.3.4. BlotStudio is early software. It is tested on Windows only. The library format may still change; when a newer BlotStudio opens an older library it upgrades it automatically, and saves a backup copy of the database next to it first when the upgrade changes it. Keep your own backups of your originals and your library folder as well. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
+## Licence
+
+BlotStudio has no open-source licence yet. All rights reserved: you may read the code here, but you may not copy, change or redistribute it without written permission.
+
+## Acknowledgements
+
+BlotStudio is built on open-source software. The packages it ships, and their licences, are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

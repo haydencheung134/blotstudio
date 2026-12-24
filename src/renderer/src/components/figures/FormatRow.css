@@ -1,0 +1,10 @@
+/* Prompt 284 (K-12): the format row at the top of Finish ▾ and of the Gallery right-click menu - one small segmented control, right-aligned. */
+.bs-format-row { display: flex; justify-content: flex-end; padding: var(--bs-space-4) var(--bs-space-8); }
+.bs-format-row-seg { display: inline-flex; border: 1px solid var(--bs-divider); border-radius: var(--bs-radius-control); overflow: hidden; }
+.bs-format-row .bs-format-row-btn { display: inline-block; width: auto; min-width: 0; min-height: 24px; padding: var(--bs-space-2) var(--bs-space-8); border: none; border-radius: 0; background: transparent; font: inherit; font-size: var(--bs-font-12); color: var(--bs-text-g44); text-align: center; cursor: pointer; }
+.bs-format-row .bs-format-row-btn + .bs-format-row-btn { border-left: 1px solid var(--bs-divider); }
+.bs-format-row .bs-format-row-btn:hover { background: var(--bs-row-hover); }
+.bs-format-row .bs-format-row-btn.is-on { background: var(--bs-selection); color: var(--bs-accent-text); } /* fill and accent text, no bold: the row keeps its width when the choice moves */
+.bs-format-row .bs-format-row-btn:focus-visible { outline: 2px solid var(--bs-focus); outline-offset: -2px; }
+/* the row sits right; the menus holding it are wide enough that it visibly does (the entries stay left) */
+.bs-context-menu:has(.bs-format-row), .bs-figure-grid-export-menu:has(.bs-format-row) { min-width: 216px; }

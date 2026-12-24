@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="130 2 133 892" width="133" height="892" font-family="Helvetica, Arial, sans-serif">
+  <title>Bio-Rad Precision Plus Protein Kaleidoscope Prestained Standards</title>
+
+  <defs>
+    <filter id="bandSoften" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="1.8"/>
+    </filter>
+    <linearGradient id="grad-250" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#8dc2e4" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#8dc2e4" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#8dc2e4" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#8dc2e4" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#8dc2e4" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#8dc2e4" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#8dc2e4" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#8dc2e4" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#8dc2e4" stop-opacity="0.000"/>
+    </linearGradient>
+    <linearGradient id="grad-150" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#8b93b8" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#8b93b8" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#8b93b8" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#8b93b8" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#8b93b8" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#8b93b8" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#8b93b8" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#8b93b8" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#8b93b8" stop-opacity="0.000"/>
+    </linearGradient>
+    <linearGradient id="grad-100" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#74a9d3" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#74a9d3" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#74a9d3" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#74a9d3" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#74a9d3" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#74a9d3" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#74a9d3" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#74a9d3" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#74a9d3" stop-opacity="0.000"/>
+    </linearGradient>
+    <linearGradient id="grad-75" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#dc9ec3" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#dc9ec3" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#dc9ec3" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#dc9ec3" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#dc9ec3" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#dc9ec3" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#dc9ec3" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#dc9ec3" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#dc9ec3" stop-opacity="0.000"/>
+    </linearGradient>
+    <linearGradient id="grad-50" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7baed9" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#7baed9" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#7baed9" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#7baed9" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#7baed9" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#7baed9" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#7baed9" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#7baed9" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#7baed9" stop-opacity="0.000"/>
+    </linearGradient>
+    <linearGradient id="grad-37" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#90bf63" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#90bf63" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#90bf63" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#90bf63" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#90bf63" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#90bf63" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#90bf63" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#90bf63" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#90bf63" stop-opacity="0.000"/>
+    </linearGradient>
+    <linearGradient id="grad-25" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#e8a9c8" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#e8a9c8" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#e8a9c8" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#e8a9c8" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#e8a9c8" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#e8a9c8" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#e8a9c8" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#e8a9c8" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#e8a9c8" stop-opacity="0.000"/>
+    </linearGradient>
+    <linearGradient id="grad-20" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#6696c6" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#6696c6" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#6696c6" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#6696c6" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#6696c6" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#6696c6" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#6696c6" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#6696c6" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#6696c6" stop-opacity="0.000"/>
+    </linearGradient>
+    <linearGradient id="grad-15" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#9abede" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#9abede" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#9abede" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#9abede" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#9abede" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#9abede" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#9abede" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#9abede" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#9abede" stop-opacity="0.000"/>
+    </linearGradient>
+    <linearGradient id="grad-10" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fbe049" stop-opacity="0.000"/>
+        <stop offset="10%" stop-color="#fbe049" stop-opacity="0.180"/>
+        <stop offset="25%" stop-color="#fbe049" stop-opacity="0.420"/>
+        <stop offset="40%" stop-color="#fbe049" stop-opacity="0.660"/>
+        <stop offset="55%" stop-color="#fbe049" stop-opacity="0.880"/>
+        <stop offset="68%" stop-color="#fbe049" stop-opacity="1.000"/>
+        <stop offset="80%" stop-color="#fbe049" stop-opacity="0.900"/>
+        <stop offset="90%" stop-color="#fbe049" stop-opacity="0.550"/>
+        <stop offset="100%" stop-color="#fbe049" stop-opacity="0.000"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ============================================================
+       LANE + BANDS — the actual gel graphic.
+       Each band: <g class="band" data-mw="..." data-color="#hex">
+       (data-color holds the band's own measured hue, since this
+       ladder uses a distinct colour per band rather than a shared
+       palette). Geometry measured directly from the source image
+       (266x899 px). Band shape is a horizontally symmetric rounded
+       pill; colour intensity varies only vertically (gradient),
+       matching the measured profile: gradual rise from the top edge,
+       peak around 60-75% down, then a quicker fall to the bottom edge.
+       ============================================================ -->
+  <g id="ladder-graphic">
+
+    <rect id="lane-outline" x="130" y="2" width="133" height="892"
+          fill="#ffffff" stroke="#1a1a1a" stroke-width="1.8"/>
+
+    <g id="bands">
+      <g class="band" data-mw="250" data-unit="kDa" data-color="#8dc2e4">
+        <rect x="153.5" y="83.0" width="86" height="24" rx="12.0" fill="url(#grad-250)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-mw="150" data-unit="kDa" data-color="#8b93b8">
+        <rect x="154.5" y="163.0" width="84" height="22" rx="11.0" fill="url(#grad-150)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-mw="100" data-unit="kDa" data-color="#74a9d3">
+        <rect x="151.5" y="249.0" width="90" height="26" rx="13.0" fill="url(#grad-100)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-mw="75" data-unit="kDa" data-color="#dc9ec3">
+        <rect x="153.5" y="306.0" width="86" height="26" rx="13.0" fill="url(#grad-75)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-mw="50" data-unit="kDa" data-color="#7baed9">
+        <rect x="150.5" y="408.0" width="92" height="26" rx="13.0" fill="url(#grad-50)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-mw="37" data-unit="kDa" data-color="#90bf63">
+        <rect x="149.0" y="503.5" width="95" height="17" rx="8.5" fill="url(#grad-37)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-mw="25" data-unit="kDa" data-color="#e8a9c8">
+        <rect x="148.0" y="601.5" width="97" height="23" rx="11.5" fill="url(#grad-25)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-mw="20" data-unit="kDa" data-color="#6696c6">
+        <rect x="143.5" y="661.0" width="106" height="18" rx="9.0" fill="url(#grad-20)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-mw="15" data-unit="kDa" data-color="#9abede">
+        <rect x="146.0" y="734.0" width="101" height="22" rx="11.0" fill="url(#grad-15)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-mw="10" data-unit="kDa" data-color="#fbe049">
+        <rect x="138.0" y="817.0" width="117" height="22" rx="11.0" fill="url(#grad-10)" filter="url(#bandSoften)"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ============================================================
+       LABELS (numbers + tick marks; the top label also carries a
+       "kD" unit suffix). Delete this whole <g id="labels">...</g>
+       to strip everything in one edit, leaving <g id="ladder-graphic">
+       (lane + bands) untouched. Each <g class="label" data-mw="...">
+       can also be removed individually.
+       ============================================================ -->
+  <g id="labels" font-size="32" fill="#1a1a1a">
+    <g class="label" data-mw="250" data-unit="kDa">
+      
+      
+      
+    </g>
+    <g class="label" data-mw="150" data-unit="kDa">
+      
+      
+    </g>
+    <g class="label" data-mw="100" data-unit="kDa">
+      
+      
+    </g>
+    <g class="label" data-mw="75" data-unit="kDa">
+      
+      
+    </g>
+    <g class="label" data-mw="50" data-unit="kDa">
+      
+      
+    </g>
+    <g class="label" data-mw="37" data-unit="kDa">
+      
+      
+    </g>
+    <g class="label" data-mw="25" data-unit="kDa">
+      
+      
+    </g>
+    <g class="label" data-mw="20" data-unit="kDa">
+      
+      
+    </g>
+    <g class="label" data-mw="15" data-unit="kDa">
+      
+      
+    </g>
+    <g class="label" data-mw="10" data-unit="kDa">
+      
+      
+    </g>
+  </g>
+</svg>
