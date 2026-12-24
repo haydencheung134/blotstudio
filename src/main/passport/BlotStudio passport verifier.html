@@ -362,11 +362,35 @@
     })
     return out.join('/')
   }
+  // Prompt 300: the package's own viewer.html embeds openblot.json and signature.json, which list viewer.html, so it is listed (and signed) in its EMPTY form: the
+  // bytes with the content of its `<script type="application/json" id="openblot-data">` element replaced by `null` (exactly the empty viewer). Every check of a
+  // package file named `viewer.html` (size and SHA-256) is over that form; every other file is checked as it is.
+  var VIEWER_PATH = 'viewer.html'
+  var DATA_OPEN = '<script type="application/json" id="openblot-data">'
+  function viewerListedForm(bytes) {
+    var b = toBytes(bytes)
+    var open = new TextEncoder().encode(DATA_OPEN)
+    var close = new TextEncoder().encode('<' + '/script>') // split so the page's own script element is not closed here
+    var find = function (needle, from) {
+      outer: for (var i = from; i <= b.length - needle.length; i++) {
+        for (var j = 0; j < needle.length; j++) if (b[i + j] !== needle[j]) continue outer
+        return i
+      }
+      return -1
+    }
+    var a = find(open, 0)
+    if (a < 0) return b
+    var start = a + open.length
+    var end = find(close, start)
+    if (end < 0) return b
+    return concat([b.subarray(0, start), new TextEncoder().encode('null'), b.subarray(end)])
+  }
   function makePackage(entries, readFn, embedded) {
     var byPath = {}
     var shaCache = {}
+    var factsCache = {}
     entries.forEach(function (e) { byPath[e.path] = e })
-    return {
+    var pkg = {
       embedded: !!embedded,
       paths: entries.map(function (e) { return e.path }),
       has: function (p) { return Object.prototype.hasOwnProperty.call(byPath, p) },
@@ -376,8 +400,19 @@
         if (!byPath[p]) return null
         if (!shaCache[p]) shaCache[p] = sha256(await readFn(byPath[p]))
         return shaCache[p]
+      },
+      // { size, sha256 } as openblot.json and the signature list the file (viewer.html: its empty form)
+      facts: async function (p) {
+        if (!byPath[p]) return null
+        if (p !== VIEWER_PATH) return { size: byPath[p].size, sha256: await pkg.hash(p) }
+        if (!factsCache[p]) {
+          var listed = viewerListedForm(await readFn(byPath[p]))
+          factsCache[p] = { size: listed.length, sha256: await sha256(listed) }
+        }
+        return factsCache[p]
       }
     }
+    return pkg
   }
   async function openZipPackage(file) {
     var entries = (await readZip(file)).filter(function (e) { return !/\/$/.test(e.name) })
@@ -408,8 +443,9 @@
         rows.push({ path: p, status: pkg.embedded ? 'not-here' : 'missing', text: pkg.embedded ? 'Not in this page' : WORDS.fileStatus.missing, detail: pkg.embedded ? 'Drop the .openblot.zip here to check it.' : 'Listed in openblot.json but not in the package.' })
         continue
       }
-      var sha = await pkg.hash(p)
-      var size = pkg.size(p)
+      var facts = await pkg.facts(p)
+      var sha = facts.sha256
+      var size = facts.size
       if (sha === f.sha256 && size === f.sizeBytes) rows.push({ path: p, status: 'unchanged', text: WORDS.fileStatus.unchanged, detail: '' })
       else {
         var d = []
@@ -477,7 +513,8 @@
       var p = normPath(f.path)
       named[p] = true
       if (!pkg.has(p)) { if (pkg.embedded) notHere.push(p); else changed.push(p); continue }
-      if (pkg.size(p) !== f.sizeBytes || (await pkg.hash(p)) !== f.sha256) changed.push(p)
+      var ff = await pkg.facts(p)
+      if (ff.size !== f.sizeBytes || ff.sha256 !== f.sha256) changed.push(p)
     }
     // the subject names openblot.json's hash on its own as well
     if (pkg.has('openblot.json') && changed.indexOf('openblot.json') < 0 && st.subject.openblotJsonSha256 !== (await pkg.hash('openblot.json'))) changed.push('openblot.json')
@@ -580,6 +617,7 @@
     normPath: normPath,
     openZipPackage: openZipPackage,
     memoryPackage: memoryPackage,
+    viewerListedForm: viewerListedForm,
     readJson: readJson,
     checkPackageFiles: checkPackageFiles,
     checkPackageSignature: checkPackageSignature,

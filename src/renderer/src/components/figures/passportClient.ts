@@ -7,14 +7,15 @@ const SHOW_AFTER_MS = 700
 const POLL_MS = 300
 
 // Runs `work` (one passport IPC call). If it takes longer than a moment, a toast shows what main is doing (`Copying source files 45%`) until it finishes.
-export async function withPassportProgress<T>(jobId: string, work: () => Promise<T>): Promise<T> {
+// Prompt 300: `label` (e.g. `Writing the package…`) replaces the passport words, the percentage is added when main knows it
+export async function withPassportProgress<T>(jobId: string, work: () => Promise<T>, label?: string): Promise<T> {
   const shown: { toast: ReturnType<typeof showStickyToast> | null } = { toast: null }
   let stopped = false
   const poll = async (): Promise<void> => {
     if (stopped) return
     const p = await window.api.passport.progress(jobId).catch(() => null)
     if (stopped) return
-    const text = p ? `Writing Figure Passport: ${p.phase}${p.total > 0 ? ` ${Math.min(100, Math.round((p.done / p.total) * 100))}%` : '…'}` : 'Writing Figure Passport…'
+    const text = label ? `${label}${p && p.total > 0 ? ` ${Math.min(100, Math.round((p.done / p.total) * 100))}%` : ''}` : p ? `Writing Figure Passport: ${p.phase}${p.total > 0 ? ` ${Math.min(100, Math.round((p.done / p.total) * 100))}%` : '…'}` : 'Writing Figure Passport…'
     if (!shown.toast) shown.toast = showStickyToast(text)
     else shown.toast.update(text)
     timer = setTimeout(() => void poll(), POLL_MS)

@@ -270,7 +270,7 @@ export function registerPassportIpc(): void {
     const options = {
       title: 'Verify passport: choose a saved figure or its passport.json',
       properties: ['openFile' as const],
-      filters: [{ name: 'Saved figure or passport', extensions: ['png', 'svg', 'tif', 'tiff', 'pdf', 'json'] }] // 'pdf': OB-S6 (Prompt 298), its sidecar signature
+      filters: [{ name: 'Saved figure, passport or Open Blot package', extensions: ['png', 'svg', 'tif', 'tiff', 'pdf', 'json', 'zip'] }] // 'pdf': OB-S6 (Prompt 298), its sidecar signature; 'zip': an .openblot.zip (OB-D4, Prompt 300)
     }
     const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
     if (picked.canceled || picked.filePaths.length === 0) return null

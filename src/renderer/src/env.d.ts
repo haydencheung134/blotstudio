@@ -23,6 +23,7 @@ import type { ReplaceImageApi } from '../../shared/replaceImageTypes'
 import type { GalleryApi } from '../../shared/galleryTypes'
 import type { PassportApi } from '../../shared/passport/passportApi'
 import type { SigningApi } from '../../shared/openblot/signingApi'
+import type { OpenBlotApi } from '../../shared/openblot/openBlotExportApi'
 import type { ReviewPackageApi } from '../../shared/reviewPackageTypes'
 import type { ShareApi } from '../../shared/shareTypes'
 import type { TutorialApi } from '../../shared/libraryTypes'
@@ -54,6 +55,7 @@ declare global {
       export: ExportApi
       passport: PassportApi
       signing: SigningApi
+      openblot: OpenBlotApi // Prompt 300
       reviewPackage: ReviewPackageApi
       share: ShareApi
       tutorial: TutorialApi

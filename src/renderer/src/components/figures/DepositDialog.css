@@ -1,0 +1,60 @@
+/* Prompt 300 (OB-D2) - `Export for a data repository`. Shell: .bs-paste-edits (PasteEditsDialog.css); theme tokens only. */
+.bs-deposit {
+  width: 520px;
+}
+
+.bs-deposit-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  margin: var(--bs-space-8) 0;
+}
+
+.bs-deposit-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-2);
+  font-size: var(--bs-font-13);
+}
+
+.bs-deposit-label {
+  font-weight: 600;
+}
+
+.bs-deposit-field input,
+.bs-deposit-field textarea,
+.bs-deposit-field select {
+  box-sizing: border-box;
+  width: 100%;
+  font-size: var(--bs-font-13);
+  font-family: inherit;
+}
+
+.bs-deposit-field textarea {
+  resize: vertical;
+  min-height: 3.6em;
+}
+
+.bs-deposit-hint {
+  margin: 0;
+  font-size: var(--bs-font-12);
+  color: var(--bs-text-3);
+}
+
+.bs-deposit-sign {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  margin-top: var(--bs-space-4);
+  font-size: var(--bs-font-13);
+}
+
+.bs-deposit-sign--off {
+  color: var(--bs-text-3);
+}
+
+.bs-deposit-error {
+  margin: var(--bs-space-4) 0;
+  font-size: var(--bs-font-13);
+  color: var(--bs-danger-text);
+}

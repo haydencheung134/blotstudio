@@ -4,6 +4,7 @@
 // One exception, documented: reading the pixels of a float / instrument-format original goes through readRawWindow, which may build that image's DERIVED
 // decoded cache (the same cache viewing the image builds); the library database, the originals and the passport folder are never changed.
 
+import { isOpenBlotZip, verifyOpenBlotZip } from '../openblot/openBlotExport'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -436,6 +437,11 @@ export async function signatureOfInput(input: string, folder: string | null): Pr
 }
 
 export async function verifyPassport(picked: string, ctx: VerifyContext): Promise<PassportVerifyOutcome> {
+  // OB-D4 (Prompt 300): an Open Blot package: its files against openblot.json and its signature
+  if (isOpenBlotZip(picked)) {
+    const db = ctx.db
+    return verifyOpenBlotZip(picked, { checkedAt: localIsoWithOffset(ctx.now ?? new Date()), figureInLibrary: db ? (id) => figureNow(db, id) : undefined })
+  }
   // a picked `<file>.signature.json` checks the file it signs
   const input = picked.toLowerCase().endsWith(SIDECAR_SIGNATURE_SUFFIX) ? picked.slice(0, picked.length - SIDECAR_SIGNATURE_SUFFIX.length) : picked
   if (path.extname(input).toLowerCase() === '.pdf') {

@@ -282,6 +282,11 @@ export async function writePassportOnly(
 
 // `Copy legend text`: the FP-6 text of the figure as it is now (facts only; no pixels read, nothing copied or written).
 export async function figureLegendText(db: Database.Database, projectRoot: string, panelId: string, layout: ExportLayoutRecord | null, appVersion: string): Promise<string> {
+  return legendFileText(await figureLegendPassport(db, projectRoot, panelId, layout, appVersion))
+}
+
+// Prompt 300: the legend-only passport itself (no crop hashing, no file written): the deposit dialog reads its legend, proteins and antibodies
+export async function figureLegendPassport(db: Database.Database, projectRoot: string, panelId: string, layout: ExportLayoutRecord | null, appVersion: string): Promise<PassportJson> {
   const facts = await collectFigureFacts(db, projectRoot, panelId, { layout, hashCrops: false })
   const json = buildPassport({
     passportId: 'legend-only',
@@ -310,5 +315,5 @@ export async function figureLegendText(db: Database.Database, projectRoot: strin
       cropsPicture: null
     }))
   })
-  return legendFileText(json)
+  return json
 }

@@ -123,7 +123,9 @@ function normalizeSettings(value: unknown): AppSettings {
     motion: normalizeMotionSetting(value.motion), // MOT-3 (Prompt 276)
     figureEditorBackground: normalizeFigureEditorBackground(value.figureEditorBackground), // K-4 (Prompt 285)
     watchFolders: normalizeWatchFolders(value.watchFolders), // K-19 (Prompt 286)
-    signExports: value.signExports !== false // OB-S3 (Prompt 298)
+    signExports: value.signExports !== false, // OB-S3 (Prompt 298)
+    depositCreators: typeof value.depositCreators === 'string' ? value.depositCreators.slice(0, 20000) : '', // OB-D2 (Prompt 300)
+    depositLicence: value.depositLicence === 'CC BY 4.0' || value.depositLicence === 'CC0 1.0' || value.depositLicence === 'All rights reserved' ? value.depositLicence : ''
   }
 }
 

@@ -1,6 +1,7 @@
 // Prompt 188 (spec Rev 291 FN-1, FN-2, FN-5) - the one `Finish ▾` split button of My Figures that replaced `Export figure ▾` and `Copy figure ▾`: its words and its entries, as data, so the
 // word can change in one line and a test can read exactly what is offered (and what a review package keeps).
 import { REDRAW_COMPARE_LABEL } from '../../../../shared/redrawCompare'
+import { EXPORT_INTERACTIVE_LABEL, EXPORT_PACKAGE_LABEL } from '../../../../shared/openblot/openBlotExportApi'
 
 export const FINISH_LABEL = 'Finish' // the one string for the button's word (FN-1)
 export const FINISH_ARROW = '▾'
@@ -12,7 +13,7 @@ export type FigureSaveFormat = 'png' | 'svg' | 'tiff' | 'pdf'
 export const FIGURE_SAVE_FORMATS: readonly FigureSaveFormat[] = ['png', 'svg', 'tiff', 'pdf']
 export const formatName = (format: FigureSaveFormat): string => format.toUpperCase()
 
-export type FinishEntryId = 'copyImage' | 'saveLibrary' | 'saveElsewhere' | 'createPackage' | 'share' | 'savePassport' | 'copyLegend' | 'redrawCompare'
+export type FinishEntryId = 'copyImage' | 'saveLibrary' | 'saveElsewhere' | 'createPackage' | 'share' | 'savePassport' | 'exportOpenBlot' | 'exportInteractive' | 'copyLegend' | 'redrawCompare'
 export interface FinishEntry {
   id: FinishEntryId
   label: string // the words; the Save entries add the remembered format (see finishEntryLabel)
@@ -33,6 +34,10 @@ export const FINISH_ENTRIES: readonly FinishEntry[] = [
   // IR-8 (Prompt 239): was `Save Figure Passport only`; every export now writes its passport into the library by itself, and this gets the FULL passport
   // (with the source files) again, anywhere. The id stays.
   { id: 'savePassport', label: GET_PASSPORT_LABEL, inPackage: false, group: 'extra' },
+  // OB-D1 (Prompt 300, spec Rev 337): the Open Blot package (through the `Export for a data repository` dialog) and the interactive figure, right after the passport.
+  // The contract fixes these words, so they are the only entries that say `Export` (FN-2's rule is for the Save entries).
+  { id: 'exportOpenBlot', label: EXPORT_PACKAGE_LABEL, inPackage: false, group: 'extra' },
+  { id: 'exportInteractive', label: EXPORT_INTERACTIVE_LABEL, inPackage: false, group: 'extra' },
   { id: 'copyLegend', label: 'Copy legend text', inPackage: false, group: 'extra' }
 ]
 

@@ -109,6 +109,9 @@ export interface AppSettings {
   watchFolders: Record<string, WatchFolderSetting>
   // Wave 296 OB-S3 (Prompt 298): Settings > Signing `Sign everything I export` (default ON; only exactly `false` is off). It signs only while a signing key exists.
   signExports: boolean
+  // OB-D2 (Prompt 300): the `Export for a data repository` dialog's last Creators (one per line, `Name; ORCID iD`) and Licence, remembered app-wide ('' = never used)
+  depositCreators: string
+  depositLicence: string
 }
 
 export type MotionSetting = 'follow' | 'reduced' | 'off'
@@ -178,7 +181,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   motion: 'follow',
   figureEditorBackground: 'classic',
   watchFolders: {},
-  signExports: true
+  signExports: true,
+  depositCreators: '',
+  depositLicence: ''
 }
 
 const MAX_RECENT_FOLDERS = 8
