@@ -23,6 +23,8 @@ import { useTutorialSession } from '../state/tutorial'
 import { KEYBOARD_SHORTCUTS, SHORTCUT_PLACES } from '../../../shared/keyboardShortcuts'
 import { AI_ALLOW_CHOICES, AI_CONNECT_CHATGPT_WEB, AI_CONNECT_CLAUDE_CODE, AI_CONNECT_CODEX, AI_CONNECT_EXAMPLE, AI_CONNECT_STEPS, AI_TARGETS, lastUsedText, prepareProgressText, type AiAddResult, type AiAssistantInfo, type AiCopyWhat, type AiLogLine, type AiTarget } from '../../../shared/aiAssistantTypes'
 import { AI_SUGGEST_LABEL } from '../../../shared/aiSuggestionTypes'
+import { CONVERT_HELP_TITLE } from '../../../shared/newFigureProposal'
+import { requestConvertFigureHelp } from '../state/convertFigureHelp'
 import { prepareAllFigures, prepareProgress, stopPreparing, subscribePrepareProgress } from './figures/aiFigurePictures'
 import { FIGURE_EDITOR_BACKGROUND_LABELS, normalizeFigureEditorBackground, type FigureEditorBackground, normalizeAiAllow, MOTION_SETTING_LABELS, normalizeFigureBackground, normalizeMotionSetting, normalizePdfPageSize, PDF_PAGE_SIZE_LABELS, type AiAllow, type FigureBackground, type MotionSetting, type PdfPageSize } from '../../../shared/appSettingsTypes'
 import './SettingsModal.css'
@@ -875,6 +877,10 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
                 <span>{AI_SUGGEST_LABEL}</span>
               </label>
               <p className="bs-settings-note bs-ai-suggest-note">Nothing changes until you accept it.</p>
+              {/* Prompt 306 (AF-3): the help page for converting an old figure picture */}
+              <button type="button" className="bs-btn-bare bs-convert-help-link bs-ai-convert-help" onClick={() => requestConvertFigureHelp()}>
+                {CONVERT_HELP_TITLE}
+              </button>
             </div>
             <h4 className="bs-shortcut-group-title bs-ai-connect-title">How to connect</h4>
             <ol className="bs-ai-steps" aria-label="How to connect">

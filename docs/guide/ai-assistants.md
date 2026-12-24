@@ -48,6 +48,16 @@ An assistant can suggest changes, never make them. Tick `Suggest changes (you ac
 
 If an item changed after it was suggested, its row says so and cannot be accepted. Nothing on your never-changed list (originals, display settings, measurements) can be suggested. Turning the tick or access off leaves waiting suggestions in place.
 
+## Convert an old figure with AI
+
+A figure you made elsewhere (in Excel or PowerPoint, say) can become a BlotStudio figure. The assistant proposes it; you accept it.
+
+1. Import the picture of your old figure.
+2. In your AI assistant (connected in `Settings > AI assistants`, with Pictures allowed), ask: `Convert the image "<name>" in BlotStudio into a BlotStudio figure.` Right-click the image and choose `Convert to figure with AI…` to get this sentence with the name filled in (`Copy request`).
+3. Open `Suggestions` and accept the new figure. Check every label: AI can misread text.
+
+The card shows the figure's name, its size, how many panels it has, the assistant's reason and a preview. `Accept` makes the figure in the picture's folder, a crop on the picture for each blot panel, and the labels, merges and borders, all as one step in `Undo`; then the figure opens. If the picture was replaced after the suggestion, it cannot be accepted.
+
 ## Connect an AI app
 
 1. Turn on access and tick what it may use.

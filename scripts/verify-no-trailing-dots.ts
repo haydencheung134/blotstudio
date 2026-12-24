@@ -39,7 +39,9 @@ const PLACEHOLDERS = new Set<string>([
 // Prompt 285 (K-9): the selected empty figure cell draws the entry bar's placeholder in the cell itself (a span beside the caret, not an input), so this
 // JSX text is a placeholder too; it must match the entry bar's `placeholder` attribute word for word.
 const DRAWN_PLACEHOLDERS = new Set<string>(['Type cell text…'])
-const isStatus = (t: string): boolean => /^[A-Z][a-z]+ing\b/.test(t) || STATUS_OK.has(t) || /^Log x axis/.test(t)
+// Prompt 306 (spec Rev 338 AF-3): wave 305's house style keeps `…` on a menu entry that opens a dialog; these labels are fixed by the Rev 338 contract
+const DIALOG_ENTRIES = new Set<string>(['Convert to figure with AI…'])
+const isStatus = (t: string): boolean => /^[A-Z][a-z]+ing\b/.test(t) || STATUS_OK.has(t) || /^Log x axis/.test(t) || DIALOG_ENTRIES.has(t)
 const endsInDots = (t: string): boolean => /(…|\.\.\.)$/.test(t.trim())
 
 // 1. renderer string literals and JSX text

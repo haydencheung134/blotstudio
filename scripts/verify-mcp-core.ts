@@ -75,7 +75,7 @@ async function run(): Promise<void> {
     writeSettings(ud, { lastOpenedLibraryPath: fx.library, aiAccessEnabled: true })
     const tools = await s.listTools()
     // Prompt 230 added the four retrieval tools (this check listed Prompt 229's three)
-    check(tools.map((t) => t.name).sort().join(',') === 'compare_quantification,estimate_kda,find_by_antibody,get_chart_data,get_figure_layout,get_figure_methods,get_figure_text,get_folder_tree,get_item,get_profile,get_quantification_table,library_info,search_library,suggest_changes,view_crop,view_figure,view_folder,view_image,view_quantification', 'tools/list: the nineteen tools (Prompt 266 adds suggest_changes; Prompt 232 adds the five picture tools, Prompt 233 get_chart_data, Prompt 234 view_figure, Prompt 263 get_figure_layout, Prompt 264 estimate_kda)', tools.map((t) => t.name).join(','))
+    check(tools.map((t) => t.name).sort().join(',') === 'compare_quantification,estimate_kda,find_by_antibody,get_chart_data,get_figure_layout,get_figure_methods,get_figure_text,get_folder_tree,get_item,get_profile,get_quantification_table,library_info,search_library,suggest_changes,suggest_figure,view_crop,view_figure,view_folder,view_image,view_quantification', 'tools/list: the twenty tools (Prompt 306 adds suggest_figure; Prompt 266 adds suggest_changes; Prompt 232 adds the five picture tools, Prompt 233 get_chart_data, Prompt 234 view_figure, Prompt 263 get_figure_layout, Prompt 264 estimate_kda)', tools.map((t) => t.name).join(','))
     for (const t of tools) check((t.description ?? '').endsWith(MSG.userTextSentence), `${t.name}: description ends with the AI-5 sentence`)
 
     const pkgVersion = (JSON.parse(fs.readFileSync('package.json', 'utf8')) as { version: string }).version

@@ -20,6 +20,8 @@ import { noteTutorialTreeImageOpened } from '../../state/tutorial'
 import { RESTORE_IMAGE_LABEL } from '../../../../shared/restoreTypes'
 import { SHARE_LABEL } from '../../../../shared/shareTypes'
 import { DUPLICATE_IMAGE_LABEL } from '../../state/duplicateImages'
+import { requestConvertFigureHelp } from '../../state/convertFigureHelp'
+import { CONVERT_MENU_LABEL } from '../../../../shared/newFigureProposal'
 import { requestShare } from '../../state/shareRequest'
 
 
@@ -313,6 +315,8 @@ function TreeRow({
             if (storedMissing) entries.push({ label: RESTORE_IMAGE_LABEL, onClick: () => onRestoreImage(item.id) })
             entries.push({ label: 'Replace image', onClick: () => onReplaceImage(item.id), disabled: replaceRefusal !== null, ...(replaceRefusal ? { disabledReason: replaceRefusal } : {}) })
             if (onDuplicateImages) entries.push({ label: DUPLICATE_IMAGE_LABEL, onClick: () => onDuplicateImages(new Set([item.id])), disabled: storedMissing, ...(storedMissing ? { disabledReason: 'The stored file is missing' } : {}) })
+            // Prompt 306 (AF-3): the help page with this image's name filled in (a set's channel is not a picture of an old figure)
+            if (!isSetMember) entries.push({ label: CONVERT_MENU_LABEL, onClick: () => requestConvertFigureHelp({ imageName: item.name, imageId: item.id }) })
           }
           if (item.type === 'image' || item.type === 'folder') {
             entries.push({ label: 'Edit tags', onClick: () => onEditTags({ id: item.id, name: item.name }) })

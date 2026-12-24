@@ -39,6 +39,7 @@
 // their output so the caller (FigureGridCanvas.tsx's handleExport) can surface a single summary
 // toast when any cells were skipped.
 
+import type { ImageRow } from '../../../../shared/imageTypes'
 import { isLineCellShapeType, lineCellShapeGeometry, LINE_SHAPE_WEIGHT, strokeLineCellShape } from '../../../../shared/cellLineShapes'
 import {
   arrowVertices,
@@ -565,7 +566,9 @@ export async function exportPanelToSvg(
   cellsByRow: Map<string, FigureCellRow[]>,
   groupsById: Map<string, CellGroupRow>,
   shapes: PanelShapeRow[],
-  layoutOut?: ExportLayoutRecord
+  layoutOut?: ExportLayoutRecord,
+  // Prompt 306 (AF-2): the Suggestions card draws a proposed figure whose new crops exist only in memory: this says which image each crop cell is drawn from
+  sourceImageFor?: (annotationId: string) => Promise<ImageRow | null>
 ): Promise<SvgExportResult> {
   const layout = computeLayout(panel, rows, cellsByRow, groupsById, exportLineWidthMeasurer)
   const totalWidth = layout.columnX[panel.column_count]
@@ -615,7 +618,7 @@ export async function exportPanelToSvg(
         const record = layoutOut ? { cellId: cell.id, rowIndex, columnStart: cell.column_start, rect: drawnAt, cellWidth: rect.width, rendered: false, cropOutputPxPerFigureUnit: CROP_EXPORT_SCALE } : null
         if (record) layoutOut?.crops.push(record)
         try {
-          const sourceImage = await window.api.cropBrowser.resolveSourceImage(cell.crop_annotation_id)
+          const sourceImage = sourceImageFor ? await sourceImageFor(cell.crop_annotation_id) : await window.api.cropBrowser.resolveSourceImage(cell.crop_annotation_id)
           if (sourceImage) {
             const snapshot: FigureCropLockSnapshot | undefined = lockSnapshots[cell.id]
             if (snapshot && snapshot.content_hash !== sourceImage.content_hash) sourceChangedSinceLock = true

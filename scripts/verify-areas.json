@@ -306,7 +306,10 @@
       "mcp-search-filters",
       "mcp-compare-quant",
       "mcp-suggest",
-      "visual-suggestions"
+      "visual-suggestions",
+      "mcp-suggest-figure",
+      "new-figure-accept-db",
+      "visual-suggest-figure"
     ],
     "docs": [
       "docs-shots",

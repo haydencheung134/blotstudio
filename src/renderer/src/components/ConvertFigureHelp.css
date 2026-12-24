@@ -1,0 +1,31 @@
+/* Prompt 306 (AF-3) - the help page `Convert an old figure with AI`: the shared small dialog (DeleteCropConfirmModal.css), its steps as a numbered list, text 13 px */
+.bs-convert-help {
+  max-width: 520px;
+}
+
+.bs-convert-help-steps {
+  margin: 0;
+  padding-left: var(--bs-space-20, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  font-size: var(--bs-font-13);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* the quiet text link that opens the page (Settings > AI assistants, the `?` window): muted, underlined on hover, 13 px */
+.bs-convert-help-link {
+  align-self: flex-start;
+  padding: var(--bs-space-2) 0;
+  color: var(--bs-fg-muted);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  font-size: var(--bs-font-13);
+  text-decoration: underline;
+}
+
+.bs-convert-help-link:hover {
+  color: var(--bs-fg);
+}

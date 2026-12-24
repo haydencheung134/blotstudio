@@ -6,6 +6,8 @@
 // Prompt 204 (TU-19): the footer's one primary button is `Start all`: every tour in the picker's order, one after another (Enter starts it too).
 import { useEffect, useRef } from 'react'
 import { TUTORIAL_FLOWS, TUTORIAL_START_ALL, tutorialFlowFor, tutorialStepCountLabel } from '../../../../shared/tutorialSteps'
+import { CONVERT_HELP_TITLE } from '../../../../shared/newFigureProposal'
+import { requestConvertFigureHelp } from '../../state/convertFigureHelp'
 import '../canvas/DeleteCropConfirmModal.css'
 import '../import/OpenFilesQuestionModal.css'
 import './TutorialOverlay.css'
@@ -76,6 +78,17 @@ function TutorialStartModal({ step, flow, restarting, onCancel, onStart }: Tutor
             ? 'The tour you choose starts here, in this sample library. Your own library opens again when you exit the tutorial.'
             : 'A sample library of made-up blots opens in this window. Your library closes and opens again, unchanged, when you exit the tutorial.'}
         </p>
+        {/* Prompt 306 (AF-3): the help page, from the `?` window */}
+        <button
+          type="button"
+          className="bs-btn-bare bs-convert-help-link bs-tutorial-convert-help"
+          onClick={() => {
+            onCancel()
+            requestConvertFigureHelp()
+          }}
+        >
+          {CONVERT_HELP_TITLE}
+        </button>
         <div className="bs-delete-crop-modal-actions">
           <button type="button" className="bs-btn bs-delete-crop-modal-btn" onClick={onCancel}>
             Cancel

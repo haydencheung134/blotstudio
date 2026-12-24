@@ -14,6 +14,7 @@ import {
   SUGGEST_NOTES_MAX,
   SUGGEST_REASON_MAX,
   SUGGESTION_KINDS,
+  isFigureSuggestion,
   type AntibodyFields,
   type StoredSuggestion,
   type SuggestionKind,
@@ -189,7 +190,7 @@ export function suggestChanges(lib: OpenLibrary, args: Args, userData: string): 
   const now = new Date().toISOString()
   const added: StoredSuggestion[] = checked.map((c) => ({ id: randomUUID(), ...c, createdAt: now }))
   const merged = updateSuggestions(userData, lib.root, (waiting) => {
-    const kept = waiting.filter((w) => !checked.some((c) => sameSlot(c, w)))
+    const kept = waiting.filter((w) => isFigureSuggestion(w) || !checked.some((c) => sameSlot(c, w))) // Prompt 306: a waiting new figure is never replaced here
     // two of the same slot in ONE call: the later one wins
     const next = [...kept, ...added.filter((a, i) => !added.slice(i + 1).some((b) => sameSlot(a, b)))]
     if (next.length > SUGGEST_MAX_WAITING) {

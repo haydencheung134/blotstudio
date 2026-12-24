@@ -5,19 +5,19 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { libraryKey } from '../aiFigurePictures/pictureFiles'
-import { AI_SUGGESTIONS_DIR, SUGGESTION_KINDS, type StoredSuggestion, type SuggestionsFile } from '../../shared/aiSuggestionTypes'
+import { AI_SUGGESTIONS_DIR, STORED_SUGGESTION_KINDS, type AnyStoredSuggestion, type SuggestionsFile } from '../../shared/aiSuggestionTypes'
 
 export function suggestionsFilePath(userData: string, libraryRoot: string): string {
   return path.join(userData, AI_SUGGESTIONS_DIR, `${libraryKey(libraryRoot)}.json`)
 }
 
-function isStored(v: unknown): v is StoredSuggestion {
+function isStored(v: unknown): v is AnyStoredSuggestion {
   const o = v as Record<string, unknown> | null
   return (
     !!o &&
     typeof o === 'object' &&
     typeof o['id'] === 'string' &&
-    (SUGGESTION_KINDS as readonly string[]).includes(o['kind'] as string) &&
+    STORED_SUGGESTION_KINDS.includes(o['kind'] as string) && // Prompt 306: and `new_figure`
     (typeof o['targetId'] === 'string' || o['targetId'] === null) &&
     typeof o['targetKind'] === 'string' &&
     typeof o['reason'] === 'string' &&
@@ -25,7 +25,7 @@ function isStored(v: unknown): v is StoredSuggestion {
   )
 }
 
-export function readSuggestions(userData: string, libraryRoot: string): StoredSuggestion[] {
+export function readSuggestions(userData: string, libraryRoot: string): AnyStoredSuggestion[] {
   try {
     const text = fs.readFileSync(suggestionsFilePath(userData, libraryRoot), 'utf8')
     const v = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text) as Partial<SuggestionsFile> | null
@@ -81,7 +81,7 @@ function takeLock(lock: string): number {
 }
 
 // read the file fresh under the lock, let `change` make the new list from it, write that (or nothing when `change` returns null). `change` may throw: nothing is written.
-export function updateSuggestions<T>(userData: string, libraryRoot: string, change: (current: StoredSuggestion[]) => { next: StoredSuggestion[] | null; result: T }): T {
+export function updateSuggestions<T>(userData: string, libraryRoot: string, change: (current: AnyStoredSuggestion[]) => { next: AnyStoredSuggestion[] | null; result: T }): T {
   const file = suggestionsFilePath(userData, libraryRoot)
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const lock = `${file}.lock`
@@ -97,7 +97,7 @@ export function updateSuggestions<T>(userData: string, libraryRoot: string, chan
 }
 
 // the whole list (temp file, then rename); an empty list removes the file. Call it through updateSuggestions (the lock); never alone.
-export function writeSuggestions(userData: string, libraryRoot: string, suggestions: readonly StoredSuggestion[]): void {
+export function writeSuggestions(userData: string, libraryRoot: string, suggestions: readonly AnyStoredSuggestion[]): void {
   const file = suggestionsFilePath(userData, libraryRoot)
   if (suggestions.length === 0) {
     fs.rmSync(file, { force: true })

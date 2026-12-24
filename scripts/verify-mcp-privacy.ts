@@ -172,7 +172,7 @@ async function run(): Promise<void> {
     const tally: Tally = { calls: 0, pages: 0, instructionSeen: 0, problems: [] }
     try {
       const tools = await s.listTools()
-      check(tools.length === 19 && // Prompt 266: suggest_changes
+      check(tools.length === 20 && // Prompt 266: suggest_changes; Prompt 306: suggest_figure
          tools.every((t) => (t.description ?? '').endsWith(MSG.userTextSentence)), `tools/list: ${tools.length} tools, every description ends with the AI-5 sentence`)
       const kinds = ['imagesAndSets', 'figures', 'crops', 'folders', 'figureText']
       const shapes: Array<[string, Record<string, unknown>]> = [

@@ -72,7 +72,7 @@ async function run(): Promise<boolean> {
     const before2 = hashTree(fx.library)
     const c = await startServer({ userData: entry.env['BS_USER_DATA'], exe: entry.command, script: entry.args[0], env: entry.env })
     const tools = (await c.listTools()).map((t) => t.name).sort()
-    check(tools.join(',') === 'compare_quantification,estimate_kda,find_by_antibody,get_chart_data,get_figure_layout,get_figure_methods,get_figure_text,get_folder_tree,get_item,get_profile,get_quantification_table,library_info,search_library,suggest_changes,view_crop,view_figure,view_folder,view_image,view_quantification', 'config: tools/list answers all nineteen tools (Prompt 266: suggest_changes; Prompt 232: five picture tools, Prompt 233: get_chart_data, Prompt 234: view_figure, Prompt 263: get_figure_layout, Prompt 264: estimate_kda)', tools.join(','))
+    check(tools.join(',') === 'compare_quantification,estimate_kda,find_by_antibody,get_chart_data,get_figure_layout,get_figure_methods,get_figure_text,get_folder_tree,get_item,get_profile,get_quantification_table,library_info,search_library,suggest_changes,suggest_figure,view_crop,view_figure,view_folder,view_image,view_quantification', 'config: tools/list answers all twenty tools (Prompt 306: suggest_figure; Prompt 266: suggest_changes; Prompt 232: five picture tools, Prompt 233: get_chart_data, Prompt 234: view_figure, Prompt 263: get_figure_layout, Prompt 264: estimate_kda)', tools.join(','))
     const calls: Array<[string, Record<string, unknown>]> = [
       ['library_info', {}],
       ['search_library', { query: 'Actin' }],
