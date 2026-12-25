@@ -608,3 +608,19 @@
 :root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-cell-on {
   animation: none;
 }
+
+/* FR-7: a thin arrow in each gap between steps 1 -> 2 -> 3 (decorative); gone when the cards stack */
+.bs-al-arrow {
+  position: absolute;
+  top: 50%;
+  right: -45px;
+  transform: translateY(-50%);
+  color: var(--bs-fg-muted);
+  pointer-events: none;
+}
+
+@container (max-width: 960px) {
+  .bs-al-arrow {
+    display: none;
+  }
+}

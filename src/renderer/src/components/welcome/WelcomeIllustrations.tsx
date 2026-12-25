@@ -112,7 +112,7 @@ export function GalleryIllustration(): JSX.Element {
         return starred ? (
           <g key={i} className="bs-wp-move bs-illustration-loop bs-wp-lift">
             {card}
-            <path className="bs-wp-ill-star" d="M86 33.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+            <path className="bs-wp-ill-star" d="M169 33.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
           </g>
         ) : (
           <g key={i}>{card}</g>

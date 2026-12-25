@@ -183,11 +183,11 @@ function AssembleLanding({ viewOnly, asTemplate, onFromTemplate, onNewFigure, la
         </header>
         <div className="bs-al-steps">
           <StepCard n={1} id="bs-al-s1" title="Pick from Crops">
-            <div className="bs-al-ill-box"><CropsIllustration /></div>
+            <div className="bs-al-ill-box"><CropsIllustration /><svg className="bs-step-arrow bs-al-arrow" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" focusable="false"><path d="M1 6h13M10 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
             <p>Click a crop, then draw it across the lanes.</p>
           </StepCard>
           <StepCard n={2} id="bs-al-s2" title="Fine-tune it inside the cell" wide>
-            <div className="bs-al-ill-box"><FrameIllustration /></div>
+            <div className="bs-al-ill-box"><FrameIllustration /><svg className="bs-step-arrow bs-al-arrow" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" focusable="false"><path d="M1 6h13M10 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
             <p>The bands are never distorted. Only this cell changes: the crop on your scan stays as it was.</p>
           </StepCard>
           <StepCard n={3} id="bs-al-s3" title="Add shapes">

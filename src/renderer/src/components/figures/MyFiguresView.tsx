@@ -174,8 +174,8 @@ function MyFiguresView({ libraryPath }: { libraryPath: string }): JSX.Element {
         {renderCanvasArea()}
       </div>
 
-      {/* §10.0.4 — right-hand Details strip: same pane mechanism as the left panes, expanded by default. */}
-      <CollapsibleResizablePane side="right" initialWidth={260} minWidth={200} maxWidth={420} label="details" paneClassName="bs-pane--details">
+      {/* §10.0.4 — right-hand Details strip: same pane mechanism as the left panes, expanded by default. FR-10: forced closed while no figure / item is open (the start page); the user's own toggle state is kept. */}
+      <CollapsibleResizablePane side="right" initialWidth={260} minWidth={200} maxWidth={420} label="details" paneClassName="bs-pane--details" forceCollapsed={!openPanelId}>
         <FigureDetailsStrip
           panelId={openPanelId}
           savedNotes={panel.contents?.panel.id === openPanelId ? panel.contents.panel.notes : null}
