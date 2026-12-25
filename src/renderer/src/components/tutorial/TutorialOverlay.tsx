@@ -41,6 +41,9 @@ import {
   TUTORIAL_UNDO_REFUSED,
   tutorialFlowFor,
   TUTORIAL_FLOWS,
+  TUTORIAL_REVIEW_OPENING,
+  TUTORIAL_PREPARING,
+  tutorialFlowOpensPackage,
   type TutorialCallout,
   type TutorialCanonical,
   type TutorialExpect,
@@ -61,6 +64,12 @@ import { hideDemoContextMenu } from '../../state/contextMenu'
 import { SAMPLE_FIGURE_TITLE, SAMPLE_LADDER_FIGURE_TITLE, SAMPLE_LADDER_INDEX, SAMPLE_SHAPES_INDEX } from '../../../../shared/tutorialSample'
 import { showToast } from '../../state/toast'
 import { closeVerifyPassport } from '../../state/verifyPassport'
+import { reviewSession } from '../../state/viewOnly'
+import { switchLibraryInPlace } from '../../state/librarySwitch'
+import { failureMessage } from '../../../../shared/userErrorText'
+import { renderExportPng, renderSvg } from '../gallery/galleryExport'
+import { emptyLayoutRecord } from '../figures/figureExport'
+import type { ReviewFigureRender } from '../../../../shared/reviewPackageTypes'
 import { getPickerMemory, setPickerMemory } from '../../state/toolPickerMemory'
 import { notifyDataChanged } from '../../state/dataInvalidation'
 import { supportedTypesLine } from '../../../../shared/fileNavTypes'
@@ -173,7 +182,41 @@ function armQuantShape(step: TutorialStep): void {
   requestTutorialQuantShape(step.arm)
 }
 
+// Prompt 311 (spec Rev 338 TU-R1): the review tour's start in the sample library: the sample figure gets its two panels, the app's own export renderers draw it (PNG 3x
+// on white and SVG, as Create review package does), and main packs it into the tutorial's temp folder and opens that package view-only here (the page then reloads,
+// and the tour goes on in the package). Once per page.
+let reviewSampleOpening = false
+async function openReviewSample(session: TutorialSession): Promise<void> {
+  if (reviewSampleOpening) return
+  reviewSampleOpening = true
+  const outcome = await window.api.tutorial.ensure('reviewFigure')
+  if (!outcome.ok) {
+    reviewSampleOpening = false
+    showToast(outcome.reason, 'error')
+    return
+  }
+  for (const table of ['annotations', 'figure_cells', 'figure_rows', 'figure_panels']) notifyDataChanged(table)
+  try {
+    const layout = emptyLayoutRecord()
+    const png = await renderExportPng(session.panelId, layout)
+    const svg = await renderSvg(session.panelId)
+    const figure: ReviewFigureRender = { panelId: session.panelId, title: SAMPLE_FIGURE_TITLE, png: await png.blob.arrayBuffer(), svg: svg.svg, layout, failedCropCells: png.failedCropCells, sourceChangedSinceLock: png.sourceChangedSinceLock }
+    await switchLibraryInPlace(TUTORIAL_REVIEW_OPENING, async () => {
+      const result = await window.api.tutorial.openReviewSample([figure])
+      return result.ok ? null : result.reason
+    })
+  } catch (error) {
+    showToast(failureMessage('open the sample review package', error), 'error')
+  } finally {
+    reviewSampleOpening = false
+  }
+}
+
 async function prepareStep(step: TutorialStep, session: TutorialSession, index: number, isCurrent: () => boolean, flowId: string): Promise<void> {
+  if (tutorialFlowOpensPackage(flowId) && reviewSession() === null) {
+    await openReviewSample(session)
+    return
+  }
   await plannedBefore(index)
   if (!isCurrent()) return
   // Prompt 212 (TU-35): the ladder tour starts with its planned crop over lanes 2 to 4 already on the blot (every step of it, so a step started alone has it too)
@@ -339,11 +382,27 @@ async function prepareStep(step: TutorialStep, session: TutorialSession, index: 
       if (panelId !== '') go(() => requestNavigateToFigure({ panelId, name: SAMPLE_LADDER_FIGURE_TITLE, isTemplate: false }))
       return
     }
+    // Prompt 311 (TU-R1): the review tour's steps, in the view-only sample package (nothing is written): the Gallery, the packed figure, the sample crop's source blot
+    case 'reviewGallery':
+      requestTutorialShell({ kind: 'tab', tab: 'gallery' })
+      return
+    case 'reviewFigure':
+      go(() => requestNavigateToFigure({ panelId: session.panelId, name: SAMPLE_FIGURE_TITLE, isTemplate: false }))
+      return
+    case 'reviewSource':
+      go(() => requestNavigateToImage({ imageId: session.imageIds[0] }))
+      return
     case 'none':
       return
     default:
       step.prepare satisfies never
   }
+}
+
+// Prompt 311 (spec Rev 338 TU-P1): the steps whose view takes a moment to make ready (the step after a Finish save: Settings opens once the save is on disk; the review
+// tour, whose sample package is made and opened first) say so on the card until it is ready. Other steps keep their card as it was (its size and place).
+function waitsForView(step: TutorialStep, flowId: string): boolean {
+  return step.prepare === 'saveAndOpenSettings' || tutorialFlowOpensPackage(flowId)
 }
 
 // Prompt 210 (TU-32): a test may give the step on screen callouts of its own (test-only, like the demo clock; the app never sets it)
@@ -1250,7 +1309,9 @@ function TutorialOverlay({ session, onExit, onChooseTour, onStartTour, onNextTou
           {/* Prompt 224 (TU-54): the first card of each tour says how to move with the keys (muted, small) */}
           {phase === 'working' && index === 0 && <p className="bs-tutorial-card-keys" data-testid="tutorial-keys-line">{TUTORIAL_ARROW_KEYS_LINE}</p>}
           {phase === 'working' && step.supportedTypes && supported && <p className="bs-tutorial-card-types">{supported}</p>}
-          {phase === 'working' && !ring && step.target !== '' && <p className="bs-tutorial-card-wait">Looking for the control… (it shows once the step&apos;s tab has opened)</p>}
+          {/* Prompt 311 (spec Rev 338 TU-P1): until the step's view is ready (Settings after a save, the next tab, the review package) the card says so, so it never looks frozen */}
+          {phase === 'working' && prepared !== entry && waitsForView(step, flow.id) && <p className="bs-tutorial-card-wait" data-tutorial-preparing="">{TUTORIAL_PREPARING}</p>}
+          {phase === 'working' && (prepared === entry || !waitsForView(step, flow.id)) && !ring && step.target !== '' && <p className="bs-tutorial-card-wait">Looking for the control… (it shows once the step&apos;s tab has opened)</p>}
           {/* Prompt 224 (TU-60): a press held back during the first demo play (muted; not a wrong move: no orange border) */}
           {phase === 'working' && watchNote && !hint && (
             <p className="bs-tutorial-watch" role="status" data-testid="tutorial-watch">

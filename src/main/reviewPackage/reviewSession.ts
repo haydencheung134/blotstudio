@@ -12,7 +12,7 @@ import { relaunchApplication } from '../library/libraryActions'
 import { recordReviewPackageOpened } from '../settings/appSettings'
 import { setDerivedCacheRoot, setProtectedFolder, setViewOnly } from '../viewOnly'
 import { SCHEMA_VERSION } from '../db/schema'
-import { ReviewPackageRefusal, unpackReviewPackage } from './openPackage'
+import { ReviewPackageRefusal, unpackReviewPackage, type UnpackedPackage } from './openPackage'
 import { checkPackageDatabase } from './packageDbCheck'
 import { endTutorialSession, isTutorialActive } from '../tutorial/tutorialSession'
 import type { ReviewPackageSession } from '../../shared/libraryTypes'
@@ -23,6 +23,7 @@ interface PendingOpen extends ReviewPackageSession {
 }
 
 let active: PendingOpen | null = null
+let tutorialOwned = false // Prompt 311 (TU-R1)
 
 export function reviewCacheBase(): string {
   return path.join(app.getPath('userData'), 'review-packages')
@@ -43,11 +44,28 @@ export function activeReviewCacheDir(): string | null {
 // (and, being another folder of the cache base, swept at the next launch)
 export const derivedCacheDirOf = (cacheDir: string): string => `${path.resolve(cacheDir)}.caches`
 
-function start(p: PendingOpen): void {
+function start(p: PendingOpen, protect: string = reviewCacheBase()): void {
   setDerivedCacheRoot(p.libraryRoot, derivedCacheDirOf(p.cacheDir))
   openProjectAt(p.libraryRoot, { viewOnly: true }) // older schema: the normal migrations run here, on the cache copy only
-  setProtectedFolder(reviewCacheBase())
+  setProtectedFolder(protect)
   active = p
+  tutorialOwned = false
+}
+
+// Prompt 311 (spec Rev 338 TU-R1): the `Review a figure` tour's sample package (already unpacked by the tutorial into its own temp folder) opens view-only in this
+// process; the tutorial has closed its sample library first. It never goes on the recent list, and its unpacked copy and caches sit inside the tutorial's session
+// folder (Exit and the next launch's sweep remove them).
+export function startTutorialReviewPackage(unpacked: UnpackedPackage): void {
+  start(
+    { name: unpacked.name, fileName: path.basename(unpacked.packagePath), sha256: unpacked.sha256, altered: unpacked.altered, madeWith: unpacked.manifest.app?.version ?? null, migratedFromSchema: null, cacheDir: unpacked.cacheDir, libraryRoot: unpacked.libraryRoot },
+    path.dirname(unpacked.cacheDir)
+  )
+  tutorialOwned = true
+}
+
+// Prompt 311 (TU-R1): the open package is the tour's own sample (closing it ends the tutorial)
+export function isTutorialReviewPackage(): boolean {
+  return active !== null && tutorialOwned
 }
 
 // The launch flow: a package chosen in the previous run opens now (once); every other cache folder is removed.
@@ -135,6 +153,7 @@ export async function endReviewSession(): Promise<void> {
   setProtectedFolder(null)
   setDerivedCacheRoot(null)
   active = null
+  tutorialOwned = false
   if (closing) {
     await fsp.rm(closing.cacheDir, { recursive: true, force: true }).catch(() => undefined)
     await fsp.rm(derivedCacheDirOf(closing.cacheDir), { recursive: true, force: true }).catch(() => undefined)

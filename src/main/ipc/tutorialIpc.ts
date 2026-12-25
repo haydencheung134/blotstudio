@@ -7,7 +7,10 @@
 import { ipcMain } from 'electron'
 import { openRememberedLibrary } from '../library/libraryLaunch'
 import { holdQueuedFilesForTutorial } from './openFilesIpc'
-import { activeReviewPackage } from '../reviewPackage/reviewSession'
+import { activeReviewPackage, isTutorialReviewPackage } from '../reviewPackage/reviewSession'
+import { openTutorialReviewSample } from '../tutorial/tutorialReview'
+import { cleanLayout } from './passportIpc'
+import type { ReviewFigureRender } from '../../shared/reviewPackageTypes'
 import { activeSampleRoot, activeTutorial, consumePendingTutorial, endTutorialSession, isTutorialActive, setActiveFlow, startTutorial } from '../tutorial/tutorialSession'
 import { readTutorialDbProgress } from '../tutorial/tutorialProgress'
 import { ensureTutorialSample, type EnsureOutcome } from '../tutorial/sampleActions'
@@ -15,7 +18,7 @@ import { applyCanonicalStep, applyPlannedBefore, applyShowcase, type PlannedOutc
 import { TUTORIAL_CANONICALS, TUTORIAL_FLOWS, TUTORIAL_IN_PACKAGE, nextTutorialFlow, tutorialFlowFor, type TutorialCanonical } from '../../shared/tutorialSteps'
 import type { TutorialDbProgress, TutorialEnsureKind, TutorialSession } from '../../shared/libraryTypes'
 
-const ENSURE_KINDS: readonly string[] = ['figureCrop', 'ladderMarks', 'drawnCrop', 'quantRegion', 'quantTwo', 'quantLanes', 'quantNumbers', 'sourceCrop', 'labelCrop', 'ladderCrop', 'ladderNoMarks', 'quantNone', 'ladderFigure', 'ladderFigureCell']
+const ENSURE_KINDS: readonly string[] = ['figureCrop', 'ladderMarks', 'drawnCrop', 'quantRegion', 'quantTwo', 'quantLanes', 'quantNumbers', 'sourceCrop', 'labelCrop', 'ladderCrop', 'ladderNoMarks', 'quantNone', 'ladderFigure', 'ladderFigureCell', 'reviewFigure']
 
 // a step index inside the running tour (anything else is refused)
 function stepIndex(value: unknown): number | null {
@@ -34,7 +37,7 @@ async function openTutorialHere(): Promise<void> {
 
 export function registerTutorialIpc(): void {
   ipcMain.handle('tutorial:start', async (_event, step: unknown, flow: unknown, allTours: unknown): Promise<{ ok: true } | { ok: false; reason: string }> => {
-    if (activeReviewPackage()) return { ok: false, reason: TUTORIAL_IN_PACKAGE }
+    if (activeReviewPackage() && !isTutorialReviewPackage()) return { ok: false, reason: TUTORIAL_IN_PACKAGE } // Prompt 311: the review tour's own package is the tutorial's
     await startTutorial(typeof step === 'number' ? step : 0, openTutorialHere, typeof flow === 'string' ? flow : undefined, allTours === true)
     return isTutorialActive() ? { ok: true } : { ok: false, reason: 'The sample library could not be made' }
   })
@@ -98,6 +101,20 @@ export function registerTutorialIpc(): void {
     } catch (error) {
       return { ok: false, reason: error instanceof Error ? error.message : String(error) }
     }
+  })
+  // Prompt 311 (spec Rev 338 TU-R1): the review tour's sample package, from the renderer's drawing of the sample figure; opens view-only here (the page then reloads)
+  ipcMain.handle('tutorial:openReviewSample', async (_event, figures: unknown): Promise<{ ok: true } | { ok: false; reason: string }> => {
+    if (!Array.isArray(figures)) return { ok: false, reason: 'The sample figure was not drawn' }
+    const clean = (figures as ReviewFigureRender[]).map((f) => ({
+      panelId: String(f.panelId),
+      title: String(f.title),
+      png: new Uint8Array(f.png),
+      svg: String(f.svg),
+      layout: cleanLayout(f.layout),
+      failedCropCells: Number(f.failedCropCells) || 0,
+      sourceChangedSinceLock: f.sourceChangedSinceLock === true
+    }))
+    return openTutorialReviewSample(clean)
   })
   // Prompt 224 (TU-53): back to the user's library in the same process and window (lastOpenedLibraryPath was never changed); the renderer then loads its page again
   ipcMain.handle('tutorial:exit', async (): Promise<void> => {

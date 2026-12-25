@@ -7,7 +7,9 @@ import { getProjectDb, getProjectRoot } from '../project/currentProject'
 import { createReviewPackage, reviewPackageProgress } from '../reviewPackage/createPackage'
 import { cleanLayout } from './passportIpc'
 import { readSettings } from '../settings/appSettings'
-import { activeReviewCacheDir, activeReviewPackage, closeReviewPackage, openReviewPackageFile, openReviewPackagePath } from '../reviewPackage/reviewSession'
+import { activeReviewCacheDir, activeReviewPackage, closeReviewPackage, isTutorialReviewPackage, openReviewPackageFile, openReviewPackagePath } from '../reviewPackage/reviewSession'
+import { endTutorialSession } from '../tutorial/tutorialSession'
+import { openRememberedLibrary } from '../library/libraryLaunch'
 import { compareWithStandard, listStandardFigures } from '../reviewPackage/redrawCompare'
 import { assertOutsideProtected } from '../viewOnly'
 import { activeSampleRoot } from '../tutorial/tutorialSession'
@@ -75,7 +77,16 @@ export function registerReviewPackageIpc(): void {
   })
   // Prompt 196 (RP-27): a recent-list entry for a package (its `.blotreview` path); the same open path, no picker
   ipcMain.handle('reviewPackage:openPath', (_event, packagePath: string) => openReviewPackagePath(String(packagePath)))
-  ipcMain.handle('reviewPackage:close', () => closeReviewPackage())
+  ipcMain.handle('reviewPackage:close', async (event) => {
+    // Prompt 311 (spec Rev 338 TU-R1): the `Review a figure` tour's own package: closing it ends the tutorial and opens the user's library again in this window
+    if (isTutorialReviewPackage()) {
+      await endTutorialSession()
+      await openRememberedLibrary()
+      event.sender.reload()
+      return
+    }
+    return closeReviewPackage()
+  })
 
   // Prompt 236 (IR-2): `Re-draw and compare` - read only. The figures come from the package's own `standard/` (each passport names its figure and PNG); the renderer
   // draws each one again and main compares it with that PNG. Nothing is written into the package, its cache folder or its database.

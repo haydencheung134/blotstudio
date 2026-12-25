@@ -271,7 +271,7 @@ function DisplayControls({ format, params, stats, nominalMax, saturationValue, f
   const bcSliders = (['brightness', 'contrast'] as const).map((which) => <BcSlider key={which} which={which} mixed={mixed?.min === true || mixed?.max === true} {...sliderProps} />)
 
   return (
-    <div className="bs-display-controls">
+    <div className="bs-display-controls" data-tutorial="display-numbers">
       {fileName !== undefined && (
         <div className="bs-display-controls-head" title={fileName}>
           {fileName}

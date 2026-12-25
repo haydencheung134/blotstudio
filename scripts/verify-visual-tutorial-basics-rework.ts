@@ -13,7 +13,7 @@
 // (the second) finishes the tour; Copy really puts a picture on the clipboard, Save only shows its toast and saves nothing.
 //   npm run verify -- --only visual-tutorial-basics-rework
 import { demoSegments, type DemoSegment } from '../src/shared/tutorialDemo'
-import { TUTORIAL_FLOWS } from '../src/shared/tutorialSteps'
+import { TUTORIAL_FINISH_TOASTS, TUTORIAL_FLOWS } from '../src/shared/tutorialSteps'
 import { app, clipboard } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -220,6 +220,8 @@ async function finishStep(a: RealApp, tag: string, shot: boolean, option: string
   } else {
     check(await a.waitFor('document.body.textContent.includes("In your own library this would")', 5000), `${tag}: the option shows its toast "In your own library this would ..."`)
     check(clipboard.readImage().isEmpty(), `${tag}: nothing was copied`)
+    // Prompt 311 (spec Rev 338 TU-P1): `Save to library` says where the files would go (`Figures` and `passports` in the library folder)
+    if (option === 'saveLibrary') check(await a.js<boolean>(`document.body.textContent.includes(${JSON.stringify(TUTORIAL_FINISH_TOASTS['saveLibrary'])})`), `${tag}: the toast names Figures and passports`)
   }
   if (shot) await a.shot(path.join(SHOTS, `basics-7-finish-${option}-pressed-${tag}.png`))
   check(await a.waitFor(`(document.querySelector('.bs-tutorial-card-title')?.textContent ?? '') === 'You finished The basics'`, 8000), `${tag}: the press finished the tour: the finished card follows`)

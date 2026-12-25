@@ -56,7 +56,7 @@ export interface TutorialSession {
 
 // Prompt 201: `drawnCrop` (a rectangle crop on the second blot), `quantRegion` (one region in lane 1), `quantLanes` (a region in each of the eight lanes)
 // Prompt 212 (TU-35): `ladderCrop` (the planned crop over lanes 2-4, drawn before the ladder tour's first step) and `ladderNoMarks` (the mark step starts with no marks)
-export type TutorialEnsureKind = 'figureCrop' | 'ladderMarks' | 'drawnCrop' | 'quantRegion' | 'quantTwo' | 'quantLanes' | 'quantNumbers' | 'sourceCrop' | 'labelCrop' | 'ladderCrop' | 'ladderNoMarks' | 'quantNone' | 'ladderFigure' | 'ladderFigureCell'
+export type TutorialEnsureKind = 'figureCrop' | 'ladderMarks' | 'drawnCrop' | 'quantRegion' | 'quantTwo' | 'quantLanes' | 'quantNumbers' | 'sourceCrop' | 'labelCrop' | 'ladderCrop' | 'ladderNoMarks' | 'quantNone' | 'ladderFigure' | 'ladderFigureCell' | 'reviewFigure' // Prompt 311 (TU-R1): the sample figure with its two panels, before it is packed
 
 export interface TutorialApi {
   start: (step: number, flow?: string, allTours?: boolean) => Promise<{ ok: true } | { ok: false; reason: string }>
@@ -75,6 +75,9 @@ export interface TutorialApi {
   switchTour: (flow: string, step?: number, allTours?: boolean) => Promise<{ ok: true; session: TutorialSession } | { ok: false; reason: string }>
   // Prompt 217 (TU-47): a showcase checkpoint of the card-only step at `index`: the planned state `kind` is applied
   showcase: (index: number, kind: string) => Promise<{ ok: true; tables: string[] } | { ok: false; reason: string }>
+  // Prompt 311 (spec Rev 338 TU-R1): the `Review a figure` tour's start: the renderer's drawing of the sample figure is packed into a sample review package in the
+  // tutorial's temp folder, and that package opens view-only in this window (the renderer then loads its page again)
+  openReviewSample: (figures: import('./reviewPackageTypes').ReviewFigureRender[]) => Promise<{ ok: true } | { ok: false; reason: string }>
 }
 
 export interface ReviewPackageSession {

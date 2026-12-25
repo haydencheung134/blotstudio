@@ -17,7 +17,7 @@ function ReviewPill(): JSX.Element | null {
   if (!session) return null
   const exploring = isExploring() || isExploringQuant()
   return (
-    <div className={`bs-review-pill${exploring ? ' bs-review-pill--exploring' : ''}`} role="status" title={reviewPillTitle(session.name)}>
+    <div className={`bs-review-pill${exploring ? ' bs-review-pill--exploring' : ''}`} role="status" title={reviewPillTitle(session.name)} data-tutorial="review-pill">
       <span>
         {/* below 1100 px the words shorten (the title bar container query in this file) */}
         {exploring ? (
