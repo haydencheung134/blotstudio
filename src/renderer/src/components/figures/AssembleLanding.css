@@ -1,7 +1,12 @@
 /* Prompt 318 (spec Rev 341 AL-1..AL-4): the Assemble landing page. Tokens only (P314). Hover motion (TB-3 rules): only the illustrations move, transform only, --bs-dur-max out and
    back with --bs-ease-move, nothing shifts the layout; Reduced and Off draw no movement. */
+/* WN-5 (Prompt 322, spec Rev 343): centred both ways in the canvas when it fits (auto margins in a flex column); from the top and scrolling when the canvas is shorter */
 .bs-myfigures-empty.bs-al {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  box-sizing: border-box;
   overflow-y: auto;
   overflow-x: hidden;
   color: var(--bs-fg);
@@ -16,8 +21,10 @@
 
 .bs-al-page {
   box-sizing: border-box;
+  width: 100%;
   max-width: 1180px;
-  margin: 0 auto;
+  margin: auto;
+  flex: none;
   padding: var(--bs-space-24) var(--bs-space-16);
   display: flex;
   flex-direction: column;
@@ -43,7 +50,7 @@
 
 .bs-al-title {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--bs-heading-22);
   line-height: 1.25;
   font-weight: 700;
   color: var(--bs-text-strong);
@@ -327,6 +334,11 @@
   padding: var(--bs-space-2) calc(var(--bs-space-4) + var(--bs-space-2));
   background: var(--bs-bg-panel);
   color: var(--bs-text-2);
+}
+
+/* WN-4 (Prompt 322): the page 1 / page 2 pager, bottom centre above the footer */
+.bs-al-page > .bs-page-pager {
+  margin: var(--bs-space-12) 0 var(--bs-space-8);
 }
 
 .bs-al-footer {

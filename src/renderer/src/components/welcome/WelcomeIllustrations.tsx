@@ -1,15 +1,20 @@
 // Prompt 317 (spec Rev 341 WP-2, WP-4): the four card illustrations of the welcome page, in the mock-up's minimal model (bands as rounded bars, crop corners, small grids).
 // Tokens only (welcome.css): `--bs-band` magenta for the demonstration bands, `--bs-band-soft` / `--bs-band-pale` periwinkle, `--bs-band-grey*` grey bands. The parts that move
-// on hover carry a `bs-wp-move` class (welcome.css: transform / opacity only, off with Motion Reduced / Off). The Finish card lists the REAL Finish menu entries (finishMenu.ts).
+// carry `bs-wp-move bs-illustration-loop` (Prompt 322 MO-1: they loop only while the pointer moves inside the card; welcome.css, pointerMotion.css). The Finish card lists the
+// REAL Finish menu entries (finishMenu.ts). Prompt 322 (WN-6): the magenta demonstration bands have DIFFERENT THICKNESSES, in the proportions of the user's `Welcome page.svg`.
+
 import { PickedIcon } from '../pickedIcons'
 import { FINISH_ENTRIES, type FinishEntryId } from '../figures/finishMenu'
+import { MOCK_BAND_RATIOS, bandThicknesses as thick } from './welcomeBands'
 
-function Bars({ x, y, n, w, gap, h, cls }: { x: number; y: number; n: number; w: number; gap: number; h: number; cls: string }): JSX.Element {
+// a row of bands centred on y; `h` is one thickness for all, or one per band (WN-6)
+function Bars({ x, y, n, w, gap, h, cls }: { x: number; y: number; n: number; w: number; gap: number; h: number | readonly number[]; cls: string }): JSX.Element {
   return (
     <>
-      {Array.from({ length: n }, (_, i) => (
-        <rect key={i} className={cls} x={x + i * (w + gap)} y={y - h / 2} width={w} height={h} rx={h / 2} />
-      ))}
+      {Array.from({ length: n }, (_, i) => {
+        const hi = typeof h === 'number' ? h : h[i % h.length]
+        return <rect key={i} className={cls} x={x + i * (w + gap)} y={y - hi / 2} width={w} height={hi} rx={hi / 2} data-band-thickness={hi} />
+      })}
     </>
   )
 }
@@ -27,22 +32,22 @@ export function PrepareIllustration(): JSX.Element {
         <path key={label} className="bs-wp-ill-tick" d={`M32 ${y}h10`} />
       ))}
       <Bars x={60} y={60} n={4} w={22} gap={6} h={7} cls="bs-wp-fill-grey" />
-      <g className="bs-wp-move bs-wp-crop">
+      <g className="bs-wp-move bs-illustration-loop bs-wp-crop">
         <rect className="bs-wp-ill-crop" x="53" y="50" width="118" height="20" rx="1.5" />
         {[[53, 50], [171, 50], [53, 70], [171, 70]].map(([cx, cy]) => (
           <rect key={`${cx}-${cy}`} className="bs-wp-ill-handle" x={cx - 2.75} y={cy - 2.75} width="5.5" height="5.5" />
         ))}
       </g>
-      {[0, 1, 2, 3].map((i) => (
+      {thick(MOCK_BAND_RATIOS.prepare, 18).map((h, i) => (
         <g key={i}>
-          <rect className="bs-wp-ill-region" x={57 + i * 28} y="86" width="26" height="16" rx="2" />
-          <rect className="bs-wp-fill-band" x={61 + i * 28} y="90.5" width="18" height="7" rx="3.5" />
+          <rect className="bs-wp-ill-region" x={57 + i * 28} y="85" width="26" height="18" rx="2" />
+          <rect className="bs-wp-fill-band" x={61 + i * 28} y={94 - h / 2} width="18" height={h} rx={h / 2} data-band-thickness={h} />
         </g>
       ))}
       <path className="bs-wp-ill-arrow" d="M178 94h12M186 90l4 4-4 4" />
       <text className="bs-wp-ill-label" x="227" y="30" textAnchor="middle">Quantify</text>
       <rect className="bs-wp-ill-paper" x="196" y="38" width="62" height="84" rx="4" />
-      <g className="bs-wp-move bs-wp-peaks">
+      <g className="bs-wp-move bs-illustration-loop bs-wp-peaks">
         <path className="bs-wp-ill-peak bs-wp-ill-peak--soft" d="M202 112c10 0 12-44 25-44s15 44 25 44" />
         <path className="bs-wp-ill-peak bs-wp-ill-peak--grey" d="M202 112c10 0 13-34 25-34s15 34 25 34" />
         <path className="bs-wp-ill-peak bs-wp-ill-peak--band" d="M202 112c10 0 14-24 25-24s15 24 25 24" />
@@ -63,18 +68,18 @@ export function AssembleIllustration(): JSX.Element {
       <text className="bs-wp-ill-num" x="30" y="49">20</text>
       <path className="bs-wp-ill-tick" d="M50 45h8" />
       <rect className="bs-wp-ill-cell" x="60" y="34" width="116" height="22" rx="2" />
-      <g className="bs-wp-move bs-wp-drop bs-wp-drop--1">
-        <Bars x={66} y={45} n={4} w={20} gap={8} h={8} cls="bs-wp-fill-band" />
+      <g className="bs-wp-move bs-illustration-loop bs-wp-drop bs-wp-drop--1">
+        <Bars x={66} y={45} n={4} w={20} gap={8} h={thick(MOCK_BAND_RATIOS.assemble, 20)} cls="bs-wp-fill-band" />
       </g>
       <text className="bs-wp-ill-label" x="182" y="50">HRAS</text>
       <text className="bs-wp-ill-num" x="30" y="81">37</text>
       <path className="bs-wp-ill-tick" d="M50 77h8" />
       <rect className="bs-wp-ill-cell" x="60" y="66" width="116" height="22" rx="2" />
-      <g className="bs-wp-move bs-wp-drop bs-wp-drop--2">
+      <g className="bs-wp-move bs-illustration-loop bs-wp-drop bs-wp-drop--2">
         <Bars x={66} y={77} n={4} w={20} gap={8} h={8} cls="bs-wp-fill-greydark" />
       </g>
       <text className="bs-wp-ill-label" x="182" y="82">GAPDH</text>
-      <g className="bs-wp-move bs-wp-bars">
+      <g className="bs-wp-move bs-illustration-loop bs-wp-bars">
         {[10, 24, 15, 30].map((h, i) => (
           <rect key={i} className="bs-wp-fill-soft" x={70 + i * 28} y={126 - h} width="16" height={h} />
         ))}
@@ -105,7 +110,7 @@ export function GalleryIllustration(): JSX.Element {
           </>
         )
         return starred ? (
-          <g key={i} className="bs-wp-move bs-wp-lift">
+          <g key={i} className="bs-wp-move bs-illustration-loop bs-wp-lift">
             {card}
             <path className="bs-wp-ill-star" d="M86 33.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
           </g>
@@ -155,14 +160,14 @@ export function FinishIllustration(): JSX.Element {
       <svg className="bs-wp-finish-figure" viewBox="0 0 76 56" aria-hidden="true">
         <rect className="bs-wp-ill-paper" x="1" y="1" width="74" height="54" rx="4" />
         <rect className="bs-wp-ill-cell" x="7" y="9" width="62" height="16" rx="2" />
-        <Bars x={11} y={17} n={4} w={12} gap={3} h={6} cls="bs-wp-fill-band" />
+        <Bars x={11} y={17} n={4} w={12} gap={3} h={thick(MOCK_BAND_RATIOS.finish, 12)} cls="bs-wp-fill-band" />
         <rect className="bs-wp-ill-cell" x="7" y="31" width="62" height="16" rx="2" />
         <Bars x={11} y={39} n={4} w={12} gap={3} h={6} cls="bs-wp-fill-greydark" />
       </svg>
       <ul className="bs-wp-finish-list">
         {entries.map((e) => (
           <li key={e.id} data-finish-entry={e.id}>
-            <span className="bs-wp-move bs-wp-finish-icon">
+            <span className="bs-wp-move bs-illustration-loop bs-wp-finish-icon">
               <FinishIcon id={e.id} />
             </span>
             <span>{e.label}</span>

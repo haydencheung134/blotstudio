@@ -32,9 +32,8 @@ export function prepareRealApp(userData: string): void {
   if (process.env['BS_AUTO_RELEASE'] === undefined || process.env['BS_AUTO_RELEASE'] === '') process.env['BS_AUTO_RELEASE'] = 'off'
   // Prompt 272 (LI-1): the timed Library index rewrite is Off in every real-app test unless the test asks for it (BS_LIBRARY_INDEX=on), so no test's library gets extra files or work
   if (process.env['BS_LIBRARY_INDEX'] === undefined || process.env['BS_LIBRARY_INDEX'] === '') process.env['BS_LIBRARY_INDEX'] = 'off'
-  // Prompt 317 (HM-2): the welcome page is not shown at start in a real-app test unless the test asks for it (BS_WELCOME_AT_START=on before this call), so every test
-  // written for the app opening straight into Prepare still starts there
-  if (process.env['BS_WELCOME_AT_START'] === undefined || process.env['BS_WELCOME_AT_START'] === '') process.env['BS_WELCOME_AT_START'] = 'off'
+  // Prompt 322 (spec Rev 343 WN-2): BS_WELCOME_AT_START is gone with the start-time welcome view (the app always opens on its restored tab; Prepare with nothing selected
+  // shows the welcome page in its canvas)
   app.setPath('userData', userData)
   app.setPath('sessionData', path.join(userData, 'session'))
   app.commandLine.appendSwitch('force-device-scale-factor', '1')

@@ -8,11 +8,13 @@ import { GO_TO_SOURCE_LABEL } from '../../state/navigateToImage'
 import { KEYBOARD_SHORTCUTS } from '../../../../shared/keyboardShortcuts'
 import { cornerTriangleVertices } from '../../../../shared/figureLayout'
 import { lineCellShapeGeometry } from '../../../../shared/cellLineShapes'
+import { PagePager } from '../welcome/PagePager'
 import './AssembleLanding.css'
 
 // Prompt 318 (spec Rev 341 AL-1..AL-4): the page Assemble shows when no figure is open, from the user's mock-up `Figures page landing.svg`. Text checked against the app (see the
 // report): a crop is armed with a click and drawn across the lanes of ONE row; a crop in a cell has its own frame (top / bottom edges: height; left / right handles: angle and
 // length), and changing it does not change the crop on the scan; the Shapes tab holds Shapes, Trends, Brackets and User; a shape is dragged onto one cell or armed and drawn across cells.
+// Prompt 322 (spec Rev 343 WN-4, WN-5): page 2 of the pager (page 1 = Home: Prepare with the welcome page), centred in the canvas when it fits.
 
 // The six figure shortcuts of the row: the KEYS are looked up in KEYBOARD_SHORTCUTS (place myFigures), only the short label is written here.
 export const LANDING_SHORTCUTS: readonly { keys: string; label: string }[] = [
@@ -189,6 +191,7 @@ function AssembleLanding({ viewOnly, asTemplate, onFromTemplate, onNewFigure, la
             ))}
           </div>
         </section>
+        <PagePager current={2} />
         <footer className="bs-al-footer">BlotStudio · Version {version}</footer>
       </div>
     </div>

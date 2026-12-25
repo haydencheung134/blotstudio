@@ -38,8 +38,7 @@ interface TopBarProps {
   // rather than omitting the button, so the toolbar's layout doesn't visibly shift once it loads.
   libraryName: string | null
   onOpenLibraryChooser: () => void
-  // Prompt 317 (HM-1): the welcome page shows (no tab selected) / the Home button was pressed
-  homeOpen?: boolean
+  // Prompt 322 (WN-3): Home = Prepare with the image selection cleared (the welcome page shows there); an action, not a view, so it has no pressed state
   onHome?: () => void
 }
 
@@ -56,7 +55,7 @@ interface TopBarProps {
 // just overlays it), matching this app's existing modal convention for every similarly-scoped
 // feature (ResolutionModal, ApplyToChannelsModal, etc.) rather than widening
 // the ModuleTab union for something that isn't really a tab.
-function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onSettings, isClipboardOpen, onToggleClipboard, libraryName, onOpenLibraryChooser, homeOpen = false, onHome }: TopBarProps): JSX.Element {
+function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onSettings, isClipboardOpen, onToggleClipboard, libraryName, onOpenLibraryChooser, onHome }: TopBarProps): JSX.Element {
   const { canUndo, canRedo, undo, redo, undoTo, redoTo, listUndo, listRedo } = useUndoRedo()
   const viewOnly = useViewOnly() // Prompt 167: a review package has no history and no Recycle Bin actions
   const clipboardCount = useClipboardHistory().length
@@ -69,14 +68,14 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
     <header className={viewOnly ? 'bs-topbar bs-topbar--package' : 'bs-topbar'}>
       <div className="bs-topbar-start">
         {/* Prompt 317 (spec Rev 341 HM-1): `Home` - the house, left of the tabs, in the strip's one icon-button style; it shows the welcome page (pressed while it shows).
-            Disabled during a tutorial like the Library button. TB2-3 (Prompt 320): a quiet icon in the closed tabs' grey (what it does is unchanged here). */}
+            Disabled during a tutorial like the Library button. TB2-3 (Prompt 320): a quiet icon in the closed tabs' grey. WN-3 (Prompt 322): it switches to Prepare and clears the
+            image selection, so the welcome page shows in Prepare's canvas (no pressed state: the Prepare tab is the open one). */}
         <button
           type="button"
-          className={`bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-home-btn${homeOpen ? ' bs-btn--on' : ''}`}
+          className="bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-home-btn"
           onClick={onHome}
           title={inTutorial ? 'Not during the tutorial' : 'Home'}
           aria-label="Home"
-          aria-pressed={homeOpen}
           data-testid="topbar-home"
           disabled={inTutorial}
           data-shaded={inTutorial ? 'true' : undefined}
@@ -84,11 +83,11 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
           <HomeIcon />
         </button>
         {/* Prompt 316 (TB-1, TB-2): `Prepare` / `Assemble` / `Gallery` (the stored ids stay), each with its icon left of the label; the open tab's icon bands are magenta.
-            Prompt 317 (HM-1): while the welcome page shows, no tab is selected. TB2-1 (Prompt 320): folder tabs - the open tab joins the page (page colour, one outline
+            TB2-1 (Prompt 320): folder tabs - the open tab joins the page (page colour, one outline
             with the page's top edge, no line under it); closed tabs are grey words on the strip (TopBar.css). */}
         <nav className="bs-topbar-tabs">
           {TAB_ORDER.map((tab) => {
-            const selected = !homeOpen && activeTab === tab
+            const selected = activeTab === tab
             return (
               <button
                 key={tab}

@@ -43,7 +43,7 @@ interface DocShot {
 const DOCS_SHOTS: DocShot[] = [
   {
     name: 'start-page',
-    target: '[data-workflow-map]',
+    target: '[data-testid="welcome-page"]', // Prompt 322 (WN-1): the start page is the welcome page in Prepare (it replaced the workflow map)
     async prepare(a) {
       await press(a, `(b) => b.textContent.trim() === 'Prepare'`)
       // the Import strip shows the folder it browses (a user-folder path): it is collapsed, as a user can do, so no path is on the picture

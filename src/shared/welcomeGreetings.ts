@@ -180,9 +180,8 @@ export function displayedGreeting(pick: { line: string; group: GreetingGroupId |
   return warningShown && pick.group !== 'plain' && JOKE_GROUPS.includes(pick.group) ? PLAIN_GREETING : pick.line
 }
 
-// the preload API (`window.api.welcome`): main answers both (src/main/ipc/welcomeIpc.ts)
+// the preload API (`window.api.welcome`): main answers it (src/main/ipc/welcomeIpc.ts; Prompt 322 WN-2: `start` is gone)
 export interface WelcomeApi {
-  start: () => Promise<{ showAtStart: boolean }>
   greeting: () => Promise<{ line: string; group: GreetingGroupId | 'plain' }>
 }
 

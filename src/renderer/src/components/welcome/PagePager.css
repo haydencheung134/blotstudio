@@ -1,0 +1,18 @@
+/* Prompt 322 (spec Rev 343 WN-4): the page 1 / page 2 pager, bottom centre above the footer of the welcome page and the Assemble landing page. The button system's quiet
+   buttons (their own size and type); the current page has the toggle-on look (bs-btn--on); the ‹ › glyphs are drawn a step larger inside their button. Tokens only. */
+.bs-page-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bs-space-4);
+}
+
+.bs-page-pager .bs-page-pager-btn {
+  min-width: 28px;
+  justify-content: center;
+}
+
+.bs-page-pager-glyph {
+  font-size: var(--bs-font-16);
+  line-height: 1;
+}

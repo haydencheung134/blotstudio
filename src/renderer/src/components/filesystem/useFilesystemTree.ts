@@ -7,7 +7,7 @@ import { ancestorIdsOf, buildFlatRoots, folderPathsFor } from './flatView'
 import { runMutation } from '../../state/mutationRunner'
 import { notifyDataChanged, subscribeDataChanged } from '../../state/dataInvalidation'
 import { setUploadTargetFolderId } from '../../state/uploadTarget'
-import { setOpenImageId, setOpenSetHeadline } from '../../state/openImage'
+import { setOpenImageId, setOpenSetHeadline, subscribeClearImageSelection } from '../../state/openImage'
 import { subscribeReveal } from '../../state/revealTarget'
 import { subscribeNavigateToImage } from '../../state/navigateToImage'
 import { subscribeLibraryItemCreated } from '../../state/libraryItemCreated'
@@ -244,6 +244,9 @@ export function useFilesystemTree(searchValue = '', flat = false): {
   useEffect(() => {
     setNewItemIds((current) => current.size > 0 && !current.has(selectedId ?? '') ? new Set() : current)
   }, [selectedId])
+
+  // Prompt 322 (WN-3): Home clears the selection (view state only), so nothing is open and Prepare shows the welcome page
+  useEffect(() => subscribeClearImageSelection(() => setSelection(emptyFileBrowserSelection())), [])
 
   // §8.3.6: a Save as New Image trigger (outside the tree) requests this new image be revealed.
   useEffect(() => subscribeReveal((id) => setSelection(selectFileBrowserContextTarget(emptyFileBrowserSelection(), id))), [])

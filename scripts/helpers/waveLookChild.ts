@@ -1,6 +1,6 @@
 // Prompt 207 (the wave's look, TU-17..TU-23, UI-40..UI-42, KB-2..KB-4, CB-1..CB-4, WM-3..WM-5) - the Electron child of scripts/verify-visual-wave-look.ts. One process, its own
 // temp userData, in the REAL built app with REAL mouse and key input (sendInputEvent):
-//   look: the map's Review with no figure open; the keyboard shortcut list and the cards (light, then dark after a reload of the theme setting); the tour picker in dark;
+//   look: the empty canvas (Prompt 322 WN-1: the welcome page, which replaced the workflow map and its Review box); the keyboard shortcut list and the cards (light, then dark after a reload of the theme setting); the tour picker in dark;
 //   first (one tour): the tour starts at its first step; its demonstration cursor is pictured mid-action (clock frozen, `window.__BS_TUTORIAL_DEMO_CLOCK`); a refused press
 //     shows its hint; the card sits away from the step's control (TU-23).
 // Every picture is judged by the drawn-text rules (realApp.ts drawnTextProblems) as well as by the checks here. Needs `npm run build` first.
@@ -104,15 +104,10 @@ async function setTheme(a: RealApp, theme: 'lightModern' | 'darkModern'): Promis
 
 // ----- look: the views that are not inside a tour -----
 async function look(a: RealApp, shots: string): Promise<void> {
-  // the map's Review with no figure open: the map is on the empty canvas, then Review opens My Figures with the newest figure
-  record(await a.waitFor(`document.querySelector('[data-workflow-step="review"]') !== null`, 8000), 'WM-5: the workflow map is on the empty canvas')
-  await a.shot(path.join(shots, 'map-review-no-figure.png'))
-  await drawnRules(a, '.bs-workflow-map', 'WM-5: the map on the empty canvas')
-  record(await a.js<boolean>(`document.querySelector('[data-tutorial="export-figure"]') === null`), 'WM-5: no figure is open before Review')
-  await a.js(`(() => { document.querySelector('[data-workflow-step="review"]').click() })()`)
-  record(await a.waitFor(`document.querySelector('[data-tutorial="export-figure"]') !== null`, 8000), 'WM-5: Review opens a figure (Finish is drawn)')
-  await a.sleep(400)
-  await a.shot(path.join(shots, 'map-review-opened.png'))
+  // Prompt 322 (WN-1): the empty canvas is the welcome page (it replaced the workflow map and its Review box); its drawn text is judged like every other view
+  record(await a.waitFor(`(() => { const e = document.querySelector('.bs-pane--canvas [data-testid="welcome-page"]'); return !!e && e.offsetParent !== null })()`, 8000) && (await a.js<boolean>(`document.querySelector('.bs-workflow-map') === null`)), 'WN-1: the welcome page is on the empty canvas (no workflow map)')
+  await a.shot(path.join(shots, 'welcome-empty-canvas.png'))
+  await drawnRules(a, '.bs-wp', 'WN-1: the welcome page on the empty canvas')
 
   await light(a, shots)
   await a.size(900, 800)

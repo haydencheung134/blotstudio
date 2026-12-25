@@ -9,11 +9,13 @@ import FigureGridCanvas from './FigureGridCanvas'
 import FigureDetailsStrip from './FigureDetailsStrip'
 import { subscribeNavigateToFigure } from '../../state/navigateToFigure'
 import { subscribeNewFigureRequest } from '../../state/newFigureRequest'
+import { subscribeAssembleLanding } from '../../state/welcomePages'
 import { TrendShapesBridgeProvider } from './TrendShapesBridge'
 import { useFigurePanel } from './useFigurePanel'
 import { usePanelList } from './usePanelList'
 import { withLastOpenedFigure } from '../../../../shared/appSettingsTypes'
 import { useViewOnly } from '../../state/viewOnly'
+import { tutorialSession } from '../../state/tutorial'
 import { FIGURE_LIST_PANE_DEFAULT_WIDTH } from '../filesystem/treeColumnLayout'
 import AssembleLanding from './AssembleLanding'
 import '../common/EmptyStateAction.css'
@@ -80,6 +82,14 @@ function MyFiguresView({ libraryPath }: { libraryPath: string }): JSX.Element {
   // Prompt 317 (WP-2): the welcome page's `New figure` - the same blank-figure form as the landing's `New figure` (a figure, not a template)
   const viewOnlyNow = useViewOnly()
   useEffect(() => subscribeNewFigureRequest(() => { if (!viewOnlyNow) setFlow({ stage: 'form', mode: { kind: 'blank', asTemplate: false } }) }), [viewOnlyNow])
+  // Prompt 322 (WN-4): page 2 of the pager = Assemble with no figure open (the landing page); the figure stays in the library and `Open last opened figure` brings it back.
+  // App refuses the request during a tutorial before switching the tab; the same check here keeps a tour's open figure.
+  useEffect(() => subscribeAssembleLanding(() => {
+    if (tutorialSession() !== null) return
+    setOpenPanelId(null)
+    setOpenPanelName(null)
+    setFlow({ stage: 'none' })
+  }), [])
 
   const startFromSource =(source: { id: string; name: string }, asTemplate: boolean, stripImages: boolean): void => {
     setFlow({ stage: 'form', mode: { kind: 'fromSource', sourceId: source.id, sourceName: source.name, asTemplate, stripImages } })

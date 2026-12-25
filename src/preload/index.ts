@@ -575,9 +575,8 @@ const appInfo = {
   version: (): Promise<string> => ipcRenderer.invoke('app:version')
 }
 
-// Prompt 317 (HM-2, WP-3): the welcome page asks main whether this is the start to show it at, and for this launch's greeting
+// Prompt 317 (WP-3): the welcome page asks main for this launch's greeting (Prompt 322 WN-2: the start-time question is gone with the start-time full view)
 const welcome: WelcomeApi = {
-  start: () => ipcRenderer.invoke('welcome:start'),
   greeting: () => ipcRenderer.invoke('welcome:greeting')
 }
 

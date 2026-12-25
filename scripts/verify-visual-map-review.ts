@@ -1,13 +1,12 @@
-// Prompt 203 (WM-5) - in the REAL built app, on a synthetic library in a temp folder, with no figure open: the workflow map's `Review` box opens My Figures with the most
-// recently modified figure open (the title box shows its name, read from the database) and focuses `Finish ▾` (the export-figure zone). The map's `Start the tutorial`
-// is wired to start `The basics` at once (its wiring is checked as text in verify-workflow-map). Synthetic key events and clicks on the map. Needs `npm run build` first.
+// Prompt 203 (WM-5) - the workflow map's `Review` box opened My Figures with the newest figure and focused Finish. Prompt 322 (spec Rev 343 WN-1): the welcome page REPLACES
+// the empty canvas, so the map and its Review box are gone from the app. This test now checks that change in the REAL built app, on a synthetic library in a temp folder, with no
+// figure open: Prepare's empty canvas shows the welcome page and no workflow map (no Review box), and the page's own way to a finished figure (`Open Gallery to send a figure`, the
+// Finish card) opens Gallery. Needs `npm run build` first.
 //   npx tsc -p tsconfig.scripts.json && env -u ELECTRON_RUN_AS_NODE npx electron out-scripts/scripts/verify-visual-map-review.js
 import { app } from 'electron'
-import Database from 'better-sqlite3'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { projectDbPath } from '../src/main/db/connection'
 import { buildFixture } from './helpers/qaFixture'
 import { buildProblem, launchRealApp, prepareRealApp } from './helpers/realApp'
 
@@ -27,26 +26,14 @@ async function run(): Promise<void> {
     check(false, `the real app can be started: ${problem}`)
     return
   }
-  const fixture = await buildFixture(root)
-  const db = new Database(projectDbPath(fixture.library), { readonly: true, fileMustExist: true })
-  let newest: { name: string } | undefined
-  try {
-    newest = db.prepare("SELECT name FROM filesystem_items WHERE type = 'figurePanel' AND is_archived = 0 ORDER BY last_edited_at DESC, id DESC LIMIT 1").get() as { name: string } | undefined
-  } finally {
-    db.close()
-  }
-  check(newest !== undefined, `the library holds figures (newest: "${newest?.name}")`)
-
+  await buildFixture(root)
   const a = await launchRealApp(root)
   await a.size(1280, 800)
-  check(await a.waitFor(`document.querySelector('[data-workflow-step="review"]') !== null`, 8000), 'the map is on screen with its Review box')
-  check(await a.js<boolean>(`document.querySelector('[data-tutorial="export-figure"]') === null`), 'no figure is open before Review is pressed')
-  await a.js(`(() => { document.querySelector('[data-workflow-step="review"]').click() })()`)
-  check(await a.waitFor(`(() => { const t = document.querySelector('[data-label="Assemble"]'); return !!t && t.classList.contains('bs-topbar-tab--active') })()`, 6000), 'Review opens My Figures')
-  check(await a.waitFor(`document.querySelector('[data-tutorial="export-figure"]') !== null`, 8000), 'Review opens a figure, so Finish ▾ is drawn')
-  const title = await a.js<string>(`(() => { const i = document.querySelector('.bs-figure-grid-title-input'); return i ? i.value : '' })()`)
-  check(newest !== undefined && title === newest.name, `the figure opened is the most recently modified one ("${title}")`)
-  check(await a.waitFor(`(() => { const z = document.querySelector('[data-tutorial="export-figure"]'); return !!z && !!document.activeElement && z.contains(document.activeElement) })()`, 4000), 'Finish ▾ has the focus')
+  check(await a.waitFor(`(() => { const e = document.querySelector('.bs-pane--canvas [data-testid="welcome-page"]'); return !!e && e.offsetParent !== null })()`, 8000), 'WN-1: the empty canvas shows the welcome page')
+  check(await a.js<boolean>(`document.querySelector('.bs-workflow-map') === null && document.querySelector('[data-workflow-step]') === null`), 'WN-1: no workflow map and no Review box on the empty canvas')
+  check(await a.js<boolean>(`document.querySelector('[data-tutorial="export-figure"]') === null`), 'no figure is open')
+  check(await a.clickEl(`(b) => b.getAttribute('data-welcome-action') === 'finishGallery'`, '[data-welcome-action]'), 'the Finish card\'s `Open Gallery to send a figure` is pressed')
+  check(await a.waitFor(`(() => { const t = document.querySelector('[data-label="Gallery"]'); return !!t && t.classList.contains('bs-topbar-tab--active') })()`, 6000), 'it opens Gallery, where a finished figure is sent from')
 }
 
 async function main(): Promise<void> {

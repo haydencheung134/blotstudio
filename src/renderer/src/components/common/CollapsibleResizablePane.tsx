@@ -13,6 +13,9 @@ export interface CollapsibleResizablePaneProps {
   label: string
   paneClassName: string
   children: ReactNode
+  // Prompt 322 (WN-1): shown collapsed while true (Prepare's Inspector while the welcome page shows), with no collapse button; the user's own collapsed / open state and width
+  // are kept and come back when it turns false
+  forceCollapsed?: boolean
 }
 
 // §3.2's one generic collapse/resize mechanism. The component intentionally knows only which
@@ -24,11 +27,13 @@ function CollapsibleResizablePane({
   maxWidth,
   label,
   paneClassName,
-  children
+  children,
+  forceCollapsed = false
 }: CollapsibleResizablePaneProps): JSX.Element {
   const vertical = side === 'bottom'
   const [size, setSize] = useState(initialWidth)
-  const [collapsed, setCollapsed] = useState(false)
+  const [ownCollapsed, setCollapsed] = useState(false)
+  const collapsed = ownCollapsed || forceCollapsed
   const dragState = useRef<{ start: number; startSize: number } | null>(null)
   // MOT-2 (Prompt 276): while the divider is dragged the pane follows the pointer with no easing (the collapse tween is off)
   const [resizing, setResizing] = useState(false)
@@ -76,7 +81,7 @@ function CollapsibleResizablePane({
   )
 
   const collapseGlyph = vertical ? (collapsed ? '˄' : '˅') : side === 'left' ? (collapsed ? '›' : '‹') : collapsed ? '‹' : '›'
-  const boundary = (
+  const boundary = forceCollapsed ? null : (
     <div className={`bs-pane-boundary bs-pane-boundary--${side}${collapsed ? ' bs-pane-boundary--collapsed' : ''}`}>
       <button
         type="button"

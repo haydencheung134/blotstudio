@@ -1,0 +1,15 @@
+/* Prompt 322 (spec Rev 343 MO-1): the shared pointer-motion loop (usePointerMotion.ts). A frame carries data-illustration-motion while the pointer moves inside it (`moving`)
+   and until the running cycle ends (`settling`); each page writes its own loops as
+   `.bs-illustration-frame[data-illustration-motion] <part> { animation: bs-illustration-<name> calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite }`
+   with keyframes at rest at 0% and 100% (transform / opacity only), and that selector switched off under :root[data-motion='reduced'] / 'off' in the same file. Without
+   the attribute nothing animates. Reduced, Off and prefers-reduced-motion (Follow Windows maps it onto data-motion): no movement at all. */
+.bs-illustration-loop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+:root[data-motion='reduced'] .bs-illustration-frame .bs-illustration-loop,
+:root[data-motion='off'] .bs-illustration-frame .bs-illustration-loop {
+  animation: none !important;
+  transform: none !important;
+}

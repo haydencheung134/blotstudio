@@ -5,7 +5,8 @@
 //   3. no repeat inside a group until the others were shown; the mix takes the four other groups in turn; TIME OF DAY follows the clock;
 //   4. one line per launch: main picks once per process (welcomeIpc.ts caches the pick); the renderer asks once per page load;
 //   5. `Playful greetings` Off = `Welcome to BlotStudio.`; a joke is never shown beside an error (displayedGreeting);
-//   6. the memory lives in app settings (normalised by appSettings.ts), never in the library; the settings defaults are On.
+//   6. the memory lives in app settings (normalised by appSettings.ts), never in the library; `Playful greetings` defaults On.
+//   Prompt 322 (spec Rev 343 WN-2): `Show the welcome page at start`, its stored value and the `welcome:start` channel are REMOVED (checked gone; a stored value is ignored).
 //   npm run verify -- --lane 317 --only welcome-greetings
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -173,7 +174,8 @@ check(new Set(fvLines).size === 4, 'FIRST VISIT: four launches, four different l
 // ---- 4. one line per launch ------------------------------------------------------------------------------------------------------------------------------------------------
 const ipc = readFileSync('src/main/ipc/welcomeIpc.ts', 'utf8')
 check(/let picked: WelcomeGreeting \| null = null/.test(ipc) && /if \(picked\) return picked/.test(ipc) && /picked = \{ line: pick\.line, group: pick\.group \}/.test(ipc), 'main picks once per launch and gives the same line to every later ask')
-check(/ipcMain\.handle\('welcome:greeting'/.test(ipc) && /ipcMain\.handle\('welcome:start'/.test(ipc), 'the two IPC channels welcome:start and welcome:greeting')
+check(/ipcMain\.handle\('welcome:greeting'/.test(ipc) && !/welcome:start'/.test(ipc), 'WN-2: one IPC channel, welcome:greeting (welcome:start is gone)')
+check(!/welcome:start/.test(readFileSync('src/preload/index.ts', 'utf8')) && !/welcome\.start\(/.test(readFileSync('src/renderer/src/App.tsx', 'utf8')), 'WN-2: neither the preload nor App asks welcome:start')
 const page = readFileSync('src/renderer/src/components/welcome/WelcomePage.tsx', 'utf8')
 check(/greetingAsked \?\?= window\.api\.welcome\.greeting\(\)/.test(page), 'the page asks once per page load (closing an image or reopening Home never changes the line)')
 
@@ -187,9 +189,9 @@ check(displayedGreeting({ line: 'Every band has a story.', group: 'anyTime' }, t
 check(/if \(!playful \|\| !pick\) return PLAIN_GREETING/.test(page) && /displayedGreeting\(pick, warningShown\)/.test(page) && /t\.variant === 'error'/.test(page), 'the page shows the plain line when Off, and no joke while an error toast shows')
 
 // ---- 6. stored in app settings, defaults On ---------------------------------------------------------------------------------------------------------------------------
-check(DEFAULT_SETTINGS.showWelcomeAtStart === true && DEFAULT_SETTINGS.playfulGreetings === true, 'Settings > General: both switches default On')
+check(DEFAULT_SETTINGS.playfulGreetings === true && !('showWelcomeAtStart' in DEFAULT_SETTINGS), 'Settings > General: Playful greetings defaults On; WN-2: no Show the welcome page at start setting')
 const settingsSrc = readFileSync('src/main/settings/appSettings.ts', 'utf8')
-check(/showWelcomeAtStart: value\.showWelcomeAtStart !== false/.test(settingsSrc) && /playfulGreetings: value\.playfulGreetings !== false/.test(settingsSrc) && /welcomeGreetings: normalizeGreetingMemory\(value\.welcomeGreetings\)/.test(settingsSrc), 'app settings read the two switches (only false is off) and normalise the memory')
+check(!/showWelcomeAtStart/.test(settingsSrc) && /playfulGreetings: value\.playfulGreetings !== false/.test(settingsSrc) && /welcomeGreetings: normalizeGreetingMemory\(value\.welcomeGreetings\)/.test(settingsSrc), 'app settings read Playful greetings (only false is off), ignore a stored showWelcomeAtStart and normalise the memory')
 const junk = normalizeGreetingMemory({ launches: -3, shown: { anyTime: ['Every band has a story.', 'not a line', 4] }, mixNext: 9, counts: { a: { images: 'x', finishedFigures: 2 } }, celebrated: ['firstFigure', 'bogus'] })
 check(junk.launches === 0 && JSON.stringify(junk.shown.anyTime) === JSON.stringify(['Every band has a story.']) && junk.mixNext === 1 && junk.counts.a.images === 0 && junk.counts.a.finishedFigures === 2 && JSON.stringify(junk.celebrated) === JSON.stringify(['firstFigure']), 'a hand-edited memory is cleaned field by field')
 check(!/getProjectDb\(\)\.prepare\([^)]*(INSERT|UPDATE)/i.test(ipc) && !/mutate\(/.test(ipc), 'the greeting never writes to the library')

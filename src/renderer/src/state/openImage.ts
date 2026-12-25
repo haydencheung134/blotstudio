@@ -39,6 +39,18 @@ export function useOpenImageId(): string | null {
   return useSyncExternalStore(subscribe, getSnapshot)
 }
 
+// Prompt 322 (WN-3): Home clears the tree's selection (the one selection concept above), so no image is open and Prepare shows the welcome page
+const clearSelectionListeners = new Set<() => void>()
+
+export function requestClearImageSelection(): void {
+  clearSelectionListeners.forEach((l) => l())
+}
+
+export function subscribeClearImageSelection(listener: () => void): () => void {
+  clearSelectionListeners.add(listener)
+  return () => clearSelectionListeners.delete(listener)
+}
+
 // Whether the open image was reached through its image set's own headline row (combined composite
 // view) rather than as a single layer. Only meaningful when the open image belongs to a set.
 let openSetHeadline = false

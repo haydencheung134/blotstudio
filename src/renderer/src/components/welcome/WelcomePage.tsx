@@ -1,11 +1,12 @@
-// Prompt 317 (spec Rev 341 WP-1..WP-5) - the welcome page, from the user's `Welcome page.svg`: shown by the title bar's Home button (HM-1) and at start (HM-2), as a full
-// view in place of the tab content. Every button does what the app already does elsewhere (App passes the actions in):
+// Prompt 317 (spec Rev 341 WP-1..WP-5) - the welcome page, from the user's `Welcome page.svg`. Prompt 322 (spec Rev 343 WN-1..WN-6, MO-1): it is what Prepare's canvas shows
+// whenever no image is selected (Home = Prepare with the selection cleared; no start-time full view any more), centred in the canvas when it fits (WN-5), page 1 of the pager
+// (WN-4), and each card's illustration loops only while the pointer moves inside the card (usePointerMotion). Every button does what the app already does elsewhere (App passes the actions in):
 //   header: the mascot, this launch's greeting line (WP-3), the fixed lead line; `Start the tutorial` (the one standout: the tour picker, as the `?` button)
 //   `Make your figure`: 1 Prepare `Import images` (Prepare + the open dialog), 2 Assemble `New figure` (Assemble + the new-figure form), 3 Gallery `Open Gallery`
 //   `Finish` / `Share and publish`: the real Finish entries; `Open Gallery to send a figure` (no figure is open here)
 //   `Lost a blot? Find it fast.` (the magnifier opens the search), `Open shared file`, `Connect an AI assistant` (Settings > AI assistants); footer wordmark + version.
-// Layout: one row of cards from 1280 px; below, the Finish card takes its own row (WP-5). Tokens only (welcome.css); hover motion per card (WP-4).
-import { useEffect, useState } from 'react'
+// Layout (container queries on the canvas width): one row of cards and Finish when the canvas is wide; below, Finish takes its own row and the cards wrap. Tokens only (welcome.css).
+import { useEffect, useState, type ReactNode } from 'react'
 import { TabIcon } from '../tabIcons'
 import { TAB_LABELS, TAB_LINES } from '../../../../shared/tabLabels'
 import { displayedGreeting, PLAIN_GREETING, type GreetingGroupId } from '../../../../shared/welcomeGreetings'
@@ -14,6 +15,8 @@ import { useToasts } from '../../state/toast'
 import { VIEW_ONLY_TIP } from '../../state/viewOnly'
 import { SearchIcon } from '../TopBarIcons'
 import { Mascot } from './Mascot'
+import { PagePager } from './PagePager'
+import { usePointerMotion } from '../illustration/usePointerMotion'
 import { AssembleIllustration, FinishIllustration, GalleryIllustration, PrepareIllustration } from './WelcomeIllustrations'
 import './welcome.css'
 
@@ -50,9 +53,19 @@ function useGreeting(): string {
   return displayedGreeting(pick, warningShown)
 }
 
+// MO-1: the card is the illustration's panel frame - its picture loops while the pointer moves anywhere inside it
+function MotionCard({ className, card, labelledBy, children }: { className: string; card: string; labelledBy?: string; children: ReactNode }): JSX.Element {
+  const motion = usePointerMotion()
+  return (
+    <section className={`${className} bs-illustration-frame`} aria-labelledby={labelledBy} data-welcome-card={card} {...motion.props}>
+      {children}
+    </section>
+  )
+}
+
 function StepCard({ n, tab, illustration, button }: { n: number; tab: 'uploadAndLabel' | 'myFigures' | 'gallery'; illustration: JSX.Element; button: JSX.Element }): JSX.Element {
   return (
-    <section className={`bs-wp-card bs-wp-card--${tab}`} aria-labelledby={`bs-wp-card-${tab}`} data-welcome-card={tab}>
+    <MotionCard className={`bs-wp-card bs-wp-card--${tab}`} labelledBy={`bs-wp-card-${tab}`} card={tab}>
       <div className="bs-wp-ill">{illustration}</div>
       <div className="bs-wp-card-body">
         <div className="bs-wp-card-head">
@@ -66,7 +79,7 @@ function StepCard({ n, tab, illustration, button }: { n: number; tab: 'uploadAnd
         <p className="bs-wp-card-text">{TAB_LINES[tab]}</p>
         <div className="bs-wp-card-action">{button}</div>
       </div>
-    </section>
+    </MotionCard>
   )
 }
 
@@ -116,7 +129,7 @@ function WelcomePage({ viewOnly, actions }: { viewOnly: boolean; actions: Welcom
           </section>
           <section className="bs-wp-finish" aria-labelledby="bs-wp-finish-h">
             <div className="bs-wp-finish-head">Finish</div>
-            <div className="bs-wp-card bs-wp-card--finish" data-welcome-card="finish">
+            <MotionCard className="bs-wp-card bs-wp-card--finish" card="finish">
               <div className="bs-wp-ill">
                 <FinishIllustration />
               </div>
@@ -127,7 +140,7 @@ function WelcomePage({ viewOnly, actions }: { viewOnly: boolean; actions: Welcom
                   <button type="button" className="bs-btn" data-welcome-action="finishGallery" onClick={actions.onOpenGallery}>{WELCOME_FINISH_BUTTON}</button>
                 </div>
               </div>
-            </div>
+            </MotionCard>
           </section>
         </div>
         <div className="bs-wp-bottom">
@@ -145,7 +158,9 @@ function WelcomePage({ viewOnly, actions }: { viewOnly: boolean; actions: Welcom
             <button type="button" className="bs-btn" data-welcome-action="connectAi" onClick={actions.onConnectAi}>Connect an AI assistant</button>
           </div>
         </div>
-        <footer className="bs-wp-footer">
+        <PagePager current={1} />
+        {/* data-workflow-version: the start page's version line keeps the hook the workflow map's line had (Prompt 322: this page replaced the map) */}
+        <footer className="bs-wp-footer" data-workflow-version="">
           <span className="bs-wp-wordmark"><b>Blot</b>Studio</span> · Version {version}
         </footer>
       </div>
