@@ -151,7 +151,7 @@
   max-width: 480px;
   max-height: 360px;
   overflow: auto;
-  background: #ffffff;
+  background: var(--bs-figure-paper);
   border: 1px solid var(--bs-divider);
   border-radius: var(--bs-radius-input);
   padding: var(--bs-space-4);

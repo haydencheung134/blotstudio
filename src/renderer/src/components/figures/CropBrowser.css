@@ -301,7 +301,7 @@
 
 .bs-trend-shapes-arrow-head-presets {
   display: inline-flex;
-  gap: 2px;
+  gap: var(--bs-space-2);
 }
 
 .bs-trend-shapes-panel-shape-style-label {

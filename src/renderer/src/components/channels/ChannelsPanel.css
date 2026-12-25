@@ -45,7 +45,7 @@
 .bs-channels-panel-mixed-sizes {
   margin: 0;
   padding: var(--bs-space-8) var(--bs-space-12) 0;
-  font-size: 12px;
+  font-size: var(--bs-font-12);
   line-height: 1.4;
   color: var(--bs-text-muted);
 }

@@ -115,11 +115,17 @@ async function pass(a: RealApp, w: number, h: number, shots: boolean): Promise<v
   check(await a.waitFor(`!!document.querySelector('${ENTRY}')`, 10000), `${tag}: step 4: the entry-name field is on screen`)
   await setClock(a, 0)
   await settleStep(a)
+  // Enter commits the field by blurring it, and Chromium sends no blur event while the window lacks OS focus (another app in front, for example an
+  // installed BlotStudio): give the test window the focus first so the real key presses behave as they do for a user at the window
+  a.win.focus()
+  a.win.webContents.focus()
+  await sleep(150)
   const field = await a.centerOf(ENTRY)
   if (field) await realClickAt(a, field.x, field.y)
   if (!(await a.waitFor(`document.activeElement === document.querySelector('${ENTRY}')`, 1500)) && field) await realClickAt(a, field.x, field.y)
   await realType(a, 'Lysate A')
-  check(await a.js<boolean>(`document.querySelector('.bs-tutorial-card-kicker')?.textContent === 'Step 4 of ${N}'`), `${tag}: step 4: typing alone does not finish the step`)
+  const typed = await a.js<string>(`JSON.stringify({ value: document.querySelector('${ENTRY}')?.value, focused: document.activeElement === document.querySelector('${ENTRY}'), active: document.activeElement?.className ?? '', windowFocus: document.hasFocus() })`)
+  check(await a.js<boolean>(`document.querySelector('.bs-tutorial-card-kicker')?.textContent === 'Step 4 of ${N}'`), `${tag}: step 4: typing alone does not finish the step (field after typing: ${typed})`)
   realKey(a, 'Enter')
   check(await a.waitFor(kicker(5, N), 10000), `${tag}: step 4: any name and Enter finishes the step (Step 5 of ${N})`)
   check((await progress(a))?.['entryName'] === 'Lysate A', `${tag}: step 4: the entry name is what the user typed (${JSON.stringify((await progress(a))?.['entryName'])})`)

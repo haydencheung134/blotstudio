@@ -75,6 +75,7 @@ const ALLOW: Array<[RegExp, string]> = [
   [/\.bs-figure-grid-tick-btn--mixed/, 'the mixed state of a tri-state border tick (some of the selected cells have the border): a dashed outline, which the shared on / off look has no equivalent for'],
   [/\.bs-figure-grid-borders-preset-btn\[data-border-preset\]\[aria-pressed='mixed'\]/, 'Prompt 295 (B-3): the mixed state of a Borders preset (some of the edges it paints are painted): the same dashed outline as the tick-mark mixed state above'],
   [/^\.bs-btn\.bs-tutorial-nav$/, 'TU-38 (Prompt 221): the tour step arrows are drawn at twice the label size and more, in a 32 px square'],
+  [/^\.bs-btn\.bs-crop-toolbar-btn--pill$/, 'UQ-4 (Prompt 313): `Use as control` in the Quantify strip is a pill (999px radius) like the Quantify button beside it; only the corner radius changes'],
 ]
 const DRAW = /^(color|background|background-color|background-image|border|border-(top|right|bottom|left)(-(color|width|style))?|border-(color|width|style)|border-(top|bottom)-(left|right)-radius|border-radius|height|min-height|padding|padding-(top|right|bottom|left|inline|block)|font|font-size|line-height)$/
 // the containers whose plain `button` descendants are bs-btn buttons
@@ -150,6 +151,7 @@ check(/import '\.\/styles\/buttons\.css'/.test(readFileSync(join(ROOT, 'main.tsx
 // files whose primaries are on different views or exclusive branches (never two on screen at once)
 const MULTI_PRIMARY: Record<string, string> = {
   'components/figures/FigureGridCanvas.tsx': 'the two halves of the one `Finish ▾` split button',
+  'components/quantification/QuantStatistics.tsx': 'the `Set group…` dialog and the `Add another blot…` dialog are separate modals, never open together (Prompt 305)',
   'components/library/LibraryChooserScreen.tsx': 'Open or Create is primary, never both (`primary === ...`)',
   'components/library/LibrarySplitDialog.tsx': 'the list step and the confirm step are different views',
   'components/share/ShareAddDialog.tsx': 'the `added before` step and the preview step are different views',

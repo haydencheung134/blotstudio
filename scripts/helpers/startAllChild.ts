@@ -139,7 +139,10 @@ async function walkChain(a: RealApp, c: StartAllChain, report: (ok: boolean | 'b
       if (i + 1 < c.tours.length) {
         if (!(await nextTour(d, tour))) break
       } else if (tour === lastOverall) {
-        report(await a.js<boolean>(`(document.querySelector('.bs-tutorial-card-title')?.textContent ?? '') === 'You finished Reviewing'`), `${c.tag}: the walk ends on the last tour's finished card (\`You finished Reviewing\`)`)
+        // Prompt 311 (TU-R1): the last tour is now `Review a figure`, so the expected card follows the tour list instead of naming `Reviewing`
+        const lastTitle = `You finished ${TUTORIAL_FLOWS[TUTORIAL_FLOWS.length - 1].title}`
+        const endTitle = await a.js<string>(`document.querySelector('.bs-tutorial-card-title')?.textContent ?? ''`)
+        report(endTitle === lastTitle, `${c.tag}: the walk ends on the last tour's finished card (\`${lastTitle}\`; shown ${JSON.stringify(endTitle)})`)
         if (c.shots) await a.shot(path.join(c.shots, `start-all-end-${c.tag}.png`))
       }
     }

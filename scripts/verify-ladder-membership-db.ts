@@ -30,8 +30,10 @@ function run(): void {
 
     item('S', 'imageSet')
     image('L1', 'S', 'C1')
-    image('L2', 'S', 'C2', 200, 160) // a different size: positions scale per layer
+    image('L2', 'S', 'C2')
     image('L3', 'S', 'C3')
+    // Prompt 310 (spec Rev 338 IS-1): a layer of another pixel size gets nothing copied (it used to get a scaled copy)
+    image('L4', 'S', 'C4', 200, 160)
     image('N', null, null)
 
     // the ladder places a mark on the OPEN layer (L1), with its kDa value, atomically
@@ -45,7 +47,8 @@ function run(): void {
     assert(group.size === 1 && !group.has(null), 'the three marks form ONE linked group (the channel memberships)')
     assert(placed.image_id === 'L1' && placed.value_kda === 55, 'the open layer keeps the ladder value')
     const l2 = onLayer('L2')[0]
-    assert(l2.position_x === 100 && l2.position_y === 80, 'positions scale to each other layer own size')
+    assert(l2.position_x === 50 && l2.position_y === 40, 'a same-sized layer gets the mark at the same position')
+    assert(onLayer('L4').length === 0, 'the layer of another size gets no mark (IS-1)')
 
     // toggling a layer off per mark afterwards still works
     setMwMarkChannelMembership(db, [placed.id], 'L3', false)

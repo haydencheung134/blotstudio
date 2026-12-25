@@ -441,7 +441,7 @@
   z-index: 50;
   pointer-events: none;
   padding: var(--bs-space-2) var(--bs-space-8);
-  font-size: 12px;
+  font-size: var(--bs-font-12);
   font-variant-numeric: tabular-nums;
   color: var(--bs-fg);
   background: var(--bs-bg-panel);
