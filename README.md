@@ -1,4 +1,4 @@
-# <img src="docs/images/logo.svg" alt="" width="36" height="36" align="absmiddle"> <img src="docs/images/wordmark.svg" alt="BlotStudio" height="28" align="absmiddle">
+# <img src="docs/images/logo.svg" alt="" width="36" height="36" align="absmiddle"> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg"><img src="docs/images/wordmark.svg" alt="BlotStudio" height="28" align="absmiddle"></picture>
 
 <!-- Logo: the header image goes here, directly under the title. -->
 
