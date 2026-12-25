@@ -42,6 +42,20 @@ function sanitizeLibraryName(rawName: string): string {
   return noTrailingDots
 }
 
+// Wave 326 (FR-11): no 'last saved' value is stored, so the library's last change is the newest modification time of its database file (and the write-ahead file beside it)
+function libraryLastSavedMs(root: string): number | null {
+  let best: number | null = null
+  for (const name of ['project.sqlite', 'project.sqlite-wal']) {
+    try {
+      const ms = fs.statSync(path.join(root, name)).mtimeMs
+      if (best === null || ms > best) best = ms
+    } catch {
+      // missing file: skip
+    }
+  }
+  return best
+}
+
 export async function fetchLibraryStatus(): Promise<LibraryStatus> {
   const settings = await readSettings()
   // Prompt 196 (RP-27): a package entry is found when its `.blotreview` file exists; a library when its folder holds a project.sqlite
@@ -54,6 +68,7 @@ export async function fetchLibraryStatus(): Promise<LibraryStatus> {
   return {
     isOpen: open,
     currentPath,
+    lastSavedAt: open && currentPath && !activeReviewPackage() && !isTutorialActive() ? libraryLastSavedMs(currentPath) : null,
     currentName: activeReviewPackage()?.name ?? (isTutorialActive() ? TUTORIAL_LIBRARY_NAME : currentPath ? path.basename(currentPath) : null),
     recentLibraries,
     reviewPackage: activeReviewPackage(),

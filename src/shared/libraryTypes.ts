@@ -25,6 +25,8 @@ export interface LibraryStatus {
   isOpen: boolean
   currentPath: string | null
   currentName: string | null
+  // Wave 326 (FR-11): when the open library was last changed (ms; the newest of project.sqlite and its -wal file; null = unknown, a package or the tutorial)
+  lastSavedAt?: number | null
   recentLibraries: RecentLibraryStatus[]
   // Prompt 167 (spec 10C RP-5): the review package open VIEW-ONLY in place of a library (null = an ordinary library, or none)
   reviewPackage?: ReviewPackageSession | null

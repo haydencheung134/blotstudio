@@ -7,6 +7,7 @@ import TrashModal from './components/filesystem/TrashModal'
 import CiteModal from './components/CiteModal'
 import SettingsModal from './components/SettingsModal'
 import { showSettingsPage } from './state/settingsPage'
+import { seedLastSave } from './state/saveStatus'
 import ClipboardWindow from './components/ClipboardWindow'
 import { activateCropClipboard, type CropClipboardEntry } from './state/cropClipboard'
 import { publishClipboardContext, registerClipboardPaster } from './state/clipboardHistoryStore'
@@ -120,6 +121,7 @@ function App(): JSX.Element | null {
   const applyStatus = useCallback((next: LibraryStatus): void => {
     setReviewSession(next.reviewPackage ?? null)
     setTutorialSession(next.tutorial ?? null) // Prompt 181
+    seedLastSave(next.isOpen ? (next.lastSavedAt ?? null) : null) // Wave 326 (FR-11): `Saved <time>` from the library's last change right at open
     setStatus(next)
   }, [])
 
