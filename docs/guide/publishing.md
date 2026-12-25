@@ -58,7 +58,7 @@ Press `Delete signing key` and answer the question. Files you signed stay signed
 
 An Open Blot package (`<figure name>.openblot.zip`) holds the figure and everything needed to check it. Anyone can open it with an ordinary unzip program.
 
-1. Open the figure in `My Figures`.
+1. Open the figure in `Assemble`.
 2. Open `Finish ▾` and choose `Export Open Blot package`.
 3. Fill in the window `Export for a data repository` (below) and press `Export`.
 4. Choose the folder and name. The window opens in the folder you last saved a figure to, and the name ends in `.openblot.zip`.

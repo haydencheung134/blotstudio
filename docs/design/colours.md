@@ -1,6 +1,6 @@
 # Colours
 
-BlotStudio has one colour scheme (spec Rev 341, CS-1..CS-4, Prompt 314). Every colour of the app chrome is a token in `src/shared/themes.ts`; `src/renderer/src/styles/tokens.css` carries the default theme as the first paint and is generated from it (`verify-themes` keeps them equal). No renderer CSS holds a raw colour (`verify-no-raw-colours`). New CSS uses the tokens below, never a hex value.
+BlotStudio has one colour scheme. Every colour of the app chrome is a token in `src/shared/themes.ts`; `src/renderer/src/styles/tokens.css` carries the default theme as the first paint and is generated from it (`verify-themes` keeps them equal). No renderer CSS holds a raw colour (`verify-no-raw-colours`). New CSS uses the tokens below, never a hex value.
 
 ## Meanings (fixed)
 

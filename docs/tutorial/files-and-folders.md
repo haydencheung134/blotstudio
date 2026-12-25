@@ -22,7 +22,7 @@ The Import strip, single images, image sets and their channels, folders, Spill, 
 
    ![The Gallery with the sample figures as pictures.](../images/tutorial/gallery.png)
 12. **From a figure to its blot.** Right-click the crop in the figure and choose `Go to source`: the blot the crop came from opens.
-13. **From a crop to its blot.** In `My Figures`, right-click the crop card `Tubulin` and choose `Go to source`: its image opens, inside its folder.
+13. **From a crop to its blot.** In `Assemble`, right-click the crop card `Tubulin` and choose `Go to source`: its image opens, inside its folder.
 
 `Spill` goes back to what it was before the tour when the tour ends. The finished card links to `Next: Drawing regions`.
 

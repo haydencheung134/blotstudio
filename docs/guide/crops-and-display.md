@@ -2,7 +2,7 @@
 
 A crop is a region of an image that you name and label, usually one row of bands; it is what you place in a figure. The display settings (black point, white point, gamma, tint) decide how an image looks on screen and in figures. Both are kept in the library, and neither ever changes the original file.
 
-Open an image by clicking it in the `Image library` on the `Import and Label` tab. The image fills the middle; the panels on the right show the crop, the display and the channels.
+Open an image by clicking it in the `Image library` on the `Prepare` tab. The image fills the middle; the panels on the right show the crop, the display and the channels.
 
 ![A blot with a crop drawn around its band row, and the Adjustments panel on the right](../images/crop-editing.png)
 

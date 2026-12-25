@@ -2,13 +2,13 @@
 
 When a figure is ready, `Finish ▾` turns it into files and pictures: it saves the figure into the library, copies it for another program, saves it into a folder of your choice, or packs it for a reviewer. Every saved or copied figure also gets a Figure Passport.
 
-`Finish` sits at the top right of the figure grid in `My Figures`. The button has two parts: `Finish` itself does the main action, and the small arrow opens the list.
+`Finish` sits at the top right of the figure grid in `Assemble`. The button has two parts: `Finish` itself does the main action, and the small arrow opens the list.
 
 ![The Finish menu open, listing Save to library, Copy, Save as, Create review package, Share, Get Figure Passport and Copy legend text](../images/finish-menu.png)
 
 ## Save a figure to the library
 
-1. Open the figure in `My Figures`.
+1. Open the figure in `Assemble`.
 2. Press `Finish`.
 
 That saves the figure in the format chosen at the top of the list (PNG at first) into the library's `Exports` folder, with its Figure Passport. A message `Saved to the library` says where the figure and its passport went, with `Show figure` (File Explorer with the file selected), `Show passport` (the figure's passport folder) and `Save a copy elsewhere`.

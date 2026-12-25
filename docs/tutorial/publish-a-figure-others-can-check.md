@@ -10,7 +10,7 @@
 
 **Export the package**
 
-1. Open the figure in `My Figures`, open `Finish ▾` and choose `Export Open Blot package`.
+1. Open the figure in `Assemble`, open `Finish ▾` and choose `Export Open Blot package`.
 2. In the window `Export for a data repository`, check `Title`, `Creators`, `Description`, `Licence` and `Keywords`. Leave `Sign this package` ticked and press `Export`.
 3. Choose the folder. BlotStudio writes `<figure name>.openblot.zip` and a `.sha256.txt` file beside it.
 

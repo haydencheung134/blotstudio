@@ -2,7 +2,7 @@
 
 Molecular weight (MW) marks record where the bands of a protein ladder sit on a blot, in kDa. BlotStudio keeps each mark with the crops beside it, so when you place a crop in a figure its MW labels come with it and stay in the right place.
 
-You place marks on the `Import and Label` tab, on the open image, with the `MW marker` tool in the toolbar above it.
+You place marks on the `Prepare` tab, on the open image, with the `MW marker` tool in the toolbar above it.
 
 ## Mark a ladder
 
@@ -38,7 +38,7 @@ To move a mark and a crop as one, select both, right-click and choose `Group MW 
 
 ## Show MW labels in a figure
 
-1. In `My Figures`, drag a crop that has MW marks into a cell of the figure.
+1. In `Assemble`, drag a crop that has MW marks into a cell of the figure.
 2. The MW labels appear in the cell beside the crop, at the heights of the marks.
 3. Drag the cell's alignment handles to line the crop up in the cell; dragging the left one up tilts the crop. The labels follow.
 

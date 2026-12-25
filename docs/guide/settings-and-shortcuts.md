@@ -1,10 +1,14 @@
 # Settings and shortcuts
 
-`Settings` holds the choices that apply to the whole app: the look, what a save writes, signing, the display panel, storage, instrument formats, the antibody catalogue, AI access, the tutorial and text prediction. It also lists every keyboard shortcut.
+`Settings` holds the choices that apply to the whole app: the welcome page, the look, what a save writes, signing, the display panel, storage, instrument formats, the antibody catalogue, AI access, the tutorial and text prediction. It also lists every keyboard shortcut.
 
 Open it with the gear in the top bar. The pages are listed on the left; click one, or use the Up and Down arrow keys (Home and End jump to the first and last). The first time in a session it opens at `Appearance`, later at the page you used last. `Close` or Esc closes it. Changes apply at once; there is no save button.
 
 ![The Settings window on its Appearance page](../images/settings.png)
+
+## General
+
+`Show the welcome page at start` (on by default) decides whether BlotStudio opens on the welcome page. `Playful greetings` (on by default) lets the page show a different line at each start; off, it always says `Welcome to BlotStudio.` See [Home and the welcome page](welcome.md).
 
 ## Appearance
 
@@ -84,7 +88,7 @@ The `Keyboard shortcuts` page of `Settings` shows this list, grouped by where ea
 | Alt+1 | Turn Quantify on for the open image and arm the Region tool |
 | Escape | Close a menu or a dialog, or leave the tool you are using (in Quantify it clears the region selection first) |
 
-**Import and Label**
+**Prepare**
 
 | Keys | What it does |
 | --- | --- |
@@ -114,7 +118,7 @@ The `Keyboard shortcuts` page of `Settings` shows this list, grouped by where ea
 | Arrow keys | Move the selected regions as one group by a step (Shift: a bigger step) |
 | Alt+drag | Drag a copy of the region, not the region |
 
-**My Figures**
+**Assemble**
 
 | Keys | What it does |
 | --- | --- |

@@ -13,9 +13,9 @@ Import a blot, draw a crop, name and label it, put it in a figure and finish it.
    ![Sample blot A open on the canvas, with the Crop tool on the toolbar and the Adjustments panel on the right.](../images/tutorial/image-open.png)
 4. **Name the entry.** Click the name field and type a name that tells this crop apart, such as `Experiment 1`, `Lysate, 30 min LPS` or `2026-12-01 HeLa`. Then press `Enter`.
 5. **Label the crop.** Click the protein field and type `A`. Pick `Actin` from the list (click it, or press `Tab`), then press `Enter`.
-6. **Put the crop in a figure.** `Sample figure` is open in `My Figures`. Drag the crop card from circle 1 onto the large middle cell, at circle 2.
+6. **Put the crop in a figure.** `Sample figure` is open in `Assemble`. Drag the crop card from circle 1 onto the large middle cell, at circle 2.
 
-   ![The sample figure in My Figures: the crop in the first cell and the Finish button above the grid.](../images/tutorial/figure-builder.png)
+   ![The sample figure in Assemble: the crop in the first cell and the Finish button above the grid.](../images/tutorial/figure-builder.png)
 7. **Finish.** Press `Finish` and its list opens, with a short note beside each option:
 
    ![The Finish list with its options for saving, copying and sharing the figure.](../images/tutorial/finish-menu.png)

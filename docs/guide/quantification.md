@@ -2,7 +2,7 @@
 
 Quantification measures the signal of bands: you draw a region on each band (Signal) and one on an empty part of the blot (Background), and BlotStudio gives the integrated values, profiles and a bar graph that you can put in a figure.
 
-It works on the open image in the `Import and Label` tab. Press `Quantify` in the toolbar above the image (or Alt+1) to turn it on; press it again to turn it off. The panel on the right becomes the `Quantify` panel, and the results table appears under the image.
+It works on the open image in the `Prepare` tab. Press `Quantify` in the toolbar above the image (or Alt+1) to turn it on; press it again to turn it off. The panel on the right becomes the `Quantify` panel, and the results table appears under the image.
 
 ## Draw a region on each band
 

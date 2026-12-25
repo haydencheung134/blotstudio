@@ -45,7 +45,7 @@ The page works offline in any current browser. It checks passports and review pa
 
 A review package is one `.blotreview` file holding the chosen figures, every image they use (with their crops, marks, regions and display settings), their passports, and plain PNG and SVG copies of each figure for readers without BlotStudio.
 
-1. Open a figure in `My Figures`, open `Finish ▾` and choose `Create review package`. To pack several figures, select them in the `Gallery` (`Select`, then tick) and press `Create review package`, or right-click a `Gallery` album and choose `Create review package`.
+1. Open a figure in `Assemble`, open `Finish ▾` and choose `Create review package`. To pack several figures, select them in the `Gallery` (`Select`, then tick) and press `Create review package`, or right-click a `Gallery` album and choose `Create review package`.
 2. Choose a name and a folder for the package.
 3. When it is done, the window `Review package created` shows the package's unique identifier (SHA-256). `Copy hash` copies it. The same identifier is saved beside the package as a `.sha256.txt` file.
 
@@ -65,7 +65,7 @@ Your library is never changed by making a package, apart from the lock on its fi
 
 BlotStudio first checks every file in the package against the package's own list of files. If anything was changed or is missing, a bar says so and lists the files; you can still look, but nothing in it should be trusted.
 
-The package opens like a library, marked `View only` in the top bar. You can open images and sets, look at crops, MW marks and quantification, browse `My Figures` and the `Gallery`. The library button shows the package's details under `Open now: review package`, with its unique identifier (`Copy`) and `Close package`, which returns to your own library.
+The package opens like a library, marked `View only` in the top bar. You can open images and sets, look at crops, MW marks and quantification, browse `Assemble` and the `Gallery`. The library button shows the package's details under `Open now: review package`, with its unique identifier (`Copy`) and `Close package`, which returns to your own library.
 
 ## What a reviewer can and cannot do
 

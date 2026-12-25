@@ -4,7 +4,7 @@ A share gives someone else a figure, or a set of images, that they can keep work
 
 ## Make a share
 
-1. Right-click what you want to share and choose `Share`. It is on a figure (in My Figures, in the Gallery and in `Finish ▾`), a My Figures folder, a Gallery album or selection, an image, an image set and an image library folder.
+1. Right-click what you want to share and choose `Share`. It is on a figure (in Assemble, in the Gallery and in `Finish ▾`), an Assemble folder, a Gallery album or selection, an image, an image set and an image library folder.
 2. The window `Share <name>` says what goes in (for example `2 figures, 9 images, 3 image sets`) and how big it is.
 3. Choose the boxes:
    - `Include names, comments and file paths` is off by default. Leave it off when the names say more than you want to send.

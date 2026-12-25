@@ -2,7 +2,7 @@
 
 A library is the folder where BlotStudio keeps your images, crops, figures and their records. This page covers opening and creating libraries, bringing files in, and keeping the image list tidy.
 
-The `Import and Label` tab is where you start. Its left side holds the Import strip (the files on your computer) above the `Image library` (what is already in the library).
+The `Prepare` tab is where you start. Its left side holds the Import strip (the files on your computer) above the `Image library` (what is already in the library).
 
 ![The image library with a folder and an image set opened](../images/image-library.png)
 
