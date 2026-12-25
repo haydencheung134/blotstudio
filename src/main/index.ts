@@ -39,6 +39,7 @@ import { registerSigningIpc } from './ipc/signingIpc'
 import { registerOpenBlotIpc } from './ipc/openBlotIpc'
 import { registerReviewPackageIpc } from './ipc/reviewPackageIpc'
 import { registerShareIpc } from './ipc/shareIpc'
+import { registerWelcomeIpc } from './ipc/welcomeIpc'
 import { registerTutorialIpc } from './ipc/tutorialIpc'
 import { setTutorialBase } from './tutorial/tutorialSession'
 import { installViewOnlyGate } from './ipc/viewOnlyGate'
@@ -205,6 +206,7 @@ app.whenReady().then(async () => {
   registerOpenBlotIpc() // Wave 296 OB-D (Prompt 300)
   registerReviewPackageIpc()
   registerShareIpc() // Prompt 273 (SH-1..SH-3, SH-10)
+  registerWelcomeIpc() // Prompt 317 (HM-2, WP-3)
   registerShapeIconsIpc()
   registerOpenFilesIpc()
   registerTutorialIpc()

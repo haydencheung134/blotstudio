@@ -16,6 +16,7 @@ import { freshOtherNote } from '../library/openNote'
 import { isProjectOpen } from '../project/currentProject'
 import { openShareLookInside, reviewCacheBase } from '../reviewPackage/reviewSession'
 import { SCHEMA_VERSION } from '../db/schema'
+import { noteSentForWelcome } from './welcomeIpc'
 
 // Prompt 274 (SH-4): the share waiting to be added: from `Open shared file`, a drop, or (Prompt 275) the open-from-Windows queue. With no library open it waits until the
 // chooser has opened one; the shell takes it when it mounts (or when told).
@@ -101,6 +102,7 @@ export function registerShareIpc(): void {
         jobId: String(request.jobId)
       })
       await writeSettingsPartial({ shareLastFolder: folder })
+      await noteSentForWelcome() // Prompt 317 (WP-3): `Package sent` at the next start
       return { ok: true, result }
     } catch (error) {
       if (error instanceof ShareCancelled) return { ok: false, reason: error.message, cancelled: true }

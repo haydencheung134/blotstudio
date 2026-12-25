@@ -92,6 +92,10 @@ import { closeTutorialStartRequest, noteTutorialQuantOn, refuseDuringTutorial, r
 import './App.css'
 import { userErrorText } from '../../shared/userErrorText'
 import StoredFileMissing from './components/canvas/StoredFileMissing'
+import WelcomePage, { type WelcomeActions } from './components/welcome/WelcomePage'
+import { loadWelcomeSettings } from './state/welcomeSettings'
+import { requestNewFigure } from './state/newFigureRequest'
+import { SHARE_VIEW_ONLY_TEXT } from '../../shared/shareTypes'
 
 // §0.5 (rev 61) — the top-level library gate, replacing the old unconditional render of the main
 // shell below. Every *other* hook in this file (useOpenImage, useAnnotations, useImportManager,
@@ -211,6 +215,14 @@ function App(): JSX.Element | null {
   return <MainAppShell libraryName={status.currentName ?? ''} libraryPath={status.currentPath!} onOpenLibraryChooser={() => { if (!refuseDuringTutorial()) setChooserOverrideOpen(true) }} />
 }
 
+// Prompt 317 (HM-2): main answers `show the welcome page?` once per launch; the page asks once per load (a remount of the shell gets the same answer, already used)
+let welcomeStartAsk: Promise<{ showAtStart: boolean }> | null = null
+let welcomeStartUsed = false
+function askWelcomeStart(): Promise<{ showAtStart: boolean }> {
+  welcomeStartAsk ??= window.api.welcome.start().catch(() => ({ showAtStart: false }))
+  return welcomeStartAsk
+}
+
 interface MainAppShellProps {
   libraryName: string
   libraryPath: string
@@ -225,20 +237,48 @@ interface MainAppShellProps {
 // switching tabs away and back doesn't lose the currently-open image.
 function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAppShellProps): JSX.Element {
   // Prompt 258 (OC-8): after the reload of a library changed on another computer, the same tab again, and the toast
-  const [activeTab, setActiveTab] = useState<ModuleTab>(() => {
+  // Prompt 317 (HM-1, HM-2): the welcome page shows in place of the tab content (no tab selected); a reload restores `home` as the last view
+  const [reloadedView] = useState<string | null>(() => {
     const tab = window.sessionStorage.getItem(RELOADED_TAB)
     window.sessionStorage.removeItem(RELOADED_TAB)
-    return tab === 'myFigures' || tab === 'gallery' || tab === 'uploadAndLabel' ? tab : 'uploadAndLabel'
+    return tab
   })
+  const [activeTab, setActiveTabOnly] = useState<ModuleTab>(() => (reloadedView === 'myFigures' || reloadedView === 'gallery' || reloadedView === 'uploadAndLabel' ? reloadedView : 'uploadAndLabel'))
+  const [homeOpen, setHomeOpen] = useState(() => reloadedView === 'home' && tutorialSession() === null)
+  // every way to a tab (the tabs, Go to source, a tour step, the workflow map, the welcome page's own buttons) leaves the welcome page
+  const setActiveTab = useCallback((tab: ModuleTab): void => {
+    setHomeOpen(false)
+    setActiveTabOnly(tab)
+  }, [])
+  // HM-2: at start (the first ask of a launch; main says no for a remount after the tutorial), with no view restored and Settings > General `Show the welcome page at start` on
+  useEffect(() => {
+    loadWelcomeSettings()
+    let alive = true
+    void askWelcomeStart()
+      .then((r) => {
+        if (!alive || welcomeStartUsed) return
+        welcomeStartUsed = true
+        if (r.showAtStart && reloadedView === null && tutorialSession() === null) setHomeOpen(true)
+      })
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [reloadedView])
+  // a tutorial starting while the page shows (or Home disabled during it): back to the tab view
+  const inTutorialNow = useTutorialSession() !== null
+  useEffect(() => {
+    if (inTutorialNow) setHomeOpen(false)
+  }, [inTutorialNow])
   useEffect(() => {
     if (window.sessionStorage.getItem(RELOADED_FLAG) === null) return
     window.sessionStorage.removeItem(RELOADED_FLAG)
     showToast(RELOADED_TOAST)
   }, [])
   // §10.0.5 — "Go to source image": only the tab switch lives here; the tree and canvas apply the rest.
-  useEffect(() => subscribeNavigateToImage(() => setActiveTab('uploadAndLabel')), [])
+  useEffect(() => subscribeNavigateToImage(() => setActiveTab('uploadAndLabel')), [setActiveTab])
   // §7.1.10 — a global-search result for a figure/template switches to My Figures the same way.
-  useEffect(() => subscribeNavigateToFigure(() => setActiveTab('myFigures')), [])
+  useEffect(() => subscribeNavigateToFigure(() => setActiveTab('myFigures')), [setActiveTab])
   const tutorial = useTutorialSession()
   const tutorialStart = useTutorialStartRequest()
   // TU-3: the title bar's `?` (K-3, Prompt 282: the one tutorial button; the text `Tutorial` button is gone) asks before starting; during the tutorial it shows the card again. Nothing opens it by itself.
@@ -310,7 +350,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
           setIsSettingsOpen(request.open)
         }
       }),
-    []
+    [setActiveTab]
   )
   const [isClipboardOpen, setIsClipboardOpen] = useState(false)
   // §3.7 — the saved text-prediction choices are read once at start-up, so every field starts with the right switches.
@@ -423,7 +463,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
         showToast('Open an image first: Alt+1 starts Quantify on it')
         return
       }
-      if (activeTab !== 'uploadAndLabel') setActiveTab('uploadAndLabel')
+      setActiveTab('uploadAndLabel') // Prompt 317: also leaves the welcome page
       if (anno.activeTool !== 'quantify') {
         quant.setDrawRole('signal') // the button's own defaults when Quantify turns on: Signal ...
         anno.setActiveTool('quantify')
@@ -547,7 +587,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
   // §8.2.1: Ctrl/Cmd+O expands and focuses the docked Import strip.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent): void {
-      if (activeTab !== 'uploadAndLabel') return
+      if (activeTab !== 'uploadAndLabel' || homeOpen) return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
         e.preventDefault()
         requestAnimationFrame(() => navigatorRef.current?.focusImport())
@@ -555,7 +595,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeTab])
+  }, [activeTab, homeOpen])
 
   // While a set is open, the canvas shows the composite (already tone-mapped per member through the display transfer at native depth,
   // §8.7) rather than the starred member's own solo display; a lone image brings its native-depth buffer and the canvas applies the transfer itself (Prompt 133).
@@ -620,16 +660,51 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
     })
   }, [libraryPath, openImage.image])
 
+  // Prompt 317 (WP-1, WP-2): what the welcome page's buttons do - the app's existing actions, each going to its place
+  const welcomeActions: WelcomeActions = {
+    onStartTutorial: openTutorial, // the tour picker, as the `?` button
+    onImport: () => {
+      setActiveTab('uploadAndLabel')
+      setIsImportStripCollapsed(false)
+      void window.api.fileNav.browseNative(undefined).then((result) => {
+        if (!result.canceled && result.paths.length > 0) void handleImport(result.paths, getUploadTargetFolderId())
+      })
+    },
+    onNewFigure: () => {
+      setActiveTab('myFigures')
+      requestNewFigure()
+    },
+    onOpenGallery: () => setActiveTab('gallery'),
+    onSearch: () => setIsSearchOpen(true),
+    onOpenSharedFile: () => {
+      // the library chooser's `Open shared file` with a library open: pick a share, then `Add <name> to this library?`
+      if (refuseDuringTutorial()) return
+      if (viewOnly) {
+        showToast(SHARE_VIEW_ONLY_TEXT)
+        return
+      }
+      void window.api.share.pickToAdd().then((picked) => {
+        if (picked) void window.api.share.requestAdd(picked)
+      })
+    },
+    onConnectAi: () => {
+      showSettingsPage('ai')
+      setIsSettingsOpen(true)
+    }
+  }
+
   return (
     <div className="bs-app">
       <UpgradeNotice />
       <ReviewPackageBar />
       <LibrarySplitBanner />
       <LibraryOpenElsewhereBanner />
-      <LibraryPausedOverlay activeTab={activeTab} />
+      <LibraryPausedOverlay activeTab={homeOpen ? 'home' : activeTab} />
       <TopBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        homeOpen={homeOpen}
+        onHome={() => { if (tutorialSession() === null) setHomeOpen(true) }}
         onHelp={openTutorial}
         onTrash={() => setIsTrashOpen(true)}
         onCite={() => setIsCiteOpen(true)}
@@ -640,7 +715,13 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
         libraryName={libraryName}
         onOpenLibraryChooser={onOpenLibraryChooser}
       />
-      <div style={activeTab === 'uploadAndLabel' ? visibleTabStyle : { display: 'none' }}>
+      {/* Prompt 317 (HM-1, WP): the welcome page in place of the tab content; the tabs stay mounted underneath (an open image, figure or Gallery search is kept) */}
+      {homeOpen && (
+        <div style={visibleTabStyle}>
+          <WelcomePage viewOnly={viewOnly} actions={welcomeActions} />
+        </div>
+      )}
+      <div style={!homeOpen && activeTab === 'uploadAndLabel' ? visibleTabStyle : { display: 'none' }}>
         <ThreePaneLayout
           navigator={
             <UploadAndLabelNavigator
@@ -869,11 +950,11 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
           }
         />
       </div>
-      <div style={activeTab === 'myFigures' ? visibleTabStyle : { display: 'none' }}>
+      <div style={!homeOpen && activeTab === 'myFigures' ? visibleTabStyle : { display: 'none' }}>
         <MyFiguresView libraryPath={libraryPath} />
       </div>
-      <div style={activeTab === 'gallery' ? visibleTabStyle : { display: 'none' }}>
-        <GalleryView active={activeTab === 'gallery'} />
+      <div style={!homeOpen && activeTab === 'gallery' ? visibleTabStyle : { display: 'none' }}>
+        <GalleryView active={!homeOpen && activeTab === 'gallery'} />
       </div>
       {openedFromWindows.files.length > 0 && (
         <OpenFilesQuestionModal

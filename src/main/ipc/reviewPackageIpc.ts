@@ -6,6 +6,7 @@ import path from 'node:path'
 import { getProjectDb, getProjectRoot } from '../project/currentProject'
 import { createReviewPackage, reviewPackageProgress } from '../reviewPackage/createPackage'
 import { cleanLayout } from './passportIpc'
+import { noteSentForWelcome } from './welcomeIpc'
 import { readSettings } from '../settings/appSettings'
 import { activeReviewCacheDir, activeReviewPackage, closeReviewPackage, isTutorialReviewPackage, openReviewPackageFile, openReviewPackagePath } from '../reviewPackage/reviewSession'
 import { endTutorialSession } from '../tutorial/tutorialSession'
@@ -59,6 +60,7 @@ export function registerReviewPackageIpc(): void {
         openReview: settings.reviewPackageOpenReview, // Prompt 237 (IR-6): off = no paths, no scanner user / comment / raw metadata
         everyChannel: settings.reviewPackageEveryChannel
       })
+      await noteSentForWelcome() // Prompt 317 (WP-3): `Package sent` at the next start
       return { ok: true, result }
     } catch (error) {
       return { ok: false, reason: error instanceof Error ? error.message : String(error) }

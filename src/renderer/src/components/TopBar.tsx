@@ -5,7 +5,7 @@ import { useClipboardHistory } from '../state/clipboardHistoryStore'
 import { useTutorialSession } from '../state/tutorial'
 import SaveIndicator from './SaveIndicator'
 import HistorySplitButton from './HistorySplitButton'
-import { ClipboardIcon, LibraryIcon, RecycleBinIcon, RedoIcon, SearchIcon, SettingsIcon, UndoIcon } from './TopBarIcons'
+import { ClipboardIcon, HomeIcon, LibraryIcon, RecycleBinIcon, RedoIcon, SearchIcon, SettingsIcon, UndoIcon } from './TopBarIcons'
 import { PickedIcon } from './pickedIcons'
 import { TabIcon } from './tabIcons'
 import { TAB_LABELS, TAB_ORDER, type TabId } from '../../../shared/tabLabels'
@@ -53,6 +53,9 @@ interface TopBarProps {
   // rather than omitting the button, so the toolbar's layout doesn't visibly shift once it loads.
   libraryName: string | null
   onOpenLibraryChooser: () => void
+  // Prompt 317 (HM-1): the welcome page shows (no tab selected) / the Home button was pressed
+  homeOpen?: boolean
+  onHome?: () => void
 }
 
 // §3.1 Top bar: `Prepare` tab · `Assemble` tab (Prompt 316; ids uploadAndLabel / myFigures) · `Trash` (§12.3) · `Cite` (§12.3) ·
@@ -68,7 +71,7 @@ interface TopBarProps {
 // just overlays it), matching this app's existing modal convention for every similarly-scoped
 // feature (ResolutionModal, ApplyToChannelsModal, etc.) rather than widening
 // the ModuleTab union for something that isn't really a tab.
-function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onSettings, isClipboardOpen, onToggleClipboard, libraryName, onOpenLibraryChooser }: TopBarProps): JSX.Element {
+function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onSettings, isClipboardOpen, onToggleClipboard, libraryName, onOpenLibraryChooser, homeOpen = false, onHome }: TopBarProps): JSX.Element {
   const { canUndo, canRedo, undo, redo, undoTo, redoTo, listUndo, listRedo } = useUndoRedo()
   const viewOnly = useViewOnly() // Prompt 167: a review package has no history and no Recycle Bin actions
   const clipboardCount = useClipboardHistory().length
@@ -79,25 +82,46 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
 
   return (
     <header className={viewOnly ? 'bs-topbar bs-topbar--package' : 'bs-topbar'}>
-      {/* Prompt 316 (TB-1, TB-2): `Prepare` / `Assemble` / `Gallery` (the stored ids stay), each with its icon left of the label; the open tab's icon bands are magenta */}
-      <nav className="bs-topbar-tabs">
-        {TAB_ORDER.map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            className={`bs-btn-bare bs-topbar-tab bs-tab-icon-host${activeTab === tab ? ' bs-topbar-tab--active' : ''}`}
-            data-label={TAB_LABELS[tab]}
-            data-tab={tab}
-            data-tutorial={tab === 'gallery' ? 'tab-gallery' : undefined}
-            onClick={() => onTabChange(tab)}
-          >
-            <TabIcon tab={tab} size={TOPBAR_TAB_ICON_SIZE} open={activeTab === tab} />
-            <span className="bs-topbar-tab-label" data-label={TAB_LABELS[tab]}>
-              {TAB_LABELS[tab]}
-            </span>
-          </button>
-        ))}
-      </nav>
+      <div className="bs-topbar-start">
+        {/* Prompt 317 (spec Rev 341 HM-1): `Home` - the house, left of the tabs, in the strip's one icon-button style; it shows the welcome page (pressed while it shows).
+            Disabled during a tutorial like the Library button. */}
+        <button
+          type="button"
+          className={`bs-btn bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-home-btn${homeOpen ? ' bs-btn--on' : ''}`}
+          onClick={onHome}
+          title={inTutorial ? 'Not during the tutorial' : 'Home'}
+          aria-label="Home"
+          aria-pressed={homeOpen}
+          data-testid="topbar-home"
+          disabled={inTutorial}
+          data-shaded={inTutorial ? 'true' : undefined}
+        >
+          <HomeIcon />
+        </button>
+        {/* Prompt 316 (TB-1, TB-2): `Prepare` / `Assemble` / `Gallery` (the stored ids stay), each with its icon left of the label; the open tab's icon bands are magenta.
+            Prompt 317 (HM-1): while the welcome page shows, no tab is selected. */}
+        <nav className="bs-topbar-tabs">
+          {TAB_ORDER.map((tab) => {
+            const selected = !homeOpen && activeTab === tab
+            return (
+              <button
+                key={tab}
+                type="button"
+                className={`bs-btn-bare bs-topbar-tab bs-tab-icon-host${selected ? ' bs-topbar-tab--active' : ''}`}
+                data-label={TAB_LABELS[tab]}
+                data-tab={tab}
+                data-tutorial={tab === 'gallery' ? 'tab-gallery' : undefined}
+                onClick={() => onTabChange(tab)}
+              >
+                <TabIcon tab={tab} size={TOPBAR_TAB_ICON_SIZE} open={selected} />
+                <span className="bs-topbar-tab-label" data-label={TAB_LABELS[tab]}>
+                  {TAB_LABELS[tab]}
+                </span>
+              </button>
+            )
+          })}
+        </nav>
+      </div>
       {/* Prompt 196 (RP-23): the review-package pill, right after the tabs (renders nothing in an ordinary library) */}
       <div className="bs-topbar-pill-slot">
         <ReviewPill />

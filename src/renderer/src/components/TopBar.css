@@ -10,6 +10,14 @@
   background: var(--bs-bg-panel);
 }
 
+/* Prompt 317 (HM-1): the Home button, then the tabs, as one group at the left end of the strip */
+.bs-topbar-start {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-8);
+  height: 100%;
+}
+
 .bs-topbar-tabs {
   display: flex;
   gap: var(--bs-space-4);
@@ -140,6 +148,13 @@
   .bs-topbar--package .bs-topbar-tab {
     padding: 0 var(--bs-space-8);
   }
+  /* Prompt 317 (HM-1): the Home button takes its room from the gaps, not from the words */
+  .bs-topbar-start {
+    gap: var(--bs-space-4);
+  }
+  .bs-topbar-tabs {
+    gap: 0;
+  }
   .bs-topbar-pill-slot {
     padding: 0 var(--bs-space-4);
   }
@@ -149,6 +164,13 @@
   }
   .bs-topbar .bs-save-indicator-prefix {
     display: none;
+  }
+}
+
+/* Prompt 317 (HM-1): below a 960 px window the Home button's room comes from the package tabs' padding and the bar's own sides */
+@container bs-topbar (max-width: 935.98px) {
+  .bs-topbar--package .bs-topbar-tab {
+    padding: 0 var(--bs-space-4);
   }
 }
 

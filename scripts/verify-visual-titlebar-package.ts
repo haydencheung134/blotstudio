@@ -151,7 +151,7 @@ async function run(): Promise<void> {
   check(p.inside, '1280 px exploring: the pill is inside the title bar')
   await a.shot(path.join(PICTURES, 'titlebar-1280-exploring-light.png'), { x: 0, y: 0, width: 1280, height: 60 })
   p = await pillAt(a, 900)
-  check(p.exploring && p.inside && p.buttonInside && p.lastRight <= p.win && p.barScrollWidth <= p.barClientWidth + 1, `900 px exploring: the pill and the buttons stay inside the title bar and window (pill "${p.text}")`)
+  check(p.exploring && p.inside && p.buttonInside && p.lastRight <= p.win && p.barScrollWidth <= p.barClientWidth + 1, `900 px exploring: the pill and the buttons stay inside the title bar and window (pill "${p.text}"; inside ${p.inside}, button inside ${p.buttonInside}, last right ${Math.round(p.lastRight)} of ${p.win}, bar ${p.barScrollWidth} of ${p.barClientWidth})`)
   check(p.buttonText === 'Restore' || p.buttonText === "Restore author's settings", `900 px exploring: the button text is "${p.buttonText}"`)
   await a.shot(path.join(PICTURES, 'titlebar-900-exploring-light.png'), { x: 0, y: 0, width: 900, height: 60 })
 

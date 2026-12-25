@@ -8,6 +8,7 @@ import { FigureGridErrorBoundary } from './FigureGridErrorBoundary'
 import FigureGridCanvas from './FigureGridCanvas'
 import FigureDetailsStrip from './FigureDetailsStrip'
 import { subscribeNavigateToFigure } from '../../state/navigateToFigure'
+import { subscribeNewFigureRequest } from '../../state/newFigureRequest'
 import { TrendShapesBridgeProvider } from './TrendShapesBridge'
 import { useFigurePanel } from './useFigurePanel'
 import { usePanelList } from './usePanelList'
@@ -76,6 +77,9 @@ function MyFiguresView({ libraryPath }: { libraryPath: string }): JSX.Element {
 
   // §7.1.10 — a global-search result for a figure/template: open it (App has switched the tab).
   useEffect(() => subscribeNavigateToFigure(({ panelId, name }) => openPanel(panelId, name)), [openPanel])
+  // Prompt 317 (WP-2): the welcome page's `New figure` - the same blank-figure form as the landing's `New figure` (a figure, not a template)
+  const viewOnlyNow = useViewOnly()
+  useEffect(() => subscribeNewFigureRequest(() => { if (!viewOnlyNow) setFlow({ stage: 'form', mode: { kind: 'blank', asTemplate: false } }) }), [viewOnlyNow])
 
   const startFromSource =(source: { id: string; name: string }, asTemplate: boolean, stripImages: boolean): void => {
     setFlow({ stage: 'form', mode: { kind: 'fromSource', sourceId: source.id, sourceName: source.name, asTemplate, stripImages } })

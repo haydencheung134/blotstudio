@@ -5,6 +5,7 @@ import { PREDICTION_KIND_LABELS } from '../../../shared/textPredictionSettings'
 import { THEME_CHOICES, normalizeThemeId } from '../../../shared/themes'
 import { applyTheme } from '../state/theme'
 import { applyMotion } from '../state/motion'
+import { loadWelcomeSettings, setPlayfulGreetings, setShowWelcomeAtStart, useWelcomeSettings } from '../state/welcomeSettings'
 import { applyFigureEditorBackground } from '../state/figureEditorBackground'
 import { CLEANUP_PAUSED_TEXT, FIGURES_FOLDER_LABEL, formatBytes, readableRenameConfirmText, type CacheStatus, type ClearCachesResult, type StorageUsage } from '../../../shared/storageTypes'
 import { writeFigureFolder } from './figures/figuresFolder'
@@ -60,6 +61,10 @@ const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([di
 // under it; with the master off the kinds are greyed but keep their states, which return when the master is ticked again.
 function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | null {
   const settings = useTextPredictionSettings()
+  const welcome = useWelcomeSettings() // Prompt 317: Settings > General
+  useEffect(() => {
+    if (isOpen) loadWelcomeSettings()
+  }, [isOpen])
   // §8.2.6 (rev 240) - Experimental instrument formats: read when the window opens, written at once (like every Settings change).
   const [experimentalFormats, setExperimentalFormats] = useState(false)
   const [tutorialStep, setTutorialStep] = useState(0) // Prompt 181
@@ -567,6 +572,19 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
         <div className="bs-settings-body" ref={bodyRef}>
           <PageContext.Provider value={page}>
           {/* UI-21 (Prompt 172): sections in order of use - Appearance, Export, Display, then the rest, Text prediction last */}
+          {/* Prompt 317 (spec Rev 341 HM-2, WP-3): the welcome page (the house button at the left of the title bar) */}
+          <SettingsSection page="general">
+            <label className="bs-settings-check" data-settings-row="welcome-at-start">
+              <input type="checkbox" checked={welcome.showAtStart} onChange={(event) => setShowWelcomeAtStart(event.target.checked)} />
+              <span>Show the welcome page at start</span>
+            </label>
+            <p className="bs-settings-note">The welcome page is always one click away: the house button at the left of the title bar.</p>
+            <label className="bs-settings-check" data-settings-row="playful-greetings">
+              <input type="checkbox" checked={welcome.playful} onChange={(event) => setPlayfulGreetings(event.target.checked)} />
+              <span>Playful greetings</span>
+            </label>
+            <p className="bs-settings-note">A different line on the welcome page at each start. Off: always Welcome to BlotStudio.</p>
+          </SettingsSection>
           <SettingsSection page="appearance">
             <div role="radiogroup" aria-label="Theme" className="bs-settings-kinds">
               {THEME_CHOICES.map((choice) => (
