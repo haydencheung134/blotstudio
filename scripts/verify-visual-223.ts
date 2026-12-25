@@ -47,7 +47,7 @@ async function clickRow(a: RealApp, name: string, part: 'row' | 'triangle' | 'ic
   const ok = await a.js<boolean>(`(() => {
     const row = ${ROW(name)}
     if (!row) return false
-    const target = ${JSON.stringify(part)} === 'triangle' ? row.querySelector('.bs-tree-disclosure') : ${JSON.stringify(part)} === 'icon' ? row.querySelector('.bs-tree-badge') : row.querySelector('.bs-tree-cell--name')
+    const target = ${JSON.stringify(part)} === 'triangle' ? row.querySelector('.bs-tree-disclosure') : ${JSON.stringify(part)} === 'icon' ? row.querySelector('.bs-tree-badge') : (row.querySelector('.bs-tree-name') || row.querySelector('.bs-tree-cell--name'))
     if (!target) return false
     target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, detail: 1, ctrlKey: ${mods.ctrl === true}, shiftKey: ${mods.shift === true} }))
     return true
@@ -71,8 +71,11 @@ async function setChecks(a: RealApp, plain: string): Promise<void> {
   // K-8 (Prompt 283, amends FT-2): a plain click on a set row or icon only selects it; the arrow opens and closes it
   await clickRow(a, s1, 'row')
   check(!(await isOpen(a, s1)), `${sizeTag}: a plain click on a set row leaves it closed (K-8)`)
+  // UQ-6 (Prompt 313): the icon is part of the expand target again (the triangle, the gap and the icon); the name only selects
   await clickRow(a, s1, 'icon')
-  check(!(await isOpen(a, s1)), `${sizeTag}: a plain click on a set icon leaves it closed (K-8)`)
+  check(await isOpen(a, s1), `${sizeTag}: a plain click on a set icon opens it (UQ-6)`)
+  await clickRow(a, s1, 'icon')
+  check(!(await isOpen(a, s1)), `${sizeTag}: a second click on the icon closes it (UQ-6)`)
   await clickRow(a, s1, 'triangle')
   check(await isOpen(a, s1), `${sizeTag}: the arrow opens it`)
   await clickRow(a, s1, 'triangle')

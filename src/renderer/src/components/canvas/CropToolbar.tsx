@@ -76,8 +76,8 @@ function CropToolbar({
   const indicator = quantEditedIndicator(quantRegionCount, mode.quantMode)
   // Prompt 183 (RP-19, user 2026-12-08): in a review package the "has regions" cue is the shared orange outline, not the dot (no fill when explored: the pill says so)
   const viewOnly = useViewOnly()
-  const showDot = indicator.show && !viewOnly
-  const regionsOutline = viewOnly && quantRegionCount >= 1 && !mode.quantMode
+  // UQ-2 (Prompt 313): an image with regions shows the orange outline (no dot), in the app and in a review package alike
+  const regionsOutline = (indicator.show || (viewOnly && quantRegionCount >= 1)) && !mode.quantMode
 
   const cropCurrent = currentToolEntry('crop', memory.crop, activeTool)
   const mwCurrent = currentToolEntry('mw', memory.mw, activeTool)
@@ -169,7 +169,6 @@ function CropToolbar({
         }}
       >
         Quantify
-        {showDot && <span className="bs-crop-toolbar-quantify-dot" aria-hidden="true" />}
       </button>
       <div className={`${collapsible(mode.showSubBar)} bs-toolbar-subbar`} aria-hidden={!mode.showSubBar}>
         {divider}
@@ -218,7 +217,7 @@ function CropToolbar({
             {divider}
             <button
               type="button"
-              className={`bs-btn bs-btn--quiet bs-crop-toolbar-btn${useAsControl.on ? ' bs-crop-toolbar-btn--active bs-btn--on' : ''}`}
+              className={`bs-btn bs-btn--quiet bs-crop-toolbar-btn bs-crop-toolbar-btn--pill${useAsControl.on ? ' bs-crop-toolbar-btn--active bs-btn--on' : ''}`}
               aria-pressed={useAsControl.on}
               title={viewOnly ? VIEW_ONLY_TIP : `Use ${useAsControl.label} as the set's loading control: every other channel is divided by its Background Subtracted Value.`}
               disabled={viewOnly}

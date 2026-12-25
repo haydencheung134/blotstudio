@@ -37,42 +37,35 @@
 
 /* Toggled on: a lighter, softer blue (not the solid primary with white text). */
 
-/* Quantify is a different kind of function (a mode, not a drawing tool). In Quantify mode: a CONTINUOUS orange outline with
-   rounded corners (an inset ring, so the button never changes size). UI-22 (Prompt 172): an image that already has
-   quantification regions shows only a small dot on the button in the normal bar (rev 199 / 202 used the outline). */
-.bs-crop-toolbar-btn--quantify-on,
-.bs-crop-toolbar-btn--quantify-on:hover {
-  background: var(--bs-bg-panel);
-  border-color: transparent;
+/* Quantify is a different kind of function (a mode, not a drawing tool). UQ-1..UQ-3 (Prompt 313): the button is a PILL in every state (off, on, hover, pressed,
+   focus). The orange outline (an inset 2 px ring, so the button never changes size) marks Quantify mode AND an image that already has regions (no dot any more);
+   in the mode it is not filled: the outline alone says it is on. */
+.bs-btn.bs-crop-toolbar-btn--quantify {
   border-radius: 999px;
+}
+.bs-btn.bs-crop-toolbar-btn--quantify-on,
+.bs-btn.bs-crop-toolbar-btn--quantify-on[aria-pressed='true'] {
+  --bs-btn-bg: transparent;
+  --bs-btn-border: transparent;
+  --bs-btn-hover: color-mix(in srgb, currentColor 10%, transparent);
+  --bs-btn-press: color-mix(in srgb, currentColor 18%, transparent);
   box-shadow: inset 0 0 0 2px var(--bs-quant-accent);
   color: var(--bs-quant-fg);
 }
-
-/* Prompt 183 (RP-19): in a review package an image with stored regions shows the same orange outline instead of the dot (not filled when explored: the pill says so). */
-.bs-crop-toolbar-btn--quantify-regions,
-.bs-crop-toolbar-btn--quantify-regions:hover {
+.bs-btn.bs-crop-toolbar-btn--quantify-regions {
   box-shadow: inset 0 0 0 2px var(--bs-quant-accent);
   color: var(--bs-temporary-text);
 }
 
-/* Quantify: extra side padding so the orange outline sits clear of the word (and the dot sits in it). */
+/* UQ-4: `Use as control` is a pill too. */
+.bs-btn.bs-crop-toolbar-btn--pill {
+  border-radius: 999px;
+}
+
+/* Quantify: extra side padding so the orange outline sits clear of the word. */
 .bs-crop-toolbar-btn--quantify {
   position: relative;
   padding: var(--bs-space-4) var(--bs-space-16);
-}
-
-/* UI-22: the "has regions" dot, absolutely placed in the right padding - the button never changes size. */
-.bs-crop-toolbar-quantify-dot {
-  position: absolute;
-  top: 50%;
-  right: 5px;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  border-radius: 50%;
-  background: var(--bs-quant-accent);
-  pointer-events: none;
 }
 
 /* A thin vertical divider between options. */
@@ -179,6 +172,11 @@
   cursor: pointer;
   border-radius: 999px;
   white-space: nowrap;
+  /* UQ-5: the label sits in the middle of its segment (the thumb is exactly the segment) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .bs-switch__option[aria-checked='true'] {
