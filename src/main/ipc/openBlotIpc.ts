@@ -8,6 +8,7 @@ import { getProjectDb, getProjectRoot } from '../project/currentProject'
 import { readSettings, writeSettingsPartial } from '../settings/appSettings'
 import { assertOutsideProtected } from '../viewOnly'
 import { cleanLayout } from './passportIpc'
+import { noteSentForWelcome } from './welcomeIpc'
 import { exportSigner, keyInfoNow, keySigner } from './signingIpc'
 import { figureLegendPassport } from '../passport/exportWithPassport'
 import { writeInteractiveFigure, writeOpenBlotPackage } from '../openblot/openBlotExport'
@@ -115,6 +116,7 @@ export function registerOpenBlotIpc(): void {
       const r = renderOf(request)
       const result = await writeOpenBlotPackage(getProjectDb(), getProjectRoot(), filePath, { ...r, appVersion: app.getVersion(), deposit, signer })
       written.add(filePath)
+      await noteSentForWelcome() // Prompt 317 (WP-3): `Package sent` at the next start
       return { ok: true, filePath, fileName: path.basename(filePath), sizeBytes: result.sizeBytes, signed: result.signed, warnings: result.warnings }
     } catch (error) {
       return { ok: false, reason: reasonOf(error) }

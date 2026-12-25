@@ -26,6 +26,7 @@ import type { GalleryApi } from '../shared/galleryTypes'
 import type { PassportApi } from '../shared/passport/passportApi'
 import type { SigningApi } from '../shared/openblot/signingApi'
 import type { OpenBlotApi } from '../shared/openblot/openBlotExportApi'
+import type { WelcomeApi } from '../shared/welcomeGreetings'
 import type { ReviewPackageApi } from '../shared/reviewPackageTypes'
 import type { ShareApi } from '../shared/shareTypes'
 import type { TutorialApi } from '../shared/libraryTypes'
@@ -574,8 +575,15 @@ const appInfo = {
   version: (): Promise<string> => ipcRenderer.invoke('app:version')
 }
 
+// Prompt 317 (HM-2, WP-3): the welcome page asks main whether this is the start to show it at, and for this launch's greeting
+const welcome: WelcomeApi = {
+  start: () => ipcRenderer.invoke('welcome:start'),
+  greeting: () => ipcRenderer.invoke('welcome:greeting')
+}
+
 const api = {
   appInfo,
+  welcome,
   filesystem,
   history,
   import: importApi,

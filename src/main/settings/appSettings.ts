@@ -12,6 +12,7 @@ import { DEFAULT_DISPLAY_SECTIONS, normalizeDisplaySections } from '../../shared
 import { normalizeCacheLimitGb } from '../../shared/cacheBudget'
 import { normalizeShowWorkflowMap } from '../../shared/workflowMap'
 import { normalizeReleaseIdleMinutes } from '../../shared/autoRelease'
+import { normalizeGreetingMemory } from '../../shared/welcomeGreetings'
 import { app } from 'electron'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -127,7 +128,10 @@ function normalizeSettings(value: unknown): AppSettings {
     signExports: value.signExports !== false, // OB-S3 (Prompt 298)
     depositCreators: typeof value.depositCreators === 'string' ? value.depositCreators.slice(0, 20000) : '', // OB-D2 (Prompt 300)
     quantStats: normalizeQuantStatsViews(value.quantStats), // RS-2 (Prompt 305)
-    depositLicence: value.depositLicence === 'CC BY 4.0' || value.depositLicence === 'CC0 1.0' || value.depositLicence === 'All rights reserved' ? value.depositLicence : ''
+    depositLicence: value.depositLicence === 'CC BY 4.0' || value.depositLicence === 'CC0 1.0' || value.depositLicence === 'All rights reserved' ? value.depositLicence : '',
+    showWelcomeAtStart: value.showWelcomeAtStart !== false, // HM-2 (Prompt 317)
+    playfulGreetings: value.playfulGreetings !== false, // WP-3 (Prompt 317)
+    ...(value.welcomeGreetings !== undefined ? { welcomeGreetings: normalizeGreetingMemory(value.welcomeGreetings) } : {}) // WP-3 (Prompt 317)
   }
 }
 

@@ -23,6 +23,17 @@ function Icon({ children }: { children: React.ReactNode }): JSX.Element {
   )
 }
 
+// Prompt 317 (spec Rev 341 HM-1): the Home button's house (a roof, the walls and a door; the same stroke and size as the other title-bar icons)
+export function HomeIcon(): JSX.Element {
+  return (
+    <Icon>
+      <path d="M2.2 7.6L8 2.6l5.8 5" />
+      <path d="M3.8 6.4v7h8.4v-7" />
+      <path d="M6.6 13.4V10h2.8v3.4" />
+    </Icon>
+  )
+}
+
 export function SearchIcon(): JSX.Element {
   return (
     <Icon>

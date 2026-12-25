@@ -30,6 +30,7 @@ import type { TutorialApi } from '../../shared/libraryTypes'
 import type { RestoreApi } from '../../shared/restoreTypes'
 import type { OpenFilesApi } from '../../shared/openFilesQuestion'
 import type { ShowLinkApi } from '../../shared/showLink'
+import type { WelcomeApi } from '../../shared/welcomeGreetings'
 
 declare global {
   interface Window {
@@ -62,6 +63,7 @@ declare global {
       tutorial: TutorialApi
       openFiles: OpenFilesApi
       showLink: ShowLinkApi // Prompt 307 (FP-3)
+      welcome: WelcomeApi // Prompt 317 (HM-2, WP-3)
       library: LibraryApi
       shapeIcons: ShapeIconsApi
       suggestions: SuggestionsApi

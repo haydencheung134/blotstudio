@@ -1,0 +1,45 @@
+/* Prompt 317 (WP-1): the mascot's colours (tokens only) */
+.bs-mascot {
+  flex: none;
+  overflow: visible;
+}
+
+.bs-mascot__card {
+  fill: var(--bs-bg-panel);
+  stroke: var(--bs-brand-navy);
+}
+
+.bs-mascot__ticks {
+  fill: none;
+  stroke: var(--bs-band-grey-soft);
+}
+
+.bs-mascot__eye {
+  fill: var(--bs-brand-navy);
+}
+
+.bs-mascot__wink {
+  stroke: var(--bs-brand-navy);
+}
+
+.bs-mascot__cheek {
+  fill: var(--bs-band);
+  opacity: 0.35;
+}
+
+.bs-mascot__smile {
+  stroke: var(--bs-band);
+}
+
+/* dark themes: the navy would vanish on a dark page; the edge and eyes take the theme's strong text (P314: the welcome title does the same) */
+:root[data-theme^='dark'] .bs-mascot__card {
+  stroke: var(--bs-text-strong);
+}
+
+:root[data-theme^='dark'] .bs-mascot__eye {
+  fill: var(--bs-text-strong);
+}
+
+:root[data-theme^='dark'] .bs-mascot__wink {
+  stroke: var(--bs-text-strong);
+}

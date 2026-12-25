@@ -1,6 +1,6 @@
 // Prompt 250 (spec Rev 315 SP-1..SP-5) - the Settings window's pages: one list entry per section, in today's order and titles. `id` is the page's key (kept when a title
 // changes); `elementId` is the section element's id (the three older ids kept as they were: bs-settings-export, bs-settings-ai, bs-settings-shortcuts). Pure data.
-export type SettingsPageId = 'appearance' | 'save' | 'signing' | 'display' | 'storage' | 'import' | 'formats' | 'antibodies' | 'ai' | 'tutorial' | 'shortcuts' | 'prediction'
+export type SettingsPageId = 'general' | 'appearance' | 'save' | 'signing' | 'display' | 'storage' | 'import' | 'formats' | 'antibodies' | 'ai' | 'tutorial' | 'shortcuts' | 'prediction'
 
 export interface SettingsPage {
   id: SettingsPageId
@@ -9,6 +9,7 @@ export interface SettingsPage {
 }
 
 export const SETTINGS_PAGES: readonly SettingsPage[] = [
+  { id: 'general', title: 'General', elementId: 'bs-settings-general' }, // Prompt 317 (spec Rev 341 HM-2, WP-3): the welcome page's two switches
   { id: 'appearance', title: 'Appearance', elementId: 'bs-settings-appearance' },
   { id: 'save', title: 'Save', elementId: 'bs-settings-export' },
   { id: 'signing', title: 'Signing', elementId: 'bs-settings-signing' }, // Wave 296 OB-S3 (Prompt 298)
