@@ -92,7 +92,7 @@ async function run(): Promise<void> {
   // ---------- pure ----------
   // Prompt 200 (TU-12, TU-13): The basics has five steps (Verify moved to Reviewing); the tours are in the picker's order. Prompt 211 (TU-33): a first card, `folder`: six steps
   check(TUTORIAL_STEPS.map((s) => s.id).join(',') === 'folder,import,crop,entry,label,figure,export', 'TU-2: the seven basics steps, in order (Prompt 211: folder first; Prompt 218: the entry name before the label)')
-  check(TUTORIAL_FLOWS.map((f) => f.id).join(',') === 'basics,files,drawing,quantify,ladder,reviewing', 'TU-12 / TU-22: the tours in the picker order (basics, files, drawing, quantify, ladder, reviewing)')
+  check(TUTORIAL_FLOWS.map((f) => f.id).join(',') === 'basics,files,drawing,quantify,ladder,reviewing,review', 'TU-12 / TU-22: the tours in the picker order (basics, files, drawing, quantify, ladder, reviewing; Prompt 311: review)')
   check(clampTutorialStep(3) === 3 && clampTutorialStep(-1) === 0 && clampTutorialStep(99) === 6 && clampTutorialStep('x') === 0 && clampTutorialStep(2.7) === 2, 'a step number is kept in range')
 
   // ---------- the user's own library (a synthetic one made here; never a real library) ----------
@@ -355,7 +355,7 @@ async function run(): Promise<void> {
   }
   check(!fs.existsSync(path.join(ROOT, 'resources', 'tutorial')), 'no tutorial picture folder is shipped')
   const ipc = read('src/main/ipc/tutorialIpc.ts')
-  check(ipc.includes('if (activeReviewPackage()) return { ok: false, reason: TUTORIAL_IN_PACKAGE }'), 'Start is refused in a review package')
+  check(ipc.includes('if (activeReviewPackage() && !isTutorialReviewPackage()) return { ok: false, reason: TUTORIAL_IN_PACKAGE }'), 'Start is refused in a review package (Prompt 311: except the review tour\'s own sample package)')
   const launch = read('src/main/library/libraryLaunch.ts')
   check(launch.indexOf('consumePendingReviewPackage()') < launch.indexOf('consumePendingTutorial()') && launch.indexOf('consumePendingTutorial()') < launch.indexOf('const remembered = settings.lastOpenedLibraryPath'), 'launch order: a review package, then the tutorial, then the remembered library')
 

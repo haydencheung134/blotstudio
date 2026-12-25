@@ -57,7 +57,7 @@ import { requestNavigateToImage, subscribeNavigateToImage } from './state/naviga
 import QuantChannelPager from './components/quantification/QuantChannelPager'
 import { pagerChannels, showAllLayerRegions, showPager, showUseAsControl } from '../../shared/quantLayers'
 import { subscribeNavigateToFigure } from './state/navigateToFigure'
-import { DEFAULT_TUTORIAL_FLOW } from '../../shared/tutorialSteps'
+import { DEFAULT_TUTORIAL_FLOW, nextTutorialFlow, tutorialFlowOpensPackage } from '../../shared/tutorialSteps'
 import LibrarySearchOverlay from './components/search/LibrarySearchOverlay'
 import FigureChooserDialog from './components/figures/FigureChooserDialog'
 import SendChartDialog from './components/figures/SendChartDialog'
@@ -88,7 +88,7 @@ import { ShareAddHost } from './components/share/ShareAddDialog'
 import { SharedFromLine } from './components/share/SharedFromLine'
 import TutorialStartModal from './components/tutorial/TutorialStartModal'
 import { subscribeLibrarySwitch, switchLibraryInPlace } from './state/librarySwitch'
-import { closeTutorialStartRequest, noteTutorialQuantOn, refuseDuringTutorial, requestTutorialStart, revealTutorialCard, setTutorialSession, subscribeTutorialQuantify, subscribeTutorialShell, takeTutorialQuantifyRequest, tutorialAllowsQuantKeys, useTutorialSession, useTutorialStartRequest } from './state/tutorial'
+import { closeTutorialStartRequest, noteTutorialQuantOn, refuseDuringTutorial, requestTutorialStart, revealTutorialCard, setTutorialSession, subscribeTutorialQuantify, subscribeTutorialShell, takeTutorialQuantifyRequest, tutorialAllowsQuantKeys, tutorialSession, useTutorialSession, useTutorialStartRequest } from './state/tutorial'
 import './App.css'
 import { userErrorText } from '../../shared/userErrorText'
 import StoredFileMissing from './components/canvas/StoredFileMissing'
@@ -258,18 +258,29 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
   const [tutorialRun, setTutorialRun] = useState(0)
   const switchTutorialTour = useCallback(async (flow: string, step = 0, allTours = false) => {
     closeTutorialStartRequest()
+    // Prompt 311 (spec Rev 338 TU-R1): the review tour runs in its own sample package, so a switch into or out of it starts that tour afresh (another library opens here)
+    if (tutorialFlowOpensPackage(flow) || tutorialFlowOpensPackage(tutorialSession()?.flow)) {
+      await startTutorial(step, flow, allTours)
+      return
+    }
     const result = await window.api.tutorial.switchTour(flow, step, allTours)
     if (result.ok) {
       setTutorialRun((n) => n + 1)
       setTutorialSession(result.session)
     } else showToast(result.reason, 'error')
-  }, [])
+  }, [startTutorial])
   // Prompt 204 (TU-19): the finished card's `Next tour`: the same sample goes on with the next tour (no restart)
   const nextTutorialTour = useCallback(async () => {
+    const current = tutorialSession()
+    const next = current ? nextTutorialFlow(current.flow ?? DEFAULT_TUTORIAL_FLOW) : null
+    if (next && (tutorialFlowOpensPackage(next.id) || tutorialFlowOpensPackage(current?.flow))) {
+      await startTutorial(0, next.id, current?.allTours === true) // Prompt 311 (TU-R1): into the review tour's own package
+      return
+    }
     const result = await window.api.tutorial.nextTour()
     if (result.ok) setTutorialSession(result.session)
     else showToast(result.reason, 'error')
-  }, [])
+  }, [startTutorial])
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   // §7.1.10 / §3.4 — Ctrl/Cmd+Shift+F opens the global search from any tab (nothing else binds it).
   useEffect(() => {

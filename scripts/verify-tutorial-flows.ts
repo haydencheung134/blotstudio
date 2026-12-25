@@ -36,7 +36,7 @@ function flowChecks(): void {
   assert(tutorialFlowFor('no-such-tour').id === 'basics', 'an unknown tour id reads as basics')
   // Prompt 200 (TU-12): the picker's order (Drawing regions and Quantification come in with Prompt 201, in front of the ladder tour); the ladder tour is optional
   const ids = TUTORIAL_FLOWS.map((f) => f.id)
-  assert(ids.join(',') === 'basics,files,drawing,quantify,ladder,reviewing', `the picker order: basics, files, drawing, quantify, ladder, reviewing (${ids.join(', ')})`)
+  assert(ids.join(',') === 'basics,files,drawing,quantify,ladder,reviewing,review', `the picker order: basics, files, drawing, quantify, ladder, reviewing, review (Prompt 311: the review tour after the existing ones) (${ids.join(', ')})`)
   assert(!TUTORIAL_FLOWS.some((f) => f.optional === true), 'no tour is marked optional (Prompt 212, TU-35: the ladder tour is not optional)')
   assert(tutorialFlowFor('ladder').title === 'Molecular weight ladder', 'the ladder tour is titled `Molecular weight ladder`')
   assert(tutorialStepCountLabel(tutorialFlowFor('basics')) === '7 steps' && tutorialStepCountLabel(tutorialFlowFor('reviewing')) === '4 steps', 'the picker shows the step count')
@@ -220,7 +220,7 @@ function strictChecks(): void {
     }
   }
   assert(TUTORIAL_FLOWS.flatMap((f) => f.steps).filter((s) => s.canonical !== undefined).length >= 10, 'the planned results are named on the action steps of the tours')
-  assert(nextTutorialFlow('basics')?.id === 'files' && nextTutorialFlow('files')?.id === 'drawing' && nextTutorialFlow('reviewing') === null, 'Start all: each tour hands over to the next one in the picker order, the last hands over to none')
+  assert(nextTutorialFlow('basics')?.id === 'files' && nextTutorialFlow('files')?.id === 'drawing' && nextTutorialFlow('reviewing')?.id === 'review' && nextTutorialFlow('review') === null, 'Start all: each tour hands over to the next one in the picker order, the last (Prompt 311: `review`) hands over to none')
   // Prompt 219 (spec Rev 301 TU-50, replaces TU-36): the files tour is second in the picker order, twelve steps; its own checks are in verify-tutorial-files
   // (this test asserted the four-step TU-36 tour, which TU-50 replaces on purpose)
   const files = tutorialFlowFor('files')

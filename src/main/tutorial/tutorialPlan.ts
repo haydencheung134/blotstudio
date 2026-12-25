@@ -5,7 +5,7 @@
 // `plannedBefore` applies the results of every step before a start point, so a step started alone (by the card's ‹ ›, or the picker) finds the planned state.
 import type Database from 'better-sqlite3'
 import { createAnnotation, deleteAnnotationSelection, updateAnnotation } from '../db/annotationRepository'
-import { createBlankPanel, insertCropIntoCell, clearCellContent, unlockFigurePanel, updateCropFrame } from '../db/figurePanelRepository'
+import { createBlankPanel, insertCropIntoCell, clearCellContent, mergeCells, unlockFigurePanel, updateCropFrame } from '../db/figurePanelRepository'
 import { createQuantRegion, createQuantRegions, deleteQuantRegions, listQuantRegions, setImageQuantInverted } from '../db/quantificationRepository'
 import { deriveInitialFrame, frameLength, type CropFrame } from '../../shared/figureCellFrame'
 import { createMwMark, deleteMwMarks, listMwMarks } from '../db/mwMarkRepository'
@@ -14,7 +14,7 @@ import type { QuantRegionDraft } from '../../shared/quantificationTypes'
 import { SAMPLE_CONTENT_HEIGHT, SAMPLE_CONTENT_WIDTH, SAMPLE_LANES, SAMPLE_MARGIN_X, SAMPLE_MARGIN_Y } from './samplePixels'
 import { BACKGROUND_BOX, BAND_SELECT, FOLDER_CROP, LADDER_CROP, LANE_BOX, RECT_ADJUSTED, BASICS_LINE, RECT_SHAPE, RECT_TURNED, TWO_LINE } from './plannedShapes'
 import { sampleLaneCentre, SAMPLE_LADDER_FIGURE_ENTRY, SAMPLE_LADDER_FIGURE_TITLE, SAMPLE_LADDER_TILT_DEG, SAMPLE_CROP_PROTEIN, SAMPLE_FOLDER_IMAGE, SAMPLE_FOLDER_PROTEIN, SAMPLE_LADDER_BAND_FRACTIONS, SAMPLE_LADDER_INDEX, SAMPLE_LADDER_KDA, SAMPLE_SHAPES_INDEX } from '../../shared/tutorialSample'
-import { TUTORIAL_ENTRY_NAME, tutorialFlowFor, type TutorialCanonical } from '../../shared/tutorialSteps'
+import { TUTORIAL_ENTRY_NAME, tutorialFlowFor, tutorialFlowOpensPackage, type TutorialCanonical } from '../../shared/tutorialSteps'
 import type { TutorialEnsureKind, TutorialSession } from '../../shared/libraryTypes'
 import { getProjectDb } from '../project/currentProject'
 
@@ -99,6 +99,44 @@ function planFigureCrop(db: Database.Database, session: TutorialSession): void {
   let width = 0
   for (let column = merged.column; column < merged.column + merged.span; column++) width += widths[column] ?? 0
   insertCropIntoCell(db, merged.id, session.cropId, width + panel.spacing * (merged.span - 1))
+}
+
+// Prompt 206 (TU-22): one crop on the folder's picture (its source for the `Go to source` step); made only when the picture has none
+function folderCropId(db: Database.Database): { ok: true; id: string } | { ok: false; reason: string } {
+  const picture = db.prepare('SELECT id FROM images WHERE original_filename = ?').get(SAMPLE_FOLDER_IMAGE) as { id: string } | undefined
+  if (!picture) return { ok: false, reason: 'The sample folder picture is not in the library' }
+  const has = db.prepare('SELECT id FROM annotations WHERE image_id = ? AND is_orphaned = 0 ORDER BY rowid LIMIT 1').get(picture.id) as { id: string } | undefined
+  if (has) return { ok: true, id: has.id }
+  const crop = createAnnotation(db, { imageId: picture.id, tool: 'rectangle', geometry: FOLDER_CROP })
+  updateAnnotation(db, crop.id, { proteinName: SAMPLE_FOLDER_PROTEIN })
+  return { ok: true, id: crop.id }
+}
+
+// Prompt 311 (spec Rev 338 TU-R1, DEFAULT one figure with two panels): the sample figure as the `Review a figure` tour packs it - the sample crop in the merged middle
+// row (as the basics make it) and the folder picture's crop in the row below it, whose lane cells are merged into one first. Idempotent.
+export function planReviewFigure(db: Database.Database, session: TutorialSession): void {
+  planFigureCrop(db, session)
+  const second = folderCropId(db)
+  if (!second.ok) throw new Error(second.reason)
+  const rows = db.prepare('SELECT id, row_order AS rowOrder FROM figure_rows WHERE panel_id = ? ORDER BY row_order').all(session.panelId) as Array<{ id: string; rowOrder: number }>
+  const cellsOf = (rowId: string): Array<{ id: string; kind: string; annotation: string | null; column: number; span: number }> =>
+    db.prepare('SELECT id, content_type AS kind, crop_annotation_id AS annotation, column_start AS column, column_span AS span FROM figure_cells WHERE row_id = ? ORDER BY column_start').all(rowId) as Array<{ id: string; kind: string; annotation: string | null; column: number; span: number }>
+  const mergedRow = rows.findIndex((r) => cellsOf(r.id).some((c) => c.kind === 'crop' && c.annotation === session.cropId))
+  const below = rows[mergedRow + 1]
+  if (mergedRow < 0 || !below) throw new Error('The sample figure has no row for its second panel')
+  const panel = db.prepare('SELECT column_count AS count, column_widths_json AS widths, column_spacing AS spacing FROM figure_panels WHERE id = ?').get(session.panelId) as { count: number; widths: string; spacing: number }
+  const lanes = (): Array<{ id: string; kind: string; annotation: string | null; column: number; span: number }> => cellsOf(below.id).filter((c) => c.column >= 1 && c.column <= panel.count - 2)
+  if (lanes().some((c) => c.kind === 'crop' && c.annotation === second.id)) return
+  if (lanes().length > 1) {
+    const merged = mergeCells(db, session.panelId, lanes().map((c) => c.id))
+    if (!merged.ok) throw new Error(`The sample figure's second row could not be merged: ${merged.error}`)
+  }
+  const target = lanes()[0]
+  if (!target) throw new Error('The sample figure has no cell for its second panel')
+  const widths = JSON.parse(panel.widths) as number[]
+  let width = 0
+  for (let column = target.column; column < target.column + target.span; column++) width += widths[column] ?? 0
+  insertCropIntoCell(db, target.id, second.id, width + panel.spacing * (target.span - 1))
 }
 
 // Prompt 211 (TU-33): the crop the label step names is the one the crop step made: the newest rectangle on the second blot (made first when there is none yet)
@@ -402,6 +440,8 @@ function unplanKind(db: Database.Database, kind: TutorialCanonical, session: Tut
 // so the sample holds exactly the planned state of the step's start, whatever route entered it.
 export function applyPlannedBefore(session: TutorialSession, flowId: string, index: number): PlannedOutcome {
   const flow = tutorialFlowFor(flowId)
+  // Prompt 311 (TU-R1): the review tour runs in the view-only sample package: it has no planned states, and nothing may be written there
+  if (tutorialFlowOpensPackage(flow.id)) return { ok: true, tables: [] }
   const db = getProjectDb()
   const tables = new Set<string>()
   // a review package locks the sample figure (LK-3), and a locked figure's crops and cells cannot be removed: before the package step of the tour (or in another
@@ -508,16 +548,12 @@ export function ensurePlanned(session: TutorialSession, kind: TutorialEnsureKind
       return { ok: true, tables: ['mw_marks'] }
     }
     case 'sourceCrop': {
-      // Prompt 206 (TU-22): one crop on the folder's picture (its source for the `Go to source` step); made only when the picture has none
-      const picture = db.prepare('SELECT id FROM images WHERE original_filename = ?').get(SAMPLE_FOLDER_IMAGE) as { id: string } | undefined
-      if (!picture) return { ok: false, reason: 'The sample folder picture is not in the library' }
-      const has = db.prepare('SELECT 1 FROM annotations WHERE image_id = ? AND is_orphaned = 0').get(picture.id)
-      if (!has) {
-        const crop = createAnnotation(db, { imageId: picture.id, tool: 'rectangle', geometry: FOLDER_CROP })
-        updateAnnotation(db, crop.id, { proteinName: SAMPLE_FOLDER_PROTEIN })
-      }
-      return { ok: true, tables: ['annotations'] }
+      const made = folderCropId(db)
+      return made.ok ? { ok: true, tables: ['annotations'] } : made
     }
+    case 'reviewFigure':
+      planReviewFigure(db, session)
+      return { ok: true, tables: ['annotations', 'figure_cells', 'figure_rows', 'figure_panels', 'cell_groups'] }
     default:
       kind satisfies never
       return { ok: false, reason: 'Unknown sample preparation' }

@@ -49,6 +49,11 @@ export type TutorialPrepare =
   | 'openSampleSet' // Prompt 219 (TU-50): Spill off and `Sample set F` open (its channels in the inspector)
   | 'sourceGallery' // Prompt 219 (TU-50): the sample figure holds its crop and the Gallery tab is shown
   | 'ladderFigure' // Prompt 220 (TU-52): the ladder's marks and planned crop, an EMPTY `Ladder figure` (made once), open in My Figures (the showcase step)
+  // Prompt 311 (spec Rev 338 TU-R1): the `Review a figure` tour runs in the sample REVIEW PACKAGE (view-only), so its preparations write nothing: the Gallery tab, the
+  // package's figure open in My Figures, the sample crop's source blot open on the canvas
+  | 'reviewGallery'
+  | 'reviewFigure'
+  | 'reviewSource'
   | 'none'
 
 // the sample file the import step imports (the sample library's own name for it)
@@ -267,7 +272,7 @@ export const TUTORIAL_FINISH_CALLOUTS: readonly TutorialCallout[] = [
 // Prompt 218 (TU-48): the options of `Finish ▾` that run for real in the tour (they only write the clipboard); every other option shows its toast and does nothing else
 export const TUTORIAL_FINISH_REAL: readonly string[] = ['copyImage', 'copyLegend']
 export const TUTORIAL_FINISH_TOASTS: Readonly<Record<string, string>> = {
-  saveLibrary: 'In your own library this would save the figure, with its Figure Passport, to the library.',
+  saveLibrary: 'In your own library this would save the figure to Figures and its passport to passports in your library folder.', // Prompt 311 (TU-P1)
   saveElsewhere: 'In your own library this would save the figure to a folder you choose.',
   createPackage: 'In your own library this would make a review package for a reviewer.',
   share: 'In your own library this would make a share folder: an editable copy for someone with their own library.',
@@ -674,12 +679,17 @@ const QUANT_STEPS: readonly TutorialStep[] = [
   }
 ]
 
+// Prompt 311 (spec Rev 338 TU-P1, FP-1): the reviewing tour's save step (a real `Save to library`) says where the files went, with the contract's words
+export const TUTORIAL_SAVE_STEP_TEXT = 'Press `Finish`: the figure goes to `Figures` and its passport to `passports` in your library folder. `Show passport` in the message opens it.'
+
 // Prompt 200 (TU-13): the reviewing tour. Everything stays inside the sample library; the sample figure gets the sample's own crop first (so it can be saved).
 // Prompt 204 (TU-17 / decision 7): the tour stops at making the package; nothing here says how to open one from the tutorial.
 const REVIEWING_STEPS: readonly TutorialStep[] = [
   {
     id: 'save',
-    shows: [named(SAMPLE_FIGURE_TITLE, ZONE('figure-grid')), named('Finish', ZONE('export-figure', '.bs-figure-grid-finish-main')), named('Finish ▾', ZONE('export-figure')), named('Save to library', finishEntry('saveLibrary')), named('Exports', null)],
+    // Prompt 311 (spec Rev 338 TU-P1): the text says where the files went (the picture in `Exports`, as P307's toast says; its passport in `passports`) and names the toast's
+    // `Show passport` button (P307, FP-1)
+    shows: [named('Finish', ZONE('export-figure', '.bs-figure-grid-finish-main')), named('Figures', null), named('passports', null), named('Show passport', null)],
     title: 'Save with a passport',
     target: 'export-figure',
     prepare: 'openReviewFigure',
@@ -690,8 +700,7 @@ const REVIEWING_STEPS: readonly TutorialStep[] = [
       { do: 'move', to: { zone: 'export-figure', selector: '.bs-figure-grid-finish-main' } },
       { do: 'click' }
     ],
-    text:
-      "`Sample figure` holds the sample's crop. Press `Finish` (or `Finish ▾` > `Save to library`): it saves into `Exports` with its passport."
+    text: TUTORIAL_SAVE_STEP_TEXT
   },
   {
     id: 'verify',
@@ -1092,6 +1101,116 @@ const FILES_STEPS: readonly TutorialStep[] = [
   }
 ]
 
+// Prompt 311 (spec Rev 338 TU-R1): the `Review a figure` tour. At its start the renderer draws the sample figure (two panels: the sample crop and the folder picture's
+// crop), main packs it into a sample review package in the tutorial's own temp folder (never the user's library) and opens it VIEW-ONLY in this window; the tour
+// then walks a reviewer's path through it. Nothing in the package can change, so no step has `canonical`; Exit (or `Close package`) brings back the user's library.
+export const TUTORIAL_REVIEW_FLOW = 'review'
+export const TUTORIAL_REVIEW_PILL = 'review-pill' // the title bar's `View only` pill (ReviewPill.tsx)
+export const TUTORIAL_DISPLAY_NUMBERS = 'display-numbers' // the display controls of the open image (DisplayControls.tsx)
+export const TUTORIAL_REVIEW_PACKAGE_NAME = 'Sample review package'
+// the line the screen shows while the sample package is made and opened
+export const TUTORIAL_REVIEW_OPENING = 'Opening the sample review package…'
+const REDRAW_PILL_BUTTON: DemoPoint = { zone: TUTORIAL_REVIEW_PILL, selector: '[data-redraw-start="pill"]' }
+const REVIEW_STEPS: readonly TutorialStep[] = [
+  {
+    id: 'package',
+    shows: [named('View only', null)],
+    title: 'A review package',
+    target: '',
+    prepare: 'reviewGallery',
+    allow: [],
+    cardOnly: true,
+    text: 'This is a review package: figures with their blots and passports, made for a reviewer. It opens `View only`: nothing here can be changed.'
+  },
+  {
+    id: 'banner',
+    shows: [named('View only', ZONE(TUTORIAL_REVIEW_PILL)), named('Exploring', null), named("Restore author's settings", null)],
+    title: 'The View only pill',
+    target: TUTORIAL_REVIEW_PILL,
+    prepare: 'reviewGallery',
+    allow: [TUTORIAL_REVIEW_PILL],
+    cardOnly: true,
+    text: "`View only` says a package is open. Changing the display shows `Exploring`; `Restore author's settings` puts the author's view back."
+  },
+  {
+    id: 'figure',
+    shows: [named(SAMPLE_FIGURE_TITLE, ZONE('gallery', '.bs-gallery-card')), named('Go to figure', ZONE('document', GO_TO_FIGURE_ITEM))],
+    title: 'Open a figure',
+    target: 'gallery',
+    prepare: 'reviewGallery',
+    allow: ['gallery', TUTORIAL_GALLERY_TAB],
+    done: { kind: 'figureFromGallery' },
+    hintSelect: `the ${SAMPLE_FIGURE_TITLE} card`,
+    expect: [{ zone: 'gallery', selector: '.bs-gallery-card' }, { selector: GO_TO_FIGURE_ITEM }],
+    demo: [
+      { do: 'contextMenu', at: { zone: 'gallery', selector: '.bs-gallery-card' } },
+      { do: 'move', to: { zone: 'document', selector: GO_TO_FIGURE_ITEM } },
+      { do: 'click' }
+    ],
+    text: `The package's figures are in the Gallery. Right-click \`${SAMPLE_FIGURE_TITLE}\`, then choose \`Go to figure\`.`
+  },
+  {
+    id: 'source',
+    shows: [named('Go to source', ZONE('document', GO_TO_SOURCE_ITEM))],
+    title: 'From a panel to its blot',
+    target: 'figure-grid',
+    prepare: 'reviewFigure',
+    allow: ['figure-grid'],
+    done: { kind: 'goToSource' },
+    hintSelect: 'the large panel of the figure',
+    expect: [{ zone: 'figure-grid', at: { zone: TUTORIAL_MERGED_CELL }, radius: 40 }, { selector: GO_TO_SOURCE_ITEM }],
+    demo: [
+      { do: 'contextMenu', at: { zone: TUTORIAL_MERGED_CELL } },
+      { do: 'move', to: { zone: 'document', selector: GO_TO_SOURCE_ITEM } },
+      { do: 'click' }
+    ],
+    text: 'Right-click the large panel and choose `Go to source`: the blot it was cut from opens, as the author left it.'
+  },
+  {
+    id: 'numbers',
+    title: 'Read the display numbers',
+    target: TUTORIAL_DISPLAY_NUMBERS,
+    prepare: 'reviewSource',
+    allow: [TUTORIAL_DISPLAY_NUMBERS],
+    cardOnly: true,
+    text: "These are the author's display numbers for this blot. Changing them in a package is never saved; measurements always read the original pixels."
+  },
+  {
+    id: 'passport',
+    shows: [named('Save', ZONE(settingsTabTarget('save'))), named('Verify passport', ZONE('verify-passport'))],
+    title: 'The passport and Verify',
+    target: 'verify-passport',
+    prepare: 'openSettingsExport',
+    allow: ['verify-passport'],
+    cardOnly: true,
+    text: 'Each figure carries its passport: where every panel came from. Settings > `Save` > `Verify passport` checks a figure file against it.'
+  },
+  {
+    id: 'redraw',
+    shows: [named('Re-draw and compare', REDRAW_PILL_BUTTON)],
+    title: 'Re-draw and compare',
+    target: TUTORIAL_REVIEW_PILL,
+    prepare: 'reviewFigure',
+    allow: [TUTORIAL_REVIEW_PILL],
+    cardOnly: true,
+    text: "`Re-draw and compare` draws every figure again from the package's blots and compares it with the author's picture, pixel by pixel."
+  },
+  {
+    id: 'leave',
+    shows: [named('Library ▾', ZONE('library-switch')), named('Close package', null), named('Exit tutorial', null)],
+    title: 'Leave the package',
+    target: '',
+    prepare: 'none',
+    allow: [],
+    cardOnly: true,
+    text: 'Your own packages close with `Library ▾` > `Close package`. Here, `Exit tutorial` closes this one and opens your library again.'
+  }
+]
+// a tour that runs in the sample review package (its start and any switch to or from it open another library in this window)
+export function tutorialFlowOpensPackage(id: string | null | undefined): boolean {
+  return id === TUTORIAL_REVIEW_FLOW
+}
+
 export const DEFAULT_TUTORIAL_FLOW = 'basics'
 
 // Prompt 198 (TU-10): the tours. Prompt 200 (TU-12): the list order is the order here (Prompt 201 adds the drawing and quantification tours to it)
@@ -1136,7 +1255,15 @@ export const TUTORIAL_FLOWS: readonly TutorialFlow[] = [
     id: 'reviewing',
     title: 'Reviewing',
     summary: 'Save with a passport, check it, make a review package and see what a reviewer sees.',
-    steps: REVIEWING_STEPS
+    steps: REVIEWING_STEPS,
+    finishedLinks: [{ tour: TUTORIAL_REVIEW_FLOW, text: 'Next: Review a figure' }] // Prompt 311 (TU-R1)
+  },
+  {
+    // Prompt 311 (spec Rev 338 TU-R1): listed after the existing tours
+    id: TUTORIAL_REVIEW_FLOW,
+    title: 'Review a figure',
+    summary: 'A sample review package as a reviewer sees it: a figure, Go to source, display numbers, passport, Re-draw.',
+    steps: REVIEW_STEPS
   }
 ]
 
@@ -1198,6 +1325,8 @@ export const TUTORIAL_HELD_FILES_TOAST = (count: number): string =>
 // ----- Prompt 224 (spec Rev 302 TU-54..TU-60): the card's words and limits -----
 // TU-54: the first card of each tour says how to move with the keyboard (muted, small)
 export const TUTORIAL_ARROW_KEYS_LINE = 'Use ← → to move between steps'
+// Prompt 311 (spec Rev 338 TU-P1): the card's line while a step's view is being made ready (after a Finish save, Settings opening; the review package opening)
+export const TUTORIAL_PREPARING = 'Getting the next step ready…'
 // TU-58: the primary button of a step that asks for no action
 export const TUTORIAL_NEXT = 'Next'
 // TU-60: a press held back during a step's first demo play
@@ -1206,7 +1335,7 @@ export const TUTORIAL_WATCH_FIRST = 'Watch first'
 export const TUTORIAL_WORD_LIMIT = 25
 export const TUTORIAL_WORD_LIMIT_STRICT = true
 // Prompt 225 (TU-63, TU-64): the tours whose texts are rewritten to the limit are checked strictly now (Prompts 226 and 227 add theirs, Prompt 228 sets them all)
-export const TUTORIAL_WORD_LIMIT_STRICT_TOURS: readonly string[] = ['basics', 'drawing', 'files', 'quantify', 'ladder'] // Prompt 227: the ladder tour's texts are rewritten (TU-67)
+export const TUTORIAL_WORD_LIMIT_STRICT_TOURS: readonly string[] = ['basics', 'drawing', 'files', 'quantify', 'ladder', 'review'] // Prompt 227: the ladder tour's texts are rewritten (TU-67); Prompt 311: the review tour is written to the limit
 export function tutorialWordCount(text: string): number {
   return text.replace(/`/g, ' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length
 }

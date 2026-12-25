@@ -418,7 +418,8 @@ const tutorial: TutorialApi = {
   canonical: (index) => ipcRenderer.invoke('tutorial:canonical', index),
   nextTour: () => ipcRenderer.invoke('tutorial:nextTour'),
   switchTour: (flow, step, allTours) => ipcRenderer.invoke('tutorial:switchTour', flow, step, allTours),
-  showcase: (index, kind) => ipcRenderer.invoke('tutorial:showcase', index, kind)
+  showcase: (index, kind) => ipcRenderer.invoke('tutorial:showcase', index, kind),
+  openReviewSample: (figures) => ipcRenderer.invoke('tutorial:openReviewSample', figures) // Prompt 311 (TU-R1)
 }
 
 const passport: PassportApi = {

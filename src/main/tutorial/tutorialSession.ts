@@ -47,6 +47,14 @@ const heldFile = (): string => path.join(tutorialBase(), 'held-files.json')
 const returnFile = (): string => path.join(tutorialBase(), 'return.json')
 const sessionDir = (): string => path.join(tutorialBase(), 'session')
 export const sampleRoot = (): string => path.join(sessionDir(), SAMPLE_LIBRARY_FOLDER)
+// Prompt 311 (spec Rev 338 TU-R1): the `Review a figure` tour's sample package and its unpacked copy (inside the session folder: Exit and the next launch's sweep remove them)
+export const tutorialReviewDir = (): string => path.join(sessionDir(), 'review')
+
+// Prompt 311 (TU-R1): what else ends with the tutorial (the sample review package's view-only session); set by tutorial/tutorialReview.ts, which may import both sides
+let endHook: (() => Promise<void>) | null = null
+export function setTutorialEndHook(hook: (() => Promise<void>) | null): void {
+  endHook = hook
+}
 export const sampleFilesDir = (): string => path.join(sessionDir(), SAMPLE_FILES_FOLDER)
 
 export function isTutorialActive(): boolean {
@@ -157,6 +165,7 @@ export function setActiveFlow(flowId: string, step = 0, allTours?: boolean): Tut
 export async function endTutorialSession(): Promise<void> {
   const ending = active
   if (!ending) return
+  if (endHook) await endHook().catch((error: unknown) => console.error('[BlotStudio] the tutorial review package did not close cleanly:', error))
   closeProject()
   active = null
   await fsp.rm(sessionDir(), { recursive: true, force: true }).catch(() => undefined)

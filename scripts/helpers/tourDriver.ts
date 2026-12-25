@@ -14,7 +14,7 @@ import type { RealApp } from './realApp'
 import {
   sampleBandCentre, sampleLineWidthPoint, sampleRectangleRows, sampleRowLine, sampleRowRect, SAMPLE_ADJUST, SAMPLE_BACKGROUND, SAMPLE_BLOT_HEIGHT, SAMPLE_BLOT_WIDTH, SAMPLE_ROW_A, SAMPLE_ROWS_B, SAMPLE_ROWS_H, SAMPLE_TURN_DEG, SAMPLE_TURN_SIDEWAYS,
   sampleLaneBand, samplePoint, SAMPLE_CONTENT_SCALE, SAMPLE_CROP_PROTEIN, SAMPLE_FOLDER_NAME, SAMPLE_FOLDER_PROTEIN, SAMPLE_SINGLE_NAME, SAMPLE_LADDER_BAND_FRACTIONS, SAMPLE_LADDER_TILT_DEG, SAMPLE_LIBRARY_FOLDER, SAMPLE_SET_CHANNEL_NAMES, SAMPLE_SET_NAME } from '../../src/shared/tutorialSample'
-import { TUTORIAL_FLOWS, TUTORIAL_IMPORT_FILE, TUTORIAL_MERGED_CELL, TUTORIAL_MERGED_HANDLE, nextTutorialFlow, type TutorialFlow, type TutorialStep } from '../../src/shared/tutorialSteps'
+import { TUTORIAL_FLOWS, TUTORIAL_IMPORT_FILE, TUTORIAL_MERGED_CELL, TUTORIAL_MERGED_HANDLE, nextTutorialFlow, TUTORIAL_REVIEW_PILL, tutorialFlowOpensPackage, type TutorialFlow, type TutorialStep } from '../../src/shared/tutorialSteps'
 
 export interface Pt {
   x: number
@@ -404,6 +404,9 @@ const ACTIONS: Record<string, Action> = {
     d.report(await d.a.waitFor(`!!document.querySelector('.bs-context-menu:not([data-demo-owned]) [data-menu-label="Go to source"]')`, 4000), `${tag}: the crop cell's menu has Go to source`)
     await d.clickSel('.bs-context-menu:not([data-demo-owned]) [data-menu-label="Go to source"]', 'Go to source')
   },
+  // Prompt 311 (spec Rev 338 TU-R1): the review tour's two action steps, in the view-only sample package: the same presses as the files tour's Go to source steps
+  'review/figure': async (d, tag) => ACTIONS['files/sourceGallery'](d, tag),
+  'review/source': async (d, tag) => ACTIONS['files/sourceFigure'](d, tag),
   'files/sourceCrop': async (d, tag) => {
     await d.a.js(REVEAL_LATCH)
     await d.a.waitFor(`[...document.querySelectorAll('.bs-crop-browser-item')].some((n) => (n.textContent || '').includes(${JSON.stringify(SAMPLE_FOLDER_PROTEIN)}))`, 10000)
@@ -615,6 +618,8 @@ const PLANNED: Record<string, Planned> = {
   'files/sourceGallery': async (d) => [await d.a.js<boolean>(`!!document.querySelector('[data-tutorial="figure-grid"]')`), 'the figure is open in My Figures'],
   'files/sourceFigure': async (d) => [await d.a.js<boolean>(REVEAL_SEEN), 'the navigator highlights the source row'],
   'files/sourceCrop': async (d) => [await d.a.js<boolean>(REVEAL_SEEN), 'the navigator highlights the source row'],
+  'review/figure': async (d) => [await d.a.js<boolean>(`!!document.querySelector('[data-tutorial="figure-grid"]')`), 'the package figure is open in My Figures'],
+  'review/source': async (d) => [await d.a.js<boolean>(REVEAL_SEEN), 'the navigator highlights the source row'],
   'drawing/twoLine': async (d) => [tools(await d.progress())['twoLineRect'] === 1, 'one 2-Line Area (the planned one)'],
   'drawing/bandSelect': async (d) => [tools(await d.progress())['lineCrop'] === 1, 'one Band Select (the planned one)'],
   'drawing/rectangle': async (d) => {
@@ -693,6 +698,8 @@ export async function walkTour(d: TourDriver, flowId: string, opts: WalkOptions)
   const tag = `${d.opts.tag} ${flow.id}`
   const N = flow.steps.length
   const t0 = Date.now()
+  // Prompt 311 (TU-R1): the review tour first packs and opens its sample package (the page loads again), so the walk starts once the package's pill shows
+  if (tutorialFlowOpensPackage(flow.id)) d.report(await d.a.waitFor(`!!document.querySelector('[data-tutorial="${TUTORIAL_REVIEW_PILL}"]')`, 60000), `${tag}: the sample review package is open (its View only pill shows)`)
   d.report(await d.a.waitFor(kickerIs(1, N), 30000), `${tag}: the tour opens at Step 1 of ${N}`)
   await d.installRecorder()
   await d.resetRecorder()
