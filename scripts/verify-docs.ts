@@ -96,7 +96,7 @@ for (const file of docFiles) {
     }
   }
   // HTML pictures: <img src="target"> (the logo in the README headings, Prompt 304)
-  for (const m of clean.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/gi)) {
+  for (const m of clean.matchAll(/<(?:img|source)\b[^>]*\b(?:src|srcset)="([^"]+)"/gi)) {
     if (/^(https?:|data:)/i.test(m[1])) continue
     linkCount++
     const targetFile = path.resolve(path.dirname(file), decodeURIComponent(m[1]))
