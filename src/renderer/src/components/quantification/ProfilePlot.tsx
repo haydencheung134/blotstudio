@@ -137,7 +137,7 @@ function ProfilePlot({ label, curves, backgroundMean, onSelectCurve, size, trans
       >
         <defs>
           <pattern id={hatchId} patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="4" stroke="var(--bs-text-muted, #6b7280)" strokeWidth="1" />
+            <line x1="0" y1="0" x2="0" y2="4" stroke="var(--bs-fg-muted)" strokeWidth="1" />
           </pattern>
         </defs>
 

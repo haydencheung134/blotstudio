@@ -140,6 +140,6 @@
   flex: 0 0 auto;
   margin-left: var(--bs-space-4);
   font-size: var(--bs-font-11);
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
   white-space: nowrap;
 }

@@ -254,7 +254,8 @@
       "visual-250",
       "motion-rules",
       "motion-setting",
-      "signing-settings"
+      "signing-settings",
+      "colour-scheme"
     ],
     "tutorial": [
       "visual-tutorial-ladder-left",

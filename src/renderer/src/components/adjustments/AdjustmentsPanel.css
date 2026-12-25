@@ -38,7 +38,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--bs-text-muted);
+  color: var(--bs-fg-muted);
   font-size: var(--bs-font-11);
   user-select: none;
 }
@@ -57,7 +57,7 @@
 }
 .bs-display-disclosure {
   font-size: var(--bs-font-12);
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
   line-height: 1.35;
 }
 .bs-display-disclosure--warning {
@@ -110,7 +110,7 @@
 }
 .bs-display-muted {
   font-size: var(--bs-font-12);
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
 }
 .bs-display-saturation {
   font-size: var(--bs-font-12);
@@ -193,7 +193,7 @@
   align-items: center;
   justify-content: center;
   font-size: var(--bs-font-12);
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
 }
 .bs-display-details {
   display: flex;
@@ -206,7 +206,7 @@
   margin-left: var(--bs-space-4);
   font-size: var(--bs-font-11);
   font-style: italic;
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
 }
 .bs-editing-row {
   display: flex;
@@ -231,8 +231,8 @@
   background: var(--bs-row-hover);
 }
 .bs-editing-chip--on {
-  background: var(--bs-accent-soft-2);
-  border-color: var(--bs-accent-border-2);
+  background: var(--bs-accent-soft);
+  border-color: var(--bs-accent-border);
   font-weight: 600;
 }
 
@@ -296,7 +296,7 @@
 
 /* user request 2026-12-05: a lone image's tint row (the set channel cards' control), under the display controls */
 .bs-adjustments-tint { display: flex; align-items: center; flex-wrap: wrap; gap: var(--bs-space-8); margin: var(--bs-space-8) 0 var(--bs-space-12); }
-.bs-adjustments-tint__label { color: var(--bs-text-muted); font-size: var(--bs-font-11); }
+.bs-adjustments-tint__label { color: var(--bs-fg-muted); font-size: var(--bs-font-11); }
 .bs-adjustments-tint .bs-channel-tints { flex: 1 1 auto; flex-wrap: wrap; min-width: 0; }
 
 /* Prompt 167 (RP-11): what differs from the author's display in a review package (muted, never an error colour) */

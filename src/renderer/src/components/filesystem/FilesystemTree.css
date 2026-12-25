@@ -259,7 +259,7 @@
 }
 
 .bs-tree-row--empty-folder {
-  color: var(--bs-text-muted);
+  color: var(--bs-fg-muted);
   cursor: default;
   font-style: italic;
   pointer-events: none;
@@ -361,7 +361,7 @@
   border: none;
   border-radius: 3px;
   background: transparent;
-  color: var(--bs-text-slate);
+  color: var(--bs-text-3);
   cursor: pointer;
 }
 
@@ -599,5 +599,5 @@
 .bs-flat-toggle.is-on .bs-flat-toggle__thumb { transform: translateX(10px); }
 /* UI-3 (Prompt 147): the Spill origin is a compact, right-aligned, muted chip: it shrinks FIRST (flex-shrink 1000 against the title's 1), never takes more than 30% of the name
    cell (the title keeps at least 70%), shows the parent folder's name only, and is not rendered at all in a narrow cell (flatView.showOriginChip). */
-.bs-tree-folder-path { flex: 0 1000 auto; min-width: 0; max-width: 30%; margin-left: auto; padding-left: var(--bs-space-8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bs-text-slate-faint); font-size: var(--bs-font-11); cursor: pointer; background: transparent; border: none; font-family: inherit; padding-right: var(--bs-space-2); border-radius: 3px; text-align: right; }
+.bs-tree-folder-path { flex: 0 1000 auto; min-width: 0; max-width: 30%; margin-left: auto; padding-left: var(--bs-space-8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bs-fg-muted); font-size: var(--bs-font-11); cursor: pointer; background: transparent; border: none; font-family: inherit; padding-right: var(--bs-space-2); border-radius: 3px; text-align: right; }
 .bs-tree-folder-path:hover { color: var(--bs-primary); text-decoration: underline; }

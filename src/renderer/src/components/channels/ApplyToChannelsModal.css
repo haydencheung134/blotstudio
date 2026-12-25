@@ -19,7 +19,7 @@
 }
 
 .bs-apply-channels-modal-empty {
-  color: var(--bs-text-muted);
+  color: var(--bs-fg-muted);
   margin: 0;
 }
 

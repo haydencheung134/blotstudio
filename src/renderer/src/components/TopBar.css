@@ -190,7 +190,7 @@
 
 /* the library idle pill: small, calm, next to the library button; never blocks anything */
 .bs-library-pill-slot { display: inline-flex; align-items: center; }
-.bs-idle-pill { display: inline-flex; align-items: center; gap: var(--bs-space-4); height: 22px; padding: 0 var(--bs-space-8); border-radius: 11px; border: 1px solid var(--bs-border); background: var(--bs-bg-sunken-3); color: var(--bs-text-slate); font-size: var(--bs-font-12); line-height: 1; cursor: pointer; white-space: nowrap; }
+.bs-idle-pill { display: inline-flex; align-items: center; gap: var(--bs-space-4); height: 22px; padding: 0 var(--bs-space-8); border-radius: 11px; border: 1px solid var(--bs-border); background: var(--bs-bg-sunken-3); color: var(--bs-text-3); font-size: var(--bs-font-12); line-height: 1; cursor: pointer; white-space: nowrap; }
 .bs-idle-pill:hover { background: var(--bs-hover); }
 .bs-idle-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--bs-fg-muted); }
 .bs-idle-pill[data-paused-step='working'] .bs-idle-pill-dot { background: var(--bs-primary); }

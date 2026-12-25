@@ -136,7 +136,7 @@
   cursor: pointer;
 }
 
-.bs-settings-note { margin: var(--bs-space-4) 0 0 var(--bs-space-24); font-size: var(--bs-font-12); line-height: 1.4; color: var(--bs-text-g66); }
+.bs-settings-note { margin: var(--bs-space-4) 0 0 var(--bs-space-24); font-size: var(--bs-font-12); line-height: 1.4; color: var(--bs-fg-muted); }
 
 /* Prompt 148 - Settings > Storage */
 .bs-settings-storage {
@@ -218,7 +218,7 @@
 .bs-ai-connect-title { margin: var(--bs-space-12) 0 var(--bs-space-4) var(--bs-space-24); }
 .bs-ai-log { margin: var(--bs-space-4) 0 0 var(--bs-space-24); padding: var(--bs-space-4) var(--bs-space-8); max-height: 160px; overflow-y: auto; list-style: none; border: 1px solid var(--bs-divider); border-radius: var(--bs-radius-control); font-size: var(--bs-font-12); line-height: 1.4; }
 .bs-ai-log-row { padding: var(--bs-space-2) 0; overflow-wrap: anywhere; }
-.bs-ai-log-time { font-variant-numeric: tabular-nums; color: var(--bs-text-g66); }
+.bs-ai-log-time { font-variant-numeric: tabular-nums; color: var(--bs-fg-muted); }
 .bs-ai-log-tool { font-weight: 600; }
 .bs-ai-path { overflow-wrap: anywhere; font-weight: 600; }
 #bs-settings-ai .bs-settings-tutorial { margin-left: var(--bs-space-24); }
@@ -246,7 +246,7 @@
 
 .bs-settings-watch-path {
   font-size: var(--bs-font-12);
-  color: var(--bs-text-muted);
+  color: var(--bs-fg-muted);
   overflow-wrap: anywhere;
   min-width: 0;
   flex: 1 1 200px;

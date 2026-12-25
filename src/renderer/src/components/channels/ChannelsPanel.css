@@ -3,7 +3,7 @@
 .bs-set-inspector-section__heading { width: 100%; padding: var(--bs-space-8) var(--bs-space-12); border: 0; background: transparent; color: var(--bs-text); font: inherit; font-size: var(--bs-font-12); font-weight: 700; letter-spacing: .04em; text-align: left; cursor: pointer; }
 .bs-set-inspector-section__heading:hover { background: var(--bs-row-hover); }
 .bs-set-inspector-section__content { padding: 0 var(--bs-space-12) var(--bs-space-12); }
-.bs-channels-panel-loading { color: var(--bs-text-muted); font-size: var(--bs-font-12); }
+.bs-channels-panel-loading { color: var(--bs-fg-muted); font-size: var(--bs-font-12); }
 /* Channel cards use most of the inspector strip's width — reclaim most of the section's own
    side padding for the list, and tighten each card's inner inset. */
 .bs-channels-panel-list { display: flex; flex-direction: column; gap: var(--bs-space-4); min-height: 20px; margin: 0 -9px; }
@@ -15,7 +15,7 @@
 .bs-channels-panel-channel-line > .bs-channel-chip { margin-right: auto; }
 .bs-channels-panel-details-block { display: flex; align-items: center; gap: var(--bs-space-4); min-width: 0; margin-top: var(--bs-space-4); }
 .bs-channels-panel-details-content { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--bs-space-4); min-width: 0; }
-.bs-channels-panel-drag-handle { width: 18px; height: 22px; padding: 0; border: 0; border-radius: var(--bs-radius-control); background: transparent; color: var(--bs-text-muted); font: inherit; font-size: var(--bs-font-16); line-height: 1; cursor: grab; }
+.bs-channels-panel-drag-handle { width: 18px; height: 22px; padding: 0; border: 0; border-radius: var(--bs-radius-control); background: transparent; color: var(--bs-fg-muted); font: inherit; font-size: var(--bs-font-16); line-height: 1; cursor: grab; }
 .bs-channels-panel-drag-handle:hover { background: var(--bs-row-hover); color: var(--bs-text); }
 .bs-channels-panel-drag-handle:active { cursor: grabbing; }
 .bs-channel-insertion-line { height: 2px; margin: -1px var(--bs-space-4); border-radius: 999px; background: var(--bs-primary); }
@@ -28,13 +28,13 @@
 /* Shift/Ctrl-clicking chips to multi-select must never highlight their text (the title input, while editing, keeps
    normal selection). */
 .bs-channels-panel-row, .bs-channel-chip, .bs-channels-panel-visibility, .bs-channels-panel-filename { user-select: none; }
-.bs-channels-panel-filename { display: block; min-width: 0; color: var(--bs-text-muted); font-size: var(--bs-font-11); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-channels-panel-filename { display: block; min-width: 0; color: var(--bs-fg-muted); font-size: var(--bs-font-11); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bs-channel-tints { display: flex; flex: none; gap: var(--bs-space-4); }
 .bs-channel-tint { width: 16px; height: 16px; padding: 0; border: 1px solid var(--bs-border-strong, var(--bs-divider)); border-radius: 2px; cursor: pointer; }
 /* raw-colour-ok: the Original swatch shows image colours (white / grey), like the channel swatches beside it, and never follows the theme */
 .bs-channel-tint--original { background: linear-gradient(135deg, #fff 0 50%, #b7bec9 50%); color: #334155; font-size: var(--bs-font-11); font-weight: 700; }
 .bs-channel-tint--active { outline: 2px solid var(--bs-primary); outline-offset: 1px; }
-.bs-channel-adjustment-target { margin-bottom: var(--bs-space-4); color: var(--bs-text-muted); font-size: var(--bs-font-11); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-channel-adjustment-target { margin-bottom: var(--bs-space-4); color: var(--bs-fg-muted); font-size: var(--bs-font-11); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* §8.7.1 — whole-set orientation row at the top of the panel, outside the per-channel sections. */
 .bs-channels-panel-orientation {
@@ -47,5 +47,5 @@
   padding: var(--bs-space-8) var(--bs-space-12) 0;
   font-size: var(--bs-font-12);
   line-height: 1.4;
-  color: var(--bs-text-muted);
+  color: var(--bs-fg-muted);
 }

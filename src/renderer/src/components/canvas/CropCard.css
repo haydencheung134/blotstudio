@@ -164,7 +164,7 @@
 }
 
 .bs-crop-channel-metadata-channel {
-  color: var(--bs-text-muted);
+  color: var(--bs-fg-muted);
   font-size: var(--bs-font-12);
   font-weight: 600;
   white-space: nowrap;

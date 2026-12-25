@@ -1021,7 +1021,7 @@
 
 .bs-btn.bs-figure-grid-angle-reset {
   /* Prompt 293 (H-4): the standard outlined button, its outline drawn darker so it reads at 3:1 against the menu */
-  --bs-btn-border: color-mix(in srgb, var(--bs-fg) 60%, var(--bs-bg-panel));
+  --bs-btn-border: var(--bs-fg-muted); /* CS-2 (Prompt 314): the 3:1 grey of the ramp, not a hand mix */
   cursor: pointer;
 }
 

@@ -23,11 +23,11 @@
   font-size: var(--bs-font-11);
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
 }
 
 .bs-quant-inspector__empty {
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
   font-size: var(--bs-font-12);
 }
 
@@ -128,7 +128,7 @@
 
 /* §8.9.15 - the Value picker above the bar graph and the chart strip directly under it */
 .bs-quant-chart { display: flex; flex-direction: column; gap: var(--bs-space-4); margin-top: var(--bs-space-8); }
-.bs-quant-chart__value { font-size: var(--bs-font-12); color: var(--bs-text-g44); }
+.bs-quant-chart__value { font-size: var(--bs-font-12); color: var(--bs-text-2); }
 .bs-quant-chart__value select { font: inherit; max-width: 100%; }
 .bs-quant-chart__strip { display: flex; flex-wrap: wrap; gap: var(--bs-space-4); }
 .bs-quant-chart__strip button { flex: 1 1 auto; cursor: pointer; white-space: nowrap; }

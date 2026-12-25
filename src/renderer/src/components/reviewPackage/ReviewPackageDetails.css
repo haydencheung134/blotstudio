@@ -21,12 +21,12 @@
   overflow-wrap: anywhere;
 }
 .bs-review-details__muted {
-  color: var(--bs-text-g66);
+  color: var(--bs-fg-muted);
   overflow-wrap: anywhere;
 }
 .bs-review-details__label {
   margin-top: var(--bs-space-4);
-  color: var(--bs-text-g66);
+  color: var(--bs-fg-muted);
 }
 .bs-review-details__hash {
   font-family: ui-monospace, Consolas, monospace;

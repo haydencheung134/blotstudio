@@ -101,7 +101,7 @@
 }
 
 .bs-panel-list-row--empty-folder {
-  color: var(--bs-text-muted);
+  color: var(--bs-fg-muted);
   cursor: default;
   font-style: italic;
   pointer-events: none;
@@ -148,7 +148,7 @@
 }
 
 .bs-panel-tag-editor-message {
-  color: var(--bs-text-muted);
+  color: var(--bs-fg-muted);
   margin: 0;
 }
 

@@ -5,7 +5,7 @@
 }
 
 .bs-profile-plot__label {
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
   font-size: var(--bs-font-11);
   font-weight: 600;
 }
@@ -23,7 +23,7 @@
   min-height: 40px;
   display: flex;
   align-items: center;
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
   font-size: var(--bs-font-11);
   font-style: italic;
 }
@@ -35,7 +35,7 @@
 }
 
 .bs-profile-plot__tick {
-  fill: var(--bs-text-muted, var(--bs-fg-muted));
+  fill: var(--bs-fg-muted);
   font-size: 6px;
 }
 
@@ -55,7 +55,7 @@
 }
 
 .bs-profile-plot__baseline {
-  stroke: var(--bs-text-muted, var(--bs-fg-muted));
+  stroke: var(--bs-fg-muted);
   stroke-width: 1;
   stroke-dasharray: 2 1.5;
   vector-effect: non-scaling-stroke;
