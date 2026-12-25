@@ -2,6 +2,25 @@
 
 All notable changes to BlotStudio are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are the day the installer was built; where a version's boundary is unclear the date is marked `(approximate)`.
 
+## [0.3.10] - 2026-12-25
+
+### Added
+- Welcome page inside Prepare: when no image is open, Prepare shows the welcome page in its canvas (dropping files on it still imports them). The Home button brings it back, and the pager at the bottom moves between page 1 (Prepare) and page 2 (the Assemble start page). The separate start-up welcome screen and its `Show the welcome page at start` setting are gone.
+- Symbols group in the Shapes tab: the figure symbols are now inserted from there.
+- `Open last opened figure` button on the Assemble start page.
+- Icons for border width and border height in the Borders menu.
+
+### Changed
+- New top bar: the tabs look like folder tabs joined to the page below, and the buttons on the right (My library, Undo, Redo, Search, Clipboard, Recycle Bin, Settings, Cite, ?) are quieter. On narrow windows only the library name shortens, and the save status hides below 1280 px.
+- Livelier tab icons: on hover the Assemble cells fly in, the Gallery cards fan out and Prepare moves a little more (no movement when motion is reduced or off).
+- New BlotStudio logo, with the small version used for small icons and page headers.
+- The welcome and Assemble start page illustrations move while the pointer moves over them and settle when it stops.
+- Assemble start page fixes: bands in the pictures have equal length, the step 2 picture shows rotate and zoom more clearly, the buttons wrap on a narrow window, and the page is centred when it fits.
+- Finish menu: the file format row is back at the bottom under a `File format` header, and entries that follow the format show it at their right edge.
+
+### Fixed
+- Insert symbol: pressing a symbol now puts it in the selected cell (before, the click cleared the selection first). The old toolbar button is replaced by the Symbols group in Shapes.
+
 ## [0.3.9] - 2026-12-25
 
 ### Added
