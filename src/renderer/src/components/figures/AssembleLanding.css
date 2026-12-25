@@ -12,11 +12,14 @@
   color: var(--bs-fg);
   background: var(--bs-bg-app);
   height: 100%;
+  container-type: inline-size;
 }
 
 /* My Figures' empty centre stacks its first child centred; this page lays itself out */
 .bs-myfigures-empty.bs-al > div {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .bs-al-page {
@@ -64,22 +67,27 @@
 
 .bs-al-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--bs-space-8);
-  flex: none;
-}
-
-.bs-al-last {
-  align-self: flex-start;
-  font-size: var(--bs-font-13);
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .bs-al-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: minmax(250px, 1fr) minmax(330px, 1.7fr) minmax(250px, 1fr);
   gap: var(--bs-space-12);
   text-align: left;
 }
 
+/* narrower than the three cards need: they stack, two columns when the canvas is wide enough for a pair */
+@container (max-width: 960px) {
+  .bs-al-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* AL2-5: ONE frame per card: the standard card frame (as the welcome cards); the illustration box inside is a fill, not a second frame */
 .bs-al-step,
 .bs-al-tools {
   background: var(--bs-bg-panel);
@@ -116,7 +124,17 @@
   border-radius: 6px;
   padding: var(--bs-space-8);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bs-space-4);
+}
+
+/* AL2-4: the two handle descriptions inside step 2's frame */
+.bs-al-step .bs-al-hint {
+  margin: 0;
+  font-size: var(--bs-font-13);
+  color: var(--bs-text-2);
+  text-align: center;
 }
 
 .bs-al-ill {
@@ -128,16 +146,12 @@
 }
 
 .bs-al-ill--wide {
-  max-width: 340px;
+  max-width: 420px;
 }
 
 .bs-al-panel {
   fill: var(--bs-bg-panel);
   stroke: var(--bs-border);
-}
-
-.bs-al-panel-soft {
-  fill: var(--bs-accent-soft-3);
 }
 
 .bs-al-card {
@@ -235,6 +249,7 @@
   padding: var(--bs-space-8);
   box-sizing: border-box;
   text-align: left;
+  position: relative;
 }
 
 .bs-al-shapes-tabs {
@@ -347,47 +362,249 @@
   color: var(--bs-fg-muted);
 }
 
-/* AL-4 hover motion: one rule for every moving part */
-.bs-al-move {
-  transition: transform var(--bs-dur-max) var(--bs-ease-move);
-  transform-box: fill-box;
-  transform-origin: center;
+/* AL2-6 (MO-1, Prompt 322's hook): the loops run only while the pointer moves inside a card (data-illustration-motion); one cycle = 3 x --bs-dur-illustration, keyframes at rest at 0% and
+   100%, transform / opacity only; Reduced and Off: no movement */
+.bs-al-cell {
+  position: relative;
+  margin-top: var(--bs-space-8);
+  height: 36px;
+  border: 1px dashed var(--bs-accent-border);
+  border-radius: 4px;
 }
 
-.bs-al-step:hover .bs-al-ill-card-first {
-  transform: translateY(-2px);
+.bs-al-cell-on {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--bs-accent);
+  border-radius: 4px;
+  opacity: 0;
 }
 
-.bs-al-step:hover .bs-al-pointer {
-  transform: translate(10px, 8px);
+.bs-al-drag-ghost {
+  position: absolute;
+  left: calc(50% - 16px);
+  top: 2px;
+  opacity: 0;
 }
 
-.bs-al-step:hover .bs-al-edge-top {
-  transform: translateY(-3px);
+@keyframes bs-illustration-al-pointer {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translate(34px, 38px);
+  }
 }
 
-.bs-al-step:hover .bs-al-edge-bottom {
-  transform: translateY(3px);
+@keyframes bs-illustration-al-pick-1 {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  35%,
+  65% {
+    opacity: 0;
+  }
 }
 
-.bs-al-step:hover .bs-al-side-left {
-  transform: translateY(-4px);
+@keyframes bs-illustration-al-pick-2 {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  35%,
+  65% {
+    opacity: 1;
+  }
 }
 
-.bs-al-step:hover .bs-al-side-right {
-  transform: translateX(4px);
+@keyframes bs-illustration-al-tilt {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  25% {
+    transform: rotate(-4deg);
+  }
+
+  75% {
+    transform: rotate(4deg);
+  }
 }
 
-.bs-al-step:hover .bs-al-shape-tile {
-  transform: translateY(-3px);
+@keyframes bs-illustration-al-zoom {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
 }
 
-:root[data-motion='reduced'] .bs-al-move {
-  transition: none;
-  transform: none !important;
+@keyframes bs-illustration-al-edge-top {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
-:root[data-motion='off'] .bs-al-move {
-  transition: none;
-  transform: none !important;
+@keyframes bs-illustration-al-edge-bottom {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes bs-illustration-al-side-left {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  25% {
+    transform: translateY(-5px);
+  }
+
+  75% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes bs-illustration-al-side-right {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes bs-illustration-al-drag {
+  0%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+
+  1% {
+    transform: translate(-60px, -150px);
+    opacity: 0;
+  }
+
+  15% {
+    transform: translate(-60px, -150px);
+    opacity: 1;
+  }
+
+  65% {
+    transform: none;
+    opacity: 1;
+  }
+
+  80% {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+@keyframes bs-illustration-al-cell-on {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 0;
+  }
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-pointer {
+  animation: bs-illustration-al-pointer calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-pick-1 {
+  animation: bs-illustration-al-pick-1 calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-pick-2 {
+  animation: bs-illustration-al-pick-2 calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-tilt {
+  animation: bs-illustration-al-tilt calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-bands {
+  animation: bs-illustration-al-zoom calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-edge-top {
+  animation: bs-illustration-al-edge-top calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-edge-bottom {
+  animation: bs-illustration-al-edge-bottom calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-side-left {
+  animation: bs-illustration-al-side-left calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-side-right {
+  animation: bs-illustration-al-side-right calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-drag-ghost {
+  animation: bs-illustration-al-drag calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-al-cell-on {
+  animation: bs-illustration-al-cell-on calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-pointer,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-pick-1,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-pick-2,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-tilt,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-bands,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-edge-top,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-edge-bottom,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-side-left,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-side-right,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-drag-ghost,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-al-cell-on,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-pointer,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-pick-1,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-pick-2,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-tilt,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-bands,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-edge-top,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-edge-bottom,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-side-left,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-side-right,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-drag-ghost,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-al-cell-on {
+  animation: none;
 }
