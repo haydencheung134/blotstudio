@@ -248,13 +248,9 @@
   color: var(--bs-fg-muted);
 }
 
+/* a house 28 px icon square (bs-btn--icon): the design law is every button 24 or 28 px tall; the 26 px glyph made it 32 */
 .bs-wp-find-lens {
   flex: none;
-}
-
-.bs-wp-find-lens .bs-topbar-icon {
-  width: 26px;
-  height: 26px;
 }
 
 .bs-wp-side {

@@ -145,7 +145,7 @@ function WelcomePage({ viewOnly, actions }: { viewOnly: boolean; actions: Welcom
         </div>
         <div className="bs-wp-bottom">
           <section className="bs-wp-find" aria-labelledby="bs-wp-find-h">
-            <button type="button" className="bs-btn bs-wp-find-lens" data-welcome-action="search" onClick={actions.onSearch} aria-label="Search library" title="Search library (Ctrl/Cmd+Shift+F)">
+            <button type="button" className="bs-btn bs-btn--icon bs-wp-find-lens" data-welcome-action="search" onClick={actions.onSearch} aria-label="Search library" title="Search library (Ctrl/Cmd+Shift+F)">
               <SearchIcon />
             </button>
             <div>
