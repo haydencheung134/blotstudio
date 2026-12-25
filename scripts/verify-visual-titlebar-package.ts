@@ -135,7 +135,7 @@ async function run(): Promise<void> {
 
   // ---- explore a display change (Invert on an open image): the pill turns to the exploring state
   await a.size(1280, 800)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'Import and Label'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Prepare'`)
   await a.sleep(600)
   await a.sleep(2000)
   await a.clickEl(`b => (b.textContent || '').trim().startsWith('Actin loading control')`, '.bs-tree-cell--name, .bs-tree-cell, button, [role=treeitem]')
@@ -196,7 +196,7 @@ async function run(): Promise<void> {
   await a.sleep(400)
 
   // ---- Finish in a review package (Prompt 193)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(700)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 3')); rows[0].click() })()`)
   await a.sleep(2500)

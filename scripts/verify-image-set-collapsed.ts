@@ -65,7 +65,7 @@ async function run(): Promise<void> {
 
   const a = await launchRealApp(root)
   await a.size(1280, 800)
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Import and Label'`, '.bs-topbar-tab, button')
+  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Prepare'`, '.bs-topbar-tab, button')
   check(await a.waitFor(`(${SET_ROW(setName)}) !== null`, 8000), 'the navigator lists the image set')
   const expanded = (): Promise<string | null> => a.js<string | null>(`(() => { const r = ${SET_ROW(setName)}; const t = r && r.querySelector('.bs-tree-disclosure'); return t ? t.getAttribute('aria-expanded') : null })()`)
   const rowCount = (): Promise<number> => a.js<number>(`document.querySelectorAll('.bs-tree-row').length`)

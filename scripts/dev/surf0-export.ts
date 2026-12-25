@@ -40,7 +40,7 @@ async function run(): Promise<string[]> {
   await a.size(1280, 800)
   const theme = await a.js<string>('document.documentElement.dataset.theme || ""')
   lines.push(`theme ${theme}`)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(700)
   for (const name of ['Figure 2', 'Figure 3']) {
     await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith(${JSON.stringify(name)})); rows[0]?.click() })()`)

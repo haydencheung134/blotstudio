@@ -596,7 +596,7 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
                 </label>
               ))}
             </div>
-            <p className="bs-settings-note">The area around a figure in My Figures. White, classic is the look before the theme update; Grey, themed uses the theme&apos;s page colour. Figures and exports never change.</p>
+            <p className="bs-settings-note">The area around a figure in Assemble. White, classic is the look before the theme update; Grey, themed uses the theme&apos;s page colour. Figures and exports never change.</p>
           </SettingsSection>
           <SettingsSection page="save">
             <div role="radiogroup" aria-label="Figure background" className="bs-settings-kinds" data-settings-row="figure-background">
@@ -760,7 +760,7 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
                     Write all figures now
                   </button>
                 )}
-                <p className="bs-settings-note">Each Save to library also writes the figure as PDF and PNG into the library's Figures folder, in its My Figures folders, so File Explorer shows every figure. Off: nothing more is written; what is there stays.</p>
+                <p className="bs-settings-note">Each Save to library also writes the figure as PDF and PNG into the library's Figures folder, in the same folders as in Assemble, so File Explorer shows every figure. Off: nothing more is written; what is there stays.</p>
                 {figuresNote && <p className="bs-settings-note" role="status" data-figures-note="">{figuresNote}</p>}
               </div>
             )}

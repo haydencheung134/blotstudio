@@ -110,12 +110,12 @@ async function run(): Promise<void> {
   check(fs.existsSync(path.join(lib, OWN)), 'this computer\'s note is written at open')
 
   // the figure the test keeps on screen
-  check(await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`), 'My Figures')
+  check(await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`), 'Assemble')
   await a.sleep(700)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 3')); rows[0]?.click() })()`)
   await a.sleep(2500)
   const before = await a.js<string>(selection)
-  check(before.includes('My Figures') && before.includes('Figure 3 - For the reviewer'), 'My Figures with Figure 3 open', before)
+  check(before.includes('Assemble') && before.includes('Figure 3 - For the reviewer'), 'My Figures with Figure 3 open', before)
   await a.sleep(3000)
   check(await a.js<boolean>(noOverlay), 'Off: no release after the idle time')
 
@@ -218,7 +218,7 @@ async function run(): Promise<void> {
   check(await a.waitFor(`(document.body.textContent || '').includes(${JSON.stringify(RELOADED_TOAST)})`, 20000), 'it goes on by itself; the page reloads with `Library reloaded: it was changed on another computer.`')
   check(await a.waitFor(noOverlay, 3000), 'no card after the reload')
   check(await a.waitFor(`[...document.querySelectorAll('.bs-tree-cell--name')].some((e) => (e.textContent || '').includes('Figure 3 - Changed elsewhere'))`, 15000), 'the views show the new data (the figure renamed on PC2)')
-  check(await a.js<boolean>(`[...document.querySelectorAll('.bs-topbar-tab--active')].some((e) => e.textContent.trim() === 'My Figures')`), 'the same tab after the reload', await a.js<string>(selection))
+  check(await a.js<boolean>(`[...document.querySelectorAll('.bs-topbar-tab--active')].some((e) => e.textContent.trim() === 'Assemble')`), 'the same tab after the reload', await a.js<string>(selection))
   check(fs.existsSync(path.join(lib, OWN)), 'this computer\'s note is written again')
   app.emit('before-quit', { preventDefault: () => undefined })
   await a.sleep(500)

@@ -100,7 +100,7 @@ const dragMore = (a: RealApp, src: string, tgt: string, steps: string[]): Promis
 
 async function imageBrowserPart(a: RealApp): Promise<void> {
   log.push('(b1) image browser: an image set under a dragged image (DG-1)')
-  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Import and Label'`)
+  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Prepare'`)
   check(await a.waitFor(`${treeRow(SET_NAME)} && ${treeRow('Extra scan.png')} && ${treeRow(FOLDER_PLAIN)}`, 15000), 'the tree lists the set, the loose image and the folder')
   const set = treeRow(SET_NAME)
   const extra = treeRow('Extra scan.png')
@@ -147,7 +147,7 @@ async function imageBrowserPart(a: RealApp): Promise<void> {
 
 async function myFiguresPart(a: RealApp): Promise<void> {
   log.push('(b2) My Figures: a folder under a dragged figure / folder (DG-2)')
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   check(await a.waitFor(`${listRow(TARGET)} && ${listRow(FIG)} && ${listRow(PARENT)}`, 15000), 'My Figures lists the figure and the folders')
   const fig = listRow(FIG)
   const target = listRow(TARGET)

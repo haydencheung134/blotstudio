@@ -47,7 +47,7 @@ async function titleBar(a: RealApp, tag: string, w: number, wide: boolean, base:
   check(await a.js<number>('window.innerWidth') === w || Math.abs((await a.js<number>('window.innerWidth')) - w) <= 2, `${tag}: the window is ${w} px wide`)
   const btn = await a.js<Rect | null>(RECT(LIB_BTN))
   const undo = await a.js<Rect | null>(RECT('[aria-label="Undo"]'))
-  const tab = await a.js<Rect | null>(RECT('[data-label="Import and Label"]'))
+  const tab = await a.js<Rect | null>(RECT('[data-label="Prepare"]'))
   check(!!btn && !!undo && !!tab, `${tag}: the Library, Undo and tab buttons are drawn`)
   if (!btn || !undo || !tab) return { tabX: 0, btnH: 0 }
   const name = await a.js<(Rect & { text: string; font: string; overflow: string }) | null>(`(() => { const e = document.querySelector('${LIB_BTN} .bs-topbar-library-name'); if (!e) return null; const b = e.getBoundingClientRect(); const cs = getComputedStyle(e); return { x: b.left, y: b.top, w: b.width, h: b.height, sw: e.scrollWidth, cw: e.clientWidth, text: e.textContent, font: cs.fontSize, overflow: cs.textOverflow } })()`)

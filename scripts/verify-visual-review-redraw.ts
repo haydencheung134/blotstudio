@@ -179,7 +179,7 @@ async function openSession(): Promise<void> {
   const status = await a.js<{ reviewPackage: { name: string } | null }>('window.api.library.getStatus()')
   check(status.reviewPackage?.name === 'Redraw paper', `${w} x ${h}: the review package is open view-only ("${status.reviewPackage?.name}")`)
   // a figure open in My Figures (Finish ▾ is the figure toolbar's)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await sleep(800)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 2')); if (rows[0]) rows[0].click() })()`)
   await sleep(3500)

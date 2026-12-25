@@ -255,7 +255,8 @@
       "motion-rules",
       "motion-setting",
       "signing-settings",
-      "colour-scheme"
+      "colour-scheme",
+      "tab-labels"
     ],
     "tutorial": [
       "visual-tutorial-ladder-left",
@@ -299,7 +300,8 @@
       "visual-tutorial-demo-engine",
       "visual-tutorial-files",
       "visual-wave-look",
-      "visual-wave-214"
+      "visual-wave-214",
+      "visual-tab-icons"
     ],
     "ai": [
       "mcp-core",

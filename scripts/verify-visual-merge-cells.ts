@@ -303,7 +303,7 @@ async function run(): Promise<void> {
     else if (level === 2 && message.includes('[figure grid]')) warnings.push(message)
   })
   await a.js(`window.__errs = []; window.addEventListener('error', (e) => window.__errs.push(String(e.error && e.error.stack || e.message)))`)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(800)
   if (shots) fs.mkdirSync(shots, { recursive: true })
   for (const [w, h] of [[1280, 800], [1100, 750]] as const) {

@@ -171,7 +171,7 @@ async function run(a: RealApp): Promise<void> {
     await studyPicture(a, name, tag, 'dark')
   }
   // the set again, on the Import and Label tab, once the tour has finished (the first open happened while the tour's last step showed My Figures)
-  check(await a.clickEl(`(b) => b.textContent.trim() === 'Import and Label'`), 'the Import and Label tab')
+  check(await a.clickEl(`(b) => b.textContent.trim() === 'Prepare'`), 'the Import and Label tab')
   await sleep(800)
   // the set's own row opens the combined picture (the Channels panel shows its two channels)
   check(await realPress(a, `[data-tree-name="Sample set F"] .bs-tree-name`), 'press the set row')

@@ -65,7 +65,7 @@ import { getJob, subscribeJob } from './galleryJobs'
 const MORE_LEVELS = 2 // Prompt 290: 1 = Create review package and Share fold into More, 2 = the whole selection details (the right group)
 const LEFT_FOLDS = 2 // Prompt 294: the left group folds on its own, after the search has shortened to 120 px: 1 = Sort and its direction go into More, 2 = also Group
 // K-11 (Prompt 284): the lock tip of a figure that cannot be moved to the Recycle Bin
-export const LOCKED_TRASH_TIP = 'This figure is locked. Unlock it in My Figures to move it to the Recycle Bin.'
+export const LOCKED_TRASH_TIP = 'This figure is locked. Unlock it in Assemble to move it to the Recycle Bin.'
 
 const SORT_LABELS: Record<GallerySortKey, string> = { relevance: 'Relevance', edited: 'Date edited', created: 'Date created', title: 'Title', folder: 'Folder', crops: 'Number of crops', viewed: 'Last viewed' }
 const NO_FIGURES: GalleryFigure[] = []
@@ -262,7 +262,7 @@ function GalleryView({ active }: { active: boolean }): JSX.Element {
       if (viewOnlyNow) return VIEW_ONLY_TIP
       const locked = ids.map((id) => allById.get(id)).filter((f): f is GalleryFigure => !!f && f.locked === true)
       if (locked.length === 0) return null
-      return ids.length === 1 ? LOCKED_TRASH_TIP : `"${locked[0].title}"${locked.length > 1 ? ` and ${locked.length - 1} more` : ''} ${locked.length > 1 ? 'are' : 'is'} locked. Unlock in My Figures to move to the Recycle Bin.`
+      return ids.length === 1 ? LOCKED_TRASH_TIP : `"${locked[0].title}"${locked.length > 1 ? ` and ${locked.length - 1} more` : ''} ${locked.length > 1 ? 'are' : 'is'} locked. Unlock in Assemble to move to the Recycle Bin.`
     },
     [viewOnlyNow, allById]
   )
@@ -493,7 +493,7 @@ function GalleryView({ active }: { active: boolean }): JSX.Element {
       <div className="bs-gallery bs-gallery--empty" data-tutorial="gallery">
         <div className="bs-gallery-empty">
           <h2>No figures yet</h2>
-          <p>Finished figures appear here, rendered the way they are saved. Build one in My Figures and it will show up on its own.</p>
+          <p>Finished figures appear here, rendered the way they are saved. Build one in Assemble and it will show up on its own.</p>
         </div>
       </div>
     )

@@ -118,7 +118,7 @@ async function child(): Promise<void> {
     check(await a.waitFor(`window.api.annotations.list(${JSON.stringify(fx.images.actin)}).then((rows) => !rows.some((r) => r.entry_name === 'Actin blot'))`, 6000), 'and its new crop')
 
     // ---- AF-3: the image's right-click menu and the help page
-    await a.clickEl(`(b) => (b.textContent || '').trim() === 'Import and Label'`, '.bs-topbar-tab')
+    await a.clickEl(`(b) => (b.textContent || '').trim() === 'Prepare'`, '.bs-topbar-tab')
     await a.sleep(600)
     check(await a.waitFor(`(${ROW(size.name)}) !== null`, 8000), 'the library tree shows the picture')
     check(await rightClickEl(a, ROW(size.name)), 'right-clicked the picture in the library tree')

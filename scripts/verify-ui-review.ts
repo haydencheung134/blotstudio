@@ -20,6 +20,7 @@ import { LIBRARY_OPEN_FAILED, libraryOpenMessage } from '../src/shared/libraryOp
 import { causeOfOpenError, checkLibraryFolder } from '../src/main/library/libraryOpenCheck'
 import { openOrCreateProjectDatabase } from '../src/main/db/connection'
 import { SCHEMA_VERSION } from '../src/main/db/schema'
+import { TAB_LABELS } from '../src/shared/tabLabels'
 
 const log: string[] = []
 let failures = 0
@@ -181,7 +182,8 @@ check(missing.length === 0, `UI-10: the labels changed to sentence case are show
 const oldTitle = ['Delete Anyway', 'Copy as Image', 'Export Figure ▾', 'Copy Figure ▾', 'Open Existing Library', 'Create New Library', 'Open Review Package', 'Set Image Resolution', 'Quantification Results']
 check(!visible.some((v) => oldTitle.some((o) => v.text.includes(o))), 'UI-10: none of the old Title Case labels is left')
 const topBar = visible.filter((v) => v.file === 'components/TopBar.tsx').map((v) => v.text)
-check(topBar.includes('Import and Label') && !visible.some((v) => /Upload and Label/.test(v.text)), 'UI-11: the tab reads `Import and Label`; `Upload and Label` is shown nowhere')
+// Prompt 316 (TB-1): the tab names come from src/shared/tabLabels.ts (TopBar draws TAB_LABELS), so the first tab reads `Prepare`
+check(TAB_LABELS.uploadAndLabel === 'Prepare' && !topBar.some((t) => /Import and Label|My Figures/.test(t)) && /TAB_LABELS\[tab\]/.test(fs.readFileSync(path.join(RENDERER, 'components/TopBar.tsx'), 'utf8')) && !visible.some((v) => /Upload and Label|Import and Label/.test(v.text)), 'UI-11 / TB-1: the tab reads `Prepare`; `Upload and Label` / `Import and Label` is shown nowhere')
 
 // ---------------------------------------------------------------- UI-9 (temporary folders)
 async function libraryChecks(): Promise<void> {

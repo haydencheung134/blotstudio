@@ -49,7 +49,7 @@ async function run(): Promise<void> {
   await a.size(1280, 800)
 
   log.push('1. Finish ▾ > Save to library also writes the Figures folder')
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(700)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 2')); rows[0].click() })()`)
   await a.sleep(2500)

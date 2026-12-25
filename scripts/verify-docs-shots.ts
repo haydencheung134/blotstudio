@@ -45,7 +45,7 @@ const DOCS_SHOTS: DocShot[] = [
     name: 'start-page',
     target: '[data-workflow-map]',
     async prepare(a) {
-      await press(a, `(b) => b.textContent.trim() === 'Import and Label'`)
+      await press(a, `(b) => b.textContent.trim() === 'Prepare'`)
       // the Import strip shows the folder it browses (a user-folder path): it is collapsed, as a user can do, so no path is on the picture
       await press(a, `(b) => b.getAttribute('aria-label') === 'Collapse Import'`, 'button')
       await a.sleep(800)
@@ -86,7 +86,7 @@ const DOCS_SHOTS: DocShot[] = [
     name: 'figure-builder',
     target: '.bs-figure-grid-finish-wrap',
     async prepare(a) {
-      await press(a, `(b) => (b.textContent || '').trim() === 'My Figures'`)
+      await press(a, `(b) => (b.textContent || '').trim() === 'Assemble'`)
       await a.waitFor(`[...document.querySelectorAll('.bs-tree-cell--name')].some((e) => (e.textContent || '').trim().startsWith('Sample figure'))`, 15000)
       await a.js(`(() => { const r = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Sample figure')); r[0].click() })()`)
       await a.waitFor(`document.querySelector('.bs-figure-grid-finish-wrap')`, 15000)

@@ -24,16 +24,24 @@
   cursor: pointer;
   color: var(--bs-fg);
   border-radius: var(--bs-radius-control);
-  /* Prompt 195 (UI-40): the box is the same whether the tab is active or not. The active look is bold (wider), so the bold label
-     is reserved by a hidden copy (data-label, same text) that sets the width; the visible label is centred in that box. */
+  /* Prompt 316 (TB-2): the icon, then the label, in one row */
   display: inline-flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
+  gap: var(--bs-space-8);
   white-space: nowrap;
 }
 
-.bs-topbar-tab::before {
+/* Prompt 195 (UI-40): the box is the same whether the tab is active or not. The active look is bold (wider), so the bold label
+   is reserved by a hidden copy (data-label, same text) that sets the label's width; the visible label is centred in that box. */
+.bs-topbar-tab-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bs-topbar-tab-label::before {
   content: attr(data-label);
   font-weight: 600;
   height: 0;

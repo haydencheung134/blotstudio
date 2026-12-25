@@ -88,7 +88,7 @@ async function run(): Promise<void> {
   if (a.win.isMaximized()) a.win.unmaximize()
   await a.size(1280, 800)
   check((await a.js<string>('document.documentElement.dataset.theme || ""')) === 'lightModern', 'the app starts in Light Modern')
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(700)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 2')); rows[0].click() })()`)
   await a.sleep(2500)

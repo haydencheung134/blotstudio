@@ -42,7 +42,7 @@ async function run(): Promise<void> {
   check(await a.waitFor(`document.querySelector('[data-workflow-step="review"]') !== null`, 8000), 'the map is on screen with its Review box')
   check(await a.js<boolean>(`document.querySelector('[data-tutorial="export-figure"]') === null`), 'no figure is open before Review is pressed')
   await a.js(`(() => { document.querySelector('[data-workflow-step="review"]').click() })()`)
-  check(await a.waitFor(`(() => { const t = document.querySelector('[data-label="My Figures"]'); return !!t && t.classList.contains('bs-topbar-tab--active') })()`, 6000), 'Review opens My Figures')
+  check(await a.waitFor(`(() => { const t = document.querySelector('[data-label="Assemble"]'); return !!t && t.classList.contains('bs-topbar-tab--active') })()`, 6000), 'Review opens My Figures')
   check(await a.waitFor(`document.querySelector('[data-tutorial="export-figure"]') !== null`, 8000), 'Review opens a figure, so Finish ▾ is drawn')
   const title = await a.js<string>(`(() => { const i = document.querySelector('.bs-figure-grid-title-input'); return i ? i.value : '' })()`)
   check(newest !== undefined && title === newest.name, `the figure opened is the most recently modified one ("${title}")`)

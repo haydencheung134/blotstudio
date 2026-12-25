@@ -80,7 +80,7 @@ async function seed(library: string, review: string): Promise<{ extra: string[] 
 }
 
 async function openFigure(a: RealApp, startsWith: string): Promise<boolean> {
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(500)
   const ok = await a.js<boolean>(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith(${JSON.stringify(startsWith)})); if (!rows[0]) return false; rows[0].click(); return true })()`)
   await a.sleep(800)

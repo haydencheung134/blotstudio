@@ -148,7 +148,7 @@ async function run(): Promise<void> {
   a.win.webContents.on('console-message', (_e, level, message) => {
     if (level >= 3) errors.push(message)
   })
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(800)
   if (a.win.isMaximized()) a.win.unmaximize()
   await a.size(1280, 800)

@@ -3,13 +3,16 @@
 // The `?` button in the title bar is the tutorial (it is not a key). Scripts/verify-keyboard-shortcuts.ts checks that no key repeats in one place and that each
 // Ctrl or Alt key named here appears in a handler's source. Add a row here whenever a key handler is added.
 
+import { TAB_LABELS } from './tabLabels'
+
+// Prompt 316 (TB-1): the places read `Prepare` / `Assemble`; their ids stay
 export type ShortcutPlace = 'everywhere' | 'importAndLabel' | 'quantify' | 'myFigures'
 
 export const SHORTCUT_PLACES: readonly { id: ShortcutPlace; label: string }[] = [
   { id: 'everywhere', label: 'Everywhere' },
-  { id: 'importAndLabel', label: 'Import and Label' },
+  { id: 'importAndLabel', label: TAB_LABELS.uploadAndLabel },
   { id: 'quantify', label: 'Quantify' },
-  { id: 'myFigures', label: 'My Figures' }
+  { id: 'myFigures', label: TAB_LABELS.myFigures }
 ]
 
 export interface KeyboardShortcut {
@@ -28,7 +31,7 @@ export const KEYBOARD_SHORTCUTS: readonly KeyboardShortcut[] = [
   { keys: 'Alt+1', place: 'everywhere', does: 'Turn Quantify on for the open image and arm the Region tool (last shape, 2-Line Area at first)' },
   { keys: 'Alt+2', place: 'quantify', does: 'Copy the one selected region to the next lane, to its right (Signal)' },
   { keys: 'Escape', place: 'everywhere', does: 'Close a menu or a dialog, or leave the tool you are using (in Quantify it clears the region selection first)' },
-  // Import and Label
+  // Prepare (place id importAndLabel)
   { keys: 'Ctrl+O', place: 'importAndLabel', does: 'Move focus to the Import strip' },
   { keys: 'Ctrl+A', place: 'importAndLabel', does: 'Select every crop and mark on the image' },
   { keys: 'Ctrl+C', place: 'importAndLabel', does: 'Copy the selected crop' },
@@ -49,7 +52,7 @@ export const KEYBOARD_SHORTCUTS: readonly KeyboardShortcut[] = [
   { keys: 'Delete', place: 'quantify', does: 'Delete the selected regions (asks first)' },
   { keys: 'Arrow keys', place: 'quantify', does: 'Move the selected regions as one group by a step (Shift: a bigger step)' },
   { keys: 'Alt+drag', place: 'quantify', does: 'Drag a copy of the region, not the region' },
-  // My Figures
+  // Assemble (place id myFigures)
   { keys: 'Ctrl+Z', place: 'myFigures', does: 'Undo the last change to the figure', where: 'Figure grid, not while you type' },
   { keys: 'Ctrl+A', place: 'myFigures', does: 'Select every cell of the figure' },
   { keys: 'Ctrl+B', place: 'myFigures', does: 'Bold the selected cell text' },
