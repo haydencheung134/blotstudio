@@ -175,7 +175,7 @@
 
 .bs-wp-card-text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--bs-font-13);
   line-height: 1.4;
   color: var(--bs-fg-muted);
 }
@@ -232,7 +232,7 @@
 
 .bs-wp-find p {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--bs-font-13);
   line-height: 1.4;
   color: var(--bs-fg-muted);
 }
@@ -377,13 +377,13 @@
 .bs-wp-ill-num,
 .bs-wp-ill-text {
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--bs-font-13);
   fill: var(--bs-text-2);
 }
 
 .bs-wp-ill-label {
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--bs-font-13);
   font-weight: 700;
   fill: var(--bs-text-strong);
 }

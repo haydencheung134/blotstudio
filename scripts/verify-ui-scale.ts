@@ -23,7 +23,11 @@ const EXEMPT: Array<[string, string, string, string]> = [
   ['gallery/GalleryView.css', '.bs-gallery-slot-step', 'font-size', 'Prompt 223 (UI-45): the gallery slot strip\'s ‹ › × are 32 px glyphs in a 48 px box (an icon size, twice the old 16 px), not text'],
   ['gallery/GalleryView.css', '.bs-gallery-slot-step', 'padding', 'Prompt 248 (UI-45 amended): 8 px of bottom padding lifts the drawn ‹ › × 4 px so the glyph is centred in its 48 px button (measured by visual-248); a glyph offset, not spacing'],
   ['gallery/GalleryView.css', '.bs-gallery-tb-left', 'margin-right', 'Prompt 294 (H-1): the 65 px the size bar grew leftwards (its -65px margin-left), given up by the left group so its fit measure sees the lost room; a length handed back, not spacing'],
-  ['filesystem/FilesystemTree.css', '.bs-tree-row', '--tree-row-padding', 'as the header (the rows themselves are padded from JS)']
+  ['filesystem/FilesystemTree.css', '.bs-tree-row', '--tree-row-padding', 'as the header (the rows themselves are padded from JS)'],
+  ['welcome/welcome.css', '.bs-wp-title', 'font-size', 'Prompt 317: the welcome page\'s 28 px page heading (a full-page display heading, like the tutorial card title; no token that size)'],
+  ['welcome/welcome.css', '.bs-wp-card-title', 'font-size', 'Prompt 317: the welcome cards\' 17 px headings, a step above the 16 px top token so they read as headings over the 13 px card text'],
+  ['welcome/welcome.css', '.bs-wp-find h2', 'font-size', 'Prompt 317: the welcome page\'s 17 px section heading, the same size as the card headings'],
+  ['figures/AssembleLanding.css', '.bs-al-title', 'font-size', 'Prompt 318: the Assemble landing\'s 22 px page heading (a full-page display heading; no token that size)']
 ]
 // Negative margins are offsets that pull an element over a neighbour's padding or centre it on a line (margin-top: -half its height), not spacing.
 const isOffset = (n: string): boolean => n.startsWith('-')

@@ -161,7 +161,7 @@
 }
 
 .bs-al-ill-tab {
-  font-size: 12px;
+  font-size: var(--bs-font-12);
   fill: var(--bs-fg-muted);
   font-family: inherit;
 }
@@ -172,7 +172,7 @@
 }
 
 .bs-al-ill-label {
-  font-size: 12px;
+  font-size: var(--bs-font-12);
   font-weight: 700;
   fill: var(--bs-text-2);
   font-family: inherit;
@@ -324,7 +324,7 @@
   font-size: var(--bs-font-12);
   border: 1px solid var(--bs-border-strong);
   border-radius: 4px;
-  padding: 1px 6px;
+  padding: var(--bs-space-2) calc(var(--bs-space-4) + var(--bs-space-2));
   background: var(--bs-bg-panel);
   color: var(--bs-text-2);
 }
