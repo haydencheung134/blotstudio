@@ -27,7 +27,7 @@ function check(cond: boolean, label: string): void {
   if (!cond) failures++
 }
 const R = 'src/renderer/src'
-const read = (p: string): string => fs.readFileSync(p, 'utf8')
+const read = (p: string): string => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') // tolerate CRLF working-tree copies (git autocrlf)
 function walk(dir: string, ext: RegExp, out: string[] = []): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name)
