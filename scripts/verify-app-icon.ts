@@ -1,6 +1,7 @@
-// Wave 296 P304 (LG): build/icon.ico has the nine sizes and each decodes, build/icon.png is 512 x 512, the window icon is wired and the pages carry the mark.
+// Wave 296 P304 (LG), wave 320 P321 (LG3): build/icon.ico has the nine sizes (16-32 from the small mark, 40+ from the full mark), each decodes and has transparent corners, build/icon.png is 512 x 512, the window icon is wired and the pages carry the small mark.
 import fs from 'node:fs'
 import process from 'node:process'
+import { Buffer } from 'node:buffer'
 import path from 'node:path'
 import sharp from 'sharp'
 
@@ -30,9 +31,14 @@ async function main(): Promise<void> {
   check(png.width === 512 && png.height === 512, 'icon.png is 512 x 512')
   for (const f of ['build/icon.svg', 'build/icon-16.svg', 'docs/images/logo.svg', 'docs/images/wordmark.svg', 'docs/images/wordmark-dark.svg']) check(fs.existsSync(path.join(root, f)), `${f} exists`)
   const small = fs.readFileSync(path.join(root, 'build', 'icon-16.svg'), 'utf8')
-  check(small.includes('#1E3A8A') && !/fill-opacity/.test(small) && (small.match(/rx="[46]"/g) ?? []).length >= 4, 'icon-16 is the simplified mark (navy, no faint band)')
+  check(small.includes('#B88AF2') && small.includes('#6FB0F7') && !/<image|<defs/.test(small) && (small.match(/<rect/g) ?? []).length === 8, 'icon-16 is the small mark (logo-small-A: three cards, one or two thick bands each)')
   const full = fs.readFileSync(path.join(root, 'build', 'icon.svg'), 'utf8')
-  check(full.includes('#C71585') && /fill-opacity/.test(full), 'icon.svg is the full mark (magenta band, one faint band)')
+  check(/<image/.test(full) && full.includes('viewBox="0 0 230 230"') && !full.includes('1E3A8A'), 'icon.svg is the full mark (logo.svg drawing on a square canvas, no navy tile)')
+  check(fs.readFileSync(path.join(root, 'docs/images/logo.svg'), 'utf8') === full, 'docs/images/logo.svg is the full mark')
+  const alphaAt = async (buf: Buffer): Promise<number> => (await sharp(buf).ensureAlpha().raw().toBuffer())[3]
+  const entry = (i: number): Buffer => ico.subarray(ico.readUInt32LE(6 + 16 * i + 12), ico.readUInt32LE(6 + 16 * i + 12) + ico.readUInt32LE(6 + 16 * i + 8))
+  check((await alphaAt(entry(0))) === 0 && (await alphaAt(entry(4))) === 0 && (await alphaAt(entry(8))) === 0, 'corners are transparent at 16, 40 and 256 px (no tile)')
+  check((await alphaAt(fs.readFileSync(path.join(root, 'build', 'icon.png')))) === 0, 'icon.png corner is transparent')
   const idx = fs.readFileSync(path.join(root, 'src/main/index.ts'), 'utf8')
   check(/icon\.png\?asset/.test(idx) && /icon: windowIconPath/.test(idx), 'main window uses the icon asset')
   const outMain = path.join(root, 'out', 'main', 'chunks')

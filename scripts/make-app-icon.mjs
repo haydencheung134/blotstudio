@@ -1,4 +1,4 @@
-// Wave 314 P315 (LG2): renders build/icon.png (512) and build/icon.ico (16-256, PNG entries) from build/icon.svg (build/icon-16.svg for 16-32 px).
+// Wave 320 P321 (LG3): renders build/icon.png (512) and build/icon.ico (16-256, PNG entries) from build/icon.svg (full mark, 40 px and up) and build/icon-16.svg (small mark, 16-32 px).
 import fs from 'node:fs'
 import path from 'node:path'
 import { Buffer } from 'node:buffer'
@@ -8,7 +8,7 @@ import sharp from 'sharp'
 const root = path.resolve(import.meta.dirname, '..')
 const big = fs.readFileSync(path.join(root, 'build', 'icon.svg'))
 const small = fs.readFileSync(path.join(root, 'build', 'icon-16.svg'))
-const render = (svg, size) => sharp(svg, { density: Math.ceil((72 * size) / 64) * 2 }).resize(size, size).png().toBuffer()
+const render = (svg, size) => sharp(svg, { density: Math.ceil((72 * size) / 64) * 3 }).resize(size, size).png().toBuffer()
 
 const sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 const pngs = []
