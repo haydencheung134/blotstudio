@@ -1,4 +1,4 @@
-// Wave 296 P304 (LG): build/icon.ico has the seven sizes and each decodes, build/icon.png is 512 x 512, the window icon is wired and the pages carry the mark.
+// Wave 296 P304 (LG): build/icon.ico has the nine sizes and each decodes, build/icon.png is 512 x 512, the window icon is wired and the pages carry the mark.
 import fs from 'node:fs'
 import process from 'node:process'
 import path from 'node:path'
@@ -25,10 +25,14 @@ async function main(): Promise<void> {
     check(meta.width === size && meta.height === size, `ico entry ${size} decodes at ${size} x ${size}`)
     got.push(size)
   }
-  check(got.join(',') === '16,24,32,48,64,128,256', `ico sizes ${got.join(',')}`)
+  check(got.join(',') === '16,20,24,32,40,48,64,128,256', `ico sizes ${got.join(',')}`)
   const png = await sharp(path.join(root, 'build', 'icon.png')).metadata()
   check(png.width === 512 && png.height === 512, 'icon.png is 512 x 512')
-  for (const f of ['build/icon.svg', 'docs/images/logo.svg']) check(fs.existsSync(path.join(root, f)), `${f} exists`)
+  for (const f of ['build/icon.svg', 'build/icon-16.svg', 'docs/images/logo.svg', 'docs/images/wordmark.svg', 'docs/images/wordmark-dark.svg']) check(fs.existsSync(path.join(root, f)), `${f} exists`)
+  const small = fs.readFileSync(path.join(root, 'build', 'icon-16.svg'), 'utf8')
+  check(small.includes('#1E3A8A') && !/fill-opacity/.test(small) && (small.match(/rx="[46]"/g) ?? []).length >= 4, 'icon-16 is the simplified mark (navy, no faint band)')
+  const full = fs.readFileSync(path.join(root, 'build', 'icon.svg'), 'utf8')
+  check(full.includes('#C71585') && /fill-opacity/.test(full), 'icon.svg is the full mark (magenta band, one faint band)')
   const idx = fs.readFileSync(path.join(root, 'src/main/index.ts'), 'utf8')
   check(/icon\.png\?asset/.test(idx) && /icon: windowIconPath/.test(idx), 'main window uses the icon asset')
   const outMain = path.join(root, 'out', 'main', 'chunks')
