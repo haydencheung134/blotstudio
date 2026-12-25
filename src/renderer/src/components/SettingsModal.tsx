@@ -29,6 +29,10 @@ import { requestConvertFigureHelp } from '../state/convertFigureHelp'
 import { prepareAllFigures, prepareProgress, stopPreparing, subscribePrepareProgress } from './figures/aiFigurePictures'
 import { FIGURE_EDITOR_BACKGROUND_LABELS, normalizeFigureEditorBackground, type FigureEditorBackground, normalizeAiAllow, MOTION_SETTING_LABELS, normalizeFigureBackground, normalizeMotionSetting, normalizePdfPageSize, PDF_PAGE_SIZE_LABELS, type AiAllow, type FigureBackground, type MotionSetting, type PdfPageSize } from '../../../shared/appSettingsTypes'
 import './SettingsModal.css'
+import CiteStatement from './CiteStatement'
+import { useAppVersion } from './useAppVersion'
+import logoUrl from '../assets/logo.svg'
+import { CITE_GITHUB_URL } from '../../../shared/citeStatement'
 import WatchFolderSettings from './import/WatchFolderSettings'
 import SigningSettings from './settings/SigningSettings'
 import { restoreSummaryText, type RestoreProgress } from '../../../shared/restoreTypes'
@@ -61,6 +65,7 @@ const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([di
 // under it; with the master off the kinds are greyed but keep their states, which return when the master is ticked again.
 function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | null {
   const settings = useTextPredictionSettings()
+  const appVersion = useAppVersion()
   const welcome = useWelcomeSettings() // Prompt 317: Settings > General
   useEffect(() => {
     if (isOpen) loadWelcomeSettings()
@@ -575,6 +580,19 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
           {/* Prompt 317 (spec Rev 341 WP-3): the welcome page's greeting. Prompt 322 (spec Rev 343 WN-2): `Show the welcome page at start` is gone (the page is Prepare's canvas
               with no image selected) */}
           <SettingsSection page="general">
+            {/* Wave 326 P329 (FR-9): the about block */}
+            <div className="bs-about" data-settings-row="about">
+              <img className="bs-about-logo" src={logoUrl} width={48} height={48} alt="" />
+              <div>
+                <p className="bs-about-name">BlotStudio</p>
+                <p className="bs-about-meta">{appVersion ? `Version ${appVersion}` : ''}</p>
+                <p className="bs-about-meta">Created by haydencheung134</p>
+                <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-about-link" onClick={() => window.open(CITE_GITHUB_URL)}>
+                  GitHub
+                </button>
+              </div>
+            </div>
+            <CiteStatement />
             <label className="bs-settings-check" data-settings-row="playful-greetings">
               <input type="checkbox" checked={welcome.playful} onChange={(event) => setPlayfulGreetings(event.target.checked)} />
               <span>Playful greetings</span>

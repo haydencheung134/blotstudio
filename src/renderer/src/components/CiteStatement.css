@@ -1,0 +1,9 @@
+.bs-cite-statement { margin: 0 0 var(--bs-space-12); }
+.bs-cite-statement .bs-cite-statement-text { margin: 0 0 var(--bs-space-8); font-size: 14px; line-height: 1.5; color: var(--bs-fg); }
+.bs-cite-statement-row { display: flex; align-items: center; gap: var(--bs-space-12); flex-wrap: wrap; }
+.bs-cite-statement-line { font-size: 14px; color: var(--bs-fg); font-weight: 600; }
+.bs-about { display: flex; align-items: center; gap: var(--bs-space-16); margin: 0 0 var(--bs-space-12); }
+.bs-about-logo { width: 48px; height: 48px; flex: none; }
+.bs-about-name { margin: 0; font-size: var(--bs-font-15); font-weight: 600; color: var(--bs-fg); }
+.bs-about-meta { margin: 0; font-size: 14px; color: var(--bs-fg); }
+.bs-about-link { margin-left: calc(-1 * var(--bs-space-8)); }

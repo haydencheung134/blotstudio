@@ -1,3 +1,4 @@
+import CiteStatement from './CiteStatement'
 import './CiteModal.css'
 
 interface CiteModalProps {
@@ -23,6 +24,7 @@ function CiteModal({ isOpen, onClose }: CiteModalProps): JSX.Element | null {
             ✕
           </button>
         </div>
+        <CiteStatement />
         <p>BlotStudio does not verify or enforce citation practices — this is general guidance, not a requirement.</p>
         <p>When publishing a figure created with BlotStudio, consider noting:</p>
         <ul className="bs-cite-modal-list">
