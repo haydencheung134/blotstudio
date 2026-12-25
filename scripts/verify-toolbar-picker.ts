@@ -213,10 +213,9 @@ assert(!isLadderExitKey('Enter', 'mwMark', false) && !isLadderExitKey('Escape', 
   assert(!/\.bs-crop-toolbar-btn--active[^{]*\{[^}]*var\(--bs-primary\)/.test(css), 'the solid primary blue is no longer the indicator')
   const quantOn = rule('.bs-crop-toolbar-btn--quantify-on')
   assert(/--bs-quant-accent: var\(--bs-temporary\)/.test(css) && !/tool-on/.test(quantOn), 'Quantify uses its own (orange) colour, the shared --bs-temporary (Prompt 183), not the tool blue')
-  assert(/box-shadow: inset 0 0 0 2px var\(--bs-quant-accent\)/.test(quantOn) && /border-radius: 999px/.test(quantOn) && !/dashed|dotted/.test(quantOn), 'Quantify mode = a continuous orange outline with rounded corners')
-  // UI-22 (Prompt 172): the outline is Quantify mode's alone; an image that already has regions shows a small dot instead (verify-ui-design-laws checks
-  // the markup); still no dotted / dashed variant
-  assert(!/--edited/.test(css) && !/dotted|dashed/.test(css) && /\.bs-crop-toolbar-quantify-dot \{[^}]*var\(--bs-quant-accent\)/.test(css), 'no dotted/dashed variant; "has regions" is the orange dot')
+  assert(/box-shadow: inset 0 0 0 2px var\(--bs-quant-accent\)/.test(quantOn) && !/dashed|dotted/.test(quantOn) && /\.bs-btn\.bs-crop-toolbar-btn--quantify \{[^}]*border-radius: 999px/.test(css), 'Quantify mode = a continuous orange outline; the button is a pill in every state (UQ-1)')
+  // UQ-2 (Prompt 313): an image with regions shows the same orange outline (no dot); still no dotted / dashed variant
+  assert(!/--edited/.test(css) && !/dotted|dashed/.test(css) && !/quantify-dot/.test(css) && /\.bs-crop-toolbar-btn--quantify-regions \{[^}]*inset 0 0 0 2px var\(--bs-quant-accent\)/.test(css), 'no dotted/dashed variant; "has regions" is the orange outline')
   // the two-beat Quantify animation: an expanded part waits 200 ms for the other part to collapse
   assert(/\.bs-toolbar-collapsible \{[^}]*transition: max-width var\(--bs-dur-max\) var\(--bs-ease-move\) var\(--bs-dur-max\)/.test(css), 'an expanding part starts after the other has collapsed (200 ms delay)')
   assert(/\.bs-toolbar-collapsible--collapsed \{[^}]*transition: max-width var\(--bs-dur-max\) var\(--bs-ease-move\) 0s/.test(css), 'a collapsing part starts at once')

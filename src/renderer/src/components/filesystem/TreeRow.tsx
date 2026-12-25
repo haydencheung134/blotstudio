@@ -209,7 +209,12 @@ function TreeRow({
         // One plain click anywhere on a folder row opens / closes it (the triangle and icon already did, and stop their own propagation); the second click of a
         // double-click (detail >= 2) does not toggle again, so a double-click still just renames.
         if (item.type === 'folder' && !isRenaming && !e.shiftKey && !e.ctrlKey && !e.metaKey && e.detail === 1) onToggleExpanded(item.id)
-        // K-8 (Prompt 283, amends FT-2): an image set never opens or closes by itself - a click on its row (or its icon) only selects it; the disclosure arrow opens and closes it
+        // UQ-6 (Prompt 313, restores the pre-K-8 target): the whole area left of the set's name - the triangle, the gap and the icon, full row height - opens / closes an
+        // expandable image set; a click on the name (or anywhere right of the icon) only selects it, and a double-click still renames.
+        if (isExpandableSet && !isRenaming && !e.shiftKey && !e.ctrlKey && !e.metaKey && e.detail === 1) {
+          const target = e.target as HTMLElement
+          if (target === e.currentTarget || target.classList.contains('bs-tree-cell--name') || target.closest('.bs-tree-badge')) onToggleExpanded(item.id)
+        }
         // Prompt 219 (TU-50): a plain click on an image row opens it (the files tour's `single` step counts it)
         if (item.type === 'image' && !isRenaming && !e.shiftKey && !e.ctrlKey && !e.metaKey && e.detail === 1) noteTutorialTreeImageOpened()
       }}
@@ -369,7 +374,7 @@ function TreeRow({
           onMouseEnter={() => (item.type === 'folder' || item.type === 'imageSet') && setIsFolderIconHovered(true)}
           onMouseLeave={() => (item.type === 'folder' || item.type === 'imageSet') && setIsFolderIconHovered(false)}
           onClick={(e) => {
-            if (item.type !== 'folder') return // K-8: an image set's icon is part of its row (a click selects it); only the arrow opens it
+            if (item.type !== 'folder') return // an image set's icon click is handled by the row (UQ-6: the area left of the name toggles the set)
             e.stopPropagation()
             const modifiers = { shiftKey: e.shiftKey, ctrlKey: e.ctrlKey || e.metaKey }
             onSelect(item.id, modifiers)

@@ -406,7 +406,7 @@
   cursor: pointer;
 }
 
-/* Expandable image set: the icon is part of the row (K-8: only the disclosure arrow opens the set; TreeRow keeps its full-row height). */
+/* Expandable image set: the icon is part of the row (UQ-6: with the triangle and the gap it opens the set; TreeRow keeps its full-row height). */
 .bs-tree-badge--set-toggle {
   cursor: default;
 }

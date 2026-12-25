@@ -167,8 +167,8 @@ check(order.slice(0, 4).join() === 'Appearance,Save,Signing,Display' /* Prompt 2
 // ---------------------------------------------------------------- UI-22 Quantify dot
 const toolbar = read(`${R}/components/canvas/CropToolbar.tsx`)
 const toolbarCss = read(`${R}/components/canvas/CropToolbar.css`)
-check(/mode\.quantMode \? 'bs-crop-toolbar-btn--quantify-on' : ''/.test(toolbar) && /\{showDot && <span className="bs-crop-toolbar-quantify-dot"/.test(toolbar) && /const showDot = indicator\.show && !viewOnly/.test(toolbar), 'UI-22: the outline is Quantify mode only; an image with regions gets the dot (Prompt 183: not in a review package, RP-19)')
-check(/\.bs-crop-toolbar-quantify-dot \{[^}]*position: absolute[^}]*border-radius: 50%[^}]*var\(--bs-quant-accent\)/.test(toolbarCss) && /\.bs-crop-toolbar-btn--quantify \{[^}]*position: relative/.test(toolbarCss), 'UI-22: the dot is absolutely placed in the button (its size never changes)')
+check(/mode\.quantMode \? 'bs-crop-toolbar-btn--quantify-on' : ''/.test(toolbar) && !/quantify-dot/.test(toolbar) && /regionsOutline \? 'bs-crop-toolbar-btn--quantify-regions'/.test(toolbar), 'UQ-2 (Prompt 313): Quantify mode and an image with regions both show the orange outline; the dot is gone')
+check(/\.bs-btn\.bs-crop-toolbar-btn--quantify \{[^}]*border-radius: 999px/.test(toolbarCss) && /\.bs-crop-toolbar-btn--quantify \{[^}]*position: relative/.test(toolbarCss), 'UQ-1 (Prompt 313): the Quantify button is a pill in every state')
 
 // ---------------------------------------------------------------- UI-23 Gallery counts
 const galleryCss = read(`${R}/components/gallery/GalleryView.css`)

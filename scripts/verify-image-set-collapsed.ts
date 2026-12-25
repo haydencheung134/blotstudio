@@ -84,7 +84,10 @@ async function run(): Promise<void> {
   check((await expanded()) === 'false' && (await rowCount()) === before, 'selecting by the row leaves it collapsed')
   check(await a.js<boolean>(`!!(${SET_ROW(setName)}).classList.contains('bs-tree-row--selected')`), 'the set is selected')
   await clickAt(a, icon.x, icon.y, 1)
-  check((await expanded()) === 'false' && (await rowCount()) === before, 'selecting by the icon leaves it collapsed')
+  // UQ-6 (Prompt 313): the icon (with the triangle and the gap) opens and closes the set; the name only selects it
+  check((await expanded()) === 'true' && (await rowCount()) >= before + 2, 'a click on the icon opens the set (UQ-6)')
+  await clickAt(a, icon.x, icon.y, 1)
+  check((await expanded()) === 'false' && (await rowCount()) === before, 'a second click on the icon closes it again')
 
   // an action on it: the right-click menu, then Escape
   await clickAt(a, row.x, row.y, 1, 'right')
