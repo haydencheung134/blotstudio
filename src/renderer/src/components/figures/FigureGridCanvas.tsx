@@ -5093,6 +5093,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     const startSize = hit.kind === 'column' ? layout.columnWidths[hit.index] : layout.rowHeights[hit.index]
     if (startSize === undefined) return false
     const rounded = Math.round(startSize)
+    if (resizeSettleRef.current) settleResizePreview(resizeSettleRef.current) // a new drag before the last one's refetch landed: the layout is the dragged one already
     resizeDragRef.current = { hit, startPos: hit.kind === 'column' ? gx : gy, startSize, size: rounded, rowId: hit.kind === 'row' ? rows[hit.index]?.id ?? null : null }
     pinCanvasForDrag()
     setResizeLabel({ x: clientX, y: clientY, text: resizeLabelText(hit.kind, rounded) })
@@ -5119,6 +5120,8 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     setResizePreview(null)
   }
   // Release: ONE write = one undo step (the column's width, or the row's manual height; Height 0 = no manual height). The preview stays until the refetch lands.
+  // Prompt 326 (FR-1, V-1): the mutation resolves BEFORE the refetch it triggers (notifyDataChanged), so clearing the preview then showed the old size for a
+  // frame or two. The preview is now held (resizeSettleRef) until the refetched contents carry the dragged size; the effect below lets it go.
   const commitResizeDrag = async (): Promise<void> => {
     const drag = resizeDragRef.current
     if (!drag) return
@@ -5128,13 +5131,36 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
       setResizePreview(null)
       return
     }
+    const settle = { hit: drag.hit, size: drag.size, rowId: drag.rowId, timer: 0 as ReturnType<typeof setTimeout> | 0 }
+    resizeSettleRef.current = settle
     try {
       if (drag.hit.kind === 'column') await runPanelMutation(() => window.api.figurePanels.updateColumnWidth(panelId, drag.hit.index, drag.size))
       else if (drag.rowId) await runPanelMutation(() => window.api.figurePanels.updateRowHeightOverrides([drag.rowId!], drag.size === 0 ? null : drag.size))
-    } finally {
-      setResizePreview(null)
+      // a safety net: a refetch that never carries the size (refused, clamped) must not leave the preview on for good
+      if (resizeSettleRef.current === settle) settle.timer = setTimeout(() => settleResizePreview(settle), 3000)
+    } catch (error) {
+      settleResizePreview(settle)
+      throw error
     }
   }
+  const resizeSettleRef = useRef<{ hit: ResizeEdgeHit; size: number; rowId: string | null; timer: ReturnType<typeof setTimeout> | 0 } | null>(null)
+  const settleResizePreview = (settle: NonNullable<typeof resizeSettleRef.current>): void => {
+    if (resizeSettleRef.current !== settle) return
+    if (settle.timer) clearTimeout(settle.timer)
+    resizeSettleRef.current = null
+    setResizePreview(null)
+  }
+  // the refetched contents carry the committed size: the preview goes in the same render, so the size never steps back
+  useEffect(() => {
+    const settle = resizeSettleRef.current
+    if (!settle || !contents) return
+    const row = settle.hit.kind === 'row' ? contents.rows.find((r) => r.id === settle.rowId) : undefined
+    const landed =
+      settle.hit.kind === 'column'
+        ? Math.abs(((JSON.parse(contents.panel.column_widths_json) as number[])[settle.hit.index] ?? NaN) - settle.size) < 0.5
+        : !row || (row.height_override ?? null) === (settle.size === 0 ? null : settle.size)
+    if (landed) settleResizePreview(settle)
+  }, [contents])
   const cancelResizeDragRef = useRef(cancelResizeDrag)
   cancelResizeDragRef.current = cancelResizeDrag
 

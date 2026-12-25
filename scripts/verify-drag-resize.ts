@@ -5,6 +5,7 @@
 //   3. a row's bottom border: the same with `Height <n>` and figure_rows.height_override;
 //   4. while on, a click inside a cell still selects it and resizes nothing;
 //   5. Esc turns it off (unpressed, no resize cursor); a drag on a border then resizes nothing.
+// Prompt 326 (FR-1): after each release, 80 animation frames are sampled; none may show a size more than 1 px from the dragged one (no flash back).
 // Needs `npm run build` first.   npm run verify -- --lane 308 --only drag-resize --timeout 300
 import { app } from 'electron'
 import fs from 'node:fs'
@@ -91,15 +92,43 @@ async function release(a: RealApp, x: number, y: number): Promise<void> {
   a.win.webContents.sendInputEvent({ type: 'mouseUp', x: Math.round(x), y: Math.round(y), button: 'left', clickCount: 1 })
   await a.sleep(1200)
 }
-// a drag in steps, reading the label and the live edge half-way
-async function drag(a: RealApp, x0: number, y0: number, dx: number, dy: number): Promise<{ label: string | null; live: Geo }> {
+// Prompt 326 (FR-1, V-1): from just before the release, the dragged column's width / row's height (from the layout's own edges) and the canvas box are sampled on
+// every animation frame (80 frames); after the release no frame may differ from the dragged size by more than 1 px (the old size used to flash back for a frame or two).
+interface Sample {
+  size: number
+  w: number
+  h: number
+}
+const startSampling = (a: RealApp, kind: 'column' | 'row', index: number): Promise<void> =>
+  a.js(`(() => {
+    const out = []; window.__bsResizeSamples = out
+    const read = () => { const c = document.querySelector('.bs-figure-grid-canvas'); if (!c) return null; const b = c.getBoundingClientRect(); const e = (${JSON.stringify(kind)} === 'column' ? c.dataset.columnEdges : c.dataset.rowEdges || '').split(',').map(Number)
+      const i = ${index}; return { size: e[i] - (i > 0 ? e[i - 1] : 0), w: b.width, h: b.height } }
+    const tick = () => { const s = read(); if (s) out.push(s); if (out.length < 80) requestAnimationFrame(tick) }
+    requestAnimationFrame(tick)
+  })()`)
+const samples = (a: RealApp): Promise<Sample[]> => a.js<Sample[]>(`window.__bsResizeSamples || []`)
+function checkNoFlash(list: Sample[], live: Sample, what: string): void {
+  const bad = list.filter((s) => Math.abs(s.size - live.size) > 1 || Math.abs(s.w - live.w) > 1 || Math.abs(s.h - live.h) > 1)
+  check(list.length >= 30 && bad.length === 0, `no flash after the release: ${list.length} frames sampled, ${bad.length} differ from the dragged ${what} by more than 1 px${bad[0] ? ` (first: ${JSON.stringify(bad[0])}, dragged ${JSON.stringify(live)})` : ''}`)
+}
+// a drag in steps, reading the label and the live edge half-way; with `sample`, every frame after the release is recorded
+async function drag(a: RealApp, x0: number, y0: number, dx: number, dy: number, sample?: { kind: 'column' | 'row'; index: number }): Promise<{ label: string | null; live: Geo; frames: Sample[]; liveSample: Sample | null }> {
   await press(a, x0, y0)
   for (let i = 1; i <= 6; i++) await move(a, x0 + (dx * i) / 6, y0 + (dy * i) / 6, true)
   await a.sleep(250)
   const label = await labelText(a)
   const live = await geo(a)
+  let liveSample: Sample | null = null
+  if (sample) {
+    await startSampling(a, sample.kind, sample.index)
+    await a.sleep(60)
+    liveSample = (await samples(a))[0] ?? null
+    await a.js(`window.__bsResizeSamples.length = 0`)
+  }
   await release(a, x0 + dx, y0 + dy)
-  return { label, live }
+  const frames = sample ? await samples(a) : []
+  return { label, live, frames, liveSample }
 }
 
 const CELL_SIZE = '.bs-figure-grid-toolbar button[aria-label="Cell size"]'
@@ -147,10 +176,12 @@ async function checks(a: RealApp): Promise<void> {
   check((await cursor(a)) !== 'col-resize' && (await cursor(a)) !== 'row-resize', `inside a cell: no resize cursor (${await cursor(a)})`)
   let base = await lastSeq()
   const dx = 40
-  const col = await drag(a, ex, ey, dx, 0)
+  const col = await drag(a, ex, ey, dx, 0, { kind: 'column', index: 1 })
   const expectW = Math.round(w0[1] + dx / g.scale)
   check(col.label === `Width ${expectW}` || col.label === `Width ${expectW - 1}` || col.label === `Width ${expectW + 1}`, `the label beside the pointer reads \`Width ${expectW}\` (${col.label})`)
   check(col.live.colEdges[1] > g.colEdges[1] + dx * 0.6, `the column grows live during the drag (edge ${g.colEdges[1]} -> ${col.live.colEdges[1]})`)
+  if (col.liveSample) checkNoFlash(col.frames, col.liveSample, 'column width')
+  else check(false, 'the column drag was sampled')
   const w1 = widthsNow()
   check(Number.isInteger(w1[1]) && Math.abs(w1[1] - expectW) <= 1 && w1.every((w, i) => i === 1 || w === w0[i]), `the release stores column 2's width in whole px (${w0[1]} -> ${w1[1]}), the others unchanged`)
   check((await commandsSince(base)) === 1, `one undo step for the drag (${(await commandsSince(base))})`)
@@ -170,9 +201,11 @@ async function checks(a: RealApp): Promise<void> {
   check((await cursor(a)) === 'row-resize', `the row border shows the row resize cursor (${await cursor(a)})`)
   base = await lastSeq()
   const dy = 30
-  const row = await drag(a, rx, ry, 0, dy)
+  const row = await drag(a, rx, ry, 0, dy, { kind: 'row', index: 0 })
   check(/^Height \d+$/.test(row.label ?? ''), `the label reads \`Height <n>\` (${row.label})`)
   check(row.live.rowEdges[0] > g.rowEdges[0] + dy * 0.6, `the row grows live (edge ${g.rowEdges[0]} -> ${row.live.rowEdges[0]})`)
+  if (row.liveSample) checkNoFlash(row.frames, row.liveSample, 'row height')
+  else check(false, 'the row drag was sampled')
   const r1 = rowOverrides()
   check(r1[0] !== null && Number.isInteger(r1[0]) && `Height ${r1[0]}` === row.label && r1.slice(1).every((h, i) => h === r0[i + 1]), `the release stores row 1's height_override (${r0[0]} -> ${r1[0]}), the other rows unchanged`)
   check((await commandsSince(base)) === 1, `one undo step for the drag (${(await commandsSince(base))})`)
