@@ -14,6 +14,7 @@ import { usePanelList } from './usePanelList'
 import { withLastOpenedFigure } from '../../../../shared/appSettingsTypes'
 import { useViewOnly } from '../../state/viewOnly'
 import { FIGURE_LIST_PANE_DEFAULT_WIDTH } from '../filesystem/treeColumnLayout'
+import AssembleLanding from './AssembleLanding'
 import '../common/EmptyStateAction.css'
 import './MyFiguresView.css'
 
@@ -104,32 +105,14 @@ function MyFiguresView({ libraryPath }: { libraryPath: string }): JSX.Element {
         ? undefined
         : listForCandidates.allItems.find((item) => item.id === lastOpenedFigureId && (item.type === 'figurePanel' || item.type === 'figurePanelTemplate'))
       return (
-        <div className="bs-myfigures-empty">
-          <div>
-            <div>Select a figure on the left or create a new one.</div>
-            {/* UI-19 (Prompt 172): the empty centre acts - the same Blank form as the list's `New figure ▾` → Blank. Prompt 174 (RP-14): not in a review package */}
-            {!viewOnly && (
-              <button
-                type="button"
-                className="bs-btn bs-btn--primary bs-empty-action"
-                onClick={() => setFlow({ stage: 'form', mode: { kind: 'blank', asTemplate: isTemplatesMode } })}
-              >
-                {isTemplatesMode ? 'New template' : 'New figure'}
-              </button>
-            )}
-            {lastOpenedPanel && (
-              <a
-                href="#"
-                onClick={(event) => {
-                  event.preventDefault()
-                  openPanel(lastOpenedPanel.id, lastOpenedPanel.name)
-                }}
-              >
-                Open last opened figure
-              </a>
-            )}
-          </div>
-        </div>
+        <AssembleLanding
+          viewOnly={viewOnly}
+          asTemplate={isTemplatesMode}
+          onFromTemplate={() => setFlow({ stage: 'picking', kind: 'fromTemplate' })}
+          onNewFigure={() => setFlow({ stage: 'form', mode: { kind: 'blank', asTemplate: isTemplatesMode } })}
+          lastOpened={lastOpenedPanel ? { id: lastOpenedPanel.id, name: lastOpenedPanel.name } : undefined}
+          onOpenLast={() => { if (lastOpenedPanel) openPanel(lastOpenedPanel.id, lastOpenedPanel.name) }}
+        />
       )
     }
     return (
