@@ -49,7 +49,7 @@ See [Figures](../guide/figures.md).
 
 **Symbols, a sample key and gaps**
 
-1. Select a text cell and open `Insert symbol`. Pick a symbol: it replaces the cell's text, or goes in at the caret when you are editing the cell.
+1. Select a text cell and open the `Shapes` tab. Click a tile in its `Symbols` group: it replaces the cell's text, or goes in at the caret when you are editing the cell.
 2. Give the top row short lane labels (1, 2, 3), right-click a cell and choose `Sample key`. Type what each code means in the `Description` column.
 3. Open `Cell size` and press `Drag to resize`: drag a border between columns or rows to change its size. Select two columns first to change only the gap between them, and press `Reset spacing` to undo gaps you set.
 

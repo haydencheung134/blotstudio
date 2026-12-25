@@ -57,7 +57,7 @@ macOS and Linux: not tested yet.
 
 ## Getting started
 
-BlotStudio has a tutorial that walks you through a sample library, step by step. Press `Start the tutorial` on the start page, or the `?` button in the top bar, at any time. A written version with a picture for each view, which also covers the rest of the app step by step, is the [Tutorial](docs/tutorial/index.md) (one page for each tour and lesson). The website version will be at `https://<owner>.github.io/<repo>/` once the repository is public (fill in the owner and the repository name then). Short answers to common questions are in [docs/faq.md](docs/faq.md), and the other help pages are listed in [docs/README.md](docs/README.md).
+BlotStudio has a tutorial that walks you through a sample library, step by step. Press `Start the tutorial` on the welcome page, or the `?` button in the top bar, at any time. A written version with a picture for each view, which also covers the rest of the app step by step, is the [Tutorial](docs/tutorial/index.md) (one page for each tour and lesson). The website version will be at `https://<owner>.github.io/<repo>/` once the repository is public (fill in the owner and the repository name then). Short answers to common questions are in [docs/faq.md](docs/faq.md), and the other help pages are listed in [docs/README.md](docs/README.md).
 
 ## Privacy
 

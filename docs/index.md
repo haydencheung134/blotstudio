@@ -11,7 +11,7 @@ BlotStudio is built and tested on Windows 10 and 11. Open the repository's **Rel
 ## Start here
 
 1. Install BlotStudio and choose `Create new library`.
-2. Press `Start the tutorial` on the start page, or the `?` button in the top bar. A sample library of made-up blots opens and a tour shows each step on screen.
+2. Press `Start the tutorial` on the welcome page, or the `?` button in the top bar. A sample library of made-up blots opens and a tour shows each step on screen.
 3. Read the written [tutorial](tutorial/index.md) when you would rather read than click, or want to look up a step later: one page for each tour and each lesson, with a picture for each view.
 
 ## What it does

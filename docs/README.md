@@ -8,7 +8,7 @@ Read them in this order, or jump to the one you need.
 | --- | --- |
 | [Install and first start](install.md) | Installing BlotStudio, the Windows SmartScreen warning, where your library lives, moving it, keeping it in OneDrive, upgrading and uninstalling. |
 | [Tutorial](tutorial/index.md) | A written copy of the in-app tours, then step-by-step lessons for the rest of the app, AI assistants included, one page each with pictures. Best first read. |
-| [Home and the welcome page](guide/welcome.md) | The Home button, what each card of the welcome page does, and the two settings for it. |
+| [Home and the welcome page](guide/welcome.md) | The Home button, the welcome page inside Prepare, pages 1 and 2, and the one setting for it. |
 | [Library and import](guide/library-and-import.md) | Opening and creating libraries, importing instrument files, image sets, folders and the Recycle Bin. |
 | [Crops and display](guide/crops-and-display.md) | Drawing crops, naming them, adjusting black and white points and gamma, channels and tints. |
 | [Molecular weight markers](guide/mw-markers.md) | Placing MW marks and ladders and how they label your crops. |
@@ -28,9 +28,9 @@ Other files in the repository: the [README](../README.md) gives the overview, th
 
 The pictures below come from BlotStudio's own sample library.
 
-**The start page** shows the path from image to checked figure, with the tabs `Prepare`, `Assemble` and `Gallery`.
+**The welcome page** (in `Prepare`, when no image is selected) shows the path from image to checked figure, with the tabs `Prepare`, `Assemble` and `Gallery`.
 
-![The start page with the image library on the left and the workflow map in the middle](images/start-page.png)
+![The welcome page inside Prepare: the image library on the left, a greeting and the three step cards in the middle](images/start-page.png)
 
 **The image library** lists your images, folders and image sets. A folder or set opens with its triangle.
 
@@ -79,5 +79,5 @@ The help pages use one word for each thing, the same word the app uses.
 | Review package | One `.blotreview` file with chosen figures, their images and passports, for a reviewer to open view only. |
 | Lock | A locked crop or figure cannot be changed until it is unlocked; a locked figure also freezes what it uses. |
 | Recycle Bin | Where deleted images and figures wait until you restore them. |
-| Top bar | The bar along the top of the window with the tabs, `Settings`, the `?` (tutorial) button and the other buttons. |
+| Top bar | The bar along the top of the window: `Home` and the tabs on the left; on the right My library, the save status, `Undo` and `Redo`, `Search`, `Clipboard`, `Recycle Bin`, `Settings`, `Cite` and the `?` (tutorial) button. |
 | Tour | One guided walk of the tutorial, in a sample library of made-up blots. See the [Tutorial](tutorial/index.md). |

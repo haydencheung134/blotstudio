@@ -48,9 +48,9 @@ The spacing rows follow your selection. With one cell selected they read `Row sp
 
 ## Insert a symbol
 
-Select one text cell (or double-click to edit it, with the caret where the symbol should go) and open `Insert symbol`, next to `Wrap text`. Pick a symbol from the grid: filled and open triangles and arrow heads, `*`, `**`, `#`, a dagger, a filled and an open circle, or a star. The symbol takes the colour and size of the text around it. The keyboard works too: Enter or Down opens the grid, the arrow keys move, Enter inserts and Esc closes it.
+Select one text cell (or double-click to edit it, with the caret where the symbol should go) and open the `Shapes` tab of the panel on the right. Click a tile in its `Symbols` group (or drag it onto a cell): filled and open triangles and arrow heads, `*`, `**`, `#`, a dagger, a filled and an open circle, or a star. The symbol takes the colour and size of the text around it. The keyboard works too: Tab to a tile and press Enter or Space. If nothing is selected, a message tells you to select one text cell or to double-click a cell first.
 
-![The Insert symbol menu: a grid of 15 symbols](../images/tutorial/figure-insert-symbol.png)
+![The Symbols group in the Shapes tab: a grid of 15 symbols](../images/tutorial/figure-insert-symbol.png)
 
 ## Add a sample key
 
@@ -75,7 +75,7 @@ Hold Ctrl and click each cell. The selection can be any shape: an L, two separat
 3. Pick a preset: `Outside` draws the outline of each group of selected cells, `Inside` the lines between selected cells, `All` both, `Top`, `Bottom`, `Left` or `Right` one side of each group, and `None` clears the borders of the selected cells. A preset whose sides are already painted shows pressed (dashed outline when only some are); click it again to remove those sides.
 4. Choose `Solid` or `Dashed`, the `Thickness` and the `Colour`.
 
-The same menu sets `Width %` and `Height %` (how much of the edge the line covers) and a `Bracket` at the line ends, on every painted side: a positive value turns the ends into the cell, a negative value out of it. Tick marks have their own `Tick marks` button beside it: one `Tick mark` toggle per side and the `Tick length`. One Ctrl+Z undoes the whole change. To shorten the border of one cell only, right-click it and choose `Border length`.
+The same menu sets `Width %` and `Height %` (how much of the edge the line covers; each entry has a small horizontal or vertical double arrow in front of its word) and a `Bracket` at the line ends, on every painted side: a positive value turns the ends into the cell, a negative value out of it. Tick marks have their own `Tick marks` button beside it: one `Tick mark` toggle per side and the `Tick length`. One Ctrl+Z undoes the whole change. To shorten the border of one cell only, right-click it and choose `Border length`.
 
 ![The Borders menu open on a selected cell](../images/figures-borders.png)
 
