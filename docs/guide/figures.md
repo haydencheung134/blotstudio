@@ -38,6 +38,32 @@ As you type, BlotStudio suggests protein names, entry names and other words it h
 - To merge, select a block of cells by dragging across them, and press `Merge cells` (Ctrl+M). `Split cells` (Ctrl+Shift+M) undoes it.
 - The `Cell size` button sets the `Width`, `Height`, `Row spacing` and `Column spacing`.
 
+## Resize by dragging and space a range
+
+Open `Cell size` and press `Drag to resize`. While it is on (the button stays pressed), the pointer turns into a resize cursor over a border between columns or rows. Drag it: the value (for example Width 42 or Height 18) follows the pointer and the figure changes when you let go, as one step in `Undo`. Press the button again, or Esc, to leave the mode. It is off whenever you open a figure.
+
+The spacing rows follow your selection. With one cell selected they read `Row spacing` and `Column spacing` and change the whole figure. With several rows or columns selected they read `Row spacing (selected rows)` and `Column spacing (selected columns)` and change only the gaps between them, so one panel can sit closer to its neighbour. `Reset spacing` clears every gap you set that way and leaves the figure-wide spacing as it was.
+
+![The Cell size menu on two selected columns, with Drag to resize and Reset spacing at the bottom](../images/tutorial/figure-cell-size.png)
+
+## Insert a symbol
+
+Select one text cell (or double-click to edit it, with the caret where the symbol should go) and open `Insert symbol`, next to `Wrap text`. Pick a symbol from the grid: filled and open triangles and arrow heads, `*`, `**`, `#`, a dagger, a filled and an open circle, or a star. The symbol takes the colour and size of the text around it. The keyboard works too: Enter or Down opens the grid, the arrow keys move, Enter inserts and Esc closes it.
+
+![The Insert symbol menu: a grid of 15 symbols](../images/tutorial/figure-insert-symbol.png)
+
+## Add a sample key
+
+When lanes are labelled with short codes (1, 2, 3), `Sample key` explains them. Right-click a cell and choose `Sample key`: a block of rows appears under the figure with a heading row, `Code` and `Description`, and one row for each code found in the lane labels. Type what each code means. A figure has one key. If you delete its rows, the key is gone with them.
+
+The key is part of the figure: `Copy legend text` ends with `Samples:` and the codes, and the passport and the AI assistants' text of the figure carry it too.
+
+![A figure with a sample key under it: the codes 1 to 5 and what each stands for](../images/tutorial/figure-sample-key.png)
+
+## Change the size of an arrow head
+
+Select an arrow on the figure and, in the `Shapes` tab, choose `Arrow head`: a few presets and a slider make the head smaller or larger. The shaft still ends where the head begins.
+
 ## Select cells that are not next to each other
 
 Hold Ctrl and click each cell. The selection can be any shape: an L, two separate blocks, single scattered cells. Text formatting and borders apply to every selected cell. Copy, cut and `Merge cells` need one rectangular block.

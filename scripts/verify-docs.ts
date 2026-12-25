@@ -170,6 +170,7 @@ const LABEL_ALLOW: Record<string, string> = {
   'More info': "Windows SmartScreen's own button, not the app's",
   'Run anyway': "Windows SmartScreen's own button, not the app's",
   'Suggestions (<n>)': 'the title bar button is `Suggestions (` + the waiting count + `)` (AiSuggestions.tsx); the docs stand the count in with <n>',
+  'Blot: <name>': 'the chip is `Blot: ` + the image name (QuantStatistics.tsx); the docs stand the name in with <name>',
   'Not checkable here':'a row status of the passport check, written by the main process (src/main/passport/verifyPassport.ts)',
   // Prompt 275 (docs/guide/sharing.md): the share dialogs' titles and lines are built from the share's name, library and dates at run time
   'Share <name>': 'the share dialog title is `Share ` + the name (ShareDialog.tsx JSX); the docs stand the name in with <name>',
@@ -200,7 +201,7 @@ const sourceText = ((): string => {
     )
     .join('\n')
 })()
-const labelDocs = docFiles.filter((f) => rel(f).startsWith('docs/guide/') || rel(f) === 'docs/faq.md' || rel(f) === 'docs/tutorial.md')
+const labelDocs = docFiles.filter((f) => rel(f).startsWith('docs/guide/') || rel(f) === 'docs/faq.md' || rel(f) === 'docs/tutorial.md' || rel(f).startsWith('docs/tutorial/'))
 const missingLabels: string[] = []
 let labelCount = 0
 const usedAllow = new Set<string>()
@@ -225,6 +226,42 @@ check(labelDocs.length > 0, `the guide pages and the FAQ exist (${labelDocs.leng
 check(missingLabels.length === 0, `every backticked label in the guide and the FAQ is a string in src/renderer or src/shared (${labelCount} checked, ${usedAllow.size} on the allow-list, ${missingLabels.length} not found)`)
 const staleAllow = Object.keys(LABEL_ALLOW).filter((k) => sourceText.includes(k) && !['Save to library', 'Finish ▾'].includes(k))
 check(staleAllow.length === 0, `no allow-listed label is now a whole string in the app (${staleAllow.join(', ') || 'none'})`)
+
+// GH-S1 / GH-S3: the tutorial website. docs/_config.yml is a GitHub Pages one (minima, only Pages plugins); every page linked from docs/tutorial/index.md exists, every tutorial page is in
+// that list and has a previous / next line; every picture of every page exists and has alt text.
+{
+  const config = fs.existsSync(path.join(root, 'docs', '_config.yml')) ? fs.readFileSync(path.join(root, 'docs', '_config.yml'), 'utf8') : ''
+  check(/^theme:\s*minima\s*$/m.test(config) && /^title:\s*BlotStudio\s*$/m.test(config), 'docs/_config.yml has the theme minima and the title BlotStudio')
+  const pagesPlugins = new Set(['jekyll-relative-links', 'jekyll-optional-front-matter', 'jekyll-titles-from-headings', 'jekyll-default-layout', 'jekyll-seo-tag', 'jekyll-feed', 'jekyll-sitemap'])
+  const plugins = [...config.matchAll(/^\s+-\s+(jekyll-[a-z-]+)\s*$/gm)].map((m) => m[1])
+  check(plugins.every((p) => pagesPlugins.has(p)), `only GitHub Pages plugins (${plugins.join(', ') || 'none'})`)
+  check(fs.existsSync(path.join(root, 'docs', 'index.md')), 'docs/index.md exists')
+  const tutorialDir = path.join(root, 'docs', 'tutorial')
+  const indexFile = path.join(tutorialDir, 'index.md')
+  check(fs.existsSync(indexFile), 'docs/tutorial/index.md exists')
+  if (fs.existsSync(indexFile)) {
+    const listed = [...fs.readFileSync(indexFile, 'utf8').matchAll(/^- \[[^\]]+\]\(([a-z0-9-]+\.md)\)/gm)].map((m) => m[1])
+    const missing = listed.filter((f) => !fs.existsSync(path.join(tutorialDir, f)))
+    check(listed.length >= 20 && missing.length === 0, `every page linked from the tutorial contents exists (${listed.length} pages${missing.length ? `; missing: ${missing.join(', ')}` : ''})`)
+    const onDisk = fs.readdirSync(tutorialDir).filter((f) => f.endsWith('.md') && f !== 'index.md')
+    const unlisted = onDisk.filter((f) => !listed.includes(f))
+    check(unlisted.length === 0, `every tutorial page is in the contents (${unlisted.join(', ') || 'none left out'})`)
+    const read = (f: string): string => fs.readFileSync(path.join(tutorialDir, f), 'utf8')
+    const noNav = onDisk.filter((f) => !/Previous:|‹ Tutorial contents/.test(read(f)) || !/Next:|Questions and answers ›/.test(read(f)))
+    check(noNav.length === 0, `every tutorial page has previous and next links (${noNav.join(', ') || 'all have'})`)
+  }
+  const noAlt: string[] = []
+  const noFile: string[] = []
+  for (const file of docFiles.filter((f) => rel(f).startsWith('docs/'))) {
+    const clean = withoutFences(fs.readFileSync(file, 'utf8'))
+    for (const m of clean.matchAll(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)/g)) {
+      if (m[1].trim().length < 5) noAlt.push(`${rel(file)}: ${m[2]}`)
+      if (!/^https?:/i.test(m[2]) && !fs.existsSync(path.resolve(path.dirname(file), decodeURIComponent(m[2].split('#')[0])))) noFile.push(`${rel(file)}: ${m[2]}`)
+    }
+  }
+  check(noAlt.length === 0, `every picture in the documents has alt text (${noAlt.slice(0, 5).join('; ') || 'all have'})`)
+  check(noFile.length === 0, `every picture the documents name exists (${noFile.slice(0, 5).join('; ') || 'all exist'})`)
+}
 
 console.log(failures === 0 ? 'verify-docs: all checks passed' : `verify-docs: ${failures} FAILED`)
 process.exit(failures === 0 ? 0 : 1)

@@ -114,6 +114,10 @@ An image set holds several channels of one blot (for example the 700 and 800 cha
 
 A crop drawn on a set can apply to one channel or several. Change that under `Channel(s) applied to` in the `Crop` section, or with `Apply to channel(s)`.
 
+## Image sets of different sizes
+
+A set can hold scans of different pixel sizes. BlotStudio never copies a crop, a mark or a setting between two images of different sizes, because the positions would not mean the same pixels. The Channels panel says `Mixed sizes: things are not copied between different sizes`. When you draw a crop with all channels chosen, the channels of another size get none and a message names them (Not applied to the channel: different size). On a selected crop the chip of such a channel is greyed, and hovering shows the reason. A ladder mark is applied the same way. Same-sized sets work as before.
+
 ## Copy edits to another image
 
 In `Transfer edits` on the right, press `Copy all edits` on one image, open another, and press `Paste all edits`. A window lets you choose what to paste, such as the display, orientation, channel appearance, image tags, image resolution and the background region. When the images differ in size, choose `Keep pixel positions` or `Scale positions to fit`.
@@ -128,7 +132,7 @@ In `Transfer edits` on the right, press `Copy all edits` on one image, open anot
 
 ## See also
 
-- [Tutorial: Drawing regions](../tutorial.md#drawing-regions)
+- [Tutorial: Drawing regions](../tutorial/drawing-regions.md)
 - [Library and import](library-and-import.md)
 - [Molecular weight markers](mw-markers.md)
 - [Quantification](quantification.md)

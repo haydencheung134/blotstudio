@@ -7,7 +7,7 @@ Read them in this order, or jump to the one you need.
 | Page | What it is for |
 | --- | --- |
 | [Install and first start](install.md) | Installing BlotStudio, the Windows SmartScreen warning, where your library lives, moving it, keeping it in OneDrive, upgrading and uninstalling. |
-| [Tutorial](tutorial.md) | A written copy of the six in-app tours, then step-by-step lessons for the rest of the app, AI assistants included. Best first read. |
+| [Tutorial](tutorial/index.md) | A written copy of the in-app tours, then step-by-step lessons for the rest of the app, AI assistants included, one page each with pictures. Best first read. |
 | [Library and import](guide/library-and-import.md) | Opening and creating libraries, importing instrument files, image sets, folders and the Recycle Bin. |
 | [Crops and display](guide/crops-and-display.md) | Drawing crops, naming them, adjusting black and white points and gamma, channels and tints. |
 | [Molecular weight markers](guide/mw-markers.md) | Placing MW marks and ladders and how they label your crops. |
@@ -19,7 +19,7 @@ Read them in this order, or jump to the one you need.
 | [Sharing an editable copy](guide/sharing.md) | Sending a figure or images to someone who works on them in their own library, adding a share you received, and what its messages mean. |
 | [AI assistants](guide/ai-assistants.md) | Letting an AI assistant read your library, what it can see, and how to connect one. |
 | [Settings and shortcuts](guide/settings-and-shortcuts.md) | Every page of `Settings` and the keyboard shortcuts. |
-| [Questions and answers](faq.md) | About 55 short answers in ten topics: privacy, install and libraries, OneDrive and two computers, import and files, display, quantification and MW marks, figures and export, sharing and review, AI assistants, settings, troubleshooting. |
+| [Questions and answers](faq.md) | About 60 short answers in ten topics: privacy, install and libraries, OneDrive and two computers, import and files, display, quantification and MW marks, figures and export, sharing and review, AI assistants, settings, troubleshooting. |
 
 Other files in the repository: the [README](../README.md) gives the overview, the [CHANGELOG](../CHANGELOG.md) lists what changed in each version, and [CONTRIBUTING](../CONTRIBUTING.md) is for people who want to build BlotStudio from source.
 
@@ -79,4 +79,4 @@ The help pages use one word for each thing, the same word the app uses.
 | Lock | A locked crop or figure cannot be changed until it is unlocked; a locked figure also freezes what it uses. |
 | Recycle Bin | Where deleted images and figures wait until you restore them. |
 | Top bar | The bar along the top of the window with the tabs, `Settings`, the `?` (tutorial) button and the other buttons. |
-| Tour | One guided walk of the tutorial, in a sample library of made-up blots. See the [Tutorial](tutorial.md). |
+| Tour | One guided walk of the tutorial, in a sample library of made-up blots. See the [Tutorial](tutorial/index.md). |

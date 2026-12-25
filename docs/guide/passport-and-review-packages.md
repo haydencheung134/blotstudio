@@ -84,7 +84,7 @@ A package made by a newer BlotStudio is refused until the reviewer updates. One 
 
 ## See also
 
-- [Tutorial: Reviewing](../tutorial.md#reviewing)
+- [Tutorial: Reviewing](../tutorial/reviewing.md)
 - [Finish and export](finish-and-export.md)
 - [Publishing a figure others can check](publishing.md)
 - [Figures](figures.md#lock-a-figure)

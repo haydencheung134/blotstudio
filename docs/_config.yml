@@ -1,0 +1,20 @@
+# BlotStudio documentation site (GitHub Pages, from the docs/ folder). Nothing here turns Pages on: that is a setting of the repository, made when the repository is public.
+title: BlotStudio
+description: Annotate blot and gel images, build figures and let others check them, offline.
+theme: minima
+# only plugins that GitHub Pages itself provides
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-titles-from-headings
+  - jekyll-default-layout
+relative_links:
+  enabled: true
+  collections: false
+titles_from_headings:
+  enabled: true
+  strip_title: true
+  collection: false
+# the OpenBlot spec and the planning files stay out of the site; the site has no search and no analytics
+exclude:
+  - openblot/SPEC.md

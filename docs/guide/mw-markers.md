@@ -56,7 +56,7 @@ To add labels to a cell by hand, right-click the cell and choose `Insert MW labe
 - **Marks are per image.** Each scan needs its own ladder marks. On an image set, a mark can count for several channels at once.
 - **Locked figures.** The MW marks of a crop that a locked figure uses stay editable; the crop itself cannot be moved. See [Figures](figures.md#lock-a-figure).
 - **Citation.** If MW values are labelled in a published figure, note the ladder you used. The `Cite` button in the top bar lists what is worth recording.
-- **Tutorial.** The `Molecular weight ladder` tour in the tutorial shows these steps on a sample blot. See [Molecular weight ladder](../tutorial.md#molecular-weight-ladder).
+- **Tutorial.** The `Molecular weight ladder` tour in the tutorial shows these steps on a sample blot. See [Molecular weight ladder](../tutorial/molecular-weight-ladder.md).
 
 ## See also
 

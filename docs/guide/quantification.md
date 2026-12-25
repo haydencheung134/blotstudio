@@ -49,6 +49,22 @@ On an image set, one channel can be the loading control, for example the channel
 
 The control channel needs its own Background region.
 
+## Compare groups of replicates
+
+When you have several lanes of the same kind (three control lanes and three treated lanes, say), BlotStudio can give each group's mean and test whether the groups differ.
+
+1. Select the rows of one group in the `Quantification results` table, right-click and choose `Set group…`. Type a name such as `Control` (BlotStudio suggests names from this image first, then from the library) and press `Set group`. Do the same for the other groups. The `Group` column fills in, and one `Undo` takes back one `Set group`. `Remove group` clears the name.
+2. Under the table, the `Statistics` section shows a table with each group's `n`, `Mean`, `SD` and `SEM`, and a table of comparisons: the groups, the test, the `p` value and the `Significance` (`ns`, `*`, `**` or `***`).
+3. Two groups are compared with Welch's t-test. Three or more groups get a one-way ANOVA line and Tukey's HSD for each pair. A group with a single entry is listed but not tested (`Needs at least 2 replicates`).
+4. To show every group relative to one of them, choose it under `Control group`: each value is divided by the mean of that group on the same image, so the control mean is 1.
+5. To pool replicates from other blots, press `Add another blot…` and pick a quantified image that uses the same group names. It appears as a chip, `Blot: <name>`, and `n` grows. Press × on the chip to remove it.
+
+The values tested are the ones in the table: normalised to the loading control when the image set has one, otherwise background subtracted (the raw integrated density when the image has no Background region). Nothing here changes a measurement.
+
+The bar graph can show `Groups` instead of `Lanes`: one bar for each group's mean, the replicates as dots on the bar, error bars of `SD` or `SEM`, and a bracket with stars above each pair with p < 0.05. Tick `Show ns` to bracket the other pairs too. When you add the chart to a figure, the same settings appear when you click the chart, and the figure's `Copy legend text` gains a sentence such as `Bars show mean ± SD of n = ... replicates`. The figure's passport records the statistics.
+
+![The Quantify table with the Group column, and the Statistics section under it with the group table and the comparison](../images/tutorial/quantify-statistics.png)
+
 ## Make a bar graph
 
 The `Bar graph` at the bottom of the `Quantify` panel plots one bar per Signal region. Use the `Bar graph value` list to choose `Raw integrated`, `Background Subtracted`, `Normalised` or `Scaled 0-1`. A choice that cannot be drawn yet says why (for example `Needs a Background region`).
@@ -79,7 +95,7 @@ A chart in a figure stays linked to its image: when you change the regions, the 
 
 ## See also
 
-- [Tutorial: Quantification](../tutorial.md#quantification)
+- [Tutorial: Quantification](../tutorial/quantification.md)
 - [Crops and display](crops-and-display.md)
 - [Figures](figures.md)
 - [Finish and export](finish-and-export.md)
