@@ -128,7 +128,7 @@ async function run(): Promise<void> {
     check(c >= 4.5, `${width} px resting: the label reads on the title bar at ${c.toFixed(2)}:1 (${p.colour} on ${p.barBg})`)
     check(p.barScrollWidth <= p.barClientWidth + 1, `${width} px: the title bar does not overflow (${p.barScrollWidth} of ${p.barClientWidth})`)
     check(p.lastRight <= p.win, `${width} px: the right-hand buttons are inside the window (right edge ${Math.round(p.lastRight)} of ${p.win})`)
-    check(p.nameTitle === `Review package: ${PACKAGE_NAME}` && p.nameText.trim() === '' && Math.abs(p.libHeight - p.undoHeight) < 0.5, `${width} px: the Library button is a glyph with the name as its accessible name ("${p.nameTitle}"), the height of Undo`)
+    check(p.nameTitle === `Review package: ${PACKAGE_NAME}` && p.nameText.trim() === PACKAGE_NAME && Math.abs(p.libHeight - p.undoHeight) < 0.5, `${width} px: the Library button is the glyph and the package name (TB2-4, Prompt 320: the name shows at every width and shrinks first), the name also its accessible name ("${p.nameTitle}"), the height of Undo`)
     if (width === 1280) await a.shot(path.join(PICTURES, 'titlebar-1280-resting-light.png'), { x: 0, y: 0, width: 1280, height: 60 })
     if (width === 900) await a.shot(path.join(PICTURES, 'titlebar-900-resting-light.png'), { x: 0, y: 0, width: 900, height: 60 })
   }

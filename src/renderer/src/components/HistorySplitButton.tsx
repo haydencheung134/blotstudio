@@ -88,7 +88,7 @@ function HistorySplitButton({ kind, icon, enabled, viewOnly, onMain, loadEntries
     <span className="bs-topbar-history-split" ref={wrapRef} data-history-split={kind}>
       <button
         type="button"
-        className="bs-btn bs-btn--sm bs-btn--split-main bs-topbar-history-btn bs-topbar-icon-btn"
+        className="bs-btn bs-btn--quiet bs-btn--sm bs-btn--split-main bs-topbar-history-btn bs-topbar-icon-btn"
         onClick={onMain}
         disabled={disabled}
         title={mainTitle}
@@ -99,7 +99,7 @@ function HistorySplitButton({ kind, icon, enabled, viewOnly, onMain, loadEntries
       <button
         ref={arrowRef}
         type="button"
-        className="bs-btn bs-btn--sm bs-btn--split-arrow bs-topbar-history-btn bs-topbar-history-arrow"
+        className="bs-btn bs-btn--quiet bs-btn--sm bs-btn--split-arrow bs-topbar-history-btn bs-topbar-history-arrow"
         onClick={() => void toggle()}
         disabled={disabled}
         title={viewOnly ? VIEW_ONLY_TIP : kind === 'undo' ? 'The last 10 actions: undo several at once' : 'The last 10 undone actions: redo several at once'}

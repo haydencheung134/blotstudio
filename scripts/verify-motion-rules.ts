@@ -47,11 +47,15 @@ for (const [name, value] of Object.entries(EXPECTED)) check(tokenValue(name) ===
 // the only durations above 200 ms, each with its reason (animations only, never a transition)
 const LONG_TOKENS = ['dur-highlight', 'dur-locate', 'dur-spin', 'dur-shimmer', 'dur-caret']
 const SHORT_TOKENS = ['dur-exit', 'dur-fast', 'dur-base', 'dur-max']
+// TB2-5 (Prompt 320, spec Rev 343): decorative illustration / tab-icon motion (DEFAULT 420 ms), allowed ONLY on illustration and tab-icon selectors, never for a UI response
+const ILLUSTRATION_TOKEN = 'dur-illustration'
+const ILLUSTRATION_SELECTOR = /illustration|tab-icon/
+check(tokenValue(ILLUSTRATION_TOKEN) === '420ms', `TB2-5: --bs-${ILLUSTRATION_TOKEN} is 420ms (found ${tokenValue(ILLUSTRATION_TOKEN)})`)
 for (const name of LONG_TOKENS) check(tokenValue(name) !== undefined, `MOT-2: the long token --bs-${name} exists`)
 const reducedBlock = /:root\[data-motion='reduced'\] \{([^}]*)\}/.exec(tokensCss)?.[1] ?? ''
 check(/--bs-dur-base:\s*var\(--bs-dur-fast\)/.test(reducedBlock) && /--bs-dur-max:\s*var\(--bs-dur-fast\)/.test(reducedBlock), 'MOT-3: Reduced caps every short duration at --bs-dur-fast (120 ms)')
 const offBlock = /:root\[data-motion='off'\] \{([^}]*)\}/.exec(tokensCss)?.[1] ?? ''
-for (const name of [...SHORT_TOKENS, ...LONG_TOKENS]) check(new RegExp(`--bs-${name}:\\s*0ms`).test(offBlock), `MOT-3: Off sets --bs-${name} to 0`)
+for (const name of [...SHORT_TOKENS, ...LONG_TOKENS, ILLUSTRATION_TOKEN]) check(new RegExp(`--bs-${name}:\\s*0ms`).test(offBlock), `MOT-3: Off sets --bs-${name} to 0`)
 check(/:root\[data-motion='off'\] \*,[^{]*\{[^}]*transition-duration: 0s !important;[^}]*animation-duration: 0s !important;/.test(tokensCss), 'MOT-3: Off has a safety net: every transition and animation duration 0')
 check(/:root\[data-theme-switching\] \*,[^{]*\{[^}]*transition: none !important;/.test(tokensCss), 'MOT-2: no transitions while the theme switches (data-theme-switching)')
 const themeTs = readFileSync(join(ROOT, 'state', 'theme.ts'), 'utf8')
@@ -90,6 +94,10 @@ for (const rule of rules) {
     for (const v of varTokens(value)) {
       if (!v.startsWith('dur-') && !v.startsWith('ease-')) continue
       const isLong = LONG_TOKENS.includes(v)
+      if (v === ILLUSTRATION_TOKEN) {
+        check(rule.selector.split(',').every((s) => ILLUSTRATION_SELECTOR.test(s)), `TB2-5: --bs-${v} is only for illustration and tab-icon selectors: ${where}`)
+        continue
+      }
       check(SHORT_TOKENS.includes(v) || isLong || v.startsWith('ease-'), `MOT-2: an unknown motion token --bs-${v}: ${where}`)
       check(!isLong || prop.startsWith('animation'), `MOT-2: the long token --bs-${v} is for animations (highlights, loading, carets), not transitions: ${where}`)
     }

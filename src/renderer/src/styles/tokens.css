@@ -81,6 +81,8 @@
   --bs-band-pale: #dbe5ff;
   --bs-band-grey: #5b6472;
   --bs-band-grey-soft: #a7b0bf;
+  --bs-topbar-strip: #eef1f6;
+  --bs-topbar-edge: #a9b2c1;
 }
 
 :root {
@@ -147,6 +149,9 @@
   --bs-dur-fast: 120ms;
   --bs-dur-base: 160ms;
   --bs-dur-max: 200ms;
+  /* TB2-5 (Prompt 320, spec Rev 343): decorative illustration / tab-icon motion only (a hover on a tab icon, the welcome and landing pictures); never a UI response.
+     verify-motion-rules allows it only on illustration and tab-icon selectors. Reduced and Off: those rules draw no movement at all. */
+  --bs-dur-illustration: 420ms;
   --bs-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --bs-ease-move: cubic-bezier(0.25, 1, 0.5, 1);
   --bs-ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -165,6 +170,7 @@
 :root[data-motion='reduced'] {
   --bs-dur-base: var(--bs-dur-fast);
   --bs-dur-max: var(--bs-dur-fast);
+  --bs-dur-illustration: var(--bs-dur-fast);
 }
 
 /* Off: every duration 0 (the tokens, and a safety net for anything else); the caret stays drawn; a spinner is replaced by the static `Loading…` text (D-2, Prompt 282).
@@ -174,6 +180,7 @@
   --bs-dur-fast: 0ms;
   --bs-dur-base: 0ms;
   --bs-dur-max: 0ms;
+  --bs-dur-illustration: 0ms;
   --bs-dur-highlight: 0ms;
   --bs-dur-locate: 0ms;
   --bs-dur-spin: 0ms;

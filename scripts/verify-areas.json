@@ -258,7 +258,8 @@
       "signing-settings",
       "colour-scheme",
       "tab-labels",
-      "welcome-greetings"
+      "welcome-greetings",
+      "visual-topbar-redesign"
     ],
     "tutorial": [
       "visual-tutorial-ladder-left",

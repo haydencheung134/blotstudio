@@ -75,7 +75,10 @@ const PAIRS: Pair[] = [
   ...SURFACES.map((bg): Pair => ({ fg: 'logo-edge', bg, min: 3, use: 'logo square outline' })),
   ...(['bg-app', 'bg-panel', 'bg-sunken', 'bg-raised', 'hover'] as ThemeToken[]).map((bg): Pair => ({ fg: 'band', bg, min: 3, use: 'magenta band (illustrations, open tab icon)' })),
   { fg: 'band', bg: 'band-pale', min: 3, use: 'magenta band on a pale card' },
-  ...(['bg-app', 'bg-panel', 'bg-sunken', 'bg-raised'] as ThemeToken[]).map((bg): Pair => ({ fg: 'band-grey', bg, min: 3, use: 'grey band' }))
+  ...(['bg-app', 'bg-panel', 'bg-sunken', 'bg-raised'] as ThemeToken[]).map((bg): Pair => ({ fg: 'band-grey', bg, min: 3, use: 'grey band' })),
+  // TB2-1 / TB2-2 (Prompt 320, spec Rev 343): closed tabs and the save status (fg-muted) and the right group's icons and `Cite` (text-2) on the top bar's strip
+  { fg: 'fg-muted', bg: 'topbar-strip', min: 4.5, use: 'closed tab words, the save status on the strip' },
+  { fg: 'text-2', bg: 'topbar-strip', min: 4.5, use: 'the right group on the strip' }
 ]
 const results: string[] = []
 for (const theme of THEMES) {

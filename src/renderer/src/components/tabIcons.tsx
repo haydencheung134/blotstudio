@@ -54,17 +54,33 @@ function PrepareMarks({ small }: { small: boolean }): JSX.Element {
   )
 }
 
+// TB2-5 (Prompt 320): each band of the Assemble grid is its own CELL piece, so on hover the pieces fly in from scattered places (offset, turned, smaller) and snap into the
+// grid one after another (`bs-tab-icon__cell--<n>` sets each piece's start and its turn in the stagger, tabIcons.css). At rest every piece sits exactly where BandRow puts it.
+function CellRow({ cx, cy, small, span, first }: { cx: number; cy: number; small: boolean; span: number; first: number }): JSX.Element {
+  const count = small ? 2 : 3
+  const gap = small ? span * 0.22 : span * 0.1
+  const w = (span - gap * (count - 1)) / count
+  const h = small ? 2.2 : 2.4
+  const left = cx - span / 2
+  return (
+    <>
+      {Array.from({ length: count }, (_, i) => (
+        <g key={i} className={`bs-tab-icon__move bs-tab-icon__cell bs-tab-icon__cell--${first + i}`}>
+          <Band x={left + i * (w + gap)} y={cy} w={w} h={h} />
+        </g>
+      ))}
+    </>
+  )
+}
+
 function AssembleMarks({ small }: { small: boolean }): JSX.Element {
+  const count = small ? 2 : 3
   return (
     <>
       <rect x="2.5" y="3.5" width="19" height="17" rx="1.5" />
       <path d="M8.5 3.5v17M2.5 12h19" />
-      <g className="bs-tab-icon__move bs-tab-icon__slide bs-tab-icon__slide--1">
-        <BandRow cx={15} cy={7.75} small={small} span={small ? 9.6 : 10.6} thin={small} />
-      </g>
-      <g className="bs-tab-icon__move bs-tab-icon__slide bs-tab-icon__slide--2">
-        <BandRow cx={15} cy={16.25} small={small} span={small ? 9.6 : 10.6} thin={small} />
-      </g>
+      <CellRow cx={15} cy={7.75} small={small} span={small ? 9.6 : 10.6} first={1} />
+      <CellRow cx={15} cy={16.25} small={small} span={small ? 9.6 : 10.6} first={1 + count} />
     </>
   )
 }
@@ -83,8 +99,11 @@ function GalleryMarks({ small, clipId }: { small: boolean; clipId: string }): JS
           <rect className="bs-tab-icon__back" x="7" y="2.5" width="14.5" height="11" rx="2" transform="rotate(9 14.25 8)" />
         </g>
       </g>
-      <rect x="2.5" y="9" width="14" height="11" rx="2" />
-      <BandRow cx={9.5} cy={14.5} small={small} span={small ? 8.6 : 9.4} />
+      {/* TB2-5 (Prompt 320): on hover the front card lifts a little while the back card fans out */}
+      <g className="bs-tab-icon__move bs-tab-icon__lift">
+        <rect x="2.5" y="9" width="14" height="11" rx="2" />
+        <BandRow cx={9.5} cy={14.5} small={small} span={small ? 8.6 : 9.4} />
+      </g>
     </>
   )
 }
