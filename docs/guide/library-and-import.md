@@ -94,6 +94,10 @@ A copy of a copy points back to the copy it was made from. A copy that is part o
 
 Open the image and, in `Transfer edits` on the right, press `Replace image`. Pick the new file. The new file takes the old image's place with its crops and settings, and the old image moves to the Recycle Bin. `Keep pixel positions` and `Scale positions to fit` decide where the crops land when the sizes differ.
 
+## Open a folder from the Library index
+
+`Library index.html` in the library folder is a page for any browser that lists the library's figures. Next to each figure's passport, and next to the Figures and originals folders in its note line, an `Open in File Explorer` link opens that folder. The browser asks once whether to open BlotStudio; BlotStudio checks that the folder is inside a library it knows and opens it. It never opens or runs a file, and a link that points anywhere else is refused with `This link points outside a library BlotStudio knows.`
+
 ## Good to know
 
 - **Your originals are never changed.** BlotStudio copies each imported file into the library's `assets` folder and works on that copy. The file on your disk is only read.
@@ -106,7 +110,7 @@ Open the image and, in `Transfer edits` on the right, press `Replace image`. Pic
 ## See also
 
 - [Install and first start](../install.md)
-- [Tutorial: Files and folders](../tutorial.md#files-and-folders)
+- [Tutorial: Files and folders](../tutorial/files-and-folders.md)
 - [Crops and display](crops-and-display.md)
 - [Settings and shortcuts](settings-and-shortcuts.md)
 - [Questions and answers](../faq.md)

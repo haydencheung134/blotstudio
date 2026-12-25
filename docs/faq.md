@@ -4,12 +4,12 @@ Short answers to the questions new users ask most, grouped by topic. Each answer
 
 - [About BlotStudio](#about-blotstudio) (6)
 - [Install and library](#install-and-library) (9)
-- [Images and files](#images-and-files) (8)
+- [Images and files](#images-and-files) (9)
 - [Crops and display](#crops-and-display) (4)
-- [Quantification and MW markers](#quantification-and-mw-markers) (4)
-- [Figures and export](#figures-and-export) (14)
+- [Quantification and MW markers](#quantification-and-mw-markers) (6)
+- [Figures and export](#figures-and-export) (16)
 - [Sharing and review](#sharing-and-review) (4)
-- [AI assistants](#ai-assistants) (2)
+- [AI assistants](#ai-assistants) (3)
 - [Settings and help](#settings-and-help) (3)
 - [Troubleshooting](#troubleshooting) (3)
 
@@ -107,6 +107,10 @@ Press the magnifier in the top bar (`Search library`), or Ctrl+Shift+F from any 
 
 Yes. Open the image and, in `Transfer edits` on the right, press `Replace image` and pick the new file. It takes the old image's place with its crops and settings, and the old image moves to the Recycle Bin. When the sizes differ, `Keep pixel positions` or `Scale positions to fit` decides where the crops land. See [Replace an image](guide/library-and-import.md#replace-an-image).
 
+### Why did my crop not appear on one channel of a set?
+
+A set can hold scans of different pixel sizes, and BlotStudio never copies a crop or a mark between different sizes. The Channels panel says `Mixed sizes: things are not copied between different sizes`, and a message names the channel that was skipped. See [Image sets of different sizes](guide/crops-and-display.md#image-sets-of-different-sizes).
+
 ### Why does my duplicated image say **Copy of "<name>"**?
 
 An image made with `Duplicate image`, or with `Import as a copy` when a file is already in the library, is a second image of the same file, and its details say which image it came from. The name is the original's current name, so it follows a rename. If the original is in the Recycle Bin the line says `Copy of a deleted image`. The copy and the original share one stored file, and a figure passport names the same SHA-256 for both. See [Duplicate an image](guide/library-and-import.md#duplicate-an-image).
@@ -143,6 +147,14 @@ The control has to be a channel of the same image set. Open the set, click the c
 
 Press `Copy table`: the whole `Quantification results` table, with its headings, pastes into Excel or another spreadsheet as cells. To copy only some rows, select them and press Ctrl+C. See [Read the numbers](guide/quantification.md#read-the-numbers).
 
+### Can BlotStudio compare treated and control lanes with a test?
+
+Yes. Give the lanes a group name (select their rows in the `Quantification results` table, right-click and choose `Set group…`), and the `Statistics` section under the table gives each group's mean, SD and SEM and tests the groups: Welch's t-test for two groups, one-way ANOVA with Tukey's HSD for three or more. The chart can show the groups with their replicates as dots and brackets with stars. See [Compare groups of replicates](guide/quantification.md#compare-groups-of-replicates).
+
+### Can I pool the same experiment from several blots?
+
+Yes. In `Statistics`, press `Add another blot…` and pick another quantified image that uses the same group names. Each group's `n` grows, and with a `Control group` chosen every value is first divided by the control mean on its own blot, so blots with different exposures pool fairly.
+
 ### My ladder is not in the list. How do I mark it?
 
 Place the marks by hand. Hold the pointer on `MW marker`, choose `Manual`, click the band on the blot, type its size in kDa and press Enter. Repeat for each band you want labelled. The list holds ladders from Bio-Rad, LI-COR and NEB. See [Place single marks by hand](guide/mw-markers.md#place-single-marks-by-hand).
@@ -161,6 +173,10 @@ Yes. Choose `PDF` in the same format row. The PDF is a vector page the size of t
 
 `Transparent` is the default, so a figure pasted on a dark slide has no white box around it. Cells with their own fill, the text, crops and lines look the same either way. To get white, set `Settings > Save > Figure background` to `White`. TIFF is always white. See [Copy a figure into another program](guide/finish-and-export.md#copy-a-figure-into-another-program).
 
+### How do I put symbols, a sample key or different gaps in a figure?
+
+Select a text cell and open `Insert symbol` for triangles, `*`, `**`, `#`, a dagger, circles and a star. Right-click a cell and choose `Sample key` for a `Code` and `Description` block under the lanes. In `Cell size`, `Drag to resize` changes a width or height by dragging a border, and with several rows or columns selected the spacing changes only between them (`Reset spacing` undoes that). See [Figures](guide/figures.md).
+
 ### Which way does a bracket on a border point?
 
 Into the cell for a positive `Bracket` value, out of it for a negative one, on every side: a positive bracket on a right border reads `]`, on a left border `[`. In versions before 0.3.7 a positive value always pointed up the page, so a positive bracket on a top border made then now points down; change it to a negative value to point it up again. See [Add borders](guide/figures.md#add-borders).
@@ -168,6 +184,10 @@ Into the cell for a positive `Bracket` value, out of it for a negative one, on e
 ### Why can I not move a crop or change an image's display?
 
 The crop or image is used by a locked figure. The control's tooltip names the figure. Unlock the figure (`Unlock figure`), or drag the crop with `Make a copy` to work on a copy. A crop can also be locked on its own with `Lock region`. See [Lock a figure](guide/figures.md#lock-a-figure).
+
+### Where did my saved figure and its passport go?
+
+`Finish` saves the figure into the `Exports` folder of the library and its Figure Passport into the `passports` folder. The message that appears has `Show figure` (File Explorer with the file selected) and `Show passport` (the passport folder). `Library index.html` in the library folder lists them too, with an `Open in File Explorer` link next to each passport. See [Save a figure to the library](guide/finish-and-export.md#save-a-figure-to-the-library).
 
 ### What is a Figure Passport?
 
@@ -224,6 +244,10 @@ A review package (`.blotreview`) is for someone to look at and check: it opens v
 Double-click its `.blotshare` file, press `Open shared file` in the library window, or drag the folder onto the image library. Choose a folder with `Into` and press `Add to library`, or `Look inside` to see it first, view only. Everything arrives as ordinary, editable items marked `Shared from <library> on <date>` and tagged `shared`; `Undo` on the message afterwards takes the whole share out again. See [Add a share to your library](guide/sharing.md#add-a-share-to-your-library).
 
 ## AI assistants
+
+### Can an AI assistant turn a picture of an old figure into a BlotStudio figure?
+
+Yes, if you allow Pictures and `Suggest changes` in `Settings > AI assistants`. Import the picture, right-click it and choose `Convert to figure with AI…`, copy the request into your assistant, and accept the figure that appears in `Suggestions`. One step in `Undo` removes it again. Check every label: an assistant can misread text. See [Convert an old figure with AI](guide/ai-assistants.md#convert-an-old-figure-with-ai).
 
 ### Can an AI assistant change my data?
 

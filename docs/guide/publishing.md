@@ -146,5 +146,5 @@ It proves that the files are as they were when signed and that the owner of the 
 - [Figure Passport and review packages](passport-and-review-packages.md)
 - [Settings and shortcuts](settings-and-shortcuts.md)
 - [The Open Blot format](../openblot/README.md)
-- [Tutorial: Publish a figure others can check](../tutorial.md#17-publish-a-figure-others-can-check)
+- [Tutorial: Publish a figure others can check](../tutorial/publish-a-figure-others-can-check.md)
 - [Questions and answers](../faq.md)
