@@ -2,9 +2,9 @@
 
 [Tutorial contents](index.md) · Part 1: the guided tours
 
-1. Press the `?` button at the right end of the top bar, or press `Start the tutorial` on the start page.
+1. Press the `?` button at the right end of the top bar, or press `Start the tutorial` on the welcome page.
 
-   ![The start page: the Image library on the left, the four steps from image to checked figure and the Start the tutorial button.](../images/tutorial/start-page.png)
+   ![The welcome page in Prepare: the Image library on the left, a greeting, the three step cards and the Start the tutorial button.](../images/tutorial/start-page.png)
 2. The window `Start the tutorial?` lists the tours, each with a line about it and its number of steps. Press a tour to start it, or press `Start all` (or Enter) to take every tour, one after another. `Cancel` (or Esc) closes the window.
 
    ![The window Start the tutorial? lists the tours, each with a line about it and its number of steps.](../images/tutorial/tour-list.png)

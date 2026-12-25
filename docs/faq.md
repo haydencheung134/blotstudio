@@ -163,7 +163,7 @@ Place the marks by hand. Hold the pointer on `MW marker`, choose `Manual`, click
 
 ### How do I export a figure at 300 dpi?
 
-Open the figure, open `Finish ▾`, choose PNG or TIFF in the format row at the top, then choose `Save to library` or `Save as`. PNG and TIFF are saved at 300 dpi; SVG is a vector drawing. See [Choose PNG, SVG or TIFF](guide/finish-and-export.md#choose-png-svg-or-tiff).
+Open the figure, open `Finish ▾`, choose `Save to library` or `Save as`. The format row (`File format`) is at the bottom of the list: choose PNG or TIFF there first, or leave it as it is. PNG and TIFF are saved at 300 dpi; SVG is a vector drawing. See [Choose PNG, SVG or TIFF](guide/finish-and-export.md#choose-png-svg-or-tiff).
 
 ### Can I save a figure as a PDF?
 
@@ -175,7 +175,7 @@ Yes. Choose `PDF` in the same format row. The PDF is a vector page the size of t
 
 ### How do I put symbols, a sample key or different gaps in a figure?
 
-Select a text cell and open `Insert symbol` for triangles, `*`, `**`, `#`, a dagger, circles and a star. Right-click a cell and choose `Sample key` for a `Code` and `Description` block under the lanes. In `Cell size`, `Drag to resize` changes a width or height by dragging a border, and with several rows or columns selected the spacing changes only between them (`Reset spacing` undoes that). See [Figures](guide/figures.md).
+Select a text cell and open the `Shapes` tab, then pick from its `Symbols` group for triangles, `*`, `**`, `#`, a dagger, circles and a star. Right-click a cell and choose `Sample key` for a `Code` and `Description` block under the lanes. In `Cell size`, `Drag to resize` changes a width or height by dragging a border, and with several rows or columns selected the spacing changes only between them (`Reset spacing` undoes that). See [Figures](guide/figures.md).
 
 ### Which way does a bracket on a border point?
 
@@ -269,7 +269,7 @@ In `Settings > Keyboard shortcuts`, grouped by where each key works. The same li
 
 ### Where can I learn the basics quickly?
 
-Press the `?` button at the right end of the top bar, or `Start the tutorial` on the start page, and choose a tour. The tours use a sample library of made-up blots, and your own library opens again, unchanged, when you leave. Every tour is also written out, step by step, in the [Tutorial](tutorial.md).
+Press the `?` button at the right end of the top bar, or `Start the tutorial` on the welcome page, and choose a tour. The tours use a sample library of made-up blots, and your own library opens again, unchanged, when you leave. Every tour is also written out, step by step, in the [Tutorial](tutorial.md).
 
 ## Troubleshooting
 
@@ -283,4 +283,4 @@ BlotStudio keeps previews and decoded scans so that images open fast. `Settings 
 
 ### How do I report a bug?
 
-Open an issue on the repository with the bug-report form. Say what you did, what you expected and what happened, and give the BlotStudio version, which is shown on the start page under the workflow map. Do not attach unpublished data or library files; describe the image instead, or use the tutorial's sample library to show the problem. See [Reporting a bug](../CONTRIBUTING.md#reporting-a-bug).
+Open an issue on the repository with the bug-report form. Say what you did, what you expected and what happened, and give the BlotStudio version, which is shown at the bottom of the welcome page and in `Settings`. Do not attach unpublished data or library files; describe the image instead, or use the tutorial's sample library to show the problem. See [Reporting a bug](../CONTRIBUTING.md#reporting-a-bug).

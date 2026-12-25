@@ -4,9 +4,9 @@
 
 `Finish ▾` is at the top right of the figure grid. `Finish` itself saves to the library; the arrow opens the list.
 
-1. **Choose the format.** Open `Finish ▾` and choose `PNG`, `SVG`, `TIFF` or `PDF` in the row at the top. The choice is remembered.
+1. **Choose the format.** Open `Finish ▾` and choose `PNG`, `SVG`, `TIFF` or `PDF` in the `File format` row at the bottom of the list. The choice is remembered, and `Save to library`, `Save as` and `Copy` show it at their right edge.
 
-   ![The Finish list: the format row and the entries Save to library, Save as and Copy.](../images/tutorial/finish-menu.png)
+   ![The Finish list: the entries Save to library, Save as and Copy with the format at their right, and the File format row at the bottom.](../images/tutorial/finish-menu.png)
 2. **Save to the library.** Press `Finish` (or `Save to library`). The message `Saved to the library` offers `Show figure`, `Show passport` and `Save a copy elsewhere`.
 3. **Save somewhere else.** Choose `Save as` and pick the folder and name.
 4. **Copy into another program.** Choose `Copy` and paste into PowerPoint, Word or a drawing program. What is behind it (`Transparent` or `White`) is set in `Settings > Save > Figure background`.

@@ -18,9 +18,9 @@ The same action is the first entry of the list, `Save to library`.
 ## Choose PNG, SVG or TIFF
 
 1. Open `Finish ▾`.
-2. In the format row at the top of the list, choose `PNG`, `SVG`, `TIFF` or `PDF`. The chosen format is highlighted and the list stays open.
+2. In the `File format` row at the bottom of the list, choose `PNG`, `SVG`, `TIFF` or `PDF`. The chosen format is highlighted and the list stays open.
 
-The choice is remembered, and `Save to library`, `Copy` and `Save as` all use it. The `Gallery` right-click menu has the same row and shares the same choice.
+The choice is remembered, and `Save to library`, `Copy` and `Save as` all use it. These entries show the current format at their right edge (for example `Copy` and `PDF`), so you can see what a click will write; entries that do not use the format show nothing there. The `Gallery` right-click menu has the same row and the same hints, and shares the same choice.
 
 | Format | What you get |
 | --- | --- |
@@ -33,7 +33,7 @@ Each saved PNG, SVG or TIFF carries a copy of its passport facts inside the file
 
 ## Save a figure into another folder
 
-1. Open `Finish ▾` and choose `Save as` (it saves in the format chosen at the top of the list).
+1. Open `Finish ▾` and choose `Save as` (it saves in the format chosen in the `File format` row at the bottom of the list).
 2. Pick the folder and the name.
 
 The file goes where you chose; its passport is still written into the library's `passports` folder.
