@@ -26,6 +26,8 @@ import {
   reorderRows,
   splitCellGroups,
   updateRowSpacingOverrides,
+  updateColumnSpacingRange,
+  resetSpacingOverrides,
   mergeCells,
   nextUntitledPanelName,
   getFigurePanelTagNames,
@@ -108,6 +110,11 @@ export function registerFigurePanelsIpc(): void {
     reorderRows(getProjectDb(), panelId, from, count, to, options)
   )
   ipcMain.handle('figurePanels:splitCellGroups', (_event, panelId: string, groupIds: string[]) => splitCellGroups(getProjectDb(), panelId, groupIds))
+  // Spec Rev 338 FE-3 (Prompt 308): range spacing
+  ipcMain.handle('figurePanels:updateColumnSpacingRange', (_event, panelId: string, gapIndices: number[], spacingPx: number | null) =>
+    updateColumnSpacingRange(getProjectDb(), panelId, gapIndices, spacingPx)
+  )
+  ipcMain.handle('figurePanels:resetSpacingOverrides', (_event, panelId: string) => resetSpacingOverrides(getProjectDb(), panelId))
   ipcMain.handle('figurePanels:updateRowSpacingOverrides', (_event, rowIds: string[], spacingOverridePx: number | null) =>
     updateRowSpacingOverrides(getProjectDb(), rowIds, spacingOverridePx)
   )

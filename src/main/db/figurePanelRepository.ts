@@ -20,7 +20,7 @@ import { renameToReadable } from '../storage/originalFilesRename'
 import { persistPreparedStats, prepareOriginal } from '../import/prepareOriginal'
 import { rasterizeSvgToPng } from '../import/rasterizeSvg'
 import { listPanelShapesForPanel } from './panelShapeRepository'
-import { blockersOf, clearContent, diffGridModel, emptyCell, fillHoles, loadGridSnapshot, mendUncoveredSlots, mergeBoxes, modelFromSnapshot, moveContent, normaliseGroups, rowIndexMap, slotIndex, splitGroupInModel, type MergeBox } from './figureGridModel'
+import { blockersOf, clearContent, columnGapsJson, diffGridModel, emptyCell, fillHoles, loadGridSnapshot, mendUncoveredSlots, mergeBoxes, modelFromSnapshot, moveContent, normaliseGroups, rowIndexMap, slotIndex, splitGroupInModel, type MergeBox } from './figureGridModel'
 import { slotName } from '../../shared/figureGridInvariants'
 import { cropIsFigureGeometry, deriveCropCells, editCropFromCell } from './cropCellModel'
 import type {
@@ -707,6 +707,8 @@ function insertColumnInModel(model: ReturnType<typeof modelFromSnapshot>, k: num
     model.cells.set(cell.id, cell)
   }
   model.widths.splice(k, 0, DEFAULT_COLUMN_WIDTH)
+  // FE-3 (Prompt 308): a new column brings one new gap of the figure's own spacing; the other gaps keep their values and sides
+  if (model.columnGaps) model.columnGaps.splice(Math.min(k, model.columnGaps.length), 0, null)
   model.columnCount += 1
 }
 
@@ -755,6 +757,8 @@ function removeColumnFromModel(model: ReturnType<typeof modelFromSnapshot>, colu
     else if (cell.column_start > columnIndex) cell.column_start -= 1
   }
   model.widths.splice(columnIndex, 1)
+  // FE-3 (Prompt 308): the column takes the gap after it with it (the last column: the gap before it)
+  if (model.columnGaps && model.columnGaps.length > 0) model.columnGaps.splice(Math.min(columnIndex, model.columnGaps.length - 1), 1)
   model.columnCount -= 1
   normaliseGroups(model)
 }
@@ -1881,6 +1885,40 @@ export function updateColumnSpacings(db: Database.Database, panelId: string, spa
 // `null` clears the override back to "use panel default".
 export function updateRowSpacingOverride(db: Database.Database, rowId: string, spacingOverridePx: number | null): void {
   mutateRow(db, rowId, () => db.prepare(`UPDATE figure_rows SET spacing_override = ? WHERE id = ?`).run(spacingOverridePx, rowId))
+}
+
+// Spec Rev 338 FE-3 (Prompt 308): `Column spacing (selected columns)` - the gaps `gapIndices` (gap i lies between column i and i + 1) get `spacingPx`, or their own
+// value is cleared (null = the figure's column_spacing). Gaps outside the figure are ignored. One mutate() = one undo step (`Change spacing`); a list with no own
+// value left is stored as NULL, so the figure reads as before.
+export function updateColumnSpacingRange(db: Database.Database, panelId: string, gapIndices: number[], spacingPx: number | null): void {
+  assertFigurePanelUnlocked(db, panelId)
+  const panel = db.prepare('SELECT column_count, column_spacings_json FROM figure_panels WHERE id = ?').get(panelId) as Pick<FigurePanelRow, 'column_count' | 'column_spacings_json'> | undefined
+  if (!panel) return
+  const gapCount = Math.max(0, panel.column_count - 1)
+  const stored = readColumnSpacings(panel)
+  const gaps: Array<number | null> = Array.from({ length: gapCount }, (_, i) => stored?.[i] ?? null)
+  for (const i of gapIndices) if (Number.isInteger(i) && i >= 0 && i < gapCount) gaps[i] = spacingPx === null ? null : Math.max(0, spacingPx)
+  const json = columnGapsJson(gaps)
+  if (json === (panel.column_spacings_json ?? null)) return
+  mutate(db, 'figure_panels', panelId, () => db.prepare('UPDATE figure_panels SET column_spacings_json = ? WHERE id = ?').run(json, panelId), { touchFigureIds: [panelId] })
+}
+
+// FE-3: `Reset spacing` - every range override of the figure goes (each row's spacing_override and the per-gap column list); the figure-wide Row spacing and
+// Column spacing stay. One mutateMany = one undo step; nothing to clear = no write.
+export function resetSpacingOverrides(db: Database.Database, panelId: string): void {
+  assertFigurePanelUnlocked(db, panelId)
+  const panel = db.prepare('SELECT column_spacings_json FROM figure_panels WHERE id = ?').get(panelId) as Pick<FigurePanelRow, 'column_spacings_json'> | undefined
+  if (!panel) return
+  const rowIds = (db.prepare('SELECT id FROM figure_rows WHERE panel_id = ? AND spacing_override IS NOT NULL').all(panelId) as Array<{ id: string }>).map((r) => r.id)
+  const changes: MutationChange[] = rowIds.map((rowId) => ({
+    tableName: 'figure_rows',
+    entityId: rowId,
+    updateFn: () => db.prepare('UPDATE figure_rows SET spacing_override = NULL WHERE id = ?').run(rowId)
+  }))
+  if ((panel.column_spacings_json ?? null) !== null) {
+    changes.push({ tableName: 'figure_panels', entityId: panelId, updateFn: () => db.prepare('UPDATE figure_panels SET column_spacings_json = NULL WHERE id = ?').run(panelId) })
+  }
+  if (changes.length > 0) mutateMany(db, changes, { touchFigureIds: [panelId] })
 }
 
 // Prompt 267 (MO-1/MO-2) - `Row spacing override` on several selected rows: the same value on every one, one mutateMany = one undo step.

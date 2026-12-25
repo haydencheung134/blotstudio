@@ -16,6 +16,9 @@ export interface FigureLayout {
   columnX: number[] // length columnCount + 1
   columnWidths: number[]
   columnSpacing: number
+  // Spec Rev 338 FE-3 (Prompt 308): the gap AFTER each column (length columnCount); the last one is always columnSpacing (the trailing gap). Optional so
+  // an older hand-built layout object still reads: absent = every gap is columnSpacing (columnGapAfter below).
+  columnGaps?: number[]
   rowY: number[] // length rows.length + 1
   rowHeights: number[]
 }
@@ -115,10 +118,44 @@ function neededContentHeight(cell: FigureCellRow, heightOverride: number | null,
   return Math.max(h, heightOverride ?? 0)
 }
 
-export function widthForCell(cell: Pick<FigureCellRow, 'column_start' | 'column_span'>, columnWidths: number[], columnSpacing: number): number {
+// Spec Rev 338 FE-3 (Prompt 308): the per-gap column spacings of a figure. figure_panels.column_spacings_json is NULL (every gap uses column_spacing) or a JSON
+// array of column_count - 1 entries, an entry null (or missing, or not a finite number >= 0) = that gap uses column_spacing. Returns the gap AFTER every column
+// (length column_count); the trailing gap after the last column is always column_spacing, so a NULL figure gives exactly the old columnX.
+export function columnGapsFor(panel: Pick<FigurePanelRow, 'column_count' | 'column_spacing' | 'column_spacings_json'>): number[] {
+  let parsed: unknown = null
+  if (typeof panel.column_spacings_json === 'string') {
+    try {
+      parsed = JSON.parse(panel.column_spacings_json)
+    } catch {
+      parsed = null
+    }
+  }
+  const list = Array.isArray(parsed) ? parsed : []
+  const gaps: number[] = []
+  for (let i = 0; i < panel.column_count; i++) {
+    const v = i < panel.column_count - 1 ? list[i] : null
+    gaps.push(typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : panel.column_spacing)
+  }
+  return gaps
+}
+
+// The gap after column `column` (FE-3), falling back to the panel-wide spacing for a layout without per-gap values.
+export function columnGapAfter(layout: Pick<FigureLayout, 'columnGaps' | 'columnSpacing'>, column: number): number {
+  return layout.columnGaps?.[column] ?? layout.columnSpacing
+}
+
+// The gap after a figure row: its own spacing_override, else the panel's row_spacing (the old rule; FE-3's range spacing writes spacing_override).
+export function rowGapFor(row: Pick<FigureRowRow, 'spacing_override'>, panel: Pick<FigurePanelRow, 'row_spacing'>): number {
+  return row.spacing_override ?? panel.row_spacing
+}
+
+// `columnSpacing` is either the panel-wide value (every inner gap the same, as before) or FE-3's per-gap list from columnGapsFor.
+export function widthForCell(cell: Pick<FigureCellRow, 'column_start' | 'column_span'>, columnWidths: number[], columnSpacing: number | readonly number[]): number {
   let width = 0
   for (let i = cell.column_start; i < cell.column_start + cell.column_span; i++) width += columnWidths[i] ?? 0
-  return width + Math.max(0, cell.column_span - 1) * columnSpacing
+  if (typeof columnSpacing === 'number') return width + Math.max(0, cell.column_span - 1) * columnSpacing
+  for (let i = cell.column_start; i < cell.column_start + cell.column_span - 1; i++) width += columnSpacing[i] ?? 0
+  return width
 }
 
 // §10.3.1 — two-pass computation. PASS 1 computes each row's own natural height exactly as
@@ -140,9 +177,10 @@ export function computeLayout(
 ): FigureLayout {
   const columnWidths: number[] = JSON.parse(panel.column_widths_json)
   const columnSpacing = panel.column_spacing
+  const columnGaps = columnGapsFor(panel)
   const columnX: number[] = [0]
   for (let i = 1; i <= panel.column_count; i++) {
-    columnX[i] = columnX[i - 1] + columnWidths[i - 1] + columnSpacing
+    columnX[i] = columnX[i - 1] + columnWidths[i - 1] + columnGaps[i - 1]
   }
 
   // PASS 1 — each row's own natural height, from only its own non-spanning content.
@@ -154,11 +192,11 @@ export function computeLayout(
     for (const cell of cells) {
       if (cell.row_span > 1) continue // a vertical/rectangular merge's primary — handled in pass 2 only
       if (cell.content_type === 'text' && cell.text_value !== null) {
-        h = Math.max(h, neededContentHeight(cell, null, widthForCell(cell, columnWidths, columnSpacing), measurer))
+        h = Math.max(h, neededContentHeight(cell, null, widthForCell(cell, columnWidths, columnGaps), measurer))
         hasContent = true
       }
       if (cell.content_type === 'crop' && cell.frame_height_px !== null) {
-        h = Math.max(h, neededContentHeight(cell, null, widthForCell(cell, columnWidths, columnSpacing), measurer))
+        h = Math.max(h, neededContentHeight(cell, null, widthForCell(cell, columnWidths, columnGaps), measurer))
         hasContent = true
       }
     }
@@ -184,15 +222,12 @@ export function computeLayout(
     if (r0 === undefined) continue
     const r1 = r0 + cell.row_span - 1
     if (r1 >= rows.length) continue // defensive — a span reaching past the actual row count shouldn't happen, but never index out of bounds
-    // Edge case, flagged not silently resolved (spec.md's own note): if rows within this span have
-    // DIFFERENT spacing_override values, this single `spacing` figure (the span's first row's own
-    // effective spacing) is an approximation applied to every internal gap — a rare combination
-    // (per-row spacing override AND a vertical merge crossing exactly those rows) not worth a more
-    // complex per-boundary spacing sum for v1.
-    const spacing = rows[r0].spacing_override ?? panel.row_spacing
-    let naturalSpanHeight = spacing * (cell.row_span - 1)
+    // Spec Rev 338 FE-3 (Prompt 308): range spacing makes different gaps inside one vertical merge common, so the span sums its inner gaps (the gap after
+    // each spanned row but the last). With equal gaps this is the old `spacing * (row_span - 1)` exactly.
+    let naturalSpanHeight = 0
+    for (let i = r0; i < r1; i++) naturalSpanHeight += rowGapFor(rows[i], panel)
     for (let i = r0; i <= r1; i++) naturalSpanHeight += ownHeights[i]
-    const neededHeight = neededContentHeight(cell, null, widthForCell(cell, columnWidths, columnSpacing), measurer)
+    const neededHeight = neededContentHeight(cell, null, widthForCell(cell, columnWidths, columnGaps), measurer)
     const shortfall = Math.max(0, neededHeight - naturalSpanHeight)
     if (shortfall > 0) rowHeights[r1] += shortfall
   }
@@ -200,11 +235,10 @@ export function computeLayout(
   // rowY built from the FINAL rowHeights, exactly as before.
   const rowY: number[] = [0]
   rows.forEach((row, i) => {
-    const spacing = row.spacing_override ?? panel.row_spacing
-    rowY[i + 1] = rowY[i] + rowHeights[i] + spacing
+    rowY[i + 1] = rowY[i] + rowHeights[i] + rowGapFor(row, panel)
   })
 
-  return { columnX, columnWidths, columnSpacing, rowY, rowHeights }
+  return { columnX, columnWidths, columnSpacing, columnGaps, rowY, rowHeights }
 }
 
 export interface CellPixelRect {
@@ -222,7 +256,7 @@ export function cellPixelRect(cell: FigureCellRow, layout: FigureLayout, rowInde
   const x = layout.columnX[cell.column_start]
   // columnX includes one trailing panel-wide gap for every column, mirroring rowY's row spacing.
   // A cell owns only the gaps inside a merge, never the gap after its final column.
-  const width = layout.columnX[cell.column_start + cell.column_span] - x - layout.columnSpacing
+  const width = layout.columnX[cell.column_start + cell.column_span] - x - columnGapAfter(layout, cell.column_start + cell.column_span - 1)
   const y = layout.rowY[rowIndex]
   // Like the width above, a cell owns only the gaps INSIDE a merge, never the row spacing after its final row: its bottom is the last spanned row's own
   // bottom (rowY + rowHeights), not the next row's top. Otherwise borders and fills ran through the spacing and the rows still touched.

@@ -4,7 +4,7 @@
 // This module reads only (one pragma read, one SELECT) and imports only pure shared code.
 import type Database from 'better-sqlite3'
 import { deriveInitialFrame, derivePerpExtent, frameLength, type CropFrame } from '../../shared/figureCellFrame'
-import { widthForCell } from '../../shared/figureLayout'
+import { columnGapsFor, widthForCell } from '../../shared/figureLayout'
 import type { AnnotationGeometry, AnnotationRow, AnnotationTool, Point } from '../../shared/annotationTypes'
 import type { FigureCellRow, FigurePanelRow } from '../../shared/figurePanelTypes'
 
@@ -85,7 +85,7 @@ export function deriveCropCells(db: Database.Database, panel: FigurePanelRow, ce
   return cells.map((cell) => {
     if (cell.content_type !== 'crop' || cell.crop_annotation_id === null || cell.crop_frame_json === null || cell.frame_height_px === null) return cell
     const annotation = readAnnotation.get(cell.crop_annotation_id) as Pick<AnnotationRow, 'tool' | 'geometry_json'> | undefined
-    const derived = deriveCropCell(cell, annotation, widthForCell(cell, columnWidths, panel.column_spacing))
+    const derived = deriveCropCell(cell, annotation, widthForCell(cell, columnWidths, columnGapsFor(panel)))
     return derived ? { ...cell, ...derived } : cell
   })
 }

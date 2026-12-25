@@ -52,7 +52,11 @@
       "arrow-head-size",
       "figure-symbols",
       "sample-key-db",
-      "visual-figure-symbols"
+      "visual-figure-symbols",
+      "bracket-menu-icons",
+      "drag-resize",
+      "range-spacing-db",
+      "visual-range-spacing"
     ],
     "crop-browser": [
       "crop-browser-db",

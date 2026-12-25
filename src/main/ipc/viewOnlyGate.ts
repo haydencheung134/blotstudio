@@ -75,6 +75,8 @@ export const VIEW_ONLY_REFUSED: Readonly<Record<string, string>> = {
   'figurePanels:updateCellShape': 'figure_cells',
   'figurePanels:updateCellText': 'figure_cells',
   'figurePanels:updateColumnSpacing': 'figure_panels',
+  'figurePanels:updateColumnSpacingRange': 'figure_panels',
+  'figurePanels:resetSpacingOverrides': 'figure_rows, figure_panels',
   'figurePanels:updateColumnWidth': 'figure_panels',
   'figurePanels:updateColumnWidths': 'figure_panels',
   'figurePanels:updateCropFrame': 'figure_cells',

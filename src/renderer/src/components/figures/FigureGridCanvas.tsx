@@ -12,7 +12,7 @@ import { NO_TICK_BLEED, panelInkBleed } from '../../../../shared/figureTickBleed
 import { ANGLE_POINT_FRACTIONS, ANGLE_STEP, ANGLE_TEXT_POINTS, DEFAULT_ANGLE_ANCHOR, anchorInsetSign, ANGLE_STEPPER_MAX, ANGLE_STEPPER_MIN, anglesAnchorEqual, defaultTextPointFor, resolveSteppedAngle, isOverlapActive, type AngleAnchor, type AnglePointFraction, type AngleTextPoint } from '../../../../shared/angleAnchor'
 import { boxPixelRect, cellAtPosition, cellsToReplaceCount, snapDrawBox, type CellPos } from '../../../../shared/trendShapeDraw'
 import { lineEndWithShift, snapTo45 } from '../../../../shared/lineSnap'
-import { FigureMenuIcon } from './figureMenuIcons'
+import { BracketIcon, FigureMenuIcon } from './figureMenuIcons'
 import { PickedIcon } from '../pickedIcons'
 import { planBorderPreset, planBorderPresetForSelection, type BorderPresetKey } from '../../../../shared/figureBorders'
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
@@ -38,6 +38,8 @@ import {
   isCellShapeType,
   isLayoutVisible,
   mergeHardValidationError,
+  columnGapAfter,
+  columnGapsFor,
   nearestColumnBoundary,
   nearestRowBoundary,
   nonPrimaryCellsWithContent,
@@ -53,6 +55,7 @@ import {
   type TriangleDirection,
   type VerticalAlign
 } from '../../../../shared/figureLayout'
+import { draggedSize, hitTestResizeEdge, resizeCursor, resizeLabelText, type ResizeEdgeHit } from './dragResize'
 import { computeFitToPaneZoomPercent } from '../../../../shared/coordinates'
 import {
   cursorForHandle,
@@ -1912,6 +1915,14 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
   // While a height drag is live the canvas is PINNED where it was (start-aligned with the offset it had), not centred: the figure grows with the row, and a
   // centred canvas would otherwise slide by half the growth on every frame (and sideways when a scrollbar appears), shaking the whole figure under the pointer.
   const [heightDragPin, setHeightDragPin] = useState<{ left: number; top: number } | null>(null)
+  // Spec Rev 338 FE-2 (Prompt 308): `Drag to resize` (Cell size menu), off by default. While on, a press ON a column's right edge / a row's bottom edge drags that
+  // column's width / row's height: the layout previews it live (resizePreview), the value shows beside the pointer, and the release writes it once (one undo
+  // step). Esc or the entry again turns it off. Clicks inside cells still select (DEFAULT). The canvas is pinned during the drag as in a height drag.
+  const [dragResizeOn, setDragResizeOn] = useState(false)
+  const [hoverResizeEdge, setHoverResizeEdge] = useState<ResizeEdgeHit | null>(null)
+  const resizeDragRef = useRef<{ hit: ResizeEdgeHit; startPos: number; startSize: number; size: number; rowId: string | null } | null>(null)
+  const [resizePreview, setResizePreview] = useState<{ hit: ResizeEdgeHit; size: number } | null>(null)
+  const [resizeLabel, setResizeLabel] = useState<{ x: number; y: number; text: string } | null>(null)
 
   // §10.7.6 — the fill handle's own drag state. Unlike alignmentDragRef (which needs a live
   // pixel-based cumulative-delta model for continuous rotate+zoom), a fill drag's math is already
@@ -2196,7 +2207,20 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
   }, [isLocked, tellLocked])
   const rows: FigureRowRow[] = useMemo(() => contents?.rows ?? [], [contents])
 
-  const layout: FigureLayout | null = contents ? computeLayout(contents.panel, rows, panel.cellsByRow, panel.groupsById, lineWidthMeasurer) : null
+  // FE-2: while a `Drag to resize` drag is live the layout is computed with the dragged size (nothing is written until the release)
+  const layout: FigureLayout | null = contents
+    ? resizePreview === null
+      ? computeLayout(contents.panel, rows, panel.cellsByRow, panel.groupsById, lineWidthMeasurer)
+      : resizePreview.hit.kind === 'column'
+        ? computeLayout(
+            { ...contents.panel, column_widths_json: JSON.stringify((JSON.parse(contents.panel.column_widths_json) as number[]).map((w, c) => (c === resizePreview.hit.index ? resizePreview.size : w))) },
+            rows,
+            panel.cellsByRow,
+            panel.groupsById,
+            lineWidthMeasurer
+          )
+        : computeLayout(contents.panel, rows.map((r, i) => (i === resizePreview.hit.index ? { ...r, height_override: resizePreview.size === 0 ? null : resizePreview.size } : r)), panel.cellsByRow, panel.groupsById, lineWidthMeasurer)
+    : null
   // MOT-6 (Prompt 280): after `+ Row`, `+ Column`, a paste or an Undo / Redo, the rows and cells that are new or changed flash once (veils over the canvas, in figure
   // px; positions are left out of the comparison, so cells that only moved aside do not flash). The first read of a figure never flashes.
   const flashSnapshotRef = useRef<{ panelId: string; rows: Map<string, string>; cells: Map<string, string> } | null>(null)
@@ -3275,6 +3299,26 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     heightStepperRowIndex >= 0 && layout ? layout.rowHeights[heightStepperRowIndex] : DEFAULT_EMPTY_ROW_HEIGHT
   const heightTargetHasOverride =
     heightTargetRowIds !== null && heightTargetRowIds.some((id) => (rows.find((r) => r.id === id)?.height_override ?? null) !== null)
+  // Spec Rev 338 FE-3 (Prompt 308): a selection over two or more NEIGHBOURING rows (columns) scopes Row spacing (Column spacing) to the gaps strictly between
+  // them (DEFAULT); one row, rows with a hole between them, or every row of the figure = the whole figure as before (DEFAULTED: every row is the whole figure).
+  const contiguousRange = (indices: Iterable<number>, total: number): { first: number; last: number } | null => {
+    const sorted = [...new Set(indices)].sort((a, b) => a - b)
+    if (sorted.length < 2 || sorted.length >= total) return null
+    for (let i = 1; i < sorted.length; i++) if (sorted[i] !== sorted[i - 1] + 1) return null
+    return { first: sorted[0], last: sorted[sorted.length - 1] }
+  }
+  const rowSpacingRange = contiguousRange(selectedRowIndices, rows.length)
+  const columnSpacingRange = contiguousRange(selectedRawColumnIndices, columnCount)
+  // the rows whose spacing_override is the gap after them (every selected row but the last)
+  const rowSpacingRangeRowIds = rowSpacingRange ? rows.slice(rowSpacingRange.first, rowSpacingRange.last).map((r) => r.id) : null
+  const columnSpacingRangeGaps = columnSpacingRange ? Array.from({ length: columnSpacingRange.last - columnSpacingRange.first }, (_, i) => columnSpacingRange.first + i) : null
+  const columnGapsNow = contents ? columnGapsFor(contents.panel) : []
+  const rowSpacingStepperValue = rowSpacingRange && contents ? rows[rowSpacingRange.first]?.spacing_override ?? contents.panel.row_spacing : contents?.panel.row_spacing ?? 0
+  const columnSpacingStepperValue = columnSpacingRange && contents ? columnGapsNow[columnSpacingRange.first] ?? contents.panel.column_spacing : contents?.panel.column_spacing ?? 0
+  const rowSpacingRangeMixed =
+    rowSpacingRangeRowIds !== null && new Set(rowSpacingRangeRowIds.map((id) => rows.find((r) => r.id === id)?.spacing_override ?? contents?.panel.row_spacing)).size > 1
+  const columnSpacingRangeMixed = columnSpacingRangeGaps !== null && new Set(columnSpacingRangeGaps.map((g) => columnGapsNow[g])).size > 1
+  const hasSpacingOverrides = rows.some((r) => r.spacing_override !== null) || (contents?.panel.column_spacings_json ?? null) !== null
 
   // One shared wrapper for every new mutation call site here — Saving indicator, undo-status
   // refresh, and cache invalidation across all four tables these operations can touch.
@@ -4278,6 +4322,14 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
   // style_json), same "shared value shown, mixed -> neutral" convention as the borders fields above.
   const currentBracketValue: number | null =
     selectedCells.length > 0 && selectedCells.every((c) => (c.bracket_value ?? 0) === (selectedCells[0].bracket_value ?? 0)) ? (selectedCells[0].bracket_value ?? 0) : null
+  // FE-1 (Prompt 308): the sides the Bracket icon shows - the painted edges of the first selected cell (brackets sit on painted lines), else the top edge
+  const bracketIconEdges: Array<'top' | 'left' | 'bottom' | 'right'> = (() => {
+    const first = selectedCells[0]
+    if (!first) return ['top']
+    const borders = parseCellStyle(first.style_json).borders
+    const painted = (['top', 'left', 'bottom', 'right'] as const).filter((edge) => borders[edge].lengthPct > 0)
+    return painted.length > 0 ? painted : ['top']
+  })()
 
   // §10.7.5 — the shared write path for every border-editing control below (presets, and the
   // individual Style/Thickness/Colour field edits, and the Border length popup): one
@@ -5010,6 +5062,69 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     setIsHeightDragInProgress(false)
     setHeightDragPin(null)
   }
+  // Spec Rev 338 FE-2 (Prompt 308) - the `Drag to resize` drag. Positions are grid px (regionFromEvent / gridLocalXY), so the zoom is already divided out.
+  const pinCanvasForDrag = (): void => {
+    const scroller = gridScrollRef.current
+    const canvas = canvasRef.current
+    if (!scroller || !canvas) return
+    const scrollRect = scroller.getBoundingClientRect()
+    const canvasRect = canvas.getBoundingClientRect()
+    setHeightDragPin({ left: canvasRect.left - scrollRect.left + scroller.scrollLeft, top: canvasRect.top - scrollRect.top + scroller.scrollTop })
+  }
+  const beginResizeDrag = (hit: ResizeEdgeHit, gx: number, gy: number, clientX: number, clientY: number): boolean => {
+    if (!layout) return false
+    if (isLocked) {
+      tellLocked()
+      return true
+    }
+    const startSize = hit.kind === 'column' ? layout.columnWidths[hit.index] : layout.rowHeights[hit.index]
+    if (startSize === undefined) return false
+    const rounded = Math.round(startSize)
+    resizeDragRef.current = { hit, startPos: hit.kind === 'column' ? gx : gy, startSize, size: rounded, rowId: hit.kind === 'row' ? rows[hit.index]?.id ?? null : null }
+    pinCanvasForDrag()
+    setResizeLabel({ x: clientX, y: clientY, text: resizeLabelText(hit.kind, rounded) })
+    return true
+  }
+  const updateResizeDrag = (gx: number, gy: number, clientX: number, clientY: number): void => {
+    const drag = resizeDragRef.current
+    if (!drag) return
+    const size = draggedSize(drag.hit.kind, drag.startSize, (drag.hit.kind === 'column' ? gx : gy) - drag.startPos)
+    setResizeLabel({ x: clientX, y: clientY, text: resizeLabelText(drag.hit.kind, size) })
+    if (size === drag.size && resizePreview !== null) return
+    drag.size = size
+    setResizePreview({ hit: drag.hit, size })
+  }
+  const endResizeDrag = (): void => {
+    resizeDragRef.current = null
+    setResizeLabel(null)
+    setHeightDragPin(null)
+  }
+  // Esc (or turning the mode off) mid-drag: nothing is written, the preview goes.
+  const cancelResizeDrag = (): void => {
+    if (!resizeDragRef.current) return
+    endResizeDrag()
+    setResizePreview(null)
+  }
+  // Release: ONE write = one undo step (the column's width, or the row's manual height; Height 0 = no manual height). The preview stays until the refetch lands.
+  const commitResizeDrag = async (): Promise<void> => {
+    const drag = resizeDragRef.current
+    if (!drag) return
+    endResizeDrag()
+    const unchanged = drag.hit.kind === 'column' ? Math.abs(drag.size - drag.startSize) < 1e-9 : drag.size === Math.round(drag.startSize) && (rows[drag.hit.index]?.height_override ?? null) === null
+    if (unchanged || !panelId) {
+      setResizePreview(null)
+      return
+    }
+    try {
+      if (drag.hit.kind === 'column') await runPanelMutation(() => window.api.figurePanels.updateColumnWidth(panelId, drag.hit.index, drag.size))
+      else if (drag.rowId) await runPanelMutation(() => window.api.figurePanels.updateRowHeightOverrides([drag.rowId!], drag.size === 0 ? null : drag.size))
+    } finally {
+      setResizePreview(null)
+    }
+  }
+  const cancelResizeDragRef = useRef(cancelResizeDrag)
+  cancelResizeDragRef.current = cancelResizeDrag
+
   // Esc: discard - the cached rows go back to what they were, nothing is written.
   const cancelHeightDrag = (): void => {
     const drag = heightDragRef.current
@@ -6305,6 +6420,27 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     pastePanelShapeClipboard
   ])
 
+  // FE-2: Esc while `Drag to resize` is on ends it (a drag in progress is discarded), capture phase like the height drag below.
+  useEffect(() => {
+    if (!dragResizeOn) return
+    function onKeyDown(e: KeyboardEvent): void {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      cancelResizeDragRef.current()
+      setDragResizeOn(false)
+      setHoverResizeEdge(null)
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [dragResizeOn])
+  // A figure switch ends the mode (it is per open figure, never stored).
+  useEffect(() => {
+    cancelResizeDragRef.current()
+    setDragResizeOn(false)
+    setHoverResizeEdge(null)
+  }, [panelId])
+
   // §10.5.2 - Esc during a height drag discards it (capture phase, so nothing else treats the same keystroke as 'clear the selection').
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent): void {
@@ -6667,7 +6803,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
       getLineWidthMeasureCtx()
     )
     if (width === null) return
-    const current = layout.columnX[column + 1] - layout.columnX[column] - layout.columnSpacing
+    const current = layout.columnX[column + 1] - layout.columnX[column] - columnGapAfter(layout, column)
     if (Math.abs(current - width) < 1e-9) return
     void runPanelMutation(() => window.api.figurePanels.updateColumnWidth(panelId, column, width))
   }
@@ -7526,7 +7662,11 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
               </div>
               {/* Prompt 295 (B-2): one sign rule on every edge, said by the row's tooltip. */}
               <div className="bs-figure-grid-cellsize-row" title="Positive: ticks into the cell. Negative: out of the cell." data-bracket-row="">
-                <span className="bs-figure-grid-cellsize-label">Bracket</span>
+                {/* Spec Rev 338 FE-1 (Prompt 308): the bracket's icon (the selection's painted sides, the value's direction) before its word */}
+                <span className="bs-figure-grid-cellsize-label bs-figure-grid-bracket-label">
+                  <BracketIcon edges={bracketIconEdges} value={currentBracketValue ?? 0} />
+                  Bracket
+                </span>
                 <Stepper
                   value={currentBracketValue ?? 0}
                   displayValue={currentBracketValue === null ? '—' : undefined}
@@ -7776,31 +7916,35 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                 </button>
               </div>
               <div className="bs-figure-grid-cellsize-row bs-figure-grid-cellsize-row--words">
+                {/* Spec Rev 338 FE-3 (Prompt 308): two or more neighbouring rows (columns) selected = only the gaps between them */}
                 <span className="bs-figure-grid-icon-label" aria-hidden="true" data-icon-label="rowSpacing">
                   <PickedIcon name="rowSpacing" />
                 </span>
-                <span className="bs-figure-grid-cellsize-label bs-figure-grid-cellsize-word" data-word-label="rowSpacing">Row spacing</span>
+                <span className="bs-figure-grid-cellsize-label bs-figure-grid-cellsize-word" data-word-label="rowSpacing" data-spacing-scope={rowSpacingRangeRowIds ? 'range' : 'figure'}>Row spacing{rowSpacingRangeRowIds && <span className="bs-figure-grid-cellsize-scope"> (selected rows)</span>}</span>
                 <Stepper
-                  value={contents?.panel.row_spacing ?? 0}
+                  value={rowSpacingStepperValue}
+                  displayValue={rowSpacingRangeMixed ? '—' : undefined}
                   min={0}
                   max={100}
                   step={2}
                   decimals={0}
                   suffix=" px"
                   disabled={panelId === null}
-                  ariaLabel="Row spacing (all rows)"
+                  ariaLabel={rowSpacingRangeRowIds ? 'Row spacing (selected rows)' : 'Row spacing (all rows)'}
                   onChange={(v) => {
-                    if (panelId) void runPanelMutation(() => window.api.figurePanels.updateRowSpacing(panelId, v))
+                    if (rowSpacingRangeRowIds) void runPanelMutation(() => window.api.figurePanels.updateRowSpacingOverrides(rowSpacingRangeRowIds, v))
+                    else if (panelId) void runPanelMutation(() => window.api.figurePanels.updateRowSpacing(panelId, v))
                   }}
                 />
                 <button
                   type="button"
                   className="bs-btn bs-btn--quiet bs-btn--sm bs-btn--icon bs-figure-grid-cellsize-revert"
-                  disabled={panelId === null}
-                  title="Reset row spacing to default (0px)"
-                  aria-label="Reset row spacing to default"
+                  disabled={panelId === null || (rowSpacingRangeRowIds !== null && !rowSpacingRangeRowIds.some((id) => (rows.find((r) => r.id === id)?.spacing_override ?? null) !== null))}
+                  title={rowSpacingRangeRowIds ? 'Clear the spacing of the selected rows (back to the figure’s row spacing)' : 'Reset row spacing to default (0px)'}
+                  aria-label={rowSpacingRangeRowIds ? 'Clear the spacing of the selected rows' : 'Reset row spacing to default'}
                   onClick={() => {
-                    if (panelId) void runPanelMutation(() => window.api.figurePanels.updateRowSpacing(panelId, 0))
+                    if (rowSpacingRangeRowIds) void runPanelMutation(() => window.api.figurePanels.updateRowSpacingOverrides(rowSpacingRangeRowIds, null))
+                    else if (panelId) void runPanelMutation(() => window.api.figurePanels.updateRowSpacing(panelId, 0))
                   }}
                 >
                   ↺
@@ -7810,31 +7954,66 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                 <span className="bs-figure-grid-icon-label" aria-hidden="true" data-icon-label="columnSpacing">
                   <PickedIcon name="columnSpacing" />
                 </span>
-                <span className="bs-figure-grid-cellsize-label bs-figure-grid-cellsize-word" data-word-label="columnSpacing">Column spacing</span>
+                <span className="bs-figure-grid-cellsize-label bs-figure-grid-cellsize-word" data-word-label="columnSpacing" data-spacing-scope={columnSpacingRangeGaps ? 'range' : 'figure'}>Column spacing{columnSpacingRangeGaps && <span className="bs-figure-grid-cellsize-scope"> (selected columns)</span>}</span>
                 <Stepper
-                  value={contents?.panel.column_spacing ?? 0}
+                  value={columnSpacingStepperValue}
+                  displayValue={columnSpacingRangeMixed ? '—' : undefined}
                   min={0}
                   max={100}
                   step={2}
                   decimals={0}
                   suffix=" px"
                   disabled={panelId === null}
-                  ariaLabel="Column spacing (all columns)"
+                  ariaLabel={columnSpacingRangeGaps ? 'Column spacing (selected columns)' : 'Column spacing (all columns)'}
                   onChange={(v) => {
-                    if (panelId) void runPanelMutation(() => window.api.figurePanels.updateColumnSpacing(panelId, v))
+                    if (!panelId) return
+                    if (columnSpacingRangeGaps) void runPanelMutation(() => window.api.figurePanels.updateColumnSpacingRange(panelId, columnSpacingRangeGaps, v))
+                    else void runPanelMutation(() => window.api.figurePanels.updateColumnSpacing(panelId, v))
                   }}
                 />
                 <button
                   type="button"
                   className="bs-btn bs-btn--quiet bs-btn--sm bs-btn--icon bs-figure-grid-cellsize-revert"
-                  disabled={panelId === null}
-                  title="Reset column spacing to default (0px)"
-                  aria-label="Reset column spacing to default"
+                  disabled={panelId === null || (columnSpacingRangeGaps !== null && !hasSpacingOverrides)}
+                  title={columnSpacingRangeGaps ? 'Clear the spacing of the selected columns (back to the figure’s column spacing)' : 'Reset column spacing to default (0px)'}
+                  aria-label={columnSpacingRangeGaps ? 'Clear the spacing of the selected columns' : 'Reset column spacing to default'}
                   onClick={() => {
-                    if (panelId) void runPanelMutation(() => window.api.figurePanels.updateColumnSpacing(panelId, 0))
+                    if (!panelId) return
+                    if (columnSpacingRangeGaps) void runPanelMutation(() => window.api.figurePanels.updateColumnSpacingRange(panelId, columnSpacingRangeGaps, null))
+                    else void runPanelMutation(() => window.api.figurePanels.updateColumnSpacing(panelId, 0))
                   }}
                 >
                   ↺
+                </button>
+              </div>
+              {/* FE-3: clears every range spacing of the figure (rows and columns); the figure-wide spacings stay */}
+              <div className="bs-figure-grid-cellsize-row bs-figure-grid-cellsize-row--actions">
+                <button
+                  type="button"
+                  className={`bs-btn bs-btn--quiet bs-btn--sm bs-figure-grid-drag-resize-btn${dragResizeOn ? ' bs-btn--on' : ''}`}
+                  aria-pressed={dragResizeOn}
+                  disabled={panelId === null}
+                  title={dragResizeOn ? 'Drag a row or column border to resize it. Esc or this button again turns it off.' : 'Resize rows and columns by dragging their borders'}
+                  data-cellsize-action="drag-resize"
+                  onClick={() => {
+                    cancelResizeDragRef.current()
+                    setHoverResizeEdge(null)
+                    setDragResizeOn((on) => !on)
+                  }}
+                >
+                  Drag to resize
+                </button>
+                <button
+                  type="button"
+                  className="bs-btn bs-btn--quiet bs-btn--sm"
+                  disabled={panelId === null || !hasSpacingOverrides}
+                  title="Clear the spacing set for selected rows and columns; the figure’s Row spacing and Column spacing stay"
+                  data-cellsize-action="reset-spacing"
+                  onClick={() => {
+                    if (panelId) void runPanelMutation(() => window.api.figurePanels.resetSpacingOverrides(panelId))
+                  }}
+                >
+                  Reset spacing
                 </button>
               </div>
               </div>
@@ -8092,6 +8271,12 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
             onExitCropInsertion()
           }}
         >
+        {/* Spec Rev 338 FE-2 (Prompt 308): the dragged size beside the pointer (`Width 42` / `Height 18`, px) */}
+        {resizeLabel && (
+          <div className="bs-figure-grid-resize-label" role="status" data-resize-label="" style={{ left: resizeLabel.x + 14, top: resizeLabel.y + 16 }}>
+            {resizeLabel.text}
+          </div>
+        )}
         <div className="bs-figure-grid-canvas-wrap">
         <canvas
           ref={canvasRef}
@@ -8100,6 +8285,11 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
           data-column-centers={layout ? layout.columnWidths.map((w, c) => ((GRID_ORIGIN + layout.columnX[c] + w / 2) * renderScale).toFixed(1)).join(',') : ''}
           data-row-centers={layout ? layout.rowHeights.map((h, r) => ((GRID_ORIGIN + layout.rowY[r] + h / 2) * renderScale).toFixed(1)).join(',') : ''}
           data-strip-offset={((REORDER_GRIP_BAND_THICKNESS + AXIS_STRIP_THICKNESS / 2) * renderScale).toFixed(1)}
+          // Prompt 308 (FE-2): each column's right edge and each row's bottom edge in CSS px from the canvas's left / top (read by verify-drag-resize)
+          data-column-edges={layout ? layout.columnWidths.map((w, c) => ((GRID_ORIGIN + layout.columnX[c] + w) * renderScale).toFixed(1)).join(',') : ''}
+          data-row-edges={layout ? layout.rowHeights.map((h, r) => ((GRID_ORIGIN + layout.rowY[r] + h) * renderScale).toFixed(1)).join(',') : ''}
+          data-render-scale={renderScale.toFixed(4)}
+          data-drag-resize={dragResizeOn ? 'on' : 'off'}
           data-selected-columns={isWholeColumnSelection ? [...selectedRawColumnIndices].sort((x, y) => x - y).join(',') : ''}
           data-selected-rows={isWholeRowSelection ? [...selectedRowIndices].sort((x, y) => x - y).join(',') : ''}
           data-selected-cell-count={selectedCells.length} // Prompt 288: read by verify-tick-marks-click (the selection survives a toolbar list)
@@ -8209,7 +8399,9 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
             width: Math.max(1, Math.ceil(canvasFootprintWidth * renderScale)),
             height: Math.max(1, Math.ceil(canvasFootprintHeight * renderScale)),
             cursor:
-              shapeDrawTool || armedCellShape
+              dragResizeOn && (resizeDragRef.current !== null || hoverResizeEdge !== null)
+                ? resizeCursor(resizeDragRef.current?.hit.kind ?? hoverResizeEdge!.kind) // FE-2: the resize cursor only on borders, only while the mode is on
+                : shapeDrawTool || armedCellShape
                 ? 'crosshair'
                 : hoverShapeHandle !== null
                   ? shapeCursorFor(hoverShapeHandle)
@@ -8266,6 +8458,15 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                 setCellShapeDrawBox(snapDrawBox(start, start, layoutVisibleCells(), rowIndexOf))
               }
               return
+            }
+
+            // Spec Rev 338 FE-2 (Prompt 308): with `Drag to resize` on, a press ON a border starts a resize drag; anywhere else falls through (cells still select)
+            if (dragResizeOn && region.kind === 'grid') {
+              const hit = hitTestResizeEdge(region.gx, region.gy, layout)
+              if (hit && beginResizeDrag(hit, region.gx, region.gy, e.clientX, e.clientY)) {
+                if (resizeDragRef.current) e.currentTarget.setPointerCapture(e.pointerId)
+                return
+              }
             }
 
             // §10.5 — an alignment-handle hit takes priority over every other grid-content
@@ -8491,6 +8692,17 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
             }
           }}
           onPointerMove={(e) => {
+            // FE-2: a live resize drag takes over; with the mode on, the border under the pointer drives the cursor
+            if (resizeDragRef.current) {
+              const { x, y } = gridLocalXY(e)
+              updateResizeDrag(x, y, e.clientX, e.clientY)
+              return
+            }
+            if (dragResizeOn && layout) {
+              const region = regionFromEvent(e)
+              const hit = region.kind === 'grid' ? hitTestResizeEdge(region.gx, region.gy, layout) : null
+              setHoverResizeEdge((prev) => (prev?.kind === hit?.kind && prev?.index === hit?.index ? prev : hit))
+            }
             if (heightDragRef.current) {
               updateHeightDrag(e.clientY / renderScale)
               return
@@ -8681,6 +8893,10 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
               headerRangeSelectRef.current = null
               return
             }
+            if (resizeDragRef.current) {
+              void commitResizeDrag()
+              return
+            }
             if (heightDragRef.current) {
               void commitHeightDrag(heightDragRef.current, e.clientY / renderScale)
               return
@@ -8776,6 +8992,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
             selection.onCellPointerUp()
           }}
           onPointerLeave={() => {
+            if (!resizeDragRef.current) setHoverResizeEdge(null)
             if (gridDrag.kind === 'none') {
               setHoverColBoundary(null)
               setHoverRowBoundary(null)

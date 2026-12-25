@@ -4,6 +4,7 @@
 // icon greys out with its label.
 import type { JSX } from 'react'
 import { PickedIcon } from '../pickedIcons'
+import { bracketIconGeometry, type BracketEdge } from '../../../../shared/bracketIcon'
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
@@ -62,4 +63,18 @@ export type FigureMenuIconName = keyof typeof ICONS
 
 export function FigureMenuIcon({ name }: { name: FigureMenuIconName }): JSX.Element {
   return ICONS[name]()
+}
+
+// Spec Rev 338 FE-1 (Prompt 308): a bracket entry's 16 px icon - the cell faint, its painted edge(s) bold with the bracket ticks, from bracketIconGeometry
+// (the figure's own bracket geometry), so it reads like the border presets and shows the side and the direction the bracket will have.
+export function BracketIcon({ edges, value }: { edges: readonly BracketEdge[]; value: number }): JSX.Element {
+  const g = bracketIconGeometry(edges, value)
+  return (
+    <svg width={g.size} height={g.size} viewBox={`0 0 ${g.size} ${g.size}`} aria-hidden="true" focusable="false" data-bracket-icon={edges.join(',')} data-bracket-sign={value < 0 ? 'out' : 'in'}>
+      <rect x={g.cell.x} y={g.cell.y} width={g.cell.width} height={g.cell.height} fill="none" stroke="currentColor" strokeWidth={1} strokeDasharray="1.5,1.5" opacity={0.35} />
+      {[...g.lines, ...g.ticks].map((l, i) => (
+        <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" />
+      ))}
+    </svg>
+  )
 }
