@@ -96,9 +96,10 @@ async function run(): Promise<void> {
       check(g !== null && g.svgW === 16 && g.svgH === 16, `${width} px: ${label} glyph is drawn at 16 px (${g?.svgW}x${g?.svgH})`)
       check(g !== null && g.title === title, `${width} px: ${label} keeps its tooltip (${g?.title})`)
     }
-    // UI-43 (Prompt 203): the Library button is a glyph only; its tooltip and accessible name carry the library name; it is as tall as Undo
+    // UI-43 (Prompt 203): its tooltip and accessible name carry the library name; it is as tall as Undo. TB2-4 (Prompt 320, spec Rev 343): the button now carries the glyph
+    // AND the name at every width (the name shrinks with an ellipsis on a narrow bar), so the old `glyph only` check reads the name instead
     const lib = await a.js<{ text: string; title: string; label: string; svgW: number; svgH: number; h: number; undoH: number; visible: boolean } | null>(`(() => { const b = document.querySelector('.bs-topbar [data-tutorial="library-switch"]'); const u = document.querySelector('.bs-topbar [aria-label="Undo"]'); const svg = b && b.querySelector('svg'); const r = svg ? svg.getBoundingClientRect() : null; return b ? { text: (b.textContent || '').trim(), title: b.getAttribute('title') || '', label: b.getAttribute('aria-label') || '', svgW: r ? r.width : 0, svgH: r ? r.height : 0, h: b.getBoundingClientRect().height, undoH: u ? u.getBoundingClientRect().height : 0, visible: !!b.offsetParent } : null })()`)
-    check(lib !== null && lib.visible && lib.text === '' && lib.svgW === 16 && lib.svgH === 16, `${width} px: the Library button is a glyph only (text "${lib?.text}", glyph ${lib?.svgW}x${lib?.svgH})`)
+    check(lib !== null && lib.visible && lib.text === lib.label.slice('Library: '.length) && lib.svgW === 16 && lib.svgH === 16, `${width} px: the Library button is the glyph and the library name (text "${lib?.text}", glyph ${lib?.svgW}x${lib?.svgH})`)
     check(lib !== null && lib.label.startsWith('Library: ') && lib.title === lib.label, `${width} px: the Library tooltip and accessible name carry the library name ("${lib?.label}")`)
     check(lib !== null && Math.abs(lib.h - lib.undoH) < 0.5, `${width} px: the Library button is as tall as Undo (${lib?.h} / ${lib?.undoH})`)
   }

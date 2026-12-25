@@ -6,12 +6,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--bs-space-12);
-  border-bottom: 1px solid var(--bs-divider);
-  background: var(--bs-bg-panel);
+  /* TB2-1 (Prompt 320, spec Rev 343): the strip is its own token; its bottom line is the page's top edge, the same outline that runs around the open tab */
+  border-bottom: 1px solid var(--bs-topbar-edge);
+  background: var(--bs-topbar-strip);
 }
 
-/* Prompt 317 (HM-1): the Home button, then the tabs, as one group at the left end of the strip */
+/* Prompt 317 (HM-1): the Home button, then the tabs, as one group at the left end of the strip. TB2-3 (Prompt 320): the group's colour is the closed tabs' grey, so
+   the quiet Home icon (currentColor) is styled like them */
 .bs-topbar-start {
+  color: var(--bs-fg-muted);
   display: flex;
   align-items: center;
   gap: var(--bs-space-8);
@@ -24,14 +27,22 @@
   height: 100%;
 }
 
+/* TB2-1 (Prompt 320): folder tabs. Every tab has the same box (a transparent outline on three sides, rounded top corners, standing on the page's top edge and reaching
+   1 px over it); the OPEN tab fills that box with the page colour and draws the outline, so it joins the page with no line under it. Closed tabs: no outline, no
+   background, grey words and icon on the strip (fg-muted: at least 4.5:1 in every theme), darker on hover. */
 .bs-topbar-tab {
-  border: none;
+  position: relative;
+  align-self: flex-end;
+  box-sizing: border-box;
+  height: calc(100% - var(--bs-space-8));
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--bs-modal-radius) var(--bs-modal-radius) 0 0;
   background: transparent;
-  padding: 0 var(--bs-space-12);
-  height: 100%;
+  padding: 0 var(--bs-space-12) 1px;
   cursor: pointer;
-  color: var(--bs-fg);
-  border-radius: var(--bs-radius-control);
+  color: var(--bs-fg-muted);
   /* Prompt 316 (TB-2): the icon, then the label, in one row */
   display: inline-flex;
   flex-direction: row;
@@ -58,18 +69,50 @@
 }
 
 .bs-topbar-tab:hover {
-  background: var(--bs-row-hover);
+  color: var(--bs-fg);
 }
 
-.bs-topbar-tab--active {
-  color: var(--bs-primary);
+.bs-topbar-tab--active,
+.bs-topbar-tab--active:hover {
+  z-index: 1;
+  background: var(--bs-bg-panel);
+  border-color: var(--bs-topbar-edge);
+  color: var(--bs-text-strong);
   font-weight: 600;
 }
 
+/* the open tab's icon in colour (TB-2): the lines in the accent, the bands magenta (tabIcons.css) */
+.bs-topbar-tab--active .bs-tab-icon {
+  color: var(--bs-accent);
+}
+
+/* TB2-2 (Prompt 320): the right group - quiet buttons (the one button system's quiet variant) in the secondary text colour; only the library name may shrink */
+/* TB2-1 (Prompt 320): the tabs stand on the page's edge, so their middle line is 4 px below the bar's; Home and the right group sit on that same line (a top margin
+   of 8 px moves a centred item down by 4) */
+.bs-topbar-actions,
+.bs-topbar-home-btn {
+  margin-top: var(--bs-space-8);
+}
 .bs-topbar-actions {
   display: flex;
   align-items: center;
   gap: var(--bs-space-8);
+  min-width: 0;
+  flex: 0 1 auto;
+  color: var(--bs-text-2);
+}
+.bs-topbar-actions > * {
+  flex-shrink: 0;
+}
+.bs-topbar-actions > .bs-topbar-library-btn {
+  flex-shrink: 1;
+  min-width: 0;
+}
+/* the two dividers: library | history | tools (a line in the outline colour, not a control) */
+.bs-topbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--bs-topbar-edge);
 }
 
 .bs-topbar-help {
@@ -115,12 +158,13 @@
 }
 
 /* UI-43 (Rev 301, Prompt 215): the Library button with its name on a wide window - one line, about 24 characters then an ellipsis, same height as the icon buttons */
+/* TB2-4 (Prompt 320): the name always shows and is the first thing to give way on a narrow bar (down to the glyph alone) */
 .bs-topbar-library-btn--named {
   gap: var(--bs-space-4);
   white-space: nowrap;
-  flex-shrink: 0;
 }
 .bs-topbar-library-name {
+  min-width: 0;
   max-width: 24ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -132,7 +176,8 @@
 /* Prompt 196 (RP-23): the review pill sits right after the tabs; the slot takes the room between the tabs and the actions (empty in an ordinary library) */
 .bs-topbar-pill-slot {
   flex: 1 1 0;
-  min-width: 0;
+  /* TB2-4 (Prompt 320): the pill keeps its own width (its words shorten by their own narrow rules); the library name in the right group gives way first */
+  min-width: min-content;
   display: flex;
   justify-content: flex-start;
   padding: 0 var(--bs-space-8);
@@ -158,11 +203,11 @@
   .bs-topbar-pill-slot {
     padding: 0 var(--bs-space-4);
   }
-  /* K-1 (Prompt 282): the saved text shortens to the time (`2 min ago`, `at 14:05`) before anything is cut off */
+}
+
+/* TB2-4 (Prompt 320, spec Rev 343): below a 1280 px window (the bar's content box 1255.98 px) the save status hides; the library name has already been shrinking */
+@container bs-topbar (max-width: 1255.98px) {
   .bs-topbar .bs-save-indicator {
-    width: 76px;
-  }
-  .bs-topbar .bs-save-indicator-prefix {
     display: none;
   }
 }

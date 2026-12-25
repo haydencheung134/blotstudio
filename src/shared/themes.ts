@@ -102,7 +102,11 @@ export const THEME_TOKEN_NAMES = [
   'band-soft', // periwinkle band
   'band-pale', // pale periwinkle: back cards, soft panels (a fill, not a mark)
   'band-grey', // grey band
-  'band-grey-soft' // light grey band (decorative; always next to a 3:1 band)
+  'band-grey-soft', // light grey band (decorative; always next to a 3:1 band)
+  // TB2-1 (Prompt 320, spec Rev 343): the top bar as folder tabs. The strip behind the tabs and the right group, and the ONE outline that runs around the open tab and on
+  // along the top edge of the page (the open tab has the page colour, `bg-panel`). Closed tab text is `fg-muted` on the strip (at least 4.5:1, verify-visual-topbar-redesign).
+  'topbar-strip', // the top bar's background (the mock: #eef1f6 light, #1b2130 dark)
+  'topbar-edge' // the open tab's outline and the page's top edge (a line, not text)
 ] as const
 
 export type ThemeToken = (typeof THEME_TOKEN_NAMES)[number]
@@ -203,6 +207,8 @@ const LIGHT_MODERN = onScale('lightModern', LIGHT_MODERN_GRAYS, {
   'temporary-text': '#b73d0a',
   'on-temporary': '#ffffff',
   'on-attention': '#1a1a1a',
+  'topbar-strip': '#eef1f6',
+  'topbar-edge': '#a9b2c1',
   ...LIGHT_SHADOWS
 }, LIGHT_BRAND)
 
@@ -244,6 +250,8 @@ const DARK_MODERN = onScale('darkModern', DARK_MODERN_GRAYS, {
   'temporary-text': '#fb923c',
   'on-temporary': '#ffffff',
   'on-attention': '#1a1a1a',
+  'topbar-strip': '#1b2130',
+  'topbar-edge': '#5b6a87',
   ...DARK_SHADOWS
 }, DARK_BRAND)
 
@@ -285,6 +293,8 @@ const DARK_PLUS = onScale('darkPlus', DARK_PLUS_GRAYS, {
   'temporary-text': '#fb923c',
   'on-temporary': '#ffffff',
   'on-attention': '#1a1a1a',
+  'topbar-strip': '#1e1e1e',
+  'topbar-edge': '#5a5a5e',
   ...DARK_SHADOWS
 }, DARK_BRAND)
 
@@ -326,6 +336,8 @@ const LIGHT_PLUS = onScale('lightPlus', LIGHT_PLUS_GRAYS, {
   'temporary-text': '#b73d0a',
   'on-temporary': '#ffffff',
   'on-attention': '#000000',
+  'topbar-strip': '#e8e8e8',
+  'topbar-edge': '#b4b4b4',
   ...LIGHT_SHADOWS
 }, LIGHT_BRAND)
 

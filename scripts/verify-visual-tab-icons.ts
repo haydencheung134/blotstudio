@@ -69,6 +69,7 @@ interface Sample {
   label: number[]
   tab: number[]
   bg: string
+  colour: string
 }
 // records every animation frame for 700 ms: the boxes of the hovered tab's moving parts, its label and the tab itself
 const SAMPLE = (i: number): string => `(() => {
@@ -77,7 +78,7 @@ const SAMPLE = (i: number): string => `(() => {
   const box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] }
   const t0 = performance.now()
   const tick = () => {
-    window.__bs316.push({ parts: [...b.querySelectorAll('.bs-tab-icon__move')].map(box), label: box(b.querySelector('.bs-topbar-tab-label')), tab: box(b), bg: getComputedStyle(b).backgroundColor })
+    window.__bs316.push({ parts: [...b.querySelectorAll('.bs-tab-icon__move')].map(box), label: box(b.querySelector('.bs-topbar-tab-label')), tab: box(b), bg: getComputedStyle(b).backgroundColor, colour: getComputedStyle(b).color })
     if (performance.now() - t0 < 700) requestAnimationFrame(tick)
   }
   tick()
@@ -103,7 +104,8 @@ async function hoverRun(a: RealApp, i: number): Promise<{ parts: number; label: 
     label = Math.max(label, delta(f.label, first.label))
     tab = Math.max(tab, delta(f.tab, first.tab))
   }
-  const bgChanged = s.some((f) => f.bg !== first.bg)
+  // TB2-1 (Prompt 320): a closed tab's hover darkens its words and icon (no background), so either the colour or the background changes
+  const bgChanged = s.some((f) => f.bg !== first.bg || f.colour !== first.colour)
   a.win.webContents.sendInputEvent({ type: 'mouseMove', x: 640, y: 500 })
   await a.sleep(400)
   return { parts, label, tab, frames: s.length, bgChanged }
@@ -175,7 +177,8 @@ async function run(): Promise<void> {
     for (let i = 0; i < 3; i++) {
       const r = await hoverRun(a, i)
       check(r.parts < 0.5 && r.label < 0.5 && r.tab < 0.5, `${mode}: hovering ${LABELS[i]} moves nothing (icon ${r.parts.toFixed(2)} px, label ${r.label.toFixed(2)} px, tab ${r.tab.toFixed(2)} px)`)
-      check(r.bgChanged, `${mode}: hovering ${LABELS[i]} still changes its colour`)
+      // TB2-1 (Prompt 320): the OPEN tab (Prepare here) is the page's colour and does not change on hover; the closed tabs darken
+      if (i !== 0) check(r.bgChanged, `${mode}: hovering ${LABELS[i]} still changes its colour`)
     }
   }
   // back to the default, so nothing of this run is left in the temp profile's settings

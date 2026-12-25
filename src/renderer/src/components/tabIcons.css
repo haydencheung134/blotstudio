@@ -25,9 +25,9 @@
   fill-opacity: 1;
 }
 
-/* TB-3: the hover motion. Hovering the icon's host (`.bs-tab-icon-host`: the tab button, a welcome card) moves ONLY the parts marked __move, by transform, in
-   --bs-dur-max (200 ms): ease-out in, ease-in back. Nothing else moves, so the label and the tab width stay put. Reduced and Off: no movement at all (the host's
-   colour change is the only feedback). */
+/* TB-3, TB2-5 (Prompt 320, spec Rev 343): the hover motion, exaggerated. Hovering the icon's host (`.bs-tab-icon-host`: the tab button, a welcome card) moves ONLY the
+   parts marked __move, by transform: in --bs-dur-illustration (420 ms, decorative only) with the enter ease, back in --bs-dur-max with the exit ease. Nothing else moves,
+   so the label and the tab width stay put. Reduced and Off: no movement at all (the host's colour change is the only feedback). */
 .bs-tab-icon__move {
   transform-box: fill-box;
   transform-origin: center;
@@ -35,7 +35,7 @@
 }
 
 .bs-tab-icon-host:hover .bs-tab-icon__move {
-  transition: transform var(--bs-dur-max) var(--bs-ease-enter);
+  transition: transform var(--bs-dur-illustration) var(--bs-ease-enter);
 }
 
 :root[data-motion='reduced'] .bs-tab-icon__move,
@@ -48,35 +48,50 @@
   transition: none;
 }
 
-/* Prepare: the four crop corners close in a little on the bands, and back */
+/* Prepare: the four crop corners close in on the bands, and back (a little stronger than wave 314's 1.4) */
 :root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__corner--tl {
-  transform: translate(1.4px, 1.4px);
+  transform: translate(2px, 2px);
 }
 :root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__corner--tr {
-  transform: translate(-1.4px, 1.4px);
+  transform: translate(-2px, 2px);
 }
 :root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__corner--bl {
-  transform: translate(1.4px, -1.4px);
+  transform: translate(2px, -2px);
 }
 :root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__corner--br {
-  transform: translate(-1.4px, -1.4px);
+  transform: translate(-2px, -2px);
 }
 
-/* Assemble: the bands slide into their cells from the label column's side */
-@keyframes bs-tab-icon-slide-in {
+/* Assemble: the grid assembles itself. Each band is a cell piece that starts scattered (offset, turned, smaller, faint) and snaps into its place; the pieces follow one
+   another (a stagger of 0.14 of the illustration duration each). The rest state is the end state, so leaving the tab never jumps. */
+.bs-tab-icon__cell--1 { --bs-cell-dx: -4px; --bs-cell-dy: -3px; --bs-cell-rot: -28deg; --bs-cell-i: 0; }
+.bs-tab-icon__cell--2 { --bs-cell-dx: 4px; --bs-cell-dy: -4px; --bs-cell-rot: 24deg; --bs-cell-i: 1; }
+.bs-tab-icon__cell--3 { --bs-cell-dx: 5px; --bs-cell-dy: 2px; --bs-cell-rot: -18deg; --bs-cell-i: 2; }
+.bs-tab-icon__cell--4 { --bs-cell-dx: -3px; --bs-cell-dy: 4px; --bs-cell-rot: 20deg; --bs-cell-i: 3; }
+.bs-tab-icon__cell--5 { --bs-cell-dx: 4px; --bs-cell-dy: 5px; --bs-cell-rot: -24deg; --bs-cell-i: 4; }
+.bs-tab-icon__cell--6 { --bs-cell-dx: 5px; --bs-cell-dy: -2px; --bs-cell-rot: 30deg; --bs-cell-i: 5; }
+@keyframes bs-tab-icon-assemble {
   from {
-    transform: translateX(-3px);
-    opacity: 0.25;
+    transform: translate(var(--bs-cell-dx), var(--bs-cell-dy)) rotate(var(--bs-cell-rot)) scale(0.6);
+    opacity: 0.15;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
-:root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__slide {
-  animation: bs-tab-icon-slide-in var(--bs-dur-max) var(--bs-ease-enter);
+:root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__cell {
+  animation: bs-tab-icon-assemble var(--bs-dur-illustration) var(--bs-ease-enter) both;
+  animation-delay: calc(var(--bs-dur-illustration) * 0.14 * var(--bs-cell-i));
 }
 
-/* Gallery: the back card fans out a few degrees from its lower left corner */
+/* Gallery: the back card fans out far (about 18 degrees) from its lower left corner and the front card lifts a little */
 .bs-tab-icon__fan {
   transform-origin: 0% 100%;
 }
 :root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__fan {
-  transform: rotate(8deg);
+  transform: rotate(18deg);
+}
+:root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__lift {
+  transform: translateY(-1.2px);
 }

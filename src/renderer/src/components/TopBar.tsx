@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useUndoRedo } from '../state/useUndoRedo'
 import { useViewOnly, VIEW_ONLY_TIP } from '../state/viewOnly'
 import { useClipboardHistory } from '../state/clipboardHistoryStore'
@@ -6,26 +5,12 @@ import { useTutorialSession } from '../state/tutorial'
 import SaveIndicator from './SaveIndicator'
 import HistorySplitButton from './HistorySplitButton'
 import { ClipboardIcon, HomeIcon, LibraryIcon, RecycleBinIcon, RedoIcon, SearchIcon, SettingsIcon, UndoIcon } from './TopBarIcons'
-import { PickedIcon } from './pickedIcons'
 import { TabIcon } from './tabIcons'
 import { TAB_LABELS, TAB_ORDER, type TabId } from '../../../shared/tabLabels'
 import ReviewPill from './reviewPackage/ReviewPill'
 import AiSuggestions from './AiSuggestions'
 import ConvertFigureHelp from './ConvertFigureHelp'
 import './TopBar.css'
-
-// UI-43 (amended, Prompt 215): from this window width the Library button shows the library name beside its glyph; narrower it is the glyph only
-export const LIBRARY_NAME_MIN_WIDTH = 1400
-
-function useWindowWide(): boolean {
-  const [wide, setWide] = useState(() => window.innerWidth >= LIBRARY_NAME_MIN_WIDTH)
-  useEffect(() => {
-    const onResize = (): void => setWide(window.innerWidth >= LIBRARY_NAME_MIN_WIDTH)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-  return wide
-}
 
 export type ModuleTab = TabId
 
@@ -59,7 +44,7 @@ interface TopBarProps {
 }
 
 // §3.1 Top bar: `Prepare` tab · `Assemble` tab (Prompt 316; ids uploadAndLabel / myFigures) · `Trash` (§12.3) · `Cite` (§12.3) ·
-// Help (`?`) → Tutorial modal (K-3: the only tutorial button) · `Save` control (§12). K-1 (Prompt 282): Library, the saved text, Undo, Redo, then Recycle Bin, Clipboard, Cite, `?`. §12.1: there is deliberately no "Save"
+// Help (`?`) → Tutorial modal (K-3: the only tutorial button) · `Save` control (§12). TB2-2 (Prompt 320): Home and the tabs on the left; on the right TOPBAR_RIGHT_ORDER. §12.1: there is deliberately no "Save"
 // button (autosave, transactional — every mutation is durable the instant it happens) — the
 // "Save control" from §3.1 is the Saved/Saving… micro-indicator, not a clickable action. Undo/redo
 // buttons' exact placement isn't spec'd; placed here next to the indicator since both are
@@ -78,16 +63,16 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
   const libraryTip = `${viewOnly ? 'Review package' : 'Library'}: ${libraryName ?? '…'}`
   // Prompt 204 (TU-20): the Library button is disabled and shaded during a tutorial; its hover title says why
   const inTutorial = useTutorialSession() !== null
-  const showLibraryName = useWindowWide() && !!libraryName
+  const showLibraryName = !!libraryName
 
   return (
     <header className={viewOnly ? 'bs-topbar bs-topbar--package' : 'bs-topbar'}>
       <div className="bs-topbar-start">
         {/* Prompt 317 (spec Rev 341 HM-1): `Home` - the house, left of the tabs, in the strip's one icon-button style; it shows the welcome page (pressed while it shows).
-            Disabled during a tutorial like the Library button. */}
+            Disabled during a tutorial like the Library button. TB2-3 (Prompt 320): a quiet icon in the closed tabs' grey (what it does is unchanged here). */}
         <button
           type="button"
-          className={`bs-btn bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-home-btn${homeOpen ? ' bs-btn--on' : ''}`}
+          className={`bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-home-btn${homeOpen ? ' bs-btn--on' : ''}`}
           onClick={onHome}
           title={inTutorial ? 'Not during the tutorial' : 'Home'}
           aria-label="Home"
@@ -99,7 +84,8 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
           <HomeIcon />
         </button>
         {/* Prompt 316 (TB-1, TB-2): `Prepare` / `Assemble` / `Gallery` (the stored ids stay), each with its icon left of the label; the open tab's icon bands are magenta.
-            Prompt 317 (HM-1): while the welcome page shows, no tab is selected. */}
+            Prompt 317 (HM-1): while the welcome page shows, no tab is selected. TB2-1 (Prompt 320): folder tabs - the open tab joins the page (page colour, one outline
+            with the page's top edge, no line under it); closed tabs are grey words on the strip (TopBar.css). */}
         <nav className="bs-topbar-tabs">
           {TAB_ORDER.map((tab) => {
             const selected = !homeOpen && activeTab === tab
@@ -131,24 +117,16 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
         <AiSuggestions />
         {/* Prompt 306 (AF-3): the help page `Convert an old figure with AI` (renders nothing until it is opened) */}
         <ConvertFigureHelp />
-        <button type="button" className="bs-btn bs-btn--sm bs-topbar-history-btn bs-topbar-search-btn" onClick={onSearch} title="Search library (Ctrl/Cmd+Shift+F)" aria-label="Search library">
-          <SearchIcon />
-        </button>
-        {/* §3.7 — the gear: opens the Settings window (same plain icon-button style as the search magnifier beside it). */}
-        <button type="button" className="bs-btn bs-btn--sm bs-topbar-history-btn bs-topbar-search-btn" onClick={onSettings} title="Settings" aria-label="Settings">
-          <SettingsIcon />
-        </button>
-        {/* §0.5 — always-visible library indicator/switcher: the app never shows a native menu bar (KB-1, main/index.ts)
-            so there's no native OS menu bar to hang a "File > Open Library" item off of, so this is the
-            switcher's own home. Opens the same Library Chooser screen used at launch, reachable at
-            any time (§0.5's own explicit requirement) — picking a DIFFERENT library from it
-            relaunches the whole app rather than hot-swapping in place. */}
-        {/* UI-43 (Rev 301): a library glyph; from 1400 px wide also the library (or package) name, one line, cut with an ellipsis; the tooltip and accessible name always carry the full name */}
+        {/* TB2-2 (Prompt 320, spec Rev 343): the right group in the contract's order - My library, the quiet save status | Undo ▾, Redo ▾ | Search, Clipboard,
+            Recycle Bin, Settings, `Cite` (a word), `?`. Every tooltip, accessible name, disabled rule and action is the one these buttons had before. */}
+        {/* §0.5 — always-visible library indicator/switcher: the app never shows a native menu bar (KB-1, main/index.ts), so this is the switcher's own home. Opens the
+            same Library Chooser screen used at launch (a screen, not a menu: so no ▾). UI-43 / TB2-4: the library glyph and the name, one line; the name shrinks first
+            with an ellipsis on a narrow bar; the tooltip and accessible name always carry the full name. */}
         {/* the idle pill (LibraryPausedOverlay portals `Library idle: released` here, right before the library button) */}
         <span id="bs-library-pill-slot" className="bs-library-pill-slot" />
         <button
           type="button"
-          className={`bs-btn bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn${showLibraryName ? ' bs-topbar-library-btn--named' : ''}`}
+          className={`bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-library-btn${showLibraryName ? ' bs-topbar-library-btn--named' : ''}`}
           onClick={onOpenLibraryChooser}
           title={inTutorial ? 'Not during the tutorial' : libraryTip}
           aria-label={libraryTip}
@@ -159,20 +137,21 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
           <LibraryIcon />
           {showLibraryName && <span className="bs-topbar-library-name">{libraryName}</span>}
         </button>
-        {/* K-1 (Prompt 282): the saved text right of the Library button, then Undo and Redo; the rest of the bar stays where it was */}
+        {/* K-1 (Prompt 282): the saved text right of the Library button (TB2-2: plain grey, never orange; hidden in view only; TB2-4: hidden below 1280 px) */}
         <SaveIndicator />
+        <span className="bs-topbar-divider" aria-hidden="true" />
         {/* K-2 (Prompt 282): Undo / Redo are split buttons; the ▾ lists the last 10 named actions of that stack */}
         <HistorySplitButton kind="undo" icon={<UndoIcon />} enabled={canUndo} viewOnly={viewOnly} onMain={() => void undo()} loadEntries={listUndo} onChoose={(entry) => void undoTo(entry)} />
         <HistorySplitButton kind="redo" icon={<RedoIcon />} enabled={canRedo} viewOnly={viewOnly} onMain={() => void redo()} loadEntries={listRedo} onChoose={(entry) => void redoTo(entry)} />
-        {/* UI-1 (Prompt 147): Recycle bin and Clipboard are icon-only glyphs with tooltips and accessible names */}
-        <button type="button" className="bs-btn bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn" onClick={onTrash} disabled={viewOnly} title={viewOnly ? VIEW_ONLY_TIP : 'Recycle Bin'} aria-label="Recycle Bin">
-          <RecycleBinIcon />
+        <span className="bs-topbar-divider" aria-hidden="true" />
+        <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-search-btn" onClick={onSearch} title="Search library (Ctrl/Cmd+Shift+F)" aria-label="Search library">
+          <SearchIcon />
         </button>
         {/* §3.7 — toggles the floating Clipboard window; a small count shows when it holds items. Pressing it never takes focus away
             from a text edit in progress. */}
         <button
           type="button"
-          className={`bs-btn bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-clipboard-btn${isClipboardOpen ? ' bs-topbar-clipboard-btn--open' : ''}`}
+          className={`bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-clipboard-btn${isClipboardOpen ? ' bs-topbar-clipboard-btn--open' : ''}`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={onToggleClipboard}
           aria-pressed={isClipboardOpen}
@@ -182,9 +161,17 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
           <ClipboardIcon />
           {clipboardCount > 0 && <span className="bs-topbar-clipboard-count">{clipboardCount}</span>}
         </button>
-        {/* Prompt 287 (K-16, I-22 option 1): quotation marks, like the other top bar icons; the word is the tooltip and the accessible name */}
-        <button type="button" className="bs-btn bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn" onClick={onCite} title="Cite BlotStudio" aria-label="Cite">
-          <PickedIcon name="cite" />
+        {/* UI-1 (Prompt 147): Recycle bin and Clipboard are icon-only glyphs with tooltips and accessible names */}
+        <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn" onClick={onTrash} disabled={viewOnly} title={viewOnly ? VIEW_ONLY_TIP : 'Recycle Bin'} aria-label="Recycle Bin">
+          <RecycleBinIcon />
+        </button>
+        {/* §3.7 — the gear: opens the Settings window. */}
+        <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-search-btn" onClick={onSettings} title="Settings" aria-label="Settings">
+          <SettingsIcon />
+        </button>
+        {/* TB2-2 (Prompt 320): `Cite` as a WORD, a quiet text button (was quotation marks, Prompt 287); tooltip and accessible name unchanged */}
+        <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-cite-btn" onClick={onCite} title="Cite BlotStudio" aria-label="Cite">
+          Cite
         </button>
         {/* K-3 (Prompt 282): the one tutorial button (the text `Tutorial` button is gone); its title is the old button's, so tours and tests find it the same way */}
         <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-btn--icon bs-topbar-help" onClick={onHelp} aria-label="Help" title="A guided tour on a sample library of made-up blots">

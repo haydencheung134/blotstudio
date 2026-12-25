@@ -36,6 +36,8 @@ check(picked.length > 0 && /^SUBMITTED\s*$/m.test(choices), `the Choices list ha
 const mod = readFileSync(moduleFile, 'utf8')
 const icons = new Set([...mod.matchAll(/^ {2}(\w+): \(\) =>/gm)].map((m) => m[1]))
 const table = new Map([...mod.matchAll(/'(I-\d+)': \{ option: (\d+), icons: \[([^\]]*)\] \}/g)].map((m) => [m[1], { option: Number(m[2]), icons: [...m[3].matchAll(/'(\w+)'/g)].map((x) => x[1]) }]))
+// TB2-2 (Prompt 320, spec Rev 343): the top bar's `Cite` is a WORD now (the contract), so the I-22 quotation-marks icon is still drawn by the module but no longer used
+const RETIRED_ICONS = new Set(['cite'])
 const renderer = walk(ROOT, '.tsx').filter((f) => f !== moduleFile).map((f) => readFileSync(f, 'utf8')).join('\n')
 for (const { id, option } of picked) {
   const entry = table.get(id)
@@ -43,7 +45,7 @@ for (const { id, option } of picked) {
   for (const name of entry?.icons ?? []) {
     check(icons.has(name), `${id}: the icon \`${name}\` is drawn by the module`)
     const used = new RegExp(`<PickedIcon name=(?:"${name}"|\\{[^}]*'${name}'[^}]*\\})`).test(renderer)
-    check(used, `${id}: \`${name}\` is used by a renderer component`)
+    check(used || RETIRED_ICONS.has(name), `${id}: \`${name}\` is used by a renderer component`)
   }
 }
 

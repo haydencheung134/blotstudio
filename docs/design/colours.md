@@ -22,6 +22,8 @@ Light = Light Modern, dark = Dark Modern (the default pair). Light+ and Dark+ ke
 | `--bs-band-pale` | #dbe5ff | #263152 | pale periwinkle: back cards and soft panels behind an illustration (a fill, not a mark) |
 | `--bs-band-grey` | #5b6472 | #8a93a3 | grey illustration bands |
 | `--bs-band-grey-soft` | #a7b0bf | #6e7787 | light grey illustration bands (decorative, always beside a 3:1 band) |
+| `--bs-topbar-strip` | #eef1f6 | #1b2130 | the top bar's strip behind the tabs and the right group (Light+ #e8e8e8, Dark+ #1e1e1e) |
+| `--bs-topbar-edge` | #a9b2c1 | #5b6a87 | the one outline around the open tab and along the page's top edge, and the top bar's dividers (a line; Light+ #b4b4b4, Dark+ #5a5a5e) |
 | `--bs-accent` | #2563eb | #3b9cf0 | the blue: marks, links, active state (lighter in the dark themes, for 4.5:1 text on rows) |
 | `--bs-accent-fill` | #2563eb | #0078d4 | the fill of a primary / accent-filled control (white text on it) |
 | `--bs-accent-soft` | #dbeafe | #04395e | selected / on toggle background (`accent-soft-2` is its alias) |
@@ -82,5 +84,7 @@ The grey ramp, light / dark:
 | band-grey | bg-panel | 3 | 5.98 | 5.32 | 5.98 | 4.95 |
 | band-grey | bg-sunken | 3 | 5.44 | 5.74 | 5.39 | 5.38 |
 | band-grey | bg-raised | 3 | 5.98 | 4.57 | 5.98 | 4.43 |
+| fg-muted | topbar-strip | 4.5 | 4.74 | 5.93 | 4.69 | 7.69 |
+| text-2 | topbar-strip | 4.5 | 9.10 | 10.01 | 7.95 | 9.96 |
 
 Not a contrast pair (decorative fills, always next to a band that meets 3:1): `--bs-band-soft` #8fb4ff, `--bs-band-pale` #dbe5ff and `--bs-band-grey-soft` #a7b0bf on white are about 2.1:1, 1.3:1 and 2.2:1 in the light themes (the contract's values); in the dark themes `band-soft` and `band-grey-soft` are 3:1 or more on the panels.

@@ -11,6 +11,7 @@
   color: var(--bs-fg-muted);
 }
 
+/* TB2-2 (Prompt 320, spec Rev 343): `Saving…` is plain grey like `Saved …` (never orange: orange means temporary, nothing is saved) */
 .bs-save-indicator--saving {
-  color: var(--bs-unsaved);
+  color: var(--bs-fg-muted);
 }

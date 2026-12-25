@@ -26,7 +26,8 @@ const LIBRARY = 'QA blot library'
 const pkgVersion = app.getVersion()
 const declared = (JSON.parse(fs.readFileSync('package.json', 'utf8')) as { version: string }).version
 
-const SIZES: Array<[number, number, boolean]> = [[1100, 750, false], [1280, 800, false], [1500, 900, true]]
+// TB2-4 (Prompt 320, spec Rev 343): the Library button now shows the name at every width (it shrinks first on a narrow bar), so every size expects the name
+const SIZES: Array<[number, number, boolean]> = [[1100, 750, true], [1280, 800, true], [1500, 900, true]]
 
 interface Rect { x: number; y: number; w: number; h: number; sw: number; cw: number }
 const RECT = (sel: string): string => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, sw: e.scrollWidth, cw: e.clientWidth } })()`
@@ -57,7 +58,8 @@ async function titleBar(a: RealApp, tag: string, w: number, wide: boolean, base:
     check(name.text === LIBRARY, `${tag}: the name reads "${name.text}"`)
     check(name.h <= 20 && parseFloat(name.font) >= 12, `${tag}: one line (${name.h.toFixed(1)} px high) at ${name.font}`)
     check(btn.sw <= btn.cw + 1, `${tag}: the button's content fits (${btn.sw}/${btn.cw})`)
-    const cols = await a.js<{ ink: string; bg: string }>(`(() => { const e = document.querySelector('${LIB_BTN}'); const cs = getComputedStyle(e); return { ink: cs.color, bg: cs.backgroundColor } })()`)
+    const cols = await a.js<{ ink: string; bg: string }>(`(() => { const e = document.querySelector('${LIB_BTN}'); const cs = getComputedStyle(e); let n = e; let bg = cs.backgroundColor; while (n && /rgba\\(0, 0, 0, 0\\)|transparent/.test(bg)) { n = n.parentElement; bg = n ? getComputedStyle(n).backgroundColor : 'rgb(255, 255, 255)' } return { ink: cs.color, bg } })()`)
+    // TB2-2 (Prompt 320): the Library button is a quiet button now (no fill), so the name is measured against the first painted surface behind it (the top bar's strip)
     check(contrastRatio(parseColour(cols.ink), parseColour(cols.bg)) >= 4.5, `${tag}: the name is at least 4.5:1 against the button (${cols.ink} on ${cols.bg})`)
   }
   const full = await a.js<{ title: string; label: string }>(`(() => { const e = document.querySelector('${LIB_BTN}'); return { title: e.getAttribute('title'), label: e.getAttribute('aria-label') } })()`)
