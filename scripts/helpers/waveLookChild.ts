@@ -161,7 +161,7 @@ async function picker(a: RealApp, shots: string, theme: string): Promise<void> {
 
 // My Figures > Cards: the card view's scroll box is pictured and judged; `file` names the picture
 async function cardsView(a: RealApp, shots: string, width: number, file: string): Promise<void> {
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'My Figures'`, '.bs-topbar-tab, button')
+  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Assemble'`, '.bs-topbar-tab, button')
   record(await a.waitFor(`document.querySelector('.bs-crop-view-labels')`, 8000), `${file}: My Figures shows the crop view control`)
   await a.clickEl(`(b) => (b.textContent || '').trim() === 'Cards'`, '.bs-crop-view-labels button')
   record(await a.waitFor(`document.querySelectorAll('.bs-crop-browser-item--largeCards').length >= 2`, 8000), `${file}: the Cards view lists the crops`)

@@ -1,0 +1,82 @@
+/* Prompt 316 (spec Rev 341 TB-2, TB-3): the tab icons (tabIcons.tsx). Lines and closed bands follow the text colour; an open icon's bands are the band magenta and the
+   Gallery's back card the soft periwinkle. */
+.bs-tab-icon {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.bs-tab-icon__band {
+  fill: currentColor;
+  stroke: none;
+}
+
+.bs-tab-icon__back {
+  fill: currentColor;
+  fill-opacity: 0.4;
+  stroke: none;
+}
+
+.bs-tab-icon--open .bs-tab-icon__band {
+  fill: var(--bs-band);
+}
+
+.bs-tab-icon--open .bs-tab-icon__back {
+  fill: var(--bs-band-soft);
+  fill-opacity: 1;
+}
+
+/* TB-3: the hover motion. Hovering the icon's host (`.bs-tab-icon-host`: the tab button, a welcome card) moves ONLY the parts marked __move, by transform, in
+   --bs-dur-max (200 ms): ease-out in, ease-in back. Nothing else moves, so the label and the tab width stay put. Reduced and Off: no movement at all (the host's
+   colour change is the only feedback). */
+.bs-tab-icon__move {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--bs-dur-max) var(--bs-ease-exit);
+}
+
+.bs-tab-icon-host:hover .bs-tab-icon__move {
+  transition: transform var(--bs-dur-max) var(--bs-ease-enter);
+}
+
+:root[data-motion='reduced'] .bs-tab-icon__move,
+:root[data-motion='reduced'] .bs-tab-icon-host:hover .bs-tab-icon__move {
+  transition: none;
+}
+
+:root[data-motion='off'] .bs-tab-icon__move,
+:root[data-motion='off'] .bs-tab-icon-host:hover .bs-tab-icon__move {
+  transition: none;
+}
+
+/* Prepare: the four crop corners close in a little on the bands, and back */
+:root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__corner--tl {
+  transform: translate(1.4px, 1.4px);
+}
+:root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__corner--tr {
+  transform: translate(-1.4px, 1.4px);
+}
+:root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__corner--bl {
+  transform: translate(1.4px, -1.4px);
+}
+:root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__corner--br {
+  transform: translate(-1.4px, -1.4px);
+}
+
+/* Assemble: the bands slide into their cells from the label column's side */
+@keyframes bs-tab-icon-slide-in {
+  from {
+    transform: translateX(-3px);
+    opacity: 0.25;
+  }
+}
+:root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__slide {
+  animation: bs-tab-icon-slide-in var(--bs-dur-max) var(--bs-ease-enter);
+}
+
+/* Gallery: the back card fans out a few degrees from its lower left corner */
+.bs-tab-icon__fan {
+  transform-origin: 0% 100%;
+}
+:root[data-motion='full'] .bs-tab-icon-host:hover .bs-tab-icon__fan {
+  transform: rotate(8deg);
+}

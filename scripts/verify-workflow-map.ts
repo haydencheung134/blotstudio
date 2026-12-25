@@ -20,12 +20,14 @@ function assert(condition: unknown, message: string): asserts condition {
 const read = (file: string): string => readFileSync(file, 'utf8')
 
 function modelChecks(): void {
-  assert(JSON.stringify(WORKFLOW_BOXES.map((b) => b.name)) === JSON.stringify(['Import and Label', 'My Figures', 'Gallery']), 'three boxes, one per tab, in order')
+  assert(JSON.stringify(WORKFLOW_BOXES.map((b) => b.name)) === JSON.stringify(['Prepare', 'Assemble', 'Gallery']), 'three boxes, one per tab, in order')
   assert(WORKFLOW_REVIEW.name === 'Review' && WORKFLOW_REVIEW.destination === 'review', 'the Review box is the next step after the row')
-  assert(JSON.stringify(WORKFLOW_BOXES.map((b) => b.destination)) === JSON.stringify(['importAndLabel', 'myFigures', 'gallery']), 'targets: Import and Label, My Figures, Gallery')
+  assert(JSON.stringify(WORKFLOW_BOXES.map((b) => b.destination)) === JSON.stringify(['importAndLabel', 'myFigures', 'gallery']), 'targets: Prepare, Assemble, Gallery (stored ids importAndLabel / myFigures / gallery)')
   const all = [...WORKFLOW_BOXES, WORKFLOW_REVIEW]
   assert(new Set(all.map((b) => b.id)).size === all.length, 'unique ids')
-  assert(all.every((b) => b.line.length > 0 && b.line.length <= 48), 'each box has one short line')
+  // Prompt 316 (TB-1): the three tab boxes carry the welcome mock's one-line texts (up to 60 characters, they wrap inside the box); Review keeps its short line
+  assert(JSON.stringify(WORKFLOW_BOXES.map((b) => b.line)) === JSON.stringify(['Crop scans, mark kDa sizes and quantify the bands.', 'Drop crops into a grid. Labels follow. Then Finish to save.', 'Search, compare and star every finished figure.']), 'TB-1: the three one-line texts of the contract')
+  assert(all.every((b) => b.line.length > 0 && b.line.length <= 60), 'each box has one short line')
   assert(WORKFLOW_PRIMARY_LABEL === 'Start the tutorial' && WORKFLOW_SECONDARY_LABEL === 'Import images', 'the one primary and the one secondary button are worded as specified')
   assert(WORKFLOW_WRAP_BELOW_PX === 640, 'the stack rule is below 640 px of centre width')
   assert(emptyCanvasView({ hasImage: false, viewOnly: false }) === 'map', 'no image in a library: the map')

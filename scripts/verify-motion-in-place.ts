@@ -115,7 +115,7 @@ async function chooseMotion(a: RealApp, label: string): Promise<boolean> {
 }
 
 async function openFigure(a: RealApp, title: string): Promise<boolean> {
-  await tab(a, 'My Figures')
+  await tab(a, 'Assemble')
   await a.sleep(800)
   await a.js(`(() => { const r = [...document.querySelectorAll('.bs-panel-list-row')].find((x) => (x.textContent || '').includes(${JSON.stringify(title)})); if (!r) return false; r.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); r.click(); r.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); return true })()`)
   return a.waitFor(`document.querySelector('.bs-figure-grid-canvas') && document.querySelector('.bs-figure-grid-canvas').dataset.rowCenters`, 8000)
@@ -208,7 +208,7 @@ async function run(): Promise<void> {
   check((await a.js<string>(`document.documentElement.dataset.motion`)) === 'full', 'Follow Windows, no OS preference: full motion')
 
   log.push('1. menus from their trigger, clickable at once, closing with a fade')
-  await tab(a, 'Import and Label')
+  await tab(a, 'Prepare')
   check(await a.waitFor(`document.querySelector('.bs-tree-row')`), 'the image browser lists the library')
   const p = await a.js<{ x: number; y: number } | null>(`window.__rightClickRow()`)
   const ctx = await a.js<MenuLook>(MENU_LOOK('.bs-context-menu', String(p?.x ?? 0), String(p?.y ?? 0)))
@@ -250,7 +250,7 @@ async function run(): Promise<void> {
   await a.hover(8, 790) // the pointer leaves the arrow (a hover would open the menu again)
 
   log.push('2. timings (10 rounds each)')
-  await tab(a, 'Import and Label')
+  await tab(a, 'Prepare')
   for (const kind of ['menu', 'dialog', 'toast'] as const) {
     const t = await a.js<Timing>(TIMING(kind))
     const sameFrame = t.frames.every((f) => f === 0)
@@ -290,7 +290,7 @@ async function run(): Promise<void> {
   log.push('5. Motion Off: none of it animates')
   check(await chooseMotion(a, 'Off'), 'Motion Off can be chosen')
   check((await a.js<string>(`document.documentElement.dataset.motion`)) === 'off', 'Off is applied')
-  await tab(a, 'Import and Label')
+  await tab(a, 'Prepare')
   await a.js(`window.__rec = []`)
   const pOff = await a.js<{ x: number; y: number } | null>(`window.__rightClickRow()`)
   const ctxOff = await a.js<MenuLook>(MENU_LOOK('.bs-context-menu', String(pOff?.x ?? 0), String(pOff?.y ?? 0)))

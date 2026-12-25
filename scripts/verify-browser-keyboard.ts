@@ -37,7 +37,7 @@ interface Browser {
   rows: string // a selector for the item rows of this browser
 }
 const IMAGES: Browser = { label: 'image browser', rows: '.bs-fstree .bs-tree-row[data-tree-name]' }
-const FIGURES: Browser = { label: 'My Figures', rows: '.bs-panel-list .bs-panel-list-row:not(.bs-panel-list-row--empty-folder)' }
+const FIGURES: Browser = { label: 'Assemble', rows: '.bs-panel-list .bs-panel-list-row:not(.bs-panel-list-row--empty-folder)' }
 
 // in the page: the name of a row of either browser
 const NAME_FN = `(r) => r ? (r.getAttribute('data-tree-name') ?? ((r.querySelector('.bs-panel-list-name') || {}).textContent || '').trim()) : null`
@@ -201,7 +201,7 @@ async function normalSession(): Promise<void> {
   a.win.webContents.focus()
 
   // ---- the image browser
-  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Import and Label'`)
+  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Prepare'`)
   check(await a.waitFor(`${rowExpr(IMAGES, ALPHA)} && ${rowExpr(IMAGES, DELETE_ME)}`, 15000), 'the image browser lists the folders')
   const phospho = await a.js<string | null>(`(() => { const r = [...document.querySelectorAll(${JSON.stringify(IMAGES.rows)})].find((x) => (x.getAttribute('data-tree-name') || '').startsWith('Phospho')); return r ? r.getAttribute('data-tree-name') : null })()`)
   check(phospho !== null, `the image browser lists the image (${phospho})`)
@@ -213,7 +213,7 @@ async function normalSession(): Promise<void> {
   check(await a.waitFor(`document.querySelector('.bs-image-canvas')`, 8000), 'image browser: Enter on an image opens it (the image canvas shows)')
 
   // ---- My Figures
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   check(await a.waitFor(`${rowExpr(FIGURES, ALPHA)} && ${rowExpr(FIGURES, 'Figure 3 - For the reviewer')}`, 15000), 'My Figures lists the folders and the figures')
   await commonPart(a, FIGURES, 'Figure 2 - Quantification')
   // Enter on a figure opens it; an arrow alone only moves the selection
@@ -287,7 +287,7 @@ async function packageSession(): Promise<void> {
   await key(a, 'Delete')
   let s = await state(a, IMAGES)
   check(s.selected.join('|') === names[0] && !s.renameBox && s.names.join('|') === names.join('|'), `package, image browser: Down, F2 and Delete do nothing (${JSON.stringify(s.selected)}, rename box ${s.renameBox})`)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   check(await a.waitFor(`${rowExpr(FIGURES, 'Figure 3 - For the reviewer')}`, 15000), 'package: My Figures lists the figure')
   check(await a.js<boolean>(`!document.querySelector('.bs-panel-list .bs-fstree-new-folder')`), 'package: My Figures has no `+ New folder` (view only)')
   check(await clickRow(a, FIGURES, 'Figure 3 - For the reviewer'), 'package: a click on Figure 3')

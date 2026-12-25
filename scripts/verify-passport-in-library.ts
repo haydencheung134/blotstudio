@@ -89,7 +89,7 @@ async function run(): Promise<void> {
   check(fromPackage.length === 1 && readJson(path.join(lib, 'passports', fromPackage[0], 'passport.json')).exportedTo === 'review-package', `one library copy, exportedTo review-package (${fromPackage.join(', ')})`)
 
   const a = await launchRealApp(root)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(700)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 3')); rows[0].click() })()`)
   await a.sleep(2500)

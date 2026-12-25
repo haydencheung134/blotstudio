@@ -45,7 +45,7 @@ const SET_ROW = (name: string): string =>
   `[...document.querySelectorAll('.bs-tree-row')].find((r) => r.querySelector('.bs-tree-disclosure') && ((r.querySelector('.bs-tree-cell--name') || r).textContent || '').includes(${JSON.stringify(name)}))`
 
 async function cardsChecks(a: RealApp): Promise<void> {
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'My Figures'`, '.bs-topbar-tab, button')
+  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Assemble'`, '.bs-topbar-tab, button')
   check(await a.waitFor(`document.querySelector('.bs-crop-view-labels')`, 8000), 'My Figures shows the crop view control')
   await a.clickEl(`(b) => (b.textContent || '').trim() === 'Cards'`, '.bs-crop-view-labels button')
   check(await a.waitFor(`document.querySelectorAll('.bs-crop-browser-item--largeCards').length >= 2`, 8000), 'the Cards view lists at least two crops')
@@ -73,7 +73,7 @@ async function cardsChecks(a: RealApp): Promise<void> {
 }
 
 async function setChecks(a: RealApp, setName: string): Promise<void> {
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Import and Label'`, '.bs-topbar-tab, button')
+  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Prepare'`, '.bs-topbar-tab, button')
   check(await a.waitFor(`(${SET_ROW(setName)}) !== null`, 8000), 'the navigator lists the image set')
   const expanded = (): Promise<string | null> => a.js<string | null>(`(() => { const r = ${SET_ROW(setName)}; const t = r && r.querySelector('.bs-tree-disclosure'); return t ? t.getAttribute('aria-expanded') : null })()`)
   const rowCount = (): Promise<number> => a.js<number>(`document.querySelectorAll('.bs-tree-row').length`)

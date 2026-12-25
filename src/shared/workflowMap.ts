@@ -1,7 +1,9 @@
+import { TAB_LABELS, TAB_LINES } from './tabLabels'
+
 // Prompt 189 (WM-1), rebuilt by Prompt 197 (WM-3, WM-4): the workflow map on the empty Upload-and-Label canvas. Pure data and rules (no Electron / DOM) so a plain test can run them;
 // the drawing is renderer/src/components/canvas/WorkflowMap.tsx. There is no way to hide it: WM-4 retired the hide link and the Settings switch.
 
-// where a box goes. `importAndLabel` focuses the Import strip (step 1 of the old map); `review` opens My Figures and focuses `Finish ▾` (its menu holds `Create review package`).
+// where a box goes. `importAndLabel` focuses the Import strip (step 1 of the old map); `review` opens Assemble and focuses `Finish ▾` (its menu holds `Create review package`).
 export type WorkflowDestination = 'importAndLabel' | 'myFigures' | 'gallery' | 'review'
 
 export interface WorkflowBox {
@@ -11,11 +13,11 @@ export interface WorkflowBox {
   destination: WorkflowDestination
 }
 
-// the three boxes, one per tab, joined by arrows
+// the three boxes, one per tab, joined by arrows. Prompt 316 (TB-1): the tab names `Prepare` / `Assemble` / `Gallery` and the welcome mock's one-line texts
 export const WORKFLOW_BOXES: readonly WorkflowBox[] = [
-  { id: 'import', name: 'Import and Label', line: 'Bring images in, crop and label bands', destination: 'importAndLabel' },
-  { id: 'figures', name: 'My Figures', line: 'Build the figure, then Finish', destination: 'myFigures' },
-  { id: 'gallery', name: 'Gallery', line: 'Finished figures, saved and checked', destination: 'gallery' }
+  { id: 'import', name: TAB_LABELS.uploadAndLabel, line: TAB_LINES.uploadAndLabel, destination: 'importAndLabel' },
+  { id: 'figures', name: TAB_LABELS.myFigures, line: TAB_LINES.myFigures, destination: 'myFigures' },
+  { id: 'gallery', name: TAB_LABELS.gallery, line: TAB_LINES.gallery, destination: 'gallery' }
 ]
 
 // the next step, outside the three tabs: an arrow points out of the row to this lighter box

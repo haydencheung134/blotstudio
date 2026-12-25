@@ -67,7 +67,7 @@ async function run(): Promise<void> {
   }
   const a = await launchRealApp(root)
   await a.size(1280, 800)
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Import and Label'`, '.bs-topbar-tab, button')
+  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Prepare'`, '.bs-topbar-tab, button')
   const SET_ROW = `[...document.querySelectorAll('.bs-tree-row')].find((r) => r.querySelector('.bs-tree-disclosure') && ((r.querySelector('.bs-tree-cell--name') || r).textContent || '').includes(${JSON.stringify(setName)}))`
   check(await a.waitFor(`(${SET_ROW}) !== null`, 8000), 'the navigator lists the image set')
   const openSet = async (): Promise<void> => {

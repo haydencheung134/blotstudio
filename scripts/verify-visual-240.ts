@@ -58,7 +58,7 @@ const closeMenu = async (a: RealApp): Promise<void> => {
 const entryTexts = (a: RealApp): Promise<string[]> => a.js<string[]>(`[...document.querySelectorAll('.bs-figure-grid-export-menu [data-finish-entry]')].map((b) => (b.textContent || '').trim())`)
 
 async function finishPart(a: RealApp): Promise<void> {
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(700)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 3')); rows[0].click() })()`)
   await a.sleep(2500)
@@ -98,7 +98,7 @@ async function finishPart(a: RealApp): Promise<void> {
 }
 
 async function cropPart(a: RealApp): Promise<void> {
-  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Import and Label'`)
+  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Prepare'`)
   await a.sleep(700)
   await a.js(`(() => { const e = document.querySelector('[data-tree-name="Actin loading control.png"] .bs-tree-name') || document.querySelector('[data-tree-name="Actin loading control.png"]'); if (e) e.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })) })()`)
   check(await a.waitFor(`document.querySelector('[data-tutorial="crop-tool"] .bs-tool-picker__more')`, 15000), 'an image is open: the crop tool selector has a ▾', (await a.js<string[]>(`[...document.querySelectorAll('[data-tree-name]')].map((e) => e.getAttribute('data-tree-name'))`)).join(' | '))
@@ -140,7 +140,7 @@ async function cropPart(a: RealApp): Promise<void> {
 
 async function folderPart(a: RealApp): Promise<void> {
   await sizeTo(a, 1280, 800)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(900)
   const rowIndex = (name: string): Promise<number> => a.js<number>(`[...document.querySelectorAll('.bs-panel-list-row')].findIndex((r) => (r.querySelector('.bs-tree-cell--name')?.textContent || '').trim().startsWith(${JSON.stringify(name)}))`)
   const childShown = async (): Promise<boolean> => (await rowIndex('Figure 2')) >= 0
@@ -192,7 +192,7 @@ async function startPage(a: RealApp): Promise<void> {
   // the map is on the empty canvas: the first thing the app shows (nothing is open yet)
   let shown = await a.waitFor(`document.querySelector('[data-workflow-version]')`, 4000)
   if (!shown) {
-    await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Import and Label'`)
+    await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Prepare'`)
     shown = await a.waitFor(`document.querySelector('[data-workflow-version]')`, 4000)
   }
   const version = await a.js<string>(`document.querySelector('[data-workflow-version]')?.textContent?.trim() ?? ''`)

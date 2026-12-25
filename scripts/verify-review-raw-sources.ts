@@ -165,7 +165,7 @@ async function run(): Promise<void> {
   steps.push(`opened ${counter()}`)
   const status = await a.js<{ reviewPackage: { name: string } | null }>('window.api.library.getStatus()')
   check(status.reviewPackage?.name === 'Raw paper', `the package is open view-only ("${status.reviewPackage?.name}")`)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await sleep(800)
   for (const name of ['Figure 1', 'Figure 2']) {
     const shown = await a.js<boolean>(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith(${JSON.stringify(name)})); if (!rows[0]) return false; rows[0].click(); return true })()`)

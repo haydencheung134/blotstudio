@@ -104,7 +104,7 @@ async function run(): Promise<void> {
   await buildFixture(root)
   const a = await launchRealApp(root)
   for (const c of ['export:showSaveDialog', 'reviewPackage:pickSavePath', 'passport:pickPassportFolder', 'passport:exportOnly', 'openblot:pickInteractivePath']) stubDialog(c)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(700)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 3')); rows[0].click() })()`)
   await a.sleep(3000)

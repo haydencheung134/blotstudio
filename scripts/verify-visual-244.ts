@@ -110,7 +110,7 @@ async function selectorPart(a: RealApp, zone: string, label: string, w: number, 
 }
 
 async function selectorsPart(a: RealApp): Promise<void> {
-  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Import and Label'`)
+  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Prepare'`)
   await a.sleep(700)
   await a.js(`(() => { const e = document.querySelector('[data-tree-name="Actin loading control.png"] .bs-tree-name') || document.querySelector('[data-tree-name="Actin loading control.png"]'); if (e) e.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })) })()`)
   check(await a.waitFor(`document.querySelector('[data-tutorial="mw-marker"] .bs-tool-picker__more')`, 15000), 'an image is open: the MW marker selector has a ▾', (await a.js<string[]>(`[...document.querySelectorAll('[data-tree-name]')].map((e) => e.getAttribute('data-tree-name'))`)).join(' | '))
@@ -133,7 +133,7 @@ async function selectorsPart(a: RealApp): Promise<void> {
 }
 
 async function finishPart(a: RealApp): Promise<void> {
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(700)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 3')); rows[0].click() })()`)
   await a.sleep(2500)

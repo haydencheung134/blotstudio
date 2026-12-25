@@ -61,12 +61,12 @@ async function run(): Promise<void> {
   }
   await buildFixture(root)
   const a = await launchRealApp(root)
-  const labels = ['Import and Label', 'My Figures', 'Gallery']
+  const labels = ['Prepare', 'Assemble', 'Gallery']
   for (const theme of ['lightModern', 'darkModern']) {
     await setTheme(a, theme)
     for (const width of [1280, 900]) {
       await a.size(width, 800)
-      await a.clickEl(`b => (b.textContent || '').trim() === 'Import and Label'`, '.bs-topbar-tab')
+      await a.clickEl(`b => (b.textContent || '').trim() === 'Prepare'`, '.bs-topbar-tab')
       const base = await a.js<TabBox[]>(TABS)
       check(base.length === 3 && base.map((t) => t.label).join('|') === labels.join('|'), `${theme} ${width} px: three tabs in order (${base.map((t) => t.label).join(' | ')})`)
       await shotBar(a, `tabs-${theme}-${width}-0-before.png`)
@@ -82,7 +82,7 @@ async function run(): Promise<void> {
       }
       const fit = await a.js<{ overflow: boolean; right: number; win: number }>(`(() => { const bar = document.querySelector('.bs-topbar'); const kids = [...document.querySelectorAll('.bs-topbar-actions > *')].filter((e) => e.offsetParent); return { overflow: bar.scrollWidth > bar.clientWidth + 1, right: Math.max(...kids.map((e) => e.getBoundingClientRect().right)), win: window.innerWidth } })()`)
       check(!fit.overflow && fit.right <= fit.win, `${theme} ${width} px: the title bar fits and its right-hand buttons are inside the window (right edge ${Math.round(fit.right)} of ${fit.win})`)
-      await a.clickEl(`b => (b.textContent || '').trim() === 'Import and Label'`, '.bs-topbar-tab')
+      await a.clickEl(`b => (b.textContent || '').trim() === 'Prepare'`, '.bs-topbar-tab')
     }
   }
   await setTheme(a, 'lightModern')

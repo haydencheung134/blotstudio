@@ -82,7 +82,7 @@ async function run(): Promise<void> {
   await buildFixture(root, undefined, { cardTags: true, manyCrops: true })
   const a = await launchRealApp(root)
   await a.size(1280, 800)
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'My Figures'`, '.bs-topbar-tab, button')
+  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Assemble'`, '.bs-topbar-tab, button')
   check(await a.waitFor(`document.querySelector('.bs-pane--crop-browser .bs-crop-view-labels')`, 8000), 'My Figures shows the left crop pane with the view control')
   await a.clickEl(`(b) => (b.textContent || '').trim() === 'Cards'`, '.bs-pane--crop-browser .bs-crop-view-labels button')
   check(await a.waitFor(`document.querySelectorAll('.bs-pane--crop-browser .bs-crop-browser-item--largeCards').length >= 2`, 8000), 'the Cards view lists crops')

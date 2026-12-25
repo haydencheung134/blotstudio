@@ -61,7 +61,7 @@ async function normalSession(): Promise<void> {
     db.close()
   }
   const a = await launchRealApp(root)
-  await a.clickEl(`(b) => b.getAttribute('data-label') === 'My Figures'`)
+  await a.clickEl(`(b) => b.getAttribute('data-label') === 'Assemble'`)
   await a.sleep(800)
   const opened = await a.js<boolean>(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim() === ${JSON.stringify(FIGURE)}); if (!rows[0]) return false; rows[0].click(); return true })()`)
   await a.sleep(1800)

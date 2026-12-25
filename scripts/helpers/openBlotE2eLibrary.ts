@@ -87,7 +87,7 @@ export async function buildE2eLibrary(root: string, userDataDirs: Array<{ dir: s
 }
 
 export async function openE2eFigure(a: RealApp): Promise<boolean> {
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(700)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith(${JSON.stringify(E2E_FIGURE)})); if (rows[0]) rows[0].click() })()`)
   return a.waitFor(`!!document.querySelector('.bs-figure-grid-finish-wrap')`, 15000)

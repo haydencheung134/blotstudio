@@ -70,7 +70,7 @@ const gotoTab = async (a: RealApp, tab: string): Promise<void> => {
 }
 const openImage = async (a: RealApp, name: string): Promise<void> => {
   await closeAll(a)
-  await gotoTab(a, 'Import and Label')
+  await gotoTab(a, 'Prepare')
   await a.js(`(() => { for (const n of ['Sample folder']) { const r = document.querySelector('[data-tree-name="' + n + '"] .bs-tree-disclosure'); if (r) r.click() } })()`)
   await openTreeItem(a, name)
   await a.waitFor(`document.querySelector('.bs-image-canvas-stack') !== null`, 15000)
@@ -79,7 +79,7 @@ const openImage = async (a: RealApp, name: string): Promise<void> => {
 }
 const openFigure = async (a: RealApp, title: string): Promise<void> => {
   await closeAll(a)
-  await gotoTab(a, 'My Figures')
+  await gotoTab(a, 'Assemble')
   await a.waitFor(`[...document.querySelectorAll('.bs-tree-cell--name')].some((e) => (e.textContent || '').trim().startsWith(${JSON.stringify(title)}))`, 15000)
   await a.js(`(() => { const r = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith(${JSON.stringify(title)})); r[0].click() })()`)
   await a.waitFor(`document.querySelector('.bs-figure-grid-canvas') !== null`, 15000)
@@ -124,7 +124,7 @@ const SHOTS: Shot[] = [
     target: '.bs-tree-row[data-tree-name="Sample blot A (actin).png"]',
     async prepare(a) {
       await closeAll(a)
-      await gotoTab(a, 'Import and Label')
+      await gotoTab(a, 'Prepare')
       await a.js(`(() => { for (const n of ['Sample folder', 'Sample set F']) { const r = document.querySelector('[data-tree-name="' + n + '"] .bs-tree-disclosure'); if (r) r.click() } })()`)
       await a.sleep(800)
     }
@@ -141,7 +141,7 @@ const SHOTS: Shot[] = [
     target: '.bs-channels-panel',
     async prepare(a) {
       await closeAll(a)
-      await gotoTab(a, 'Import and Label')
+      await gotoTab(a, 'Prepare')
       await openTreeItem(a, 'Sample set F')
       await a.waitFor(`document.querySelector('.bs-channels-panel') !== null && document.querySelector('.bs-image-canvas-stack') !== null`, 15000)
       await press(a, byText('Fit'))
@@ -331,7 +331,7 @@ const SHOTS: Shot[] = [
     target: '[role="dialog"], .bs-modal',
     async prepare(a) {
       await closeAll(a)
-      await gotoTab(a, 'Import and Label')
+      await gotoTab(a, 'Prepare')
       await a.js(`(() => { const e = document.querySelector('[data-tree-name="Sample blot A (actin).png"]'); if (e) { const b = e.getBoundingClientRect(); e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: b.left + 60, clientY: b.top + 8 })) } })()`)
       await a.sleep(700)
       await press(a, (`(b) => (b.textContent || '').trim().startsWith('Convert to figure with AI')`))
@@ -343,7 +343,7 @@ const SHOTS: Shot[] = [
     target: '[role="menu"]',
     async prepare(a) {
       await closeAll(a)
-      await gotoTab(a, 'Import and Label')
+      await gotoTab(a, 'Prepare')
       await a.js(`(() => { const e = document.querySelector('[data-tree-name="Sample blot A (actin).png"]'); if (e) { const b = e.getBoundingClientRect(); e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: b.left + 60, clientY: b.top + 8 })) } })()`)
       await a.sleep(800)
     }

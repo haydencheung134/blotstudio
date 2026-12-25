@@ -73,7 +73,7 @@ async function run(): Promise<void> {
   await a.sleep(400)
 
   log.push('2. My Figures')
-  check(await a.clickEl(`(b) => (b.textContent || '').trim() === 'My Figures'`, 'button'), 'the My Figures tab')
+  check(await a.clickEl(`(b) => (b.textContent || '').trim() === 'Assemble'`, 'button'), 'the My Figures tab')
   check(await a.waitFor(`document.querySelector('.bs-panel-list-row') !== null`, 10000), 'the figure list shows rows')
   await a.sleep(500)
   await scan(a, '.bs-panel-list', 'My Figures list')

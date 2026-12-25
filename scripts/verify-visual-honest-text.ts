@@ -96,7 +96,7 @@ async function importSession(): Promise<void> {
   let answer: string[] = files
   ;(dialog as unknown as { showOpenDialog: () => Promise<{ canceled: boolean; filePaths: string[] }> }).showOpenDialog = async () => ({ canceled: false, filePaths: answer })
   const toasts = (): Promise<string[]> => a.js<string[]>(`[...document.querySelectorAll('.bs-toast')].map((t) => (t.querySelector('span, div') || t).textContent.trim().replace(/Dismiss$/, ''))`)
-  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Import and Label'`)
+  await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Prepare'`)
   const browse = await a.waitFor(`document.querySelector('.bs-import-strip-browse') !== null`, 10000)
   check(browse, 'the Import strip has its Browse button')
   await a.js(`document.querySelector('.bs-import-strip-browse').click()`)

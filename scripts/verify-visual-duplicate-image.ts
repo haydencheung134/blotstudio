@@ -108,7 +108,7 @@ async function run(): Promise<void> {
   }
 
   log.push('4. the crop browser card (My Figures)')
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'My Figures'`, '.bs-topbar-tab, button')
+  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Assemble'`, '.bs-topbar-tab, button')
   const CARD = `[...document.querySelectorAll('.bs-pane--crop-browser .bs-crop-browser-item')].find((c) => c.offsetParent !== null) || null`
   check(await a.waitFor(`(${CARD}) !== null`, 8000), 'the crop browser lists crops')
   check(await rightClickEl(a, CARD), 'right-clicked a crop card')

@@ -7,6 +7,8 @@ import SaveIndicator from './SaveIndicator'
 import HistorySplitButton from './HistorySplitButton'
 import { ClipboardIcon, LibraryIcon, RecycleBinIcon, RedoIcon, SearchIcon, SettingsIcon, UndoIcon } from './TopBarIcons'
 import { PickedIcon } from './pickedIcons'
+import { TabIcon } from './tabIcons'
+import { TAB_LABELS, TAB_ORDER, type TabId } from '../../../shared/tabLabels'
 import ReviewPill from './reviewPackage/ReviewPill'
 import AiSuggestions from './AiSuggestions'
 import ConvertFigureHelp from './ConvertFigureHelp'
@@ -25,7 +27,10 @@ function useWindowWide(): boolean {
   return wide
 }
 
-export type ModuleTab = 'uploadAndLabel' | 'myFigures' | 'gallery'
+export type ModuleTab = TabId
+
+// Prompt 316 (TB-2): the tab icon's size in the title bar (the small, two-band form)
+export const TOPBAR_TAB_ICON_SIZE = 18
 
 interface TopBarProps {
   activeTab: ModuleTab
@@ -50,7 +55,7 @@ interface TopBarProps {
   onOpenLibraryChooser: () => void
 }
 
-// §3.1 Top bar: `Import and Label` tab · `My Figures` tab · `Trash` (§12.3) · `Cite` (§12.3) ·
+// §3.1 Top bar: `Prepare` tab · `Assemble` tab (Prompt 316; ids uploadAndLabel / myFigures) · `Trash` (§12.3) · `Cite` (§12.3) ·
 // Help (`?`) → Tutorial modal (K-3: the only tutorial button) · `Save` control (§12). K-1 (Prompt 282): Library, the saved text, Undo, Redo, then Recycle Bin, Clipboard, Cite, `?`. §12.1: there is deliberately no "Save"
 // button (autosave, transactional — every mutation is durable the instant it happens) — the
 // "Save control" from §3.1 is the Saved/Saving… micro-indicator, not a clickable action. Undo/redo
@@ -59,7 +64,7 @@ interface TopBarProps {
 //
 // `Trash`/`Cite` are plain buttons that open a modal, not a third/fourth ModuleTab — §3.1
 // deliberately left this open ("implementer's choice of exact chrome"); neither is a persistent
-// "mode" the way Upload-and-Label/My Figures are (you stay on whichever tab you're on, the modal
+// "mode" the way Prepare / Assemble are (you stay on whichever tab you're on, the modal
 // just overlays it), matching this app's existing modal convention for every similarly-scoped
 // feature (ResolutionModal, ApplyToChannelsModal, etc.) rather than widening
 // the ModuleTab union for something that isn't really a tab.
@@ -74,33 +79,24 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
 
   return (
     <header className={viewOnly ? 'bs-topbar bs-topbar--package' : 'bs-topbar'}>
+      {/* Prompt 316 (TB-1, TB-2): `Prepare` / `Assemble` / `Gallery` (the stored ids stay), each with its icon left of the label; the open tab's icon bands are magenta */}
       <nav className="bs-topbar-tabs">
-        <button
-          type="button"
-          className={`bs-btn-bare bs-topbar-tab${activeTab === 'uploadAndLabel' ? ' bs-topbar-tab--active' : ''}`}
-          data-label="Import and Label"
-          onClick={() => onTabChange('uploadAndLabel')}
-        >
-          Import and Label
-        </button>
-        <button
-          type="button"
-          className={`bs-btn-bare bs-topbar-tab${activeTab === 'myFigures' ? ' bs-topbar-tab--active' : ''}`}
-          data-label="My Figures"
-          onClick={() => onTabChange('myFigures')}
-        >
-          My Figures
-        </button>
-        {/* §10A — the read-only Gallery of finished figures. */}
-        <button
-          type="button"
-          className={`bs-btn-bare bs-topbar-tab${activeTab === 'gallery' ? ' bs-topbar-tab--active' : ''}`}
-          data-label="Gallery"
-          data-tutorial="tab-gallery"
-          onClick={() => onTabChange('gallery')}
-        >
-          Gallery
-        </button>
+        {TAB_ORDER.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className={`bs-btn-bare bs-topbar-tab bs-tab-icon-host${activeTab === tab ? ' bs-topbar-tab--active' : ''}`}
+            data-label={TAB_LABELS[tab]}
+            data-tab={tab}
+            data-tutorial={tab === 'gallery' ? 'tab-gallery' : undefined}
+            onClick={() => onTabChange(tab)}
+          >
+            <TabIcon tab={tab} size={TOPBAR_TAB_ICON_SIZE} open={activeTab === tab} />
+            <span className="bs-topbar-tab-label" data-label={TAB_LABELS[tab]}>
+              {TAB_LABELS[tab]}
+            </span>
+          </button>
+        ))}
       </nav>
       {/* Prompt 196 (RP-23): the review-package pill, right after the tabs (renders nothing in an ordinary library) */}
       <div className="bs-topbar-pill-slot">

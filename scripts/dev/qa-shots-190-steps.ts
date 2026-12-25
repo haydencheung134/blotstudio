@@ -10,7 +10,7 @@ async function openImage(d: Driver, prefix: string): Promise<void> {
   await d.sleep(2500)
 }
 async function openFigure(d: Driver, prefix: string): Promise<void> {
-  await d.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await d.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await d.sleep(700)
   await openImage(d, prefix)
   await d.sleep(500)

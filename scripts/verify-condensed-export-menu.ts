@@ -114,7 +114,7 @@ async function run(): Promise<void> {
   check(await waitFiles(a, () => tifsIn(outFolder).length > 0, 60000), `Save as wrote a TIFF (${tifsIn(outFolder).join(', ')})`)
 
   log.push('2. My Figures Finish ▾')
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(800)
   await a.js(`(() => { const rows = [...document.querySelectorAll('.bs-tree-cell--name')].filter((e) => (e.textContent || '').trim().startsWith('Figure 2')); rows[0] && rows[0].click() })()`)
   await a.sleep(2500)

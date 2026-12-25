@@ -43,7 +43,7 @@ const binButton = (a: RealApp): Promise<{ disabled: boolean; title: string; name
   a.js(`(() => { const b = document.querySelector('.bs-gallery-toolbar [data-selbar="trash"]'); return b ? { disabled: b.disabled, title: b.title || '', name: b.getAttribute('aria-label') || '' } : null })()`)
 // a lock / unlock sent straight over IPC does not tell the page: showing the Gallery tab again re-reads its list
 async function reshowGallery(a: RealApp): Promise<void> {
-  await a.clickEl(`b => (b.textContent || '').trim() === 'My Figures'`)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
   await a.sleep(500)
   await a.clickEl(`b => (b.textContent || '').trim() === 'Gallery'`)
   await a.sleep(1200)
