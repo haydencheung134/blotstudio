@@ -119,7 +119,9 @@ check(/initialWidth=\{FIGURE_LIST_PANE_DEFAULT_WIDTH\}/.test(read(`${R}/componen
 // ---------------------------------------------------------------- UI-19
 check(/Import images/.test(app) && /browseNative\(undefined\)/.test(app) && /Select an image on the left or import one\.[\s\S]{0,700}bs-empty-action/.test(app), 'UI-19: the empty Import and Label centre has `Import images` (the OS dialog)')
 const mfv = read(`${R}/components/figures/MyFiguresView.tsx`)
-check(/bs-empty-action[\s\S]{0,300}'New figure'/.test(mfv) && /\{!viewOnly && \(\s*<button\s+type="button"\s+className="(?:bs-btn bs-btn--primary )?bs-empty-action"/.test(mfv) /* Prompt 278 (BTN-3) put the shared primary classes in front */, 'UI-19: the empty My Figures centre has `New figure` (not rendered in a review package, Prompt 174)')
+// Prompt 318 (AL-1): the empty My Figures centre is now the Assemble landing page (AssembleLanding.tsx); its `New figure` is primary and not rendered in a review package
+const landing = read(`${R}/components/figures/AssembleLanding.tsx`)
+check(/<AssembleLanding/.test(mfv) && /viewOnly=\{viewOnly\}/.test(mfv) && /\{!viewOnly && \(/.test(landing) && /bs-btn bs-btn--primary" onClick=\{onNewFigure\}>\{asTemplate \? 'New template' : 'New figure'\}/.test(landing), 'UI-19: the empty My Figures centre (the Assemble landing page) has `New figure` (not rendered in a review package, Prompt 174)')
 
 // ---------------------------------------------------------------- UI-20 hidden folders
 check(['.cache', '.anaconda', '$RECYCLE.BIN', 'AppData', 'System Volume Information'].every(isHiddenFolderName) && !['Blots', 'Raw data', 'cache', 'appdata2'].some(isHiddenFolderName), 'UI-20: the name rules')

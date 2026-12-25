@@ -725,7 +725,7 @@ function FontSizeIcon(): JSX.Element {
 
 // "Hide gridlines" toolbar icon — a mini 2x2 cell grid with dotted borders, flat monochrome
 // (`currentColor`), matching AlignmentIcon's own convention immediately above.
-function GridlinesIcon({ hidden }: { hidden: boolean }): JSX.Element {
+export function GridlinesIcon({ hidden }: { hidden: boolean }): JSX.Element {
   // Gridlines with a small EYE at the top-right. Shown: SOLID mid-grey gridlines, open eye. Hidden: DASHED, lighter grey
   // gridlines, closed eye. The eye is always a thin black line so it reads as an eye at 16px; the gridlines are thin.
   const maskId = `gridlines-eye-${useId()}`

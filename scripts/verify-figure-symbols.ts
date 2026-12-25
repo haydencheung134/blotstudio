@@ -59,7 +59,7 @@ function sourceChecks(): void {
   check(/aria-haspopup="menu"/.test(menu) && /role="menu"/.test(menu) && /role="menuitem"/.test(menu) && /aria-label="Insert symbol"/.test(menu), 'menu roles and the name `Insert symbol`')
   check(/'ArrowDown'/.test(menu) && /'ArrowRight'/.test(menu) && /'Escape'/.test(menu) && /'Home'/.test(menu) && /buttonRef\.current\?\.focus\(\)/.test(menu), 'keyboard: open with Down / Enter / Space, arrows move, Esc returns to the button')
   check((menu.match(/onMouseDown=\{\(e\) => e\.preventDefault\(\)\}/g) ?? []).length === 2, 'a mouse press on the button or a symbol keeps the editing caret')
-  check(/\.bs-insert-symbol-item \{[^}]*font-size: 16px/.test(read('src/renderer/src/components/figures/InsertSymbolMenu.css')), 'menu symbols are drawn at 16 px')
+  check(/\.bs-insert-symbol-item \{[^}]*font-size: (?:16px|var\(--bs-font-16\))/.test(read('src/renderer/src/components/figures/InsertSymbolMenu.css')), 'menu symbols are drawn at 16 px')
 }
 
 // which of the symbols each figure font lacks (its cmap), for the log and the report

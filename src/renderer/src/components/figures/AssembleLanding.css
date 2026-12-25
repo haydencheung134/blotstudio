@@ -1,0 +1,381 @@
+/* Prompt 318 (spec Rev 341 AL-1..AL-4): the Assemble landing page. Tokens only (P314). Hover motion (TB-3 rules): only the illustrations move, transform only, --bs-dur-max out and
+   back with --bs-ease-move, nothing shifts the layout; Reduced and Off draw no movement. */
+.bs-myfigures-empty.bs-al {
+  display: block;
+  overflow-y: auto;
+  overflow-x: hidden;
+  color: var(--bs-fg);
+  background: var(--bs-bg-app);
+  height: 100%;
+}
+
+/* My Figures' empty centre stacks its first child centred; this page lays itself out */
+.bs-myfigures-empty.bs-al > div {
+  display: block;
+}
+
+.bs-al-page {
+  box-sizing: border-box;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--bs-space-24) var(--bs-space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-16);
+}
+
+.bs-al-header {
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-16);
+  flex-wrap: wrap;
+}
+
+.bs-al-mascot {
+  flex: none;
+}
+
+.bs-al-header-text {
+  flex: 1 1 320px;
+  min-width: 0;
+  text-align: left;
+}
+
+.bs-al-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--bs-text-strong);
+}
+
+.bs-al-lead {
+  margin: var(--bs-space-4) 0 0;
+  font-size: var(--bs-font-15);
+  color: var(--bs-fg-muted);
+}
+
+.bs-al-actions {
+  display: flex;
+  gap: var(--bs-space-8);
+  flex: none;
+}
+
+.bs-al-last {
+  align-self: flex-start;
+  font-size: var(--bs-font-13);
+}
+
+.bs-al-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--bs-space-12);
+  text-align: left;
+}
+
+.bs-al-step,
+.bs-al-tools {
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-border);
+  border-radius: 8px;
+  padding: var(--bs-space-12) var(--bs-space-16);
+}
+
+.bs-al-step h2,
+.bs-al-tools h2 {
+  margin: 0 0 var(--bs-space-8);
+  font-size: var(--bs-font-15);
+  font-weight: 700;
+  color: var(--bs-text-strong);
+}
+
+.bs-al-num {
+  color: var(--bs-accent-text);
+  margin-right: var(--bs-space-4);
+}
+
+.bs-al-step p {
+  margin: var(--bs-space-8) 0 0;
+  font-size: var(--bs-font-13);
+  color: var(--bs-fg-muted);
+}
+
+.bs-al-hints b {
+  color: var(--bs-accent-text);
+}
+
+.bs-al-ill-box {
+  background: var(--bs-accent-soft);
+  border-radius: 6px;
+  padding: var(--bs-space-8);
+  display: flex;
+  justify-content: center;
+}
+
+.bs-al-ill {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.bs-al-ill--wide {
+  max-width: 340px;
+}
+
+.bs-al-panel {
+  fill: var(--bs-bg-panel);
+  stroke: var(--bs-border);
+}
+
+.bs-al-panel-soft {
+  fill: var(--bs-accent-soft-3);
+}
+
+.bs-al-card {
+  fill: var(--bs-bg-subtle);
+  stroke: var(--bs-border);
+}
+
+.bs-al-card-on {
+  fill: var(--bs-bg-panel);
+  stroke: var(--bs-accent);
+  stroke-width: 2;
+}
+
+.bs-al-fill-band {
+  fill: var(--bs-band);
+}
+
+.bs-al-fill-soft {
+  fill: var(--bs-band-soft);
+}
+
+.bs-al-fill-grey {
+  fill: var(--bs-band-grey);
+}
+
+.bs-al-fill-accent {
+  fill: var(--bs-accent);
+}
+
+.bs-al-ill-tab {
+  font-size: 12px;
+  fill: var(--bs-fg-muted);
+  font-family: inherit;
+}
+
+.bs-al-ill-tab--on {
+  fill: var(--bs-accent-text);
+  font-weight: 700;
+}
+
+.bs-al-ill-label {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--bs-text-2);
+  font-family: inherit;
+}
+
+.bs-al-ill-label--accent {
+  fill: var(--bs-accent-text);
+}
+
+.bs-al-pointer {
+  fill: var(--bs-text-strong);
+  stroke: var(--bs-bg-panel);
+  stroke-width: 1;
+}
+
+.bs-al-frame {
+  fill: var(--bs-bg-panel);
+  stroke: var(--bs-accent);
+  stroke-width: 1.5;
+}
+
+.bs-al-dashed {
+  fill: none;
+  stroke: var(--bs-accent-border);
+  stroke-dasharray: 4 3;
+}
+
+.bs-al-edge {
+  fill: var(--bs-brand-navy-edge);
+}
+
+.bs-al-handle {
+  fill: var(--bs-bg-panel);
+  stroke: var(--bs-accent);
+  stroke-width: 2;
+}
+
+.bs-al-arrow {
+  fill: none;
+  stroke: var(--bs-accent-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the Shapes tab, drawn with the real icons */
+.bs-al-shapes {
+  width: 100%;
+  max-width: 260px;
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-border);
+  border-radius: 6px;
+  padding: var(--bs-space-8);
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.bs-al-shapes-tabs {
+  display: flex;
+  gap: var(--bs-space-16);
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg-muted);
+  border-bottom: 1px solid var(--bs-border);
+  padding-bottom: var(--bs-space-4);
+}
+
+.bs-al-shapes-tab--on {
+  color: var(--bs-accent-text);
+  font-weight: 700;
+}
+
+.bs-al-shapes-group {
+  font-size: var(--bs-font-12);
+  font-weight: 700;
+  color: var(--bs-text-2);
+  margin: var(--bs-space-8) 0 var(--bs-space-4);
+}
+
+.bs-al-shapes-row {
+  display: flex;
+  gap: var(--bs-space-4);
+}
+
+.bs-al-shape-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--bs-bg-sunken);
+  color: var(--bs-text-2);
+}
+
+/* small tools */
+.bs-al-tool-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--bs-space-8) var(--bs-space-16);
+  text-align: left;
+}
+
+.bs-al-tool-list li {
+  display: flex;
+  gap: var(--bs-space-8);
+  align-items: flex-start;
+  font-size: var(--bs-font-13);
+  color: var(--bs-fg-muted);
+}
+
+.bs-al-tool-list b {
+  color: var(--bs-text-strong);
+}
+
+.bs-al-tool-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent-text);
+}
+
+.bs-al-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-8) var(--bs-space-16);
+  margin-top: var(--bs-space-12);
+  padding-top: var(--bs-space-8);
+  border-top: 1px solid var(--bs-border);
+  font-size: var(--bs-font-13);
+  color: var(--bs-fg-muted);
+  text-align: left;
+}
+
+.bs-al-shortcuts b {
+  color: var(--bs-text-strong);
+}
+
+.bs-al-shortcuts kbd {
+  font-family: inherit;
+  font-size: var(--bs-font-12);
+  border: 1px solid var(--bs-border-strong);
+  border-radius: 4px;
+  padding: 1px 6px;
+  background: var(--bs-bg-panel);
+  color: var(--bs-text-2);
+}
+
+.bs-al-footer {
+  text-align: center;
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg-muted);
+}
+
+/* AL-4 hover motion: one rule for every moving part */
+.bs-al-move {
+  transition: transform var(--bs-dur-max) var(--bs-ease-move);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.bs-al-step:hover .bs-al-ill-card-first {
+  transform: translateY(-2px);
+}
+
+.bs-al-step:hover .bs-al-pointer {
+  transform: translate(10px, 8px);
+}
+
+.bs-al-step:hover .bs-al-edge-top {
+  transform: translateY(-3px);
+}
+
+.bs-al-step:hover .bs-al-edge-bottom {
+  transform: translateY(3px);
+}
+
+.bs-al-step:hover .bs-al-side-left {
+  transform: translateY(-4px);
+}
+
+.bs-al-step:hover .bs-al-side-right {
+  transform: translateX(4px);
+}
+
+.bs-al-step:hover .bs-al-shape-tile {
+  transform: translateY(-3px);
+}
+
+:root[data-motion='reduced'] .bs-al-move {
+  transition: none;
+  transform: none !important;
+}
+
+:root[data-motion='off'] .bs-al-move {
+  transition: none;
+  transform: none !important;
+}

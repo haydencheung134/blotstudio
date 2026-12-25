@@ -13,7 +13,7 @@ import { useTrendShapesBridge } from './TrendShapesBridge'
 import { ChartSourcePicker } from './ChartInspector'
 import { userErrorText } from '../../../../shared/userErrorText'
 
-const PANEL_SHAPE_TOOLS = [
+export const PANEL_SHAPE_TOOLS = [
   { tool: 'rectangle', label: 'Rectangle' },
   { tool: 'oval', label: 'Oval' },
   { tool: 'line', label: 'Line' },
@@ -21,7 +21,7 @@ const PANEL_SHAPE_TOOLS = [
   { tool: 'textBox', label: 'Text box' }
 ] as const
 
-function PanelShapeToolIcon({ tool }: { tool: (typeof PANEL_SHAPE_TOOLS)[number]['tool'] }): JSX.Element {
+export function PanelShapeToolIcon({ tool }: { tool: (typeof PANEL_SHAPE_TOOLS)[number]['tool'] }): JSX.Element {
   const uid = useId()
   const maskId = `panel-shape-tool-${tool}-${uid}`
 
