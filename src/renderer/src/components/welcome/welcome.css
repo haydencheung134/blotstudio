@@ -620,3 +620,31 @@
   animation: none;
   transform: none;
 }
+
+/* FR-6: a thin arrow in each gap between the step cards (decorative); only while the three sit in one row */
+.bs-wp-arrow {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: -21px;
+  transform: translateY(-50%);
+  color: var(--bs-fg-muted);
+  pointer-events: none;
+}
+
+@container bs-wpc (min-width: 822px) {
+  .bs-wp-card--uploadAndLabel .bs-wp-arrow,
+  .bs-wp-card--myFigures .bs-wp-arrow {
+    display: block;
+  }
+}
+
+/* card 3 -> Finish: only when Finish sits beside the cards (its own row otherwise) */
+@container bs-wp (min-width: 1180px) {
+  @container bs-wpc (min-width: 822px) {
+    .bs-wp-card--gallery .bs-wp-arrow {
+      display: block;
+      right: -24px;
+    }
+  }
+}

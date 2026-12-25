@@ -66,7 +66,7 @@ function MotionCard({ className, card, labelledBy, children }: { className: stri
 function StepCard({ n, tab, illustration, button }: { n: number; tab: 'uploadAndLabel' | 'myFigures' | 'gallery'; illustration: JSX.Element; button: JSX.Element }): JSX.Element {
   return (
     <MotionCard className={`bs-wp-card bs-wp-card--${tab}`} labelledBy={`bs-wp-card-${tab}`} card={tab}>
-      <div className="bs-wp-ill">{illustration}</div>
+      <div className="bs-wp-ill">{illustration}<svg className="bs-step-arrow bs-wp-arrow" viewBox="0 0 16 12" width="16" height="12" aria-hidden="true" focusable="false"><path d="M1 6h13M10 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
       <div className="bs-wp-card-body">
         <div className="bs-wp-card-head">
           <h2 id={`bs-wp-card-${tab}`} className="bs-wp-card-title">
