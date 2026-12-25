@@ -54,7 +54,7 @@ function plainChecks(): void {
   check(FIGURE_SAVE_FORMATS.join() === 'png,svg,tiff,pdf' && DEFAULT_SETTINGS.figureSaveFormat === 'png' && DEFAULT_SETTINGS.lastFigureSaveFolder === '', 'the remembered format is PNG | SVG | TIFF | PDF, PNG by default; no folder remembered yet')
   const lib = FINISH_ENTRIES.find((e) => e.id === 'saveLibrary')!
   const copyEntry = FINISH_ENTRIES.find((e) => e.id === 'copyImage')!
-  check(finishEntryLabel(lib, 'tiff') === 'Save to library' && finishEntryLabel(copyEntry, 'svg') === 'Copy' && copyFormatFor('tiff') === 'png' && copyFormatFor('svg') === 'svg' && copyFormatFor('png') === 'png', 'K-12: no label names the format (the format row shows it); TIFF copies a picture (PNG), SVG copies SVG')
+  check(finishEntryLabel(lib, 'tiff') === 'Save to library' && finishEntryLabel(copyEntry, 'svg') === 'Copy' && copyFormatFor('tiff') === 'png' && copyFormatFor('svg') === 'svg' && copyFormatFor('png') === 'png', 'K-12: no label names the format (the format row and, since Prompt 324 FM-1, the hint at the entry\'s right edge show it); TIFF copies a picture (PNG), SVG copies SVG')
   // Prompt 300 changed this deliberately: spec Rev 337 OB-D1 fixes the words `Export Open Blot package` and `Export interactive figure (HTML)`; every other entry still says Save
   check(FINISH_ENTRIES.every((e) => !/xport/.test(e.label) || e.id === 'exportOpenBlot' || e.id === 'exportInteractive'), 'FN-2: no entry says Export (except the two Open Blot entries the contract names, OB-D1)')
 

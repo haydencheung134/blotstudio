@@ -231,14 +231,17 @@ const SHOTS: Shot[] = [
     }
   },
   {
+    // Prompt 324 (SY-2): the symbols are the Shapes tab's `Symbols` group now (the picture keeps its name for the docs that show it)
     name: 'figure-insert-symbol',
-    target: '[data-insert-symbol-menu]',
+    target: '[data-symbols-group]',
     async prepare(a) {
       await closeAll(a)
       const p = await gridCell(a, 1, 1)
       await clickAt(a, p.x, p.y)
-      await press(a, byLabel('Insert symbol'))
-      await a.sleep(800)
+      await a.js(`document.getElementById('bs-trend-shapes-tab')?.click()`)
+      await a.sleep(500)
+      await a.js(`document.querySelector('[data-symbols-group]')?.scrollIntoView({ block: 'center' })`)
+      await a.sleep(500)
     }
   },
   {

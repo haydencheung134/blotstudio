@@ -11,7 +11,10 @@ import { runMutation } from '../../state/mutationRunner'
 import { showToast } from '../../state/toast'
 import { useTrendShapesBridge } from './TrendShapesBridge'
 import { ChartSourcePicker } from './ChartInspector'
+import { FIGURE_SYMBOLS, FIGURE_SYMBOL_DRAG_MIME_TYPE, type FigureSymbol } from '../../../../shared/figureSymbols'
 import { userErrorText } from '../../../../shared/userErrorText'
+
+export const SYMBOL_NO_TARGET_TEXT = 'Select one text cell, or double-click a cell to edit it, then pick a symbol.'
 
 export const PANEL_SHAPE_TOOLS = [
   { tool: 'rectangle', label: 'Rectangle' },
@@ -97,8 +100,13 @@ function TrendShapesPanel(): JSX.Element {
     armedCellShape,
     setArmedCellShape,
     canInsertChart,
-    requestInsertChart
+    requestInsertChart,
+    requestInsertSymbol
   } = useTrendShapesBridge()
+  // Prompt 324 (spec Rev 343 SY-2): a symbol tile inserts at the caret of the cell being edited, or as the whole text of the one selected text cell
+  const insertSymbol = (symbol: FigureSymbol): void => {
+    if (!requestInsertSymbol(symbol)) showToast(SYMBOL_NO_TARGET_TEXT, 'info')
+  }
   // §10.6.2 - Shapes > Chart: choose a source, then the chart is inserted into the open figure's current view.
   const [pickingChartSource, setPickingChartSource] = useState(false)
   // 10.7.12 - a click arms the icon (a plain drag from it still drops it on one cell, exactly as before); clicking again disarms. Arming
@@ -486,6 +494,44 @@ function TrendShapesPanel(): JSX.Element {
               ariaLabel={selectedCellShape ? 'Selected trend colour' : 'Colour for the next trend dropped'}
             />
           </div>
+      </div>
+      {/* Prompt 324 (spec Rev 343 SY-2): the figure symbols (FE-5's set and ids; was the `Insert symbol ▾` toolbar menu), real glyphs on the panel's tiles. A click
+          inserts (see insertSymbol); a drag onto a cell inserts there too. While a cell is being edited a press keeps its caret (no focus change), so the click
+          lands at the caret. */}
+      <div className="bs-trend-shapes-section-label" id="bs-trend-shapes-symbols-label">Symbols</div>
+      <div className="bs-trend-shapes-icon-grid" role="group" aria-labelledby="bs-trend-shapes-symbols-label" data-symbols-group="true">
+        {FIGURE_SYMBOLS.map((symbol) => (
+          <div
+            key={symbol.id}
+            className="bs-trend-shapes-icon bs-trend-shapes-symbol"
+            draggable
+            role="button"
+            tabIndex={0}
+            data-symbol-id={symbol.id}
+            aria-label={symbol.label}
+            title={symbol.label}
+            onMouseDown={(event) => {
+              if (document.activeElement instanceof HTMLTextAreaElement) event.preventDefault() // a cell being edited (overlay or entry bar) keeps its caret
+            }}
+            onClick={() => insertSymbol(symbol)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                event.stopPropagation() // the grid's window-level Enter would otherwise also start editing the selected cell
+                insertSymbol(symbol)
+              }
+            }}
+            onDragStart={(event) => {
+              event.dataTransfer.setData(FIGURE_SYMBOL_DRAG_MIME_TYPE, symbol.id)
+              event.dataTransfer.setData('text/plain', symbol.char)
+              event.dataTransfer.effectAllowed = 'copy'
+            }}
+          >
+            <span aria-hidden="true" className="bs-trend-shapes-symbol-glyph">
+              {symbol.char}
+            </span>
+          </div>
+        ))}
       </div>
       <div className="bs-trend-shapes-section-label">User</div>
       <div className="bs-trend-shapes-user-icons">

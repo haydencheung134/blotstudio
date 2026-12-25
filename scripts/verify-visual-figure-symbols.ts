@@ -1,8 +1,7 @@
 // Prompt 309 (spec Rev 338 FE-5, FE-6) - in the REAL built app, on a synthetic library in a temp folder:
-//   1. `Insert symbol ▾` in the cell format row: disabled with nothing selected; a lane label cell selected -> the menu opens (by keyboard: Enter on the
-//      button), shows the 15 symbols at 12 px or larger with 4.5:1 contrast, nothing cut off; Enter on `Pointer right` makes the cell read ▶ (stored);
-//      Esc closes the menu and returns to the button;
-//   2. editing a cell (F2), a mouse click on a symbol inserts it at the caret without ending the edit;
+//   1. (Prompt 324, SY-1 / SY-2) the toolbar has no `Insert symbol ▾`; the Shapes tab's `Symbols` group shows the 15 symbols (FE-5 ids, real glyphs) at 12 px or
+//      larger with 4.5:1 contrast, nothing cut off; a lane label cell selected, Enter on `Pointer left` and a real MOUSE click on `Pointer right` store ◀ then ▶;
+//   2. editing a cell (F2), a mouse click on a symbol inserts it at the caret without ending the edit; 2b. a symbol dropped on a cell is its stored text;
 //   3. `Sample key` in the cell right-click menu adds the key block (Code | Description, one row per lane label); a second time it is disabled;
 //   4. screenshots in out-scripts-309 (the menu; the figure with the pointer and the key).
 // Needs `npm run build` first.   npm run verify -- --lane 309 --only visual-figure-symbols --timeout 300
@@ -70,7 +69,6 @@ async function key(a: RealApp, keyCode: string): Promise<void> {
 async function cellText(a: RealApp, panelId: string, row: number, col: number): Promise<string | null> {
   return a.js<string | null>(`window.api.figurePanels.get(${JSON.stringify(panelId)}).then((c) => { const r = c.rows[${row}]; if (!r) return null; const x = c.cells.find((y) => y.row_id === r.id && y.column_start === ${col}); return x ? x.text_value : null })`)
 }
-const menuOpen = (a: RealApp): Promise<boolean> => a.js<boolean>(`Boolean(document.querySelector('[data-insert-symbol-menu]'))`)
 
 async function run(): Promise<void> {
   const problem = buildProblem()
@@ -93,40 +91,48 @@ async function run(): Promise<void> {
   await a.sleep(1800)
   check(opened && (await a.waitFor(`document.querySelector('.bs-figure-grid-canvas')`, 8000)), 'the figure opens')
 
-  log.push('1. Insert symbol, by keyboard, nothing being edited')
-  const btn = `document.querySelector('[data-toolbar="insert-symbol"]')`
-  check(await a.js<boolean>(`Boolean(${btn})`), 'the toolbar has `Insert symbol ▾`')
+  // Prompt 324 (spec Rev 343 SY-1, SY-2) CHANGED SECTIONS 1-2: the toolbar's `Insert symbol ▾` is gone; the symbols are the Shapes tab's `Symbols` group. SY-1 was
+  // a MOUSE click on a symbol with a cell selected (the old menu, portalled outside the figure pane, cleared the selection on pointerdown): checked with real input.
+  log.push('1. the Symbols group in the Shapes tab, a cell selected')
+  check(!(await a.js<boolean>(`Boolean(document.querySelector('[data-toolbar="insert-symbol"]'))`)), 'SY-2: the toolbar has no `Insert symbol ▾` any more')
+  await a.js(`document.getElementById('bs-trend-shapes-tab')?.click()`)
+  await a.sleep(500)
+  const group = `document.querySelector('[data-symbols-group]')`
+  check(await a.waitFor(`${group}`, 4000), 'the Shapes tab has the `Symbols` group')
+  await a.js(`${group}.scrollIntoView({ block: 'center' })`)
+  await a.sleep(300)
   let g = await canvas(a)
   await press(a, g.left + g.cols[0], g.top + g.rows[0])
-  check(await a.js<boolean>(`!${btn}.disabled`), 'with a text cell selected it is enabled')
-  await a.js(`${btn}.focus()`)
-  await key(a, 'Enter')
-  check(await a.waitFor(`document.querySelector('[data-insert-symbol-menu]')`, 3000), 'Enter on the button opens the menu')
-  check(await a.js<boolean>(`document.activeElement && document.activeElement.getAttribute('data-symbol-id') === 'pointer-right'`), 'the focus is on the first symbol (Pointer right)')
-  const look = await a.js<{ n: number; minFont: number; cut: number; fg: string; bg: string; menuRect: { x: number; y: number; width: number; height: number } }>(`(() => {
-    const m = document.querySelector('[data-insert-symbol-menu]'); const items = [...m.querySelectorAll('[data-symbol-id]')]
+  const look = await a.js<{ n: number; ids: string; heading: string; minFont: number; cut: number; fg: string; bg: string; rect: { x: number; y: number; width: number; height: number } }>(`(() => {
+    const m = ${group}; const items = [...m.querySelectorAll('[data-symbol-id]')]
+    const glyphs = items.map((e) => e.querySelector('.bs-trend-shapes-symbol-glyph'))
     const cut = items.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).length
-    const r = m.getBoundingClientRect()
     let bgEl = m; let bg = getComputedStyle(bgEl).backgroundColor
-    return { n: items.length, minFont: Math.min(...items.map((e) => parseFloat(getComputedStyle(e).fontSize))), cut, fg: getComputedStyle(items[0]).color, bg, menuRect: { x: Math.max(0, r.left - 8), y: Math.max(0, r.top - 40), width: r.width + 16, height: r.height + 48 } }
+    while (bgEl && (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent')) { bgEl = bgEl.parentElement; bg = bgEl ? getComputedStyle(bgEl).backgroundColor : 'rgb(255, 255, 255)' }
+    const r = m.getBoundingClientRect(); const label = document.getElementById(m.getAttribute('aria-labelledby'))
+    return { n: items.length, ids: items.map((e) => e.getAttribute('data-symbol-id') + '=' + (e.textContent || '').trim()).join(','), heading: label ? (label.textContent || '').trim() : '', minFont: Math.min(...glyphs.map((e) => parseFloat(getComputedStyle(e).fontSize))), cut, fg: getComputedStyle(glyphs[0]).color, bg,
+      rect: { x: Math.max(0, r.left - 8), y: Math.max(0, r.top - 28), width: r.width + 16, height: r.height + 36 } }
   })()`)
-  check(look.n === 15, `15 symbols (${look.n})`)
+  const expected = 'pointer-right=▶,pointer-left=◀,pointer-up=▲,pointer-down=▼,pointer-right-open=▷,pointer-left-open=◁,pointer-up-open=△,pointer-down-open=▽,asterisk=*,double-asterisk=**,hash=#,dagger=†,dot=●,circle=○,star=★'
+  check(look.n === 15 && look.ids === expected && look.heading === 'Symbols', `15 symbols, the FE-5 ids and real glyphs, under the heading Symbols (${look.n}; ${look.heading})`)
   check(look.minFont >= 12, `symbols drawn at 12 px or larger (${look.minFont})`)
   check(look.cut === 0, 'no symbol is cut off')
   const ratio = contrastRatio(parseColour(look.fg), parseColour(look.bg))
   check(ratio >= 4.5, `contrast ${ratio.toFixed(2)}:1 (at least 4.5:1)`)
-  await a.shot(path.join(SHOTS, 'insert-symbol-menu.png'), { x: Math.round(look.menuRect.x), y: Math.round(look.menuRect.y), width: Math.round(look.menuRect.width), height: Math.round(look.menuRect.height) })
-  await key(a, 'Right')
-  check(await a.js<boolean>(`document.activeElement && document.activeElement.getAttribute('data-symbol-id') === 'pointer-left'`), 'Right moves to the next symbol')
-  await key(a, 'Escape')
-  check(!(await menuOpen(a)) && (await a.js<boolean>(`document.activeElement === ${btn}`)), 'Esc closes the menu and returns to the button')
+  await a.shot(path.join(SHOTS, 'symbols-group.png'), { x: Math.round(look.rect.x), y: Math.round(look.rect.y), width: Math.round(look.rect.width), height: Math.round(look.rect.height) })
+  // by keyboard: Tab-reachable tiles, Enter inserts
+  await a.js(`document.querySelector('[data-symbols-group] [data-symbol-id="pointer-left"]').focus()`)
   await key(a, 'Enter')
-  await a.sleep(300)
-  const reopened = await a.js<string>(`(document.querySelector('[data-insert-symbol-menu]') ? 'open' : 'closed') + ' / ' + (document.activeElement ? (document.activeElement.getAttribute('data-symbol-id') || document.activeElement.getAttribute('data-toolbar') || document.activeElement.tagName) : 'none')`)
-  check(reopened === 'open / pointer-right', `Enter on the button again opens the menu on the first symbol (${reopened})`)
-  await key(a, 'Enter')
+  await a.sleep(1000)
+  check((await cellText(a, panelId, 0, 0)) === '◀', `Enter on Pointer left: the selected cell's stored text is ◀ (${await cellText(a, panelId, 0, 0)})`)
+  // SY-1: the real mouse click (it did nothing before)
+  g = await canvas(a)
+  await press(a, g.left + g.cols[0], g.top + g.rows[0])
+  const tile = await a.centerOf('[data-symbols-group] [data-symbol-id="pointer-right"]')
+  if (tile) await press(a, tile.x, tile.y)
   await a.sleep(1200)
-  check((await cellText(a, panelId, 0, 0)) === '▶', `Enter on Pointer right: the cell's text is ▶ (${await cellText(a, panelId, 0, 0)})`)
+  check((await cellText(a, panelId, 0, 0)) === '▶', `SY-1: a mouse click on Pointer right with the cell selected: the stored text is ▶ (${await cellText(a, panelId, 0, 0)})`)
+  check((await a.js<number>(`Number(document.querySelector('.bs-figure-grid-canvas').dataset.selectedCellCount || 0)`)) === 1, 'the cell stays selected through the click')
 
   log.push('2. while editing: a click inserts at the caret')
   g = await canvas(a)
@@ -137,17 +143,25 @@ async function run(): Promise<void> {
   if (editing) {
     await a.js(`(() => { const t = document.querySelector('.bs-figure-grid-text-overlay--cell'); t.focus(); t.setSelectionRange(0, 0); t.dispatchEvent(new Event('select', { bubbles: true })) })()`)
     await a.sleep(200)
-    const c = await a.centerOf('[data-toolbar="insert-symbol"]')
-    if (c) await press(a, c.x, c.y)
-    check(await menuOpen(a), 'a click opens the menu')
-    const star = await a.centerOf('[data-symbol-id="pointer-down-open"]')
-    if (star) await press(a, star.x, star.y)
+    const open = await a.centerOf('[data-symbols-group] [data-symbol-id="pointer-down-open"]')
+    if (open) await press(a, open.x, open.y)
     await a.sleep(300)
-    check(await a.js<boolean>(`(() => { const t = document.querySelector('.bs-figure-grid-text-overlay--cell'); return Boolean(t) && t.value === '▽2' })()`), `the symbol went in at the caret and the edit goes on (${await a.js<string>(`(document.querySelector('.bs-figure-grid-text-overlay--cell') || {}).value || 'no editor'`)})`)
+    check(await a.js<boolean>(`(() => { const t = document.querySelector('.bs-figure-grid-text-overlay--cell'); return Boolean(t) && t.value === '▽2' && document.activeElement === t })()`), `the symbol went in at the caret and the edit goes on (${await a.js<string>(`(document.querySelector('.bs-figure-grid-text-overlay--cell') || {}).value || 'no editor'`)})`)
     await key(a, 'Enter')
     await a.sleep(1000)
-    check((await cellText(a, panelId, 0, 1)) === '▽2', 'Enter stores it')
+    check((await cellText(a, panelId, 0, 1)) === '▽2', `Enter stores it (${await cellText(a, panelId, 0, 1)})`)
   }
+
+  log.push('2b. a drag onto a cell inserts there (DEFAULT)')
+  g = await canvas(a)
+  const dropped = await a.js<boolean>(`(() => {
+    const c = document.querySelector('.bs-figure-grid-canvas'); const dt = new DataTransfer(); dt.setData('application/x-blotstudio-figure-symbol', 'star'); dt.setData('text/plain', '★')
+    const at = { bubbles: true, cancelable: true, clientX: ${g.left + g.cols[3]}, clientY: ${g.top + g.rows[0]}, dataTransfer: dt }
+    const over = new DragEvent('dragover', at); c.dispatchEvent(over); if (!over.defaultPrevented) return false
+    c.dispatchEvent(new DragEvent('drop', at)); return true
+  })()`)
+  await a.sleep(1200)
+  check(dropped && (await cellText(a, panelId, 0, 3)) === '★', `the grid takes the drag and the dropped cell's stored text is ★ (${dropped ? await cellText(a, panelId, 0, 3) : 'refused'})`)
 
   log.push('3. Sample key from the cell right-click menu')
   g = await canvas(a)

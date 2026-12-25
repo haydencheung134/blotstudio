@@ -5,6 +5,7 @@
 //   2. clicking the pressed Top removes the top edge (lengthPct 0) and nothing else, in ONE undo step named `Change border`; Top is unpressed;
 //      one Undo puts the edge back;
 //   3. Left applied to row 1, then rows 1 and 2 selected (only one has a left border): Left reads mixed; Outside applied: Outside reads pressed.
+//   Prompt 324 (BD-1): Width % and Height % have a horizontal / vertical double-arrow icon before the word (the word is the tooltip); a picture in shots-324.
 // Needs `npm run build` first (level 0 does it).
 import { app } from 'electron'
 import fs from 'node:fs'
@@ -131,6 +132,14 @@ async function checks(a: RealApp): Promise<void> {
   check((await selectedCount(a)) === 1, 'row 1 selected')
   await openBorders(a)
   check(await menuOpen(a), 'Borders ▾ opens')
+  // Prompt 324 (spec Rev 343 BD-1): Width % and Height % carry an icon (a horizontal / vertical double arrow) before their word, the word as tooltip; the steppers keep their names
+  const bd = await a.js<Array<{ name: string; word: string; title: string; icon: string; left: boolean; size: number; stepper: string }>>(`[...document.querySelectorAll('.bs-figure-grid-borders-menu [data-border-length-icon]')].map((l) => {
+    const svg = l.querySelector('svg'); const st = l.parentElement.querySelector('[aria-label^="Border length"]'); const sr = svg ? svg.getBoundingClientRect() : null
+    return { name: l.getAttribute('data-border-length-icon'), word: (l.textContent || '').trim(), title: l.getAttribute('title') || '', icon: svg ? svg.querySelector('path').getAttribute('d') : '', left: Boolean(sr) && sr.right <= l.getBoundingClientRect().left + 20 && sr.width === 16, size: sr ? sr.width : 0, stepper: st ? st.getAttribute('aria-label') : '' } })`)
+  check(bd.map((b) => `${b.name}:${b.word}:${b.title}`).join() === 'borderWidth:Width %:Width %,borderHeight:Height %:Height %', `BD-1: Width % and Height % have their icon, word and tooltip (${bd.map((b) => `${b.name}:${b.word}:${b.title}`).join()})`)
+  check(bd.length === 2 && bd.every((b) => b.left && b.size === 16) && /^M2 8h12/.test(bd[0].icon) && /^M8 2v12/.test(bd[1].icon), `BD-1: a 16 px horizontal and a vertical double arrow, left of the word (${bd.map((b) => `${b.size}px ${b.icon.slice(0, 8)}`).join(', ')})`)
+  check(bd.map((b) => b.stepper).join(' | ') === 'Border length, percent of cell width (top/bottom edges) | Border length, percent of cell height (left/right edges)', 'BD-1: the steppers keep their accessible names')
+  await a.shot(path.join(process.env['BS_SHOTS_DIR'] ?? path.join(__dirname, '..', 'shots-324'), 'borders-icons.png'), await a.js<{ x: number; y: number; width: number; height: number }>(`(() => { const r = document.querySelector('.bs-figure-grid-borders-menu').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) } })()`))
   check((await pressed(a, 'top')) === 'false', `before: Top unpressed (${await pressed(a, 'top')})`)
   await clickPreset(a, 'top')
   check(edgesOf(cellIds[0]).top === 100, `Top paints the top edge (${JSON.stringify(edgesOf(cellIds[0]))})`)

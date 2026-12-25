@@ -50,7 +50,7 @@ function stripHeightForSizeStop(stop: number): number {
 import './GalleryView.css'
 import { isViewOnlyNow } from '../../state/viewOnly'
 import { requestShare } from '../../state/shareRequest'
-import FormatRow from '../figures/FormatRow'
+import FormatRow, { FormatHint } from '../figures/FormatRow'
 import { getFigureSaveFormat } from '../../state/figureSaveFormat'
 import { runMutation } from '../../state/mutationRunner'
 import { notifyDataChanged } from '../../state/dataInvalidation'
@@ -376,19 +376,21 @@ function GalleryView({ active }: { active: boolean }): JSX.Element {
       const refs = refsFor(targets)
       const several = targets.length > 1
       const refusal = trashRefusal(targets)
-      // K-12 (Prompt 284): the format row first (right-aligned; a click keeps the menu open), then `Copy` and `Save as` in that format, a divider, the rest. The
-      // old `Copy as SVG` and `Save as PNG / SVG / TIFF / PDF` differed only by format, so they are gone. Read at the click, so a format just chosen counts.
+      // K-12 (Prompt 284): `Copy` and `Save as` in the remembered format, a divider, the rest. The old `Copy as SVG` and `Save as PNG / SVG / TIFF / PDF` differed only by
+      // format, so they are gone. Read at the click, so a format just chosen counts. Prompt 324 (FM-1, FM-2): the format row is LAST (header `File format`, choices
+      // right-aligned; a click keeps the menu open) and the two entries that follow it show the format at their right edge.
       return [
-        { key: 'format', custom: <FormatRow key="format" />, inPackage: true },
         {
           icon: <PickedIcon name="copy" />, // Prompt 287 (I-23): the same copy picture as the bar's Copy
           label: several ? `Copy ${targets.length} figures` : 'Copy',
           inPackage: true,
+          hint: <FormatHint />,
           onClick: () => void (getFigureSaveFormat() === 'svg' && !several ? copyAsSvg(refs[0]) : copyFigures(refs)) // PNG, TIFF, PDF (and SVG of several): pictures, as before
         },
         {
           label: 'Save as',
           inPackage: true,
+          hint: <FormatHint />,
           onClick: () => { const f = getFigureSaveFormat(); void (f === 'pdf' ? saveAsPdf(refs) : saveToFolder(refs, f)) } // PDF-1: one file, one figure per page
         },
         { divider: true },
@@ -401,7 +403,9 @@ function GalleryView({ active }: { active: boolean }): JSX.Element {
         // SH-1 (Prompt 273): the card (or the checked set) as an editable copy; hidden in a review package (not marked inPackage)
         { label: 'Share', onClick: () => requestShare({ kind: 'figures', figureIds: refs.map((r) => r.id), name: several ? `${refs[0].title} and ${refs.length - 1} more` : figure.title }) },
         // K-11 (Prompt 284): the My Figures delete; a review package hides it with every other writing entry (RP-20), a locked figure greys it with the lock tip
-        { icon: <PickedIcon name="bin" />, label: MOVE_TO_BIN_LABEL, onClick: () => void trashFigures(targets), disabled: refusal !== null, disabledReason: refusal ?? undefined } // Prompt 287 (I-5)
+        { icon: <PickedIcon name="bin" />, label: MOVE_TO_BIN_LABEL, onClick: () => void trashFigures(targets), disabled: refusal !== null, disabledReason: refusal ?? undefined }, // Prompt 287 (I-5)
+        { divider: true },
+        { key: 'format', custom: <FormatRow key="format" />, inPackage: true }
       ]
     },
     [selection, order, refsFor, starMany, toggleStar, act, trashRefusal, trashFigures]

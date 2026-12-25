@@ -141,11 +141,10 @@ import { clearableCellIds, shouldFitOnOpen, subscribeFigureSources } from './fig
 import { showToast } from '../../state/toast'
 import { startRedrawCompare } from '../../state/redrawCompare'
 import { COPYING_TEXT, exportToastActions, FINISH_TOAST_MS, SAVE_TO_LIBRARY_NOTE, saveToastActions, savedToLibraryMessage, SAVING_TEXT, SAVING_TO_LIBRARY_TEXT, showMergeUndoToast } from './figureToasts'
-import { FINISH_ARROW, FINISH_LABEL, copyFormatFor, finishDefaultAction, finishEntries, finishEntryLabel, formatName, type FigureSaveFormat, type FinishEntryId } from './finishMenu'
-import FormatRow from './FormatRow'
-import InsertSymbolMenu from './InsertSymbolMenu'
+import { FINISH_ARROW, FINISH_LABEL, copyFormatFor, finishDefaultAction, finishEntries, finishEntryFormatHint, finishEntryLabel, formatName, type FigureSaveFormat, type FinishEntryId } from './finishMenu'
+import FormatRow, { FormatHint } from './FormatRow'
 import { SAMPLE_KEY_EXISTS_TEXT, hasSampleKey } from '../../../../shared/sampleKey'
-import { insertSymbolText, type FigureSymbol } from '../../../../shared/figureSymbols'
+import { FIGURE_SYMBOL_DRAG_MIME_TYPE, figureSymbolById, insertSymbolText, type FigureSymbol } from '../../../../shared/figureSymbols'
 import { useFigureSaveFormat } from '../../state/figureSaveFormat'
 import { moveMenuFocus } from '../../state/menuArrows'
 import { createReviewPackage } from '../gallery/galleryReviewPackage'
@@ -1669,7 +1668,8 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     setPanelShapeStylePatchWriter,
     publishSelectedChart,
     setChartAlignWriter,
-    setChartInsertWriter
+    setChartInsertWriter,
+    setSymbolInsertWriter
   } = useTrendShapesBridge()
 
   // Toolbar title bubble — a local draft so typing doesn't round-trip through the IPC rename on
@@ -4146,9 +4146,13 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
       })
       .catch(() => undefined)
   }
-  // Spec Rev 338 FE-5 (Prompt 309): `Insert symbol ▾` - an ordinary text edit at the caret of the cell being edited (ranges shift as for typing, so the
+  // Spec Rev 338 FE-5 (Prompt 309): inserting a figure symbol - an ordinary text edit at the caret of the cell being edited (ranges shift as for typing, so the
   // symbol takes the caret's colour / bold like a typed character), or the whole text of the one selected cell when none is being edited (one undo step).
-  const insertFigureSymbol = (symbol: FigureSymbol): void => {
+  // Prompt 324 (SY-1, SY-2): the symbols moved from the `Insert symbol ▾` menu to the Shapes tab's `Symbols` group (through the bridge); the answer says whether
+  // there was a place to insert. SY-1's bug was the menu, not this: it was portalled into document.body and was not counted as inside the figure pane, so the
+  // pointerdown on a symbol cleared the cell selection before the click and the click found no cell. The Shapes tab IS counted inside the pane.
+  const insertFigureSymbol = (symbol: FigureSymbol): boolean => {
+    if (isLocked) return false
     if (editingCellId !== null) {
       const inserted = insertSymbolText(editingText, editingSelection, symbol.char)
       setEditingScriptRanges(shiftRangesAcrossEdit(editingScriptRanges, editingText, inserted.value))
@@ -4161,12 +4165,21 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
         target?.focus()
         target?.setSelectionRange(inserted.caret, inserted.caret)
       })
-      return
+      return true
     }
     const cell = singleSelectedEditableCell
-    if (!cell) return
+    if (!cell) return false
     void runPanelMutation(() => window.api.figurePanels.updateCellText(cell.id, symbol.char, '[]', '[]'))
+    return true
   }
+  const insertFigureSymbolRef = useRef(insertFigureSymbol)
+  useLayoutEffect(() => {
+    insertFigureSymbolRef.current = insertFigureSymbol
+  })
+  useEffect(() => {
+    setSymbolInsertWriter((symbol) => insertFigureSymbolRef.current(symbol))
+    return () => setSymbolInsertWriter(null)
+  }, [setSymbolInsertWriter])
   // §10.6.1 (row 46) — CASE 1 generalizes to a Text Box's own in-progress edit session exactly the
   // same way: `activeSelectionRange`/`activeScriptRanges` pick whichever of the two parallel
   // editing-state pairs (cell vs. shape) is actually live right now — editingCellId and
@@ -6076,7 +6089,6 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     function handleGridEscapeInCapture(e: KeyboardEvent): void {
       if (e.key !== 'Escape') return
       if (isEditableTarget(e.target)) return // the entry-bar / inline overlay owns Escape while editing
-      if (e.target instanceof Element && e.target.closest('[data-insert-symbol-menu]')) return // Prompt 309: the open `Insert symbol ▾` menu owns Escape (it closes and returns to its button)
       if (editingCellId !== null || isEditingShapeText || boundAnnotationReplacement || cellShapeReplace || cropDrawReplace) return
       // 10.4.2 - Esc mid-drag cancels the crop draw (the crop stays armed); every other handler is told nothing happened. With no drag in
       // progress Esc behaves exactly as before (it exits the armed crop through the existing path).
@@ -7156,12 +7168,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
         >
           <WrapIcon />
         </button>
-        {/* Spec Rev 338 FE-5 (Prompt 309) */}
-        <InsertSymbolMenu
-          disabled={isLocked || (editingCellId === null && !singleSelectedEditableCell)}
-          disabledReason={isLocked ? lockedMessage : 'Insert symbol: select one text cell first.'}
-          onInsert={insertFigureSymbol}
-        />
+        {/* Prompt 324 (SY-2): the figure symbols are the Shapes tab's `Symbols` group now (Prompt 309's `Insert symbol ▾` button is gone) */}
         <span className="bs-figure-grid-toolbar-divider" />
         <div
           ref={alignmentMenuRef}
@@ -7613,7 +7620,11 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                 <ColorPicker value={currentBorderColor ?? '#000000'} onCommit={setBorderColor} ariaLabel="Border colour" />
               </div>
               <div className="bs-figure-grid-cellsize-row">
-                <span className="bs-figure-grid-cellsize-label">Width %</span>
+                {/* Prompt 324 (BD-1): the entry's icon before its word; the word is its tooltip too */}
+                <span className="bs-figure-grid-cellsize-label bs-figure-grid-bracket-label" title="Width %" data-border-length-icon="borderWidth">
+                  <FigureMenuIcon name="borderWidth" />
+                  Width %
+                </span>
                 <Stepper
                   value={currentBorderWidthPct ?? 100}
                   displayValue={currentBorderWidthPct === null ? '—' : undefined}
@@ -7637,7 +7648,11 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                 </button>
               </div>
               <div className="bs-figure-grid-cellsize-row">
-                <span className="bs-figure-grid-cellsize-label">Height %</span>
+                {/* Prompt 324 (BD-1): the entry's icon before its word; the word is its tooltip too */}
+                <span className="bs-figure-grid-cellsize-label bs-figure-grid-bracket-label" title="Height %" data-border-length-icon="borderHeight">
+                  <FigureMenuIcon name="borderHeight" />
+                  Height %
+                </span>
                 <Stepper
                   value={currentBorderHeightPct ?? 100}
                   displayValue={currentBorderHeightPct === null ? '—' : undefined}
@@ -8087,12 +8102,6 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
               }}
             >
               <ul className="bs-figure-grid-export-menu" role="menu" style={demoMenu ? { pointerEvents: 'none' } : undefined} data-demo-owned={demoMenu ? 'true' : undefined} onKeyDown={(e) => { if (moveMenuFocus(e.currentTarget, e.key)) e.preventDefault() }}>
-                {/* Prompt 284 (K-12): the remembered format first, as one right-aligned segmented row (a click keeps the menu open); a package has no row (Copy is a picture) */}
-                {!viewOnly && (
-                  <li role="none">
-                    <FormatRow className="bs-figure-grid-finish-format" onClassName="bs-figure-grid-finish-format--on" />
-                  </li>
-                )}
                 {finishEntries(viewOnly).map((entry, i, list) => (
                   <Fragment key={entry.id}>
                     {i > 0 && list[i - 1].group !== entry.group && <li className="bs-figure-grid-export-menu-separator" role="separator" />}
@@ -8106,10 +8115,20 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                         onClick={() => runFinishEntry(entry.id)}
                       >
                         {finishEntryLabel(entry, viewOnly ? 'png' : saveFormat)}
+                        {finishEntryFormatHint(entry, saveFormat, viewOnly) !== null && <FormatHint />}
                       </button>
                     </li>
                   </Fragment>
                 ))}
+                {/* Prompt 324 (FM-2): the remembered format LAST, header `File format` and the choices right-aligned (a click keeps the menu open); a package has no row (Copy is a picture) */}
+                {!viewOnly && (
+                  <>
+                    <li className="bs-figure-grid-export-menu-separator" role="separator" />
+                    <li role="none">
+                      <FormatRow className="bs-figure-grid-finish-format" onClassName="bs-figure-grid-finish-format--on" />
+                    </li>
+                  </>
+                )}
               </ul>
             </ToolbarPopover>
           )}
@@ -8309,6 +8328,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
               e.dataTransfer.types.includes('application/x-blotstudio-crop-annotation-id') ||
               e.dataTransfer.types.includes('application/x-blotstudio-cell-shape') ||
               e.dataTransfer.types.includes(SHAPE_ICON_DRAG_MIME_TYPE) ||
+              e.dataTransfer.types.includes(FIGURE_SYMBOL_DRAG_MIME_TYPE) ||
               isOsFileDrag(e)
             ) {
               e.preventDefault()
@@ -8359,6 +8379,20 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
             // different shape onto a cell that already has one is a plain overwrite, no
             // confirmation. Colour comes from the bridge's next-drop value, not a hardcoded black;
             // its initial value is '#000000' until the Trend Shapes swatch changes it.
+            // Prompt 324 (SY-2, DEFAULT): a symbol dragged from the Shapes tab onto a text cell: at the caret when it is the cell being edited, otherwise its whole text
+            // (one undo step), as a click does. A crop cell, the MW display cell and a locked figure take nothing.
+            const droppedSymbol = figureSymbolById(e.dataTransfer.getData(FIGURE_SYMBOL_DRAG_MIME_TYPE))
+            if (droppedSymbol) {
+              e.preventDefault()
+              if (!layout || isLocked) return
+              const region = regionFromEvent(e)
+              if (region.kind !== 'grid') return
+              const cell = cellAt(findRowIndex(region.gy, layout.rowY), findColumnIndex(region.gx, layout.columnX))
+              if (!cell || isEditBlockedCell(cell)) return
+              if (cell.id === editingCellId) insertFigureSymbol(droppedSymbol)
+              else void runPanelMutation(() => window.api.figurePanels.updateCellText(cell.id, droppedSymbol.char, '[]', '[]'))
+              return
+            }
             const cellShapeTypeValue = e.dataTransfer.getData('application/x-blotstudio-cell-shape')
             if (isCellShapeType(cellShapeTypeValue)) {
               if (!layout) return

@@ -31,15 +31,17 @@ export interface FinishEntry {
   inPackage: boolean // FN-5: works in an open review package (it only reads); every other entry is hidden there, as 184's showContextMenu hides an unmarked entry
   group: 'copy' | 'save' | 'package' | 'extra'
   packageOnly?: true // Prompt 236 (IR-2): shown ONLY in an open review package
+  followsFormat?: true // Prompt 324 (FM-1): what it writes or copies follows the chosen file type, so the entry shows the format at its right edge
 }
 
-// in menu order. Prompt 284 (K-12): the format row sits above the list (FormatRow), so no entry names a format; `Save to library` (the main action) comes first, then
-// `Copy` and `Save as` (was `Save to another folder`), a divider, the rest. The ids stay. The `extra` group is the two Figure Passport helpers the old Export menu had.
+// in menu order. Prompt 284 (K-12): `Save to library` (the main action) comes first, then `Copy` and `Save as` (was `Save to another folder`), a divider, the rest.
+// Prompt 324 (FM-1, FM-2): the format row is LAST again (IR-17's shape), with the header `File format`; the entries that follow it show the format at their right edge.
+// The ids stay. The `extra` group is the two Figure Passport helpers the old Export menu had.
 export const FINISH_ENTRIES: readonly FinishEntry[] = [
-  { id: 'saveLibrary', label: `${SAVE_WORD} to library`, inPackage: false, group: 'save' },
+  { id: 'saveLibrary', label: `${SAVE_WORD} to library`, inPackage: false, group: 'save', followsFormat: true },
   // IR-17 (Prompt 240): ONE `Copy` entry replaces `Copy as image` and `Copy as SVG`; the id `copyImage` stays
-  { id: 'copyImage', label: 'Copy', inPackage: true, group: 'save' },
-  { id: 'saveElsewhere', label: `${SAVE_WORD} as`, inPackage: false, group: 'save' },
+  { id: 'copyImage', label: 'Copy', inPackage: true, group: 'save', followsFormat: true },
+  { id: 'saveElsewhere', label: `${SAVE_WORD} as`, inPackage: false, group: 'save', followsFormat: true },
   { id: 'createPackage', label: 'Create review package', inPackage: false, group: 'package' },
   { id: 'share', label: 'Share', inPackage: false, group: 'package' }, // SH-1 (Prompt 273): an editable copy for someone with their own library
   // IR-8 (Prompt 239): was `Save Figure Passport only`; every export now writes its passport into the library by itself, and this gets the FULL passport
@@ -60,10 +62,16 @@ export function finishEntries(viewOnly: boolean): FinishEntry[] {
   return viewOnly ? [...FINISH_ENTRIES.filter((e) => e.inPackage), ...PACKAGE_ONLY_FINISH_ENTRIES] : [...FINISH_ENTRIES]
 }
 
-// Prompt 284 (K-12): the format is shown by the format row above the entries, so a label no longer names it (was `Save to library · PNG`, `Copy · SVG`); the
-// format argument stays for the callers
+// Prompt 284 (K-12): a label never names the format (was `Save to library · PNG`, `Copy · SVG`); the format argument stays for the callers.
 export function finishEntryLabel(entry: FinishEntry, _format?: FigureSaveFormat): string {
   return entry.label
+}
+
+// Prompt 324 (FM-1): the format shown at the right edge of an entry, like a shortcut hint (`Copy` … `PDF`); null for an entry that does not use the file type, and in a
+// review package (there is no format row there: Copy is always a picture).
+export const FORMAT_ROW_HEADER = 'File format'
+export function finishEntryFormatHint(entry: FinishEntry, format: FigureSaveFormat, viewOnly = false): string | null {
+  return entry.followsFormat === true && !viewOnly ? formatName(format) : null
 }
 
 // IR-17: what Copy puts on the clipboard for the remembered format: SVG copies SVG (with its picture fallback); PNG, TIFF and PDF copy a picture (DEFAULT)

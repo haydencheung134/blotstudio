@@ -5,7 +5,7 @@
 //   npm run verify -- --lane 240 --only finish-copy-entry --timeout 300
 import fs from 'node:fs'
 import path from 'node:path'
-import { FINISH_ENTRIES, FIGURE_SAVE_FORMATS, copyFormatFor, finishDefaultAction, finishEntries, finishEntryLabel } from '../src/renderer/src/components/figures/finishMenu'
+import { FINISH_ENTRIES, FIGURE_SAVE_FORMATS, FORMAT_ROW_HEADER, copyFormatFor, finishDefaultAction, finishEntries, finishEntryFormatHint, finishEntryLabel } from '../src/renderer/src/components/figures/finishMenu'
 import { TUTORIAL_FINISH_CALLOUTS, TUTORIAL_FINISH_REAL, TUTORIAL_FINISH_TOASTS } from '../src/shared/tutorialSteps'
 
 let failures = 0
@@ -26,7 +26,22 @@ check(!FINISH_ENTRIES.some((e) => /Copy as|object/i.test(e.label)) && !FINISH_EN
 check(finishEntries(true).map((e) => e.id).join() === 'copyImage,redrawCompare' && finishDefaultAction(true) === 'copyImage' && finishDefaultAction(false) === 'saveLibrary', 'a review package shows Copy and `Re-draw and compare`; the main part copies there, saves in a library')
 check(labelsFor(true, 'png') === 'Copy | Re-draw and compare', `the package labels (${labelsFor(true, 'png')})`)
 
+// Prompt 324 (spec Rev 343 FM-1, FM-2): the entries whose result follows the file type show it at their right edge; the format row is the LAST row, with a header
+const hinted = (viewOnly: boolean, format: 'png' | 'svg' | 'tiff' | 'pdf'): string => finishEntries(viewOnly).filter((e) => finishEntryFormatHint(e, format, viewOnly) !== null).map((e) => `${e.id}=${finishEntryFormatHint(e, format, viewOnly)}`).join()
+check(hinted(false, 'pdf') === 'saveLibrary=PDF,copyImage=PDF,saveElsewhere=PDF' && hinted(false, 'svg') === 'saveLibrary=SVG,copyImage=SVG,saveElsewhere=SVG', `FM-1: Save to library, Copy and Save as show the format; no other entry does (${hinted(false, 'pdf')})`)
+check(hinted(true, 'pdf') === '', 'FM-1: a review package shows no format hint (no format row there; Copy is a picture)')
+check(FORMAT_ROW_HEADER === 'File format', 'FM-2: the row header is `File format`')
 const grid = read('src/renderer/src/components/figures/FigureGridCanvas.tsx')
+const menuAt = grid.indexOf('className="bs-figure-grid-export-menu"')
+const menuSrc = grid.slice(menuAt, grid.indexOf('</ul>', menuAt))
+check(menuAt > 0 && menuSrc.indexOf('{finishEntries(viewOnly).map') > 0 && menuSrc.indexOf('<FormatRow') > menuSrc.indexOf('{finishEntries(viewOnly).map'), 'FM-2: in `Finish ▾` the format row comes after the entries (the last row)')
+check(/finishEntryFormatHint\(entry, saveFormat, viewOnly\) !== null && <FormatHint \/>/.test(menuSrc), 'FM-1: each entry draws the hint when it follows the format')
+const row = read('src/renderer/src/components/figures/FormatRow.tsx')
+const rowCss = read('src/renderer/src/components/figures/FormatRow.css')
+check(/className="bs-format-row-header" id=\{headerId\}/.test(row) && /aria-labelledby=\{headerId\}/.test(row) && /\.bs-format-row \{[^}]*justify-content: flex-end/.test(rowCss) && /\.bs-format-row-header \{[^}]*margin-right: auto/.test(rowCss), 'FM-2: the header names the row and sits left; the choices are right-aligned')
+check(/\.bs-format-hint::after \{ content: attr\(data-format-hint\); \}/.test(rowCss) && /\.bs-format-hint \{[^}]*margin-left: auto/.test(rowCss), 'FM-1: the hint is drawn at the right edge by CSS (the entry\'s text stays its label)')
+const gallery = read('src/renderer/src/components/gallery/GalleryView.tsx')
+check((gallery.match(/hint: <FormatHint \/>/g) ?? []).length === 2 && /\{ divider: true \},\s*\{ key: 'format', custom: <FormatRow key="format" \/>, inPackage: true \}\s*\]/.test(gallery), 'FM-1 / FM-2: the Gallery menu: Copy and Save as show the format, the format row is last after a divider')
 check(/case 'copyImage':\s*\n\s*void handleCopyAs\(copyFormatFor\(viewOnly \? 'png' : saveFormat\)\)/.test(grid), 'the Copy entry copies in the remembered format (PNG in a package: it has no format chips)')
 check(!/case 'copySvg'/.test(grid) && /finishEntryLabel\(entry, viewOnly \? 'png' : saveFormat\)/.test(grid), 'the menu draws the label with that format')
 

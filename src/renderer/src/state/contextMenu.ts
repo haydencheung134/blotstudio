@@ -12,6 +12,8 @@ export interface ContextMenuItem {
   // with a disabled item). Items without one keep their label aligned when a sibling has an icon.
   icon?: ReactNode
   onClick: () => void
+  // Prompt 324 (FM-1): drawn at the item's right edge like a shortcut hint (the Gallery's Copy / Save as show the remembered file format)
+  hint?: ReactNode
   disabled?: boolean
   // Shown as a tooltip on the (disabled) item — e.g. "Delete crop" disabled while locked (§8.3.5).
   disabledReason?: string

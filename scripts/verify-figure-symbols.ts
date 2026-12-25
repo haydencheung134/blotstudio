@@ -1,10 +1,10 @@
-// Prompt 309 (spec Rev 338 FE-5): `Insert symbol ▾`, the figure symbols.
+// Prompt 309 (spec Rev 338 FE-5): the figure symbols (Prompt 324, SY-2: the Shapes tab's `Symbols` group; was `Insert symbol ▾`).
 //   - the table (src/shared/figureSymbols.ts) holds exactly the contract's 15 ids and characters, in its order;
 //   - inserting at the caret / over a selection / with no caret (the whole text), and storing each symbol as ordinary cell text (one undo step);
 //   - the REAL exporter (hidden window): every symbol is text in the SVG (in the cell's own font, size and colour) and is drawn in the PNG (ink in its
 //     cell); the PDF printed from that SVG by the app's writer holds every symbol as text (ToUnicode) with a font embedded for it;
 //   - the font check: which figure fonts lack which symbols on this computer (the system symbol font draws those; reported in the log);
-//   - source: the toolbar has the menu next to Wrap text, keyboard reachable (menu / menuitem roles, arrows, Esc), a mouse press keeps the caret.
+//   - source: the Shapes tab's `Symbols` group (keyboard reachable, a press keeps the caret, drag onto a cell); the toolbar button is gone.
 // Synthetic library in a temp folder.   npm run verify -- --lane 309 --only figure-symbols --timeout 300
 import { app, type BrowserWindow } from 'electron'
 import fs from 'node:fs'
@@ -49,17 +49,20 @@ function tableChecks(): void {
   check(c.value === 'xy†' && c.caret === 3, 'no selection known: at the end')
 }
 
+// Prompt 324 (spec Rev 343 SY-1, SY-2) CHANGED THESE CHECKS: the `Insert symbol ▾` toolbar menu is gone; the same symbols are the Shapes tab's `Symbols` group
 function sourceChecks(): void {
-  log.push('2. the toolbar menu')
+  log.push('2. the Shapes tab\'s Symbols group')
   const canvas = read('src/renderer/src/components/figures/FigureGridCanvas.tsx')
-  const menu = read('src/renderer/src/components/figures/InsertSymbolMenu.tsx')
-  check(/<WrapIcon \/>\s*<\/button>\s*\{\/\* Spec Rev 338 FE-5 \(Prompt 309\) \*\/\}\s*<InsertSymbolMenu/.test(canvas), '`Insert symbol ▾` sits in the cell format row after Wrap text')
+  const panel = read('src/renderer/src/components/figures/TrendShapesPanel.tsx')
+  check(!fs.existsSync(path.join(__dirname, '..', '..', 'src/renderer/src/components/figures/InsertSymbolMenu.tsx')) && !/InsertSymbolMenu|data-toolbar="insert-symbol"|data-insert-symbol-menu/.test(canvas), 'SY-2: the `Insert symbol ▾` toolbar button and its menu are gone')
+  check(/>Symbols<\/div>/.test(panel) && /\{FIGURE_SYMBOLS\.map\(\(symbol\) =>/.test(panel) && /className="bs-trend-shapes-icon bs-trend-shapes-symbol"/.test(panel) && /\{symbol\.char\}/.test(panel), 'SY-2: a `Symbols` group in the Shapes tab: the FE-5 set as real glyphs on the panel\'s tiles')
+  check(/data-symbol-id=\{symbol\.id\}/.test(panel) && /aria-label=\{symbol\.label\}/.test(panel) && /role="button"/.test(panel) && /tabIndex=\{0\}/.test(panel) && /event\.key === 'Enter' \|\| event\.key === ' '/.test(panel), 'the tiles keep the ids, are named, and work by keyboard (Tab, Enter / Space)')
+  check(/document\.activeElement instanceof HTMLTextAreaElement\) event\.preventDefault\(\)/.test(panel), 'a press while a cell is edited keeps its caret')
+  check(/setData\(FIGURE_SYMBOL_DRAG_MIME_TYPE, symbol\.id\)/.test(panel) && /types\.includes\(FIGURE_SYMBOL_DRAG_MIME_TYPE\)/.test(canvas) && /figureSymbolById\(e\.dataTransfer\.getData\(FIGURE_SYMBOL_DRAG_MIME_TYPE\)\)/.test(canvas), 'SY-2 DEFAULT: a tile drags onto a cell')
   check(/insertSymbolText\(editingText, editingSelection, symbol\.char\)/.test(canvas) && /shiftRangesAcrossEdit\(editingStyleRanges, editingText, inserted\.value, \{ inheritInsertion: true \}\)/.test(canvas), 'while editing: inserted at the caret, ranges shifted as for typing')
   check(/window\.api\.figurePanels\.updateCellText\(cell\.id, symbol\.char, '\[\]', '\[\]'\)/.test(canvas), 'not editing: the symbol becomes the cell\'s whole text')
-  check(/aria-haspopup="menu"/.test(menu) && /role="menu"/.test(menu) && /role="menuitem"/.test(menu) && /aria-label="Insert symbol"/.test(menu), 'menu roles and the name `Insert symbol`')
-  check(/'ArrowDown'/.test(menu) && /'ArrowRight'/.test(menu) && /'Escape'/.test(menu) && /'Home'/.test(menu) && /buttonRef\.current\?\.focus\(\)/.test(menu), 'keyboard: open with Down / Enter / Space, arrows move, Esc returns to the button')
-  check((menu.match(/onMouseDown=\{\(e\) => e\.preventDefault\(\)\}/g) ?? []).length === 2, 'a mouse press on the button or a symbol keeps the editing caret')
-  check(/\.bs-insert-symbol-item \{[^}]*font-size: (?:16px|var\(--bs-font-16\))/.test(read('src/renderer/src/components/figures/InsertSymbolMenu.css')), 'menu symbols are drawn at 16 px')
+  check(/setSymbolInsertWriter\(\(symbol\) => insertFigureSymbolRef\.current\(symbol\)\)/.test(canvas) && /document\.getElementById\('bs-trend-shapes-panel'\)\?\.contains\(target\) === true/.test(canvas), 'SY-1: the group inserts through the open figure, and a press in the Shapes tab does not clear the cell selection (the old menu\'s bug)')
+  check(/\.bs-trend-shapes-symbol-glyph \{[^}]*font-size: var\(--bs-font-16\)/.test(read('src/renderer/src/components/figures/CropBrowser.css')), 'symbols are drawn at 16 px')
 }
 
 // which of the symbols each figure font lacks (its cmap), for the log and the report

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import type { CellShapeType } from '../../../../shared/figureLayout'
 import type { PanelShapeStyle, PanelShapeType } from '../../../../shared/panelShapeTypes'
 import type { ResolvedChart } from '../../../../shared/chartTypes'
+import type { FigureSymbol } from '../../../../shared/figureSymbols'
 
 export interface SelectedCellShape {
   cellId: string
@@ -51,6 +52,10 @@ interface TrendShapesBridgeValue {
   // list, disarmed by clicking it again, Esc, or leaving the Trend Shapes tab.
   armedCellShape: CellShapeType | null
   setArmedCellShape: (shape: CellShapeType | null) => void
+  // Prompt 324 (spec Rev 343 SY-2): the Shapes tab's `Symbols` group inserts through the open figure (at the caret of the cell being edited, or as the whole text of
+  // the one selected text cell). The writer answers whether there was a place to insert; with no figure open there is no writer (false).
+  setSymbolInsertWriter: (writer: ((symbol: FigureSymbol) => boolean) | null) => void
+  requestInsertSymbol: (symbol: FigureSymbol) => boolean
 }
 
 const TrendShapesBridgeContext = createContext<TrendShapesBridgeValue | null>(null)
@@ -82,6 +87,11 @@ export function TrendShapesBridgeProvider({ children }: { children: ReactNode })
   const selectedShapeColorWriterRef = useRef<((color: string) => void) | null>(null)
   const panelShapeDrawToolWriterRef = useRef<((tool: PanelShapeType) => void) | null>(null)
   const panelShapeStylePatchWriterRef = useRef<((patch: Partial<PanelShapeStyle>) => void) | null>(null)
+  const symbolInsertWriterRef = useRef<((symbol: FigureSymbol) => boolean) | null>(null)
+  const setSymbolInsertWriter = useCallback((writer: ((symbol: FigureSymbol) => boolean) | null) => {
+    symbolInsertWriterRef.current = writer
+  }, [])
+  const requestInsertSymbol = useCallback((symbol: FigureSymbol): boolean => symbolInsertWriterRef.current?.(symbol) ?? false, [])
 
   const setSelectedShapeColorWriter = useCallback((writer: ((color: string) => void) | null) => {
     selectedShapeColorWriterRef.current = writer
@@ -128,9 +138,11 @@ export function TrendShapesBridgeProvider({ children }: { children: ReactNode })
       setPanelShapeStylePatchWriter,
       requestPanelShapeStylePatch,
       armedCellShape,
-      setArmedCellShape
+      setArmedCellShape,
+      setSymbolInsertWriter,
+      requestInsertSymbol
     }),
-    [selectedChart, setChartAlignWriter, requestChartAlign, setChartInsertWriter, requestInsertChart, canInsertChart, nextDropColor, selectedCellShape, setSelectedShapeColorWriter, requestSelectedShapeColorWrite, panelShapeDrawTool, setPanelShapeDrawToolWriter, requestPanelShapeDrawTool, selectedPanelShapeStyleJson, selectedPanelShapeType, setPanelShapeStylePatchWriter, requestPanelShapeStylePatch, armedCellShape]
+    [selectedChart, setChartAlignWriter, requestChartAlign, setChartInsertWriter, requestInsertChart, canInsertChart, nextDropColor, selectedCellShape, setSelectedShapeColorWriter, requestSelectedShapeColorWrite, panelShapeDrawTool, setPanelShapeDrawToolWriter, requestPanelShapeDrawTool, selectedPanelShapeStyleJson, selectedPanelShapeType, setPanelShapeStylePatchWriter, requestPanelShapeStylePatch, armedCellShape, setSymbolInsertWriter, requestInsertSymbol]
   )
 
   return <TrendShapesBridgeContext.Provider value={value}>{children}</TrendShapesBridgeContext.Provider>
