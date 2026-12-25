@@ -16,7 +16,7 @@ import { planAntibodyClone } from './cropAntibodyRepository'
 import { forkName, geometryForArea } from './cropGeometryUpgrade'
 import { deriveCropCell, deriveCropCells } from './cropCellDerive'
 import { frameLength, type CropFrame } from '../../shared/figureCellFrame'
-import { findGoverningCropCell, widthForCell } from '../../shared/figureLayout'
+import { columnGapsFor, findGoverningCropCell, widthForCell } from '../../shared/figureLayout'
 import { scaleAnnotationGeometry } from '../../shared/cropGeometry'
 import { tryParseBoundAnnotationJson } from '../../shared/boundAnnotationCell'
 import type { AnnotationGeometry, AnnotationRow } from '../../shared/annotationTypes'
@@ -56,7 +56,7 @@ export function editCropFromCell(db: Database.Database, cellId: string, edit: Cr
   const crop = db.prepare('SELECT * FROM annotations WHERE id = ?').get(cell.crop_annotation_id) as AnnotationRow | undefined
   if (!crop) throw new Error('The crop of this cell no longer exists.')
 
-  const cellWidthPx = widthForCell(cell, JSON.parse(panel.column_widths_json) as number[], panel.column_spacing)
+  const cellWidthPx = widthForCell(cell, JSON.parse(panel.column_widths_json) as number[], columnGapsFor(panel))
   const shown = deriveCropCell(cell, crop, cellWidthPx)
   const heightPx = edit.frameHeightPx ?? shown?.frame_height_px ?? cell.frame_height_px
   const length = frameLength(edit.frame)

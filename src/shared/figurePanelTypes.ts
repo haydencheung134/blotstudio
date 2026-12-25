@@ -273,6 +273,9 @@ export interface FigurePanelApi {
   reorderRows(panelId: string, from: number, count: number, to: number, options?: MergeSplitOption): Promise<OkOrError>
   splitCellGroups(panelId: string, groupIds: string[]): Promise<void>
   updateRowSpacingOverrides(rowIds: string[], spacingOverridePx: number | null): Promise<void>
+  // Spec Rev 338 FE-3 (Prompt 308): the gaps between selected columns (gap i between column i and i + 1; null clears), and `Reset spacing` (one undo step each)
+  updateColumnSpacingRange(panelId: string, gapIndices: number[], spacingPx: number | null): Promise<void>
+  resetSpacingOverrides(panelId: string): Promise<void>
   pasteIntoCells(panelId: string, cellIds: string[], clipboard: CellClipboard): Promise<OkOrError>
   // §10.3.1 — now returns OkOrError (matching deleteColumn's existing convention) so the blocking
   // "would split a merged cell" validation can be rejected instead of silently corrupting the merge.

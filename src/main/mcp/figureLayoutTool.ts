@@ -128,7 +128,7 @@ export function panelGeometry(model: FigureModel, cell: FigureCellRow): PanelGeo
   } catch {
     return null
   }
-  const cellWidthPx = widthForCell(cell, model.layout.columnWidths, model.layout.columnSpacing)
+  const cellWidthPx = widthForCell(cell, model.layout.columnWidths, model.layout.columnGaps ?? model.layout.columnSpacing)
   const frameHeightPx = cell.frame_height_px
   const geometry = frameToRectangleGeometry(frame, frameHeightPx, cellWidthPx)
   if (!(geometry.width > 0) || !(geometry.height > 0)) return null

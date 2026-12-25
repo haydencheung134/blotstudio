@@ -23,6 +23,9 @@ export interface GridSnapshot {
 export interface GridModel {
   columnCount: number
   widths: number[]
+  // Spec Rev 338 FE-3 (Prompt 308): figure_panels.column_spacings_json as a list (gap after column i; null = column_spacing), or null = the column NULL.
+  // Optional so a hand-built model still compiles; insertColumnInModel / removeColumnFromModel keep it in step with the columns.
+  columnGaps?: Array<number | null> | null
   rows: FigureRowRow[] // final top-to-bottom order; row_order is rewritten from this order by the diff
   cells: Map<string, FigureCellRow>
   groups: Map<string, string> // group id -> main (primary) cell id
@@ -55,10 +58,28 @@ export function modelFromSnapshot(s: GridSnapshot): GridModel {
   return {
     columnCount: s.panel.column_count,
     widths: [...widths],
+    columnGaps: parseColumnGapsJson(s.panel.column_spacings_json),
     rows: s.rows.map((r) => ({ ...r })),
     cells: new Map(s.cells.map((c) => [c.id, { ...c }])),
     groups: new Map(s.groups.map((g) => [g.id, g.primary_cell_id]))
   }
+}
+
+// FE-3: the stored per-gap list, tolerant like readColumnSpacings (a broken value reads as NULL).
+export function parseColumnGapsJson(json: string | null | undefined): Array<number | null> | null {
+  if (typeof json !== 'string') return null
+  try {
+    const parsed = JSON.parse(json) as unknown
+    return Array.isArray(parsed) ? parsed.map((v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)) : null
+  } catch {
+    return null
+  }
+}
+
+// FE-3: the JSON to store for a gap list: NULL when no gap has its own value (so an old figure, and one whose range spacing was undone, stays NULL).
+export function columnGapsJson(gaps: Array<number | null> | null | undefined): string | null {
+  if (!gaps || gaps.every((g) => g === null)) return null
+  return JSON.stringify(gaps)
 }
 
 export function rowIndexMap(model: GridModel): Map<string, number> {
@@ -342,11 +363,17 @@ export function diffGridModel(db: Database.Database, panelId: string, before: Gr
   })
   // 7. the figure's column count and widths
   const widthsJson = JSON.stringify(model.widths)
-  if (model.columnCount !== before.panel.column_count || widthsJson !== before.panel.column_widths_json) {
+  // FE-3 (Prompt 308): the per-gap column spacings move with inserted / deleted columns; written only when they changed, so every old write is as before
+  const gapsJson = model.columnGaps === undefined ? (before.panel.column_spacings_json ?? null) : columnGapsJson(model.columnGaps)
+  const gapsChanged = gapsJson !== (before.panel.column_spacings_json ?? null)
+  if (model.columnCount !== before.panel.column_count || widthsJson !== before.panel.column_widths_json || gapsChanged) {
     changes.push({
       tableName: 'figure_panels',
       entityId: panelId,
-      updateFn: () => db.prepare('UPDATE figure_panels SET column_count = ?, column_widths_json = ? WHERE id = ?').run(model.columnCount, widthsJson, panelId)
+      updateFn: () =>
+        gapsChanged
+          ? db.prepare('UPDATE figure_panels SET column_count = ?, column_widths_json = ?, column_spacings_json = ? WHERE id = ?').run(model.columnCount, widthsJson, gapsJson, panelId)
+          : db.prepare('UPDATE figure_panels SET column_count = ?, column_widths_json = ? WHERE id = ?').run(model.columnCount, widthsJson, panelId)
     })
   }
   return changes

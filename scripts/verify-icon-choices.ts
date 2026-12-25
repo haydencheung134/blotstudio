@@ -54,7 +54,8 @@ for (const [words, name] of [['Column width', 'columnWidth'], ['Row height', 'ro
   check(icons.has(name) && mod.includes(`'${words}': '${name}'`), `S-1: ${words} has its own icon \`${name}\` in the module`)
   // Prompt 293 (H-2): the icon, then its word right of it (Width / Height / Row spacing / Column spacing); the steppers keep their own names
   const word = words === 'Column width' ? 'Width' : words === 'Row height' ? 'Height' : words
-  const label = new RegExp(`data-icon-label="\\w+">\\s*<PickedIcon name="${name}" />\\s*</span>\\s*<span[^>]*cellsize-word[^>]*>${word}</span>`).test(figureSrc)
+  // Prompt 308 (FE-3): Row spacing / Column spacing may carry their `(selected rows)` / `(selected columns)` scope as one JSX expression after the word
+  const label = new RegExp(`data-icon-label="\\w+">\\s*<PickedIcon name="${name}" />\\s*</span>\\s*<span[^>]*cellsize-word[^>]*>${word}(?:\\{[^{}]*\\})?</span>`).test(figureSrc)
   check(label, `S-1 / H-2: the ${words} icon in Cell size has its word \`${word}\` right of it`)
 }
 check(/rowSpacing: \(\) => <PickedIcon name="rowSpacing" \/>/.test(menuIconSrc), 'S-1: the cell right-click `Row spacing override` icon is the new row spacing icon')

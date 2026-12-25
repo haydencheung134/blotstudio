@@ -417,9 +417,37 @@
 
 /* Prompt 293 (H-2): Cell size rows are icon | word | stepper | reset, each in one column */
 .bs-figure-grid-cellsize-menu > .bs-figure-grid-cellsize-row.bs-figure-grid-cellsize-row--words {
-  grid-template-columns: 16px 104px max-content 22px;
+  grid-template-columns: 16px 112px max-content 22px; /* Prompt 308: 112 px so `(selected columns)` fits (FE-3) */
 }
 .bs-figure-grid-cellsize-word {
+  white-space: nowrap;
+}
+/* Spec Rev 338 FE-3 (Prompt 308): `(selected rows)` / `(selected columns)` on its own line under the word, so the steppers keep their column */
+.bs-figure-grid-cellsize-scope {
+  display: block;
+  color: var(--bs-text-2);
+}
+/* FE-2 / FE-3: the `Drag to resize` toggle and `Reset spacing` under the steppers */
+.bs-figure-grid-cellsize-menu > .bs-figure-grid-cellsize-row.bs-figure-grid-cellsize-row--actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--bs-space-8);
+  padding-top: var(--bs-space-4);
+  border-top: 1px solid var(--bs-divider);
+}
+/* FE-2: the dragged size beside the pointer */
+.bs-figure-grid-resize-label {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  padding: var(--bs-space-2) var(--bs-space-8);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--bs-fg);
+  background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-border-strong);
+  border-radius: var(--bs-radius-input);
+  box-shadow: var(--bs-panel-shadow);
   white-space: nowrap;
 }
 
@@ -1051,4 +1079,10 @@
 }
 .bs-figure-grid-angle-row--other .bs-figure-grid-cellsize-label {
   white-space: nowrap;
+}
+/* Spec Rev 338 FE-1 (Prompt 308): the Bracket entry's icon before its word, like the border presets */
+.bs-figure-grid-bracket-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
 }

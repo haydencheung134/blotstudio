@@ -3,7 +3,7 @@
 //   - the SNAPPED rectangle of whole cells from the press cell to the pointer cell, grown to whole merged blocks;
 //   - how many cells' content the draw would replace (the number in the warning);
 //   - the pixel rectangle of such a box (the live preview).
-import { expandRectangleToWholeCells, type FigureLayout, type SelectionBoundingBox } from './figureLayout'
+import { columnGapAfter, expandRectangleToWholeCells, type FigureLayout, type SelectionBoundingBox } from './figureLayout'
 import type { FigureCellRow } from './figurePanelTypes'
 
 export interface CellPos {
@@ -77,5 +77,5 @@ export function cellsToReplaceCount(
 export function boxPixelRect(box: SelectionBoundingBox, layout: FigureLayout): { x: number; y: number; width: number; height: number } {
   const x = layout.columnX[box.c0]
   const y = layout.rowY[box.r0]
-  return { x, y, width: layout.columnX[box.c1 + 1] - x - layout.columnSpacing, height: layout.rowY[box.r1 + 1] - y }
+  return { x, y, width: layout.columnX[box.c1 + 1] - x - columnGapAfter(layout, box.c1), height: layout.rowY[box.r1 + 1] - y }
 }
