@@ -55,6 +55,7 @@ const COLOUR_EXEMPT: Array<[string, string, string]> = [
   ['figures/CropBrowser.css', 'fill-swatch--none', 'the "no fill" swatch'],
   ['figures/FigureGridCanvas.css', '.bs-figure-grid-text-overlay', 'the in-cell text editor drawn on the figure page (figure colours)'],
   ['figures/FigureGridCanvas.css', '.bs-figure-grid-angle-preview', 'a small picture of the figure page'],
+  ['components/AiSuggestions.css', '.bs-ai-figure-preview', 'Prompt 306: a small picture of a suggested figure page, white in every theme like the export (UI-14)'],
   ['canvas/CropNameBubble.css', '', 'drawn over image pixels'],
   ['canvas/MwValueBubble.css', '', 'drawn over image pixels'],
   ['gallery/GalleryView.css', '.bs-gallery-star', 'over a figure thumbnail'],
