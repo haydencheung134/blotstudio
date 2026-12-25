@@ -1,6 +1,6 @@
 # Figures
 
-A figure in BlotStudio is a grid of cells, much like a spreadsheet: crops go into cells, and the cells around them hold lane labels, protein names, MW labels and other text. You build figures in the `My Figures` tab.
+A figure in BlotStudio is a grid of cells, much like a spreadsheet: crops go into cells, and the cells around them hold lane labels, protein names, MW labels and other text. You build figures in the `Assemble` tab.
 
 The tab has three parts: the `Figure library` on the left (your figures, folders and templates), the crop pane (`Crops` and `Shapes`) next to it, and the figure grid in the middle, with the figure's `Notes`, `Tags` and `Dates` on the right.
 

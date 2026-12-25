@@ -53,7 +53,7 @@ See [AI assistants](../guide/ai-assistants.md).
 
 1. Import the picture of your old figure, then right-click it in the image library and choose `Convert to figure with AI…`.
 2. Press `Copy request` and paste it into your AI assistant. It needs Pictures and `Suggest changes` allowed in `Settings > AI assistants`.
-3. When `Suggestions` shows the new figure, check its preview and every label, then press `Accept`. The figure opens in `My Figures`, and one `Undo` removes it.
+3. When `Suggestions` shows the new figure, check its preview and every label, then press `Accept`. The figure opens in `Assemble`, and one `Undo` removes it.
 
 ![The help page Convert an old figure with AI, with its three steps and the Copy request button](../images/tutorial/convert-with-ai.png)
 

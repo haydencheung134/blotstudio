@@ -1,6 +1,6 @@
 # <img src="docs/images/logo.svg" alt="" width="36" height="36" align="absmiddle"> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg"><img src="docs/images/wordmark.svg" alt="BlotStudio" height="28" align="absmiddle"></picture>
 
-<!-- Logo: the header image goes here, directly under the title. -->
+Look and colours: one colour scheme for the whole app, see [Colours](docs/design/colours.md).
 
 BlotStudio is an offline desktop app that takes raw gel, blot and microscopy scans to publication-ready figures: you import the instrument files, crop and label them, build a figure grid and export it at 300 dpi, all on your own computer.
 

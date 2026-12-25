@@ -2,11 +2,11 @@
 
 [Tutorial contents](index.md) · Part 2: everything else
 
-Figures are built in the `My Figures` tab: the `Figure library` on the left, the crop pane (`Crops` and `Shapes`) next to it, and the grid in the middle.
+Figures are built in the `Assemble` tab: the `Figure library` on the left, the crop pane (`Crops` and `Shapes`) next to it, and the grid in the middle.
 
 **Make a figure**
 
-![A figure in My Figures: the toolbar above the grid, the Crops list on the left and the grid with a crop in its first cell.](../images/tutorial/figure-builder.png)
+![A figure in Assemble: the toolbar above the grid, the Crops list on the left and the grid with a crop in its first cell.](../images/tutorial/figure-builder.png)
 
 1. Press `New figure ▾` and choose `Blank`, `Based on previous figure` or `From template`.
 2. Type a `Title` and the `Number of lanes`, and press `Create figure`.

@@ -103,9 +103,27 @@ const SHOTS: Shot[] = [
     target: '[data-workflow-map]',
     async prepare(a) {
       await closeAll(a)
-      await gotoTab(a, 'Start')
+      await gotoTab(a, 'Prepare')
       await press(a, `(b) => b.getAttribute('aria-label') === 'Collapse Import'`, 'button')
       await a.sleep(600)
+    }
+  },
+  {
+    name: 'welcome-page',
+    target: '[data-testid="welcome-page"]',
+    async prepare(a) {
+      await closeAll(a)
+      await press(a, `(b) => b.getAttribute('data-testid') === 'topbar-home'`, 'button')
+      await a.sleep(1200)
+    }
+  },
+  {
+    name: 'assemble-landing',
+    target: '[data-testid="assemble-landing"]',
+    async prepare(a) {
+      await closeAll(a)
+      await gotoTab(a, 'Assemble')
+      await a.sleep(900)
     }
   },
   {

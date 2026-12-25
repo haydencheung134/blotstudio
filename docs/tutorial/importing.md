@@ -2,7 +2,7 @@
 
 [Tutorial contents](index.md) · Part 2: everything else
 
-All importing starts on the `Import and Label` tab. The Import strip at the top left shows the files on your computer; the `Image library` below it shows what is already in the library.
+All importing starts on the `Prepare` tab. The Import strip at the top left shows the files on your computer; the `Image library` below it shows what is already in the library.
 
 ![The Image library below the Import strip.](../images/tutorial/image-library.png)
 
