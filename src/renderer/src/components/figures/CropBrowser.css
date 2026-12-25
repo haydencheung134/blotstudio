@@ -268,6 +268,20 @@
   cursor: grabbing;
 }
 
+/* Prompt 324 (SY-2): a figure symbol tile - the real glyph, in the text colour, on the panel's tile */
+.bs-trend-shapes-symbol {
+  cursor: pointer;
+}
+.bs-trend-shapes-symbol:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: -2px;
+}
+.bs-trend-shapes-symbol-glyph {
+  font-size: var(--bs-font-16);
+  line-height: 1;
+  color: var(--bs-text-strong);
+}
+
 .bs-trend-shapes-panel-shape-tool {
   appearance: none;
   cursor: pointer;

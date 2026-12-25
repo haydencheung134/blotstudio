@@ -72,6 +72,7 @@ function ContextMenu(): JSX.Element | null {
           >
             {anyIcon && <span className="bs-context-menu-icon" aria-hidden="true">{entry.icon}</span>}
             {entry.label}
+            {entry.hint}
           </button>
         )
       )}

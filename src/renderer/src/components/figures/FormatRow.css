@@ -1,5 +1,7 @@
-/* Prompt 284 (K-12): the format row at the top of Finish ▾ and of the Gallery right-click menu - one small segmented control, right-aligned. */
-.bs-format-row { display: flex; justify-content: flex-end; padding: var(--bs-space-4) var(--bs-space-8); }
+/* Prompt 284 (K-12): the format row of Finish ▾ and of the Gallery right-click menu - one small segmented control, right-aligned.
+   Prompt 324 (FM-2): the LAST row, a small header `File format` at its left, the choices at the right. */
+.bs-format-row { display: flex; align-items: center; justify-content: flex-end; gap: var(--bs-space-12); padding: var(--bs-space-4) var(--bs-space-8); }
+.bs-format-row-header { margin-right: auto; font-size: var(--bs-font-12); color: var(--bs-text-2); white-space: nowrap; }
 .bs-format-row-seg { display: inline-flex; border: 1px solid var(--bs-divider); border-radius: var(--bs-radius-control); overflow: hidden; }
 .bs-format-row .bs-format-row-btn { display: inline-block; width: auto; min-width: 0; min-height: 24px; padding: var(--bs-space-2) var(--bs-space-8); border: none; border-radius: 0; background: transparent; font: inherit; font-size: var(--bs-font-12); color: var(--bs-text-2); text-align: center; cursor: pointer; }
 .bs-format-row .bs-format-row-btn + .bs-format-row-btn { border-left: 1px solid var(--bs-divider); }
@@ -8,3 +10,7 @@
 .bs-format-row .bs-format-row-btn:focus-visible { outline: 2px solid var(--bs-focus); outline-offset: -2px; }
 /* the row sits right; the menus holding it are wide enough that it visibly does (the entries stay left) */
 .bs-context-menu:has(.bs-format-row), .bs-figure-grid-export-menu:has(.bs-format-row) { min-width: 216px; }
+/* Prompt 324 (FM-1): the format at the right edge of an entry that follows it, like a shortcut hint */
+.bs-format-hint::after { content: attr(data-format-hint); }
+.bs-format-hint { margin-left: auto; padding-left: var(--bs-space-16); font-size: var(--bs-font-12); color: var(--bs-text-2); font-variant-numeric: tabular-nums; }
+.bs-figure-grid-export-menu button:has(.bs-format-hint), .bs-context-menu-item:has(.bs-format-hint) { display: flex; align-items: center; }

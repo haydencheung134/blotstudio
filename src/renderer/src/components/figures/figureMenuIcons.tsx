@@ -48,6 +48,9 @@ const ICONS = {
   swapSide: () => (<Svg><g {...S}><path d="M2 5.2h10.5M10.2 2.9l2.3 2.3-2.3 2.3M14 10.8H3.5M5.8 8.5l-2.3 2.3 2.3 2.3" /></g></Svg>),
   resetFormat: () => (<Svg><g {...S}><path d="M3 8a5 5 0 1 0 1.6-3.7" /><path d="M2.6 2v3.4h3.4" /></g></Svg>),
   borderLength: () => (<Svg><g {...S}><path d="M1.8 8h12.4M1.8 5.2v5.6M14.2 5.2v5.6" /></g></Svg>),
+  // Prompt 324 (spec Rev 343 BD-1): Borders `Width %` / `Height %` - a horizontal and a vertical double arrow
+  borderWidth: () => (<Svg><g {...S}><path d="M2 8h12M4.6 5.4 2 8l2.6 2.6M11.4 5.4 14 8l-2.6 2.6" /></g></Svg>),
+  borderHeight: () => (<Svg><g {...S}><path d="M8 2v12M5.4 4.6 8 2l2.6 2.6M5.4 11.4 8 14l2.6-2.6" /></g></Svg>),
   removeShape: () => (<Svg><g {...S} opacity={0.7}><path d="M2.5 13 8 3l5.5 10z" /></g>{CROSS(8, 9.6)}</Svg>),
   // Spec Rev 338 FE-6 (Prompt 309): a two-column key table, the code column shaded
   sampleKey: () => (<Svg><g {...S}><rect x="1.5" y="2.5" width="13" height="11" rx="1" /><path d="M5.5 2.5v11M1.5 6h13M7.5 8.6h5M7.5 11h3.6" /></g><rect x="1.5" y="6" width="4" height="7.5" {...BAND} /></Svg>),

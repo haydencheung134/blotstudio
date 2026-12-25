@@ -1,4 +1,4 @@
-// Spec Rev 338 FE-5 / AF-1 (Prompts 309 and 306, one table): the figure symbols of `Insert symbol ▾` and of the AI conversion's `symbol` field (suggest_figure). Ids and characters are fixed by the
+// Spec Rev 338 FE-5 / AF-1 (Prompts 309 and 306, one table): the figure symbols of the Shapes tab's `Symbols` group (Prompt 324, SY-2; was `Insert symbol ▾`) and of the AI conversion's `symbol` field (suggest_figure). Ids and characters are fixed by the
 // contract; a symbol is inserted as ordinary cell TEXT, so its colour, size and alignment follow the cell text and every export draws it as text.
 // The figure fonts (Arial, Times New Roman, ...) lack some of these glyphs (the open pointers, the left / right filled pointers, the star); Chromium draws
 // those from the system symbol font (Segoe UI Symbol on Windows) on screen, in the PNG and in the PDF (which embeds that font), and an SVG viewer falls back
@@ -59,6 +59,14 @@ export function figureSymbolChar(id: FigureSymbolId): string
 export function figureSymbolChar(id: string): string | null
 export function figureSymbolChar(id: string): string | null {
   return isFigureSymbolId(id) ? FIGURE_SYMBOL_CHARS[id] : null
+}
+
+// Prompt 324 (SY-2): a symbol dragged from the Shapes tab's `Symbols` group carries its id under this type (and its character as text/plain, so a text field
+// being edited takes it at the drop point by itself)
+export const FIGURE_SYMBOL_DRAG_MIME_TYPE = 'application/x-blotstudio-figure-symbol'
+
+export function figureSymbolById(id: string): FigureSymbol | null {
+  return FIGURE_SYMBOLS.find((s) => s.id === id) ?? null
 }
 
 // The text after inserting `symbol` into `text` at the selection (replacing the selected part); the caret lands after the symbol.
