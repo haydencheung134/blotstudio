@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useUndoRedo } from '../state/useUndoRedo'
 import { useViewOnly, VIEW_ONLY_TIP } from '../state/viewOnly'
 import { useClipboardHistory } from '../state/clipboardHistoryStore'
@@ -6,6 +7,7 @@ import SaveIndicator from './SaveIndicator'
 import HistorySplitButton from './HistorySplitButton'
 import { ClipboardIcon, HomeIcon, LibraryIcon, RecycleBinIcon, RedoIcon, SearchIcon, SettingsIcon, UndoIcon } from './TopBarIcons'
 import { TabIcon } from './tabIcons'
+import { PickedIcon } from './pickedIcons'
 import { TAB_LABELS, TAB_ORDER, type TabId } from '../../../shared/tabLabels'
 import ReviewPill from './reviewPackage/ReviewPill'
 import AiSuggestions from './AiSuggestions'
@@ -63,6 +65,28 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
   // Prompt 204 (TU-20): the Library button is disabled and shaded during a tutorial; its hover title says why
   const inTutorial = useTutorialSession() !== null
   const showLibraryName = !!libraryName
+  // FR-2 (wave 326): one moving shape under the tabs (the open tab's folder-tab background and outline) slides to the chosen tab; the label and the page change at once
+  const tabsRef = useRef<HTMLElement>(null)
+  const [shape, setShape] = useState<{ left: number; width: number } | null>(null)
+  const [shapeReady, setShapeReady] = useState(false)
+  useLayoutEffect(() => {
+    const nav = tabsRef.current
+    if (!nav) return undefined
+    const measure = (): void => {
+      const el = nav.querySelector<HTMLElement>(`[data-tab="${activeTab}"]`)
+      if (el) setShape((prev) => (prev && prev.left === el.offsetLeft && prev.width === el.offsetWidth ? prev : { left: el.offsetLeft, width: el.offsetWidth }))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [activeTab])
+  // the first placement jumps; later ones slide
+  useLayoutEffect(() => {
+    if (!shape || shapeReady) return undefined
+    const frame = window.requestAnimationFrame(() => setShapeReady(true))
+    return () => window.cancelAnimationFrame(frame)
+  }, [shape, shapeReady])
 
   return (
     <header className={viewOnly ? 'bs-topbar bs-topbar--package' : 'bs-topbar'}>
@@ -85,7 +109,14 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
         {/* Prompt 316 (TB-1, TB-2): `Prepare` / `Assemble` / `Gallery` (the stored ids stay), each with its icon left of the label; the open tab's icon bands are magenta.
             TB2-1 (Prompt 320): folder tabs - the open tab joins the page (page colour, one outline
             with the page's top edge, no line under it); closed tabs are grey words on the strip (TopBar.css). */}
-        <nav className="bs-topbar-tabs">
+        <nav className="bs-topbar-tabs" ref={tabsRef}>
+          {shape && (
+            <span
+              className={`bs-topbar-tab-shape${shapeReady ? ' bs-topbar-tab-shape--slides' : ''}`}
+              aria-hidden="true"
+              style={{ transform: `translateX(${shape.left}px)`, width: shape.width }}
+            />
+          )}
           {TAB_ORDER.map((tab) => {
             const selected = activeTab === tab
             return (
@@ -168,9 +199,9 @@ function TopBar({ activeTab, onTabChange, onHelp, onTrash, onCite, onSearch, onS
         <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-search-btn" onClick={onSettings} title="Settings" aria-label="Settings">
           <SettingsIcon />
         </button>
-        {/* TB2-2 (Prompt 320): `Cite` as a WORD, a quiet text button (was quotation marks, Prompt 287); tooltip and accessible name unchanged */}
-        <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-cite-btn" onClick={onCite} title="Cite BlotStudio" aria-label="Cite">
-          Cite
+        {/* FR-3 (wave 326): the quotation-mark icon is back (Prompt 287); tooltip and accessible name `Cite BlotStudio` */}
+        <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-topbar-icon-btn bs-topbar-cite-btn" onClick={onCite} title="Cite BlotStudio" aria-label="Cite BlotStudio">
+          <PickedIcon name="cite" />
         </button>
         {/* K-3 (Prompt 282): the one tutorial button (the text `Tutorial` button is gone); its title is the old button's, so tours and tests find it the same way */}
         <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-btn--icon bs-topbar-help" onClick={onHelp} aria-label="Help" title="A guided tour on a sample library of made-up blots">

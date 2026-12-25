@@ -21,5 +21,5 @@ export const TAB_ORDER: readonly TabId[] = ['uploadAndLabel', 'myFigures', 'gall
 
 // TB2-2 / TB2-4 (Prompt 320, spec Rev 343): the right group, left to right (verify-topbar-order reads it). The Library button always carries the library name; on a narrow
 // bar the name shrinks first (ellipsis), then the save status hides below SAVE_STATUS_MIN_WIDTH (TopBar.css, a container rule on the bar's width).
-export const TOPBAR_RIGHT_ORDER = ['library', 'saved', 'divider', 'undo', 'redo', 'divider', 'Search library', 'Clipboard', 'Recycle Bin', 'Settings', 'Cite', 'Help'] as const
+export const TOPBAR_RIGHT_ORDER = ['library', 'saved', 'divider', 'undo', 'redo', 'divider', 'Search library', 'Clipboard', 'Recycle Bin', 'Settings', 'Cite BlotStudio', 'Help'] as const
 export const SAVE_STATUS_MIN_WIDTH = 1280

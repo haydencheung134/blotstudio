@@ -58,8 +58,8 @@ interface Bar {
 const BAR = `(() => {
   const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom } }
   const header = document.querySelector('.bs-topbar')
-  const tabs = [...document.querySelectorAll('.bs-topbar-tab')].map((b) => { const cs = getComputedStyle(b); return { label: (b.textContent || '').trim(), active: b.classList.contains('bs-topbar-tab--active'), box: box(b),
-    bg: cs.backgroundColor, colour: cs.color, borderTop: cs.borderTopColor, borderTopW: parseFloat(cs.borderTopWidth), borderBottomW: parseFloat(cs.borderBottomWidth) } })
+  const tabs = [...document.querySelectorAll('.bs-topbar-tab')].map((b) => { const cs = getComputedStyle(b); const bs = getComputedStyle(b.classList.contains('bs-topbar-tab--active') ? (document.querySelector('.bs-topbar-tab-shape') || b) : b); /* wave 326 FR-2: the open tab's background and outline are the sliding shape's */ return { label: (b.textContent || '').trim(), active: b.classList.contains('bs-topbar-tab--active'), box: box(b),
+    bg: bs.backgroundColor, colour: cs.color, borderTop: bs.borderTopColor, borderTopW: parseFloat(bs.borderTopWidth), borderBottomW: parseFloat(bs.borderBottomWidth) } })
   const start = document.querySelector('.bs-topbar-start')
   const first = start ? [...start.children].find((e) => e.getBoundingClientRect().width > 0) : null
   const name = (e) => {

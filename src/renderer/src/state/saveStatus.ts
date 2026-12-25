@@ -37,6 +37,12 @@ export async function withSaving<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+// Wave 326 (FR-11): right after a library opens, the status shows when it was last changed; a save this session replaces it
+export function seedLastSave(ms: number | null): void {
+  lastSaveAt = ms
+  notify()
+}
+
 export function useSaveStatus(): 'saved' | 'saving' {
   return useSyncExternalStore(subscribe, getSnapshot)
 }
