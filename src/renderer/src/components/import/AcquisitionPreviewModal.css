@@ -118,7 +118,7 @@
 .bs-acq-note {
   margin: var(--bs-space-2) 0 var(--bs-space-8);
   font-size: var(--bs-font-12);
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
 }
 
 /* IM-4 (Prompt 154): `Restore instead` beside an `In the Recycle Bin` row */

@@ -137,7 +137,7 @@
 }
 
 .bs-lsearch-row--active {
-  background: var(--bs-accent-soft-2);
+  background: var(--bs-accent-soft);
 }
 
 .bs-lsearch-icon {

@@ -36,11 +36,11 @@
   --bs-on-accent: #ffffff;
   --bs-accent: #2563eb;
   --bs-accent-soft: #dbeafe;
-  --bs-accent-soft-2: #e8f0fe;
+  --bs-accent-soft-2: #dbeafe;
   --bs-accent-soft-3: #eff6ff;
   --bs-accent-text: #1e3a8a;
   --bs-accent-border: #93c5fd;
-  --bs-accent-border-2: #93b4f5;
+  --bs-accent-border-2: #93c5fd;
   --bs-selection: rgba(37, 99, 235, 0.16);
   --bs-focus: #2563eb;
   --bs-danger: #dc2626;
@@ -73,6 +73,14 @@
   --bs-gray-700: #374151;
   --bs-gray-800: #1f2937;
   --bs-gray-900: #111827;
+  --bs-brand-navy: #1e3a8a;
+  --bs-brand-navy-edge: #3b5bdb;
+  --bs-brand-blue: #2563eb;
+  --bs-band: #c71585;
+  --bs-band-soft: #8fb4ff;
+  --bs-band-pale: #dbe5ff;
+  --bs-band-grey: #5b6472;
+  --bs-band-grey-soft: #a7b0bf;
 }
 
 :root {
@@ -89,7 +97,8 @@
   /* the toast: an intentionally inverted dark surface in every theme */
   --bs-toast-bg: #1a1a1a;
   --bs-toast-danger-bg: #7f1d1d;
-  /* Prompt 301 (DC-4): the saturation colour of the Clipping button's dot (magenta, never orange); light-dark keeps 3:1 or more on every theme's toolbar */
+  /* Prompt 301 (DC-4): the saturation colour of the Clipping button's dot (magenta, never orange); light-dark keeps 3:1 or more on every theme's toolbar.
+     CS-2 (Prompt 314): the Clipping meaning on images only; the illustration magenta is --bs-band (a different colour, never for state; verify-colour-scheme) */
   --bs-saturation: light-dark(#c000c0, #ff5cff);
   /* the teal outline of a just-made crop in the crop browser */
   --bs-recent: #0d9488;

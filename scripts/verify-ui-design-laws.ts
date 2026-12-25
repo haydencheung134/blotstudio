@@ -172,7 +172,7 @@ check(/\.bs-btn\.bs-crop-toolbar-btn--quantify \{[^}]*border-radius: 999px/.test
 
 // ---------------------------------------------------------------- UI-23 Gallery counts
 const galleryCss = read(`${R}/components/gallery/GalleryView.css`)
-check(/\.bs-gallery-facet-count, \.bs-gallery-facet ul button\.is-on \.bs-gallery-facet-count \{ color: var\(--bs-text-faint\); font-weight: 400;/.test(galleryCss) && (galleryCss.match(/facet-count/g) ?? []).length === 2, 'UI-23: one muted colour and weight for every facet count, also on a selected row')
+check(/\.bs-gallery-facet-count, \.bs-gallery-facet ul button\.is-on \.bs-gallery-facet-count \{ color: var\(--bs-(?:text-faint|fg-muted)\); font-weight: 400;/.test(galleryCss) /* CS-2 (Prompt 314): one secondary-text grey */ && (galleryCss.match(/facet-count/g) ?? []).length === 2, 'UI-23: one muted colour and weight for every facet count, also on a selected row')
 const sidebar = read(`${R}/components/gallery/GallerySidebar.tsx`)
 check((sidebar.match(/className="bs-gallery-facet-count"/g) ?? []).length === 5 && !/facet-count[^"]*--/.test(sidebar), 'UI-23: every count (Quick, Tags / Proteins, Date year and month, Folder) uses that one class')
 

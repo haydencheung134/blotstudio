@@ -14,7 +14,7 @@
   stroke: var(--bs-divider);
 }
 .bs-display-histogram__bars {
-  fill: var(--bs-text-faint);
+  fill: var(--bs-fg-muted);
 }
 .bs-display-histogram__outside {
   fill: rgba(0, 0, 0, 0.08);

@@ -36,8 +36,8 @@ export const THEME_TOKEN_NAMES = [
   // text
   'fg', // body text (named `fg`, not `text`: the legacy `var(--bs-text)` uses in the CSS were undefined and inherited, and must keep doing so)
   'text-strong', // headings / emphasis
-  'text-2', // secondary text (dark grey)
-  'text-3', // secondary text (mid grey)
+  'text-2', // secondary text (dark grey); CS-2 (Prompt 314): an alias of gray-700
+  'text-3', // secondary text (mid grey); CS-2 (Prompt 314): an alias of gray-600
   'fg-muted', // muted text (see `fg`)
   'text-muted', // D-5 (Prompt 282): the name 38 older rules use; an alias of the secondary text token `fg-muted` (the same step in every theme)
   'text-faint', // fainter labels
@@ -56,11 +56,11 @@ export const THEME_TOKEN_NAMES = [
   // accent
   'accent', // primary buttons, links, active state
   'accent-soft', // selected tool / chip background
-  'accent-soft-2', // selected row / pressed background
-  'accent-soft-3', // faint accent wash
+  'accent-soft-2', // CS-2 (Prompt 314): an ALIAS of accent-soft (ACCENT_ALIASES below); the name stays for old rules
+  'accent-soft-3', // faint accent wash: a drop target, a crop pointed at but not selected (its own step on purpose: lighter than the selected accent-soft)
   'accent-text', // text on a soft accent background
   'accent-border', // border of a soft accent state
-  'accent-border-2', // alternative soft accent border
+  'accent-border-2', // CS-2 (Prompt 314): an ALIAS of accent-border
   'selection', // translucent selection fill
   'focus', // keyboard focus ring
   // status
@@ -92,7 +92,17 @@ export const THEME_TOKEN_NAMES = [
   'shadow-lift',
   // SURF-2 (Prompt 277): ONE neutral scale per theme, from the page side (50) to the text side (900): in the light themes 50 is the lightest, in the dark themes the darkest,
   // so a step means the same job in every theme. The ad-hoc greys above are aliases of a step (GRAY_ALIASES below).
-  ...GRAY_STEPS.map((s) => `gray-${s}` as const)
+  ...GRAY_STEPS.map((s) => `gray-${s}` as const),
+  // CS-1 (Prompt 314, spec Rev 341): the brand and the illustration bands (docs/design/colours.md). The logo square keeps its navy in every theme (its edge shows it on dark);
+  // `band` (magenta) is for illustrations, the open tab's icon bands and the logo's one accent band, never for state; the Clipping magenta stays `--bs-saturation`.
+  'brand-navy', // the logo square, the wordmark and the welcome title in the LIGHT themes (dark themes: the wordmark and title are `text-strong`)
+  'brand-navy-edge', // the logo's 1 px inner edge (3:1 on the dark surfaces)
+  'brand-blue', // an ALIAS of `accent` (primary buttons, links, focus, selection)
+  'band', // magenta demonstration band
+  'band-soft', // periwinkle band
+  'band-pale', // pale periwinkle: back cards, soft panels (a fill, not a mark)
+  'band-grey', // grey band
+  'band-grey-soft' // light grey band (decorative; always next to a 3:1 band)
 ] as const
 
 export type ThemeToken = (typeof THEME_TOKEN_NAMES)[number]
@@ -117,23 +127,37 @@ const DARK_PLUS_GRAYS = scale(['#1e1e1e', '#252526', '#2d2d30', '#3e3e42', '#8a8
 // SURF-2: the alias map. Every ad-hoc grey token keeps its name and takes the step of its theme's scale nearest to its old value (CIE lightness); a step marked `+` was moved
 // toward the text side because the nearest one fell below 4.5:1 as text (SURF-5). `bg-app` and `fg-muted` are on the scale too (SURF-1: the page one step below the panels).
 // The ad-hoc names stay so no CSS rule had to change; new CSS uses `--bs-gray-<step>` or a role token.
-type GrayAlias = 'bg-app' | 'bg-subtle' | 'bg-sunken-2' | 'bg-sunken-3' | 'bg-muted-2' | 'fg-muted' | 'text-muted' | 'text-faint' | 'text-disabled' | 'text-g22' | 'text-g33' | 'text-g44' | 'text-g55' | 'text-g66' | 'text-g77' | 'text-g99' | 'text-gaa' | 'text-slate' | 'text-slate-faint'
+type GrayAlias = 'text-2' | 'text-3' | 'bg-app' | 'bg-subtle' | 'bg-sunken-2' | 'bg-sunken-3' | 'bg-muted-2' | 'fg-muted' | 'text-muted' | 'text-faint' | 'text-disabled' | 'text-g22' | 'text-g33' | 'text-g44' | 'text-g55' | 'text-g66' | 'text-g77' | 'text-g99' | 'text-gaa' | 'text-slate' | 'text-slate-faint'
 export const GRAY_ALIASES: Readonly<Record<string, Readonly<Record<GrayAlias, GrayStep>>>> = {
   // prettier-ignore
-  lightModern: { 'bg-app': '100', 'bg-subtle': '50', 'bg-sunken-2': '100', 'bg-sunken-3': '50', 'bg-muted-2': '100', 'fg-muted': '500', 'text-muted': '500', 'text-faint': '500' /* + */, 'text-disabled': '400', 'text-g22': '800', 'text-g33': '800', 'text-g44': '700', 'text-g55': '600', 'text-g66': '500', 'text-g77': '500', 'text-g99': '500' /* + */, 'text-gaa': '500' /* + */, 'text-slate': '600', 'text-slate-faint': '500' /* + */ },
+  lightModern: { 'text-2': '700', 'text-3': '600', 'bg-app': '100', 'bg-subtle': '50', 'bg-sunken-2': '100', 'bg-sunken-3': '50', 'bg-muted-2': '100', 'fg-muted': '500', 'text-muted': '500', 'text-faint': '500' /* + */, 'text-disabled': '400', 'text-g22': '800', 'text-g33': '800', 'text-g44': '700', 'text-g55': '600', 'text-g66': '500', 'text-g77': '500', 'text-g99': '500' /* + */, 'text-gaa': '500' /* + */, 'text-slate': '600', 'text-slate-faint': '500' /* + */ },
   // prettier-ignore
-  darkModern: { 'bg-app': '50', 'bg-subtle': '200', 'bg-sunken-2': '100', 'bg-sunken-3': '100', 'bg-muted-2': '200', 'fg-muted': '500', 'text-muted': '500', 'text-faint': '500', 'text-disabled': '400', 'text-g22': '900', 'text-g33': '800', 'text-g44': '700', 'text-g55': '600', 'text-g66': '500', 'text-g77': '500', 'text-g99': '500', 'text-gaa': '500' /* + */, 'text-slate': '600', 'text-slate-faint': '500' },
+  darkModern: { 'text-2': '700', 'text-3': '600', 'bg-app': '50', 'bg-subtle': '200', 'bg-sunken-2': '100', 'bg-sunken-3': '100', 'bg-muted-2': '200', 'fg-muted': '500', 'text-muted': '500', 'text-faint': '500', 'text-disabled': '400', 'text-g22': '900', 'text-g33': '800', 'text-g44': '700', 'text-g55': '600', 'text-g66': '500', 'text-g77': '500', 'text-g99': '500', 'text-gaa': '500' /* + */, 'text-slate': '600', 'text-slate-faint': '500' },
   // prettier-ignore
-  lightPlus: { 'bg-app': '100', 'bg-subtle': '50', 'bg-sunken-2': '100', 'bg-sunken-3': '50', 'bg-muted-2': '200', 'fg-muted': '500', 'text-muted': '500', 'text-faint': '500', 'text-disabled': '400', 'text-g22': '900', 'text-g33': '800', 'text-g44': '700', 'text-g55': '600', 'text-g66': '500', 'text-g77': '500', 'text-g99': '500' /* + */, 'text-gaa': '500' /* + */, 'text-slate': '600', 'text-slate-faint': '500' /* + */ },
+  lightPlus: { 'text-2': '700', 'text-3': '600', 'bg-app': '100', 'bg-subtle': '50', 'bg-sunken-2': '100', 'bg-sunken-3': '50', 'bg-muted-2': '200', 'fg-muted': '500', 'text-muted': '500', 'text-faint': '500', 'text-disabled': '400', 'text-g22': '900', 'text-g33': '800', 'text-g44': '700', 'text-g55': '600', 'text-g66': '500', 'text-g77': '500', 'text-g99': '500' /* + */, 'text-gaa': '500' /* + */, 'text-slate': '600', 'text-slate-faint': '500' /* + */ },
   // prettier-ignore
-  darkPlus: { 'bg-app': '50', 'bg-subtle': '200', 'bg-sunken-2': '50', 'bg-sunken-3': '50', 'bg-muted-2': '300', 'fg-muted': '600', 'text-muted': '600', 'text-faint': '500', 'text-disabled': '400', 'text-g22': '900', 'text-g33': '800', 'text-g44': '700', 'text-g55': '600', 'text-g66': '600', 'text-g77': '500', 'text-g99': '500' /* + */, 'text-gaa': '500' /* + */, 'text-slate': '600', 'text-slate-faint': '500' }
+  darkPlus: { 'text-2': '700', 'text-3': '600', 'bg-app': '50', 'bg-subtle': '200', 'bg-sunken-2': '50', 'bg-sunken-3': '50', 'bg-muted-2': '300', 'fg-muted': '600', 'text-muted': '600', 'text-faint': '500', 'text-disabled': '400', 'text-g22': '900', 'text-g33': '800', 'text-g44': '700', 'text-g55': '600', 'text-g66': '600', 'text-g77': '500', 'text-g99': '500' /* + */, 'text-gaa': '500' /* + */, 'text-slate': '600', 'text-slate-faint': '500' }
 }
 
-// A theme's full token set: its own values, the scale as `gray-<step>`, and every alias resolved to its step's colour (CSS gets the colour, so a computed style reads the same).
-function onScale(id: string, grays: GrayScale, own: Omit<Record<ThemeToken, string>, GrayAlias | `gray-${GrayStep}`>): Record<ThemeToken, string> {
-  const out = { ...own } as Record<ThemeToken, string>
+// CS-2 (Prompt 314): ONE blue family - accent, accent-fill, accent-soft, accent-soft-3 (the faint step), accent-text, accent-border. The near-duplicates are aliases of it
+// in every theme (the same value, so old rules keep working); `brand-blue` is the accent itself.
+type AccentAlias = 'accent-soft-2' | 'accent-border-2' | 'brand-blue'
+export const ACCENT_FAMILY = ['accent', 'accent-fill', 'accent-soft', 'accent-soft-3', 'accent-text', 'accent-border'] as const
+export const ACCENT_ALIASES: Readonly<Record<AccentAlias, (typeof ACCENT_FAMILY)[number]>> = { 'accent-soft-2': 'accent-soft', 'accent-border-2': 'accent-border', 'brand-blue': 'accent' }
+
+// CS-1 (Prompt 314): the brand and band colours. The light values are the contract's (spec Rev 341), the same in both light themes; in the dark themes a mark is lighter so it
+// keeps 3:1 on the dark surfaces (the mock's dark tab bar is #1b2130) and `band-pale` becomes a deep periwinkle fill. The logo square stays #1e3a8a in every theme.
+type BrandToken = 'brand-navy' | 'brand-navy-edge' | 'band' | 'band-soft' | 'band-pale' | 'band-grey' | 'band-grey-soft'
+export const LIGHT_BRAND: Readonly<Record<BrandToken, string>> = { 'brand-navy': '#1e3a8a', 'brand-navy-edge': '#3b5bdb', band: '#c71585', 'band-soft': '#8fb4ff', 'band-pale': '#dbe5ff', 'band-grey': '#5b6472', 'band-grey-soft': '#a7b0bf' }
+export const DARK_BRAND: Readonly<Record<BrandToken, string>> = { 'brand-navy': '#1e3a8a', 'brand-navy-edge': '#5c7cfa', band: '#e8509f', 'band-soft': '#8fb4ff', 'band-pale': '#263152', 'band-grey': '#8a93a3', 'band-grey-soft': '#6e7787' }
+
+// A theme's full token set: its own values, the brand colours, the scale as `gray-<step>`, and every alias resolved to its step's / family member's colour (CSS gets the colour,
+// so a computed style reads the same).
+function onScale(id: string, grays: GrayScale, own: Omit<Record<ThemeToken, string>, GrayAlias | AccentAlias | BrandToken | `gray-${GrayStep}`>, brand: Readonly<Record<BrandToken, string>>): Record<ThemeToken, string> {
+  const out = { ...own, ...brand } as Record<ThemeToken, string>
   for (const s of GRAY_STEPS) out[`gray-${s}`] = grays[s]
   for (const [token, step] of Object.entries(GRAY_ALIASES[id])) out[token as GrayAlias] = grays[step]
+  for (const [token, target] of Object.entries(ACCENT_ALIASES)) out[token as AccentAlias] = out[target]
   return out
 }
 
@@ -153,17 +177,13 @@ const LIGHT_MODERN = onScale('lightModern', LIGHT_MODERN_GRAYS, {
   'border-strong': '#c7ccd4',
   fg: '#1a1a1a',
   'text-strong': '#111827',
-  'text-2': '#374151',
-  'text-3': '#4b5563',
   'on-accent': '#ffffff',
   accent: '#2563eb',
   'accent-fill': '#2563eb',
   'accent-soft': '#dbeafe',
-  'accent-soft-2': '#e8f0fe',
   'accent-soft-3': '#eff6ff',
   'accent-text': '#1e3a8a',
   'accent-border': '#93c5fd',
-  'accent-border-2': '#93b4f5',
   selection: 'rgba(37, 99, 235, 0.16)',
   focus: '#2563eb',
   danger: '#dc2626',
@@ -184,7 +204,7 @@ const LIGHT_MODERN = onScale('lightModern', LIGHT_MODERN_GRAYS, {
   'on-temporary': '#ffffff',
   'on-attention': '#1a1a1a',
   ...LIGHT_SHADOWS
-})
+}, LIGHT_BRAND)
 
 const DARK_MODERN = onScale('darkModern', DARK_MODERN_GRAYS, {
   'bg-panel': '#1f1f1f',
@@ -198,17 +218,13 @@ const DARK_MODERN = onScale('darkModern', DARK_MODERN_GRAYS, {
   'border-strong': '#4b4b4b',
   fg: '#cccccc',
   'text-strong': '#ffffff',
-  'text-2': '#d4d4d4',
-  'text-3': '#b4b4b4',
   'on-accent': '#ffffff',
   accent: '#3b9cf0',
   'accent-fill': '#0078d4',
   'accent-soft': '#04395e',
-  'accent-soft-2': '#062f4a',
   'accent-soft-3': '#0a2538',
   'accent-text': '#9cdcfe',
   'accent-border': '#0e639c',
-  'accent-border-2': '#1177bb',
   selection: 'rgba(0, 120, 212, 0.3)',
   focus: '#3794ff',
   danger: '#c72e2e',
@@ -229,7 +245,7 @@ const DARK_MODERN = onScale('darkModern', DARK_MODERN_GRAYS, {
   'on-temporary': '#ffffff',
   'on-attention': '#1a1a1a',
   ...DARK_SHADOWS
-})
+}, DARK_BRAND)
 
 const DARK_PLUS = onScale('darkPlus', DARK_PLUS_GRAYS, {
   'bg-panel': '#252526',
@@ -243,17 +259,13 @@ const DARK_PLUS = onScale('darkPlus', DARK_PLUS_GRAYS, {
   'border-strong': '#555558',
   fg: '#d4d4d4',
   'text-strong': '#ffffff',
-  'text-2': '#cccccc',
-  'text-3': '#b5b5b5',
   'on-accent': '#ffffff',
   accent: '#44a0e8',
   'accent-fill': '#1a7ac4',
   'accent-soft': '#094771',
-  'accent-soft-2': '#04395e',
   'accent-soft-3': '#0b2f4a',
   'accent-text': '#9cdcfe',
   'accent-border': '#1177bb',
-  'accent-border-2': '#0e639c',
   selection: 'rgba(38, 79, 120, 0.75)',
   focus: '#3794ff',
   danger: '#cf3b34',
@@ -274,7 +286,7 @@ const DARK_PLUS = onScale('darkPlus', DARK_PLUS_GRAYS, {
   'on-temporary': '#ffffff',
   'on-attention': '#1a1a1a',
   ...DARK_SHADOWS
-})
+}, DARK_BRAND)
 
 const LIGHT_PLUS = onScale('lightPlus', LIGHT_PLUS_GRAYS, {
   'bg-panel': '#ffffff',
@@ -288,17 +300,13 @@ const LIGHT_PLUS = onScale('lightPlus', LIGHT_PLUS_GRAYS, {
   'border-strong': '#c8c8c8',
   fg: '#333333',
   'text-strong': '#000000',
-  'text-2': '#3b3b3b',
-  'text-3': '#4f4f4f',
   'on-accent': '#ffffff',
   accent: '#006ab1',
   'accent-fill': '#007acc',
   'accent-soft': '#cfe5f6',
-  'accent-soft-2': '#e4f0fa',
   'accent-soft-3': '#f0f7fc',
   'accent-text': '#0b4f7a',
   'accent-border': '#7fbbe3',
-  'accent-border-2': '#69a8d3',
   selection: 'rgba(0, 122, 204, 0.18)',
   focus: '#0078c8',
   danger: '#e51400',
@@ -319,7 +327,7 @@ const LIGHT_PLUS = onScale('lightPlus', LIGHT_PLUS_GRAYS, {
   'on-temporary': '#ffffff',
   'on-attention': '#000000',
   ...LIGHT_SHADOWS
-})
+}, LIGHT_BRAND)
 
 export const DEFAULT_THEME_ID = 'lightModern'
 export const SYSTEM_THEME_ID = 'system'

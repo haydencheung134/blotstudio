@@ -55,7 +55,7 @@
   text-align: left;
   font-size: var(--bs-font-11);
   font-weight: 700;
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
   padding: var(--bs-space-4) var(--bs-space-8);
   border-bottom: 1px solid var(--bs-divider);
   white-space: nowrap;
@@ -97,7 +97,7 @@
 
 .bs-quant-table__empty {
   padding: var(--bs-space-12) var(--bs-space-8);
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
   font-style: italic;
   cursor: default;
 }
@@ -115,7 +115,7 @@
   border: 0;
   border-radius: var(--bs-radius-control);
   background: transparent;
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
   font: inherit;
   font-size: var(--bs-font-13);
   line-height: 1;
@@ -135,7 +135,7 @@
 /* Prompt 133 - the excluded NaN / Inf pixels note */
 .bs-quant-table-strip__note {
   font-size: var(--bs-font-12);
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
   padding: var(--bs-space-4) var(--bs-space-8);
 }
 

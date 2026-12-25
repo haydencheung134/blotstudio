@@ -18,6 +18,15 @@ for (const theme of THEMES) {
   assert(missing.length === 0, `${theme.name} supplies every token (missing: ${missing.join(', ')})`)
   assert(Object.keys(theme.tokens).every((k) => (THEME_TOKEN_NAMES as readonly string[]).includes(k)), `${theme.name} has no unknown token`)
 }
+// CS-1 (Prompt 314, spec Rev 341): the eight brand / band tokens are in the registry and every theme defines them (a six-digit hex each); the light values are the contract's
+const BRAND_TOKENS = ['brand-navy', 'brand-navy-edge', 'brand-blue', 'band', 'band-soft', 'band-pale', 'band-grey', 'band-grey-soft'] as const
+const CONTRACT_LIGHT: Record<(typeof BRAND_TOKENS)[number], string> = { 'brand-navy': '#1e3a8a', 'brand-navy-edge': '#3b5bdb', 'brand-blue': '#2563eb', band: '#c71585', 'band-soft': '#8fb4ff', 'band-pale': '#dbe5ff', 'band-grey': '#5b6472', 'band-grey-soft': '#a7b0bf' }
+for (const name of BRAND_TOKENS) {
+  assert((THEME_TOKEN_NAMES as readonly string[]).includes(name), `CS-1: --bs-${name} is a registry token`)
+  for (const theme of THEMES) assert(/^#[0-9a-f]{6}$/i.test(theme.tokens[name] ?? ''), `CS-1: ${theme.name} defines --bs-${name} (${theme.tokens[name]})`)
+  const lm = THEMES.find((t) => t.id === 'lightModern') as ThemeDefinition
+  assert(lm.tokens[name]?.toLowerCase() === CONTRACT_LIGHT[name], `CS-1: Light Modern --bs-${name} is the contract value ${CONTRACT_LIGHT[name]} (${lm.tokens[name]})`)
+}
 assert(THEMES.filter((t) => t.type === 'dark').length === 2 && THEMES.filter((t) => t.type === 'light').length === 2, 'two dark, two light')
 
 // ---- the default keeps the look from before themes existed (the CSS migration itself is proved by scripts/dev/verify-theme-migration.py), except what Prompt 277 changed on purpose
@@ -36,7 +45,7 @@ assert(resolveTheme('system', true).id === 'darkModern' && resolveTheme('system'
 assert(windowBackground(resolveTheme('darkModern', false)) === '#181818' && windowBackground(resolveTheme('lightModern', true)) === '#f4f5f7', 'the window background is the theme page background')
 
 // ---- the no-JavaScript first-paint block of tokens.css equals the registry's default theme
-const css = readFileSync('src/renderer/src/styles/tokens.css', 'utf8')
+const css = readFileSync('src/renderer/src/styles/tokens.css', 'utf8').replace(/\r\n/g, '\n') // a working copy checked out with CRLF (core.autocrlf) holds the same text
 const block = /:root \{\n([\s\S]*?)\n\}/.exec(css)?.[1] ?? ''
 assert(block === themeCssText(THEMES[0]), 'tokens.css first-paint block == the default theme (regenerate it from themeCssText if this fails)')
 

@@ -84,8 +84,8 @@
 }
 /* the demo's typed letters in a field: the field looks focused (UI only; nothing is focused) */
 .bs-suggest input[data-demo-typing] {
-  border-color: var(--bs-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-accent) 30%, transparent);
+  border-color: var(--bs-focus);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-focus) 30%, transparent);
 }
 
 .bs-suggest-option--active,

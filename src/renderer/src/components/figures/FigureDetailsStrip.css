@@ -29,7 +29,7 @@
 .bs-details-strip-empty {
   margin: 0;
   padding: 0 var(--bs-space-12) var(--bs-space-12);
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
 }
 
 .bs-details-strip-notes {
@@ -48,7 +48,7 @@
 }
 
 .bs-details-strip-dates dt {
-  color: var(--bs-text-muted, var(--bs-fg-muted));
+  color: var(--bs-fg-muted);
 }
 
 .bs-details-strip-dates dd {

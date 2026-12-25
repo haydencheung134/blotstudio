@@ -184,6 +184,6 @@
 }
 
 .bs-quant-chart__modes [aria-pressed='true'] {
-  background: var(--bs-accent-soft-3);
+  background: var(--bs-accent-soft);
   border-color: var(--bs-accent-border);
 }
