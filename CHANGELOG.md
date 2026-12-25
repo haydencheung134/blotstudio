@@ -2,6 +2,29 @@
 
 All notable changes to BlotStudio are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are the day the installer was built; where a version's boundary is unclear the date is marked `(approximate)`.
 
+## [0.3.9] - 2026-12-25
+
+### Added
+- Replicates and statistics in Quantify: rows can be put in groups (`Set group…`), blots can be added together (`Add another blot…`) and a `Control group` chosen. The new Statistics section shows the mean, SD and SEM of each group, Welch's t-test or a one-way ANOVA with Tukey's test, and a chart of mean bars, error bars, replicate dots and significance brackets. The results go into the passport, the Open Blot package and the legend text.
+- Convert an old figure with an AI assistant: a connected assistant can look at a picture of an old figure and suggest it as a new BlotStudio figure. The suggestion shows as a `New figure` card with a preview, and nothing is made until you press Accept (one undo step). `Convert an old figure with AI` explains the three steps.
+- Finish: the result toast has `Show figure` and `Show passport`, and Save to library, Save as and Copy show a working toast at once, so there is no pause after pressing them.
+- Open in File Explorer links in the Library index open a file's folder from the index page.
+- A new tour, `Review a figure`, opens a sample review package and walks through checking it. The Finish step of the tours now says where the files went.
+- Drag to resize in the cell size menu: drag a column or row border to change its size. Spacing can now be set for a range of columns, with `Reset spacing`.
+- Arrow head size in the Shapes tab, and smaller handles on screen.
+- Insert symbol: a small grid of 15 figure symbols (pointers, asterisks, hash, dagger, dots, circle, star) to put in a cell.
+- Sample key: adds a Code | Description table to a figure; it also goes into the legend text and the passport.
+- Image sets of mixed sizes: actions that copy settings across a set now skip images of a different size and say which were skipped.
+- Home button and welcome page: the house button at the left of the tab strip opens a welcome page with the three steps, a greeting, search, Open shared file, Connect AI and `Start the tutorial`. Settings > General has `Show the welcome page at start` and `Playful greetings`.
+- Assemble start page: Assemble now opens on a page with `New figure`, `From template`, the three steps, the main tools and their shortcuts.
+
+### Changed
+- One colour scheme across the app: secondary text, selected and pressed states all use the same few colours in every theme.
+- New BlotStudio logo, with a simpler version for small icon sizes.
+- The tabs are now called Prepare, Assemble and Gallery, each with its own icon that moves a little on hover (not when motion is reduced or off).
+- Bracket buttons show a small picture of the bracket.
+- The library schema is now version 35 (groups for quantification rows and column spacing per figure); older libraries are updated when opened.
+
 ## [0.3.8] - 2026-12-24
 
 ### Added
