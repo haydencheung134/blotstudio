@@ -117,7 +117,7 @@ function AiSuggestions(): JSX.Element | null {
   const acceptable = rows.filter((r) => blocked(r) === null).map((r) => r.id)
   return (
     <>
-      <button type="button" className="bs-btn bs-btn--sm bs-topbar-history-btn bs-ai-suggestions-btn" onClick={openPanel} title="Changes an AI assistant suggested: nothing changes until you accept them">
+      <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-topbar-history-btn bs-ai-suggestions-btn" onClick={openPanel} title="Changes an AI assistant suggested: nothing changes until you accept them">
         Suggestions ({count})
       </button>
       {open && (

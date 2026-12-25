@@ -164,9 +164,10 @@ export function FinishIllustration(): JSX.Element {
         <rect className="bs-wp-ill-cell" x="7" y="31" width="62" height="16" rx="2" />
         <Bars x={11} y={39} n={4} w={12} gap={3} h={6} cls="bs-wp-fill-greydark" />
       </svg>
+      {/* the rows use `data-welcome-finish-entry`, not `data-finish-entry`: that hook means a real Finish ▾ option (tutorial step rules, tests), and this page stays mounted in Prepare */}
       <ul className="bs-wp-finish-list">
         {entries.map((e) => (
-          <li key={e.id} data-finish-entry={e.id}>
+          <li key={e.id} data-welcome-finish-entry={e.id}>
             <span className="bs-wp-move bs-illustration-loop bs-wp-finish-icon">
               <FinishIcon id={e.id} />
             </span>

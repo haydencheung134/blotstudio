@@ -37,11 +37,21 @@ function CollapsibleResizablePane({
   const dragState = useRef<{ start: number; startSize: number } | null>(null)
   // MOT-2 (Prompt 276): while the divider is dragged the pane follows the pointer with no easing (the collapse tween is off)
   const [resizing, setResizing] = useState(false)
+  // Wave 320 end check: when `forceCollapsed` flips (the welcome page goes because an image was picked) the pane jumps to its width with no tween. With the tween the
+  // canvas is measured while the pane is still opening, and the picture's one fit-to-pane per image is computed for a canvas wider than it ends up.
+  // The flag stays on until the user's own collapse or divider drag, which tween as before.
+  const [lastForced, setLastForced] = useState(forceCollapsed)
+  const [jump, setJump] = useState(false)
+  if (lastForced !== forceCollapsed) {
+    setLastForced(forceCollapsed)
+    setJump(true)
+  }
 
   const onDividerPointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       dragState.current = { start: vertical ? event.clientY : event.clientX, startSize: size }
       setResizing(true)
+      setJump(false)
       event.currentTarget.setPointerCapture(event.pointerId)
     },
     [vertical, size]
@@ -69,7 +79,7 @@ function CollapsibleResizablePane({
 
   const pane = (
     <div
-      className={`bs-pane bs-collapsible-pane${vertical ? ' bs-collapsible-pane--vertical' : ''}${resizing ? ' bs-collapsible-pane--resizing' : ''} ${paneClassName}`}
+      className={`bs-pane bs-collapsible-pane${vertical ? ' bs-collapsible-pane--vertical' : ''}${resizing || jump ? ' bs-collapsible-pane--resizing' : ''} ${paneClassName}`}
       style={
         vertical
           ? { height: collapsed ? 0 : size, minHeight: collapsed ? 0 : minWidth }
@@ -86,7 +96,10 @@ function CollapsibleResizablePane({
       <button
         type="button"
         className={collapsed ? 'bs-btn-bare bs-collapse-bump' : 'bs-btn-bare bs-collapse-chevron'}
-        onClick={() => setCollapsed((current) => !current)}
+        onClick={() => {
+          setJump(false)
+          setCollapsed((current) => !current)
+        }}
         aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${label}`}
       >
         {collapsed ? (
