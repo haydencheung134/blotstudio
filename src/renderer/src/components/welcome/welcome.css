@@ -1,21 +1,32 @@
 /* Prompt 317 (spec Rev 341 WP-1..WP-5): the welcome page. Tokens only (P314): the minimal bands are --bs-band / --bs-band-soft / --bs-band-pale / --bs-band-grey*;
-   surfaces and text the theme's. One standout: `Start the tutorial`. From 1280 px the three step cards and Finish sit in one row; below, Finish takes its own row.
-   WP-4 hover motion: only the illustration parts marked .bs-wp-move move, by transform / opacity, --bs-dur-max (200 ms), ease-out in and ease-in back; nothing shifts the
-   layout; Motion Reduced / Off (and prefers-reduced-motion through Follow Windows): no movement at all. */
+   surfaces and text the theme's. One standout: `Start the tutorial`.
+   Prompt 322 (spec Rev 343): it fills Prepare's canvas with no image selected (WN-1). WN-5: centred both ways when it fits (auto margins in a flex column), from the top and
+   scrolling when the canvas is shorter (auto margins never push it out of reach). The layout follows the CANVAS width (container queries, not the window): from 1180 px the
+   three step cards and Finish sit in one row; below, Finish takes its own row and the cards wrap. WN-7: the headings use the heading tokens. MO-1: the illustrations loop only
+   while the pointer moves inside their card (pointerMotion.css); Motion Reduced / Off and prefers-reduced-motion: no movement at all. */
 .bs-wp {
   flex: 1;
+  height: 100%;
+  width: 100%;
   min-height: 0;
   min-width: 0;
+  box-sizing: border-box;
   overflow-y: auto;
   overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  container-name: bs-wp;
   background: var(--bs-bg-app);
   color: var(--bs-fg);
 }
 
 .bs-wp-page {
   box-sizing: border-box;
+  width: 100%;
   max-width: 1480px;
-  margin: 0 auto;
+  margin: auto;
+  flex: none;
   padding: var(--bs-space-24) var(--bs-space-24) var(--bs-space-16);
   display: flex;
   flex-direction: column;
@@ -36,7 +47,7 @@
 
 .bs-wp-title {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--bs-heading-28);
   line-height: 1.2;
   font-weight: 700;
   color: var(--bs-brand-navy);
@@ -98,7 +109,7 @@
 .bs-wp-cards {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
   gap: var(--bs-space-12);
 }
 
@@ -158,7 +169,7 @@
 
 .bs-wp-card-title {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--bs-heading-17);
   font-weight: 700;
   color: var(--bs-text-strong);
 }
@@ -185,8 +196,8 @@
   padding-top: var(--bs-space-4);
 }
 
-/* below 1280 px: Finish gets its own row, its illustration beside its text */
-@media (max-width: 1279px) {
+/* a canvas under 1180 px: Finish gets its own row, its illustration beside its text */
+@container bs-wp (max-width: 1179px) {
   .bs-wp-main {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -225,7 +236,7 @@
 
 .bs-wp-find h2 {
   margin: 0 0 var(--bs-space-4);
-  font-size: 17px;
+  font-size: var(--bs-heading-17);
   font-weight: 700;
   color: var(--bs-text-strong);
 }
@@ -255,6 +266,22 @@
 
 .bs-wp-side .bs-btn {
   width: 100%;
+}
+
+/* a narrow canvas: the find row and its two buttons stack */
+@container bs-wp (max-width: 859px) {
+  .bs-wp-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bs-wp-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .bs-wp-side .bs-btn {
+    width: auto;
+  }
 }
 
 .bs-wp-footer {
@@ -455,71 +482,145 @@
   border: 1px solid var(--bs-accent-border);
 }
 
-/* ---- WP-4: hover motion ---------------------------------------------------------------------------------------------------------------------------------------------------- */
-.bs-wp-move {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform var(--bs-dur-max) var(--bs-ease-exit), opacity var(--bs-dur-max) var(--bs-ease-exit);
-}
-
-:root[data-motion='full'] .bs-wp-card:hover .bs-wp-move {
-  transition: transform var(--bs-dur-max) var(--bs-ease-enter), opacity var(--bs-dur-max) var(--bs-ease-enter);
-}
-
-/* Prepare: the crop box settles on the bands (it comes in from a little wider and up-left) */
-@keyframes bs-wp-settle {
-  from {
-    transform: translate(-5px, -4px) scale(1.06);
-    opacity: 0.4;
-  }
-}
-
-:root[data-motion='full'] .bs-wp-card:hover .bs-wp-crop {
-  animation: bs-wp-settle var(--bs-dur-max) var(--bs-ease-enter);
-}
-
-:root[data-motion='full'] .bs-wp-card:hover .bs-wp-peaks {
-  transform: scaleY(1.08);
-}
-
-/* Assemble: the bands drop into the grid */
-@keyframes bs-wp-drop {
-  from {
-    transform: translateY(-7px);
-    opacity: 0.2;
-  }
-}
-
-:root[data-motion='full'] .bs-wp-card:hover .bs-wp-drop--1 {
-  animation: bs-wp-drop var(--bs-dur-max) var(--bs-ease-enter);
-}
-
-:root[data-motion='full'] .bs-wp-card:hover .bs-wp-drop--2 {
-  animation: bs-wp-drop var(--bs-dur-max) var(--bs-ease-enter);
-}
-
-.bs-wp-bars {
+/* ---- MO-1 (Prompt 322): the loops, only while the pointer moves inside the card (data-illustration-motion, usePointerMotion.ts) -------------------------------------------
+   One cycle = 3 x --bs-dur-illustration (1.26 s), every loop of a card on the same cycle with no delay; each keyframe set is at rest at 0% and 100%, so the loop that is
+   running ends at rest (the hook removes the attribute only at the end of a cycle): never a jump. Transform / opacity only. */
+.bs-wp-bars.bs-illustration-loop {
   transform-origin: bottom;
 }
 
-:root[data-motion='full'] .bs-wp-card:hover .bs-wp-bars {
-  transform: scaleY(1.1);
+/* Prepare: the crop box lifts off and settles back on the bands; the Quantify peaks rise and fall */
+@keyframes bs-illustration-wp-settle {
+  0%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+
+  35% {
+    transform: translate(-5px, -4px) scale(1.06);
+    opacity: 0.55;
+  }
+
+  70% {
+    transform: none;
+    opacity: 1;
+  }
 }
 
-/* Gallery: the starred card lifts */
-:root[data-motion='full'] .bs-wp-card:hover .bs-wp-lift {
-  transform: translateY(-4px);
+@keyframes bs-illustration-wp-grow {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: scaleY(1.12);
+  }
 }
 
-/* Finish: the action icons pop out from the figure */
-:root[data-motion='full'] .bs-wp-card:hover .bs-wp-finish-icon {
-  transform: translateX(3px) scale(1.15);
+.bs-illustration-frame[data-illustration-motion] .bs-wp-crop {
+  animation: bs-illustration-wp-settle calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
 }
 
-/* Reduced and Off: nothing moves (Follow Windows already resolves prefers-reduced-motion into data-motion) */
-:root[data-motion='reduced'] .bs-wp-move,
-:root[data-motion='off'] .bs-wp-move {
-  transition: none;
-  animation: none !important;
-  transform: none !important;
+.bs-illustration-frame[data-illustration-motion] .bs-wp-peaks,
+.bs-illustration-frame[data-illustration-motion] .bs-wp-bars {
+  animation: bs-illustration-wp-grow calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+/* Assemble: the bands drop into the grid, the top row first */
+@keyframes bs-illustration-wp-drop-1 {
+  0%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+
+  10% {
+    transform: translateY(-8px);
+    opacity: 0.2;
+  }
+
+  40% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes bs-illustration-wp-drop-2 {
+  0%,
+  30%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+
+  40% {
+    transform: translateY(-8px);
+    opacity: 0.2;
+  }
+
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-wp-drop--1 {
+  animation: bs-illustration-wp-drop-1 calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-wp-drop--2 {
+  animation: bs-illustration-wp-drop-2 calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+/* Gallery: the starred card lifts and comes back */
+@keyframes bs-illustration-wp-lift {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: translateY(-5px);
+  }
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-wp-lift {
+  animation: bs-illustration-wp-lift calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+/* Finish: the action icons pop out from the figure and back */
+@keyframes bs-illustration-wp-pop {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  40% {
+    transform: translateX(3px) scale(1.15);
+  }
+}
+
+.bs-illustration-frame[data-illustration-motion] .bs-wp-finish-icon {
+  animation: bs-illustration-wp-pop calc(var(--bs-dur-illustration) * 3) var(--bs-ease-move) infinite;
+}
+
+/* Reduced and Off: no loop at all (the hook never starts one either) */
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-wp-crop,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-wp-peaks,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-wp-bars,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-wp-drop--1,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-wp-drop--2,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-wp-lift,
+:root[data-motion='reduced'] .bs-illustration-frame[data-illustration-motion] .bs-wp-finish-icon,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-wp-crop,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-wp-peaks,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-wp-bars,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-wp-drop--1,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-wp-drop--2,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-wp-lift,
+:root[data-motion='off'] .bs-illustration-frame[data-illustration-motion] .bs-wp-finish-icon {
+  animation: none;
+  transform: none;
 }

@@ -259,7 +259,8 @@
       "colour-scheme",
       "tab-labels",
       "welcome-greetings",
-      "visual-topbar-redesign"
+      "visual-topbar-redesign",
+      "pointer-motion"
     ],
     "tutorial": [
       "visual-tutorial-ladder-left",

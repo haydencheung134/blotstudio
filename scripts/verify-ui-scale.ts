@@ -24,10 +24,15 @@ const EXEMPT: Array<[string, string, string, string]> = [
   ['gallery/GalleryView.css', '.bs-gallery-slot-step', 'padding', 'Prompt 248 (UI-45 amended): 8 px of bottom padding lifts the drawn ‹ › × 4 px so the glyph is centred in its 48 px button (measured by visual-248); a glyph offset, not spacing'],
   ['gallery/GalleryView.css', '.bs-gallery-tb-left', 'margin-right', 'Prompt 294 (H-1): the 65 px the size bar grew leftwards (its -65px margin-left), given up by the left group so its fit measure sees the lost room; a length handed back, not spacing'],
   ['filesystem/FilesystemTree.css', '.bs-tree-row', '--tree-row-padding', 'as the header (the rows themselves are padded from JS)'],
-  ['welcome/welcome.css', '.bs-wp-title', 'font-size', 'Prompt 317: the welcome page\'s 28 px page heading (a full-page display heading, like the tutorial card title; no token that size)'],
-  ['welcome/welcome.css', '.bs-wp-card-title', 'font-size', 'Prompt 317: the welcome cards\' 17 px headings, a step above the 16 px top token so they read as headings over the 13 px card text'],
-  ['welcome/welcome.css', '.bs-wp-find h2', 'font-size', 'Prompt 317: the welcome page\'s 17 px section heading, the same size as the card headings'],
-  ['figures/AssembleLanding.css', '.bs-al-title', 'font-size', 'Prompt 318: the Assemble landing\'s 22 px page heading (a full-page display heading; no token that size)']
+  ['TopBar.css', '.bs-topbar-tab', 'padding', 'Prompt 320 (TB2-1): the 1 px bottom padding gives back the -1px margin-bottom that lays the open folder tab over the page\'s top edge; a border offset, not spacing (exempted by Prompt 322)']
+  // Prompt 322 (WN-7): the four page headings exempted in 28acffe now use the heading tokens below (no exemption)
+]
+// WN-7 (Prompt 322, spec Rev 343): the full-page display headings above the chrome scale have their own tokens, each used by its heading
+const HEADING_TOKENS: Array<[number, string, string]> = [
+  [28, 'welcome/welcome.css', '.bs-wp-title'],
+  [17, 'welcome/welcome.css', '.bs-wp-card-title'],
+  [17, 'welcome/welcome.css', '.bs-wp-find h2'],
+  [22, 'figures/AssembleLanding.css', '.bs-al-title']
 ]
 // Negative margins are offsets that pull an element over a neighbour's padding or centre it on a line (margin-top: -half its height), not spacing.
 const isOffset = (n: string): boolean => n.startsWith('-')
@@ -36,6 +41,12 @@ const tokens = readFileSync(join(ROOT, 'styles/tokens.css'), 'utf8')
 for (const n of FONT_SCALE) assert(new RegExp(`--bs-font-${n}: ${n}px;`).test(tokens), `tokens.css defines --bs-font-${n}: ${n}px`)
 for (const n of SPACE_SCALE) assert(new RegExp(`--bs-space-${n}: ${n}px;`).test(tokens), `tokens.css defines --bs-space-${n}: ${n}px`)
 assert(/--bs-control-font-size: var\(--bs-font-13\);/.test(tokens), 'the control font size is the 13px token')
+for (const [n] of HEADING_TOKENS) assert(new RegExp(`--bs-heading-${n}: ${n}px;`).test(tokens), `WN-7: tokens.css defines --bs-heading-${n}: ${n}px`)
+for (const [n, file, sel] of HEADING_TOKENS) {
+  const css = readFileSync(join(ROOT, 'components', file), 'utf8').replace(/\r\n/g, '\n')
+  const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  assert(new RegExp(`(^|\\n)${esc} \\{[^}]*font-size: var\\(--bs-heading-${n}\\);`).test(css), `WN-7: ${file} ${sel} uses --bs-heading-${n}`)
+}
 assert(((tokens.match(/--bs-font-\d+:/g) ?? []).length === FONT_SCALE.length) && ((tokens.match(/--bs-space-\d+:/g) ?? []).length === SPACE_SCALE.length), 'five font tokens and six spacing tokens, no others')
 
 function walk(dir: string, out: string[] = []): string[] {

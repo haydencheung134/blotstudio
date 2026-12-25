@@ -117,6 +117,11 @@
   --bs-font-13: 13px;
   --bs-font-15: 15px;
   --bs-font-16: 16px;
+  /* WN-7 (Prompt 322, spec Rev 343): the page headings above the chrome scale, for full-page display headings only (the welcome page title, the Assemble landing title,
+     the welcome cards' and find row's headings). Theme-independent. */
+  --bs-heading-17: 17px;
+  --bs-heading-22: 22px;
+  --bs-heading-28: 28px;
   --bs-space-2: 2px;
   --bs-space-4: 4px;
   --bs-space-8: 8px;

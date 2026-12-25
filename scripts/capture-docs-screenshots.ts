@@ -100,7 +100,7 @@ const gridCell = async (a: RealApp, col: number, row: number): Promise<{ x: numb
 const SHOTS: Shot[] = [
   {
     name: 'start-page',
-    target: '[data-workflow-map]',
+    target: '[data-testid="welcome-page"]', // Prompt 322 (WN-1): the start page is the welcome page in Prepare (it replaced the workflow map)
     async prepare(a) {
       await closeAll(a)
       await gotoTab(a, 'Prepare')

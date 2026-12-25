@@ -2,6 +2,8 @@
 // and the rule for what the empty centre shows (no image / image / review package), run for real; (2) NO HIDE: the Settings switch and `Hide this` are gone, and nothing in the renderer
 // reads `showWorkflowMap` any more; (3) SOURCE: the component, its CSS, the box actions, App and Settings are read as text (nothing in the renderer is rendered here; the drawn result is
 // in visual-workflow-map). Plain Node, no Electron.
+// Prompt 322 (spec Rev 343 WN-1): the welcome page REPLACES the empty canvas, so App no longer shows the map (nor the review package's plain message): the App checks now say so.
+// The component, its CSS, its actions and the shared model are kept unused and still checked here (an open question for the planner: retire them or reuse them).
 //   npm run verify -- --only workflow-map
 import { readFileSync } from 'node:fs'
 import {
@@ -90,14 +92,10 @@ function sourceChecks(): void {
   // Prompt 203 (WM-5): Review reads the figure list (a read-only IPC call); no box action writes anything
   assert(!/mutate|runMutation|writeSettings|filesystem\.(createFolder|rename|archive|move)/.test(actions), 'the box actions never write anything (Review only reads the figure list)')
 
-  // App: the map is shown with no image in a library, the plain message only in a review package; the tutorial call asks first
-  assert(/emptyCanvasView\(\{ hasImage: presentedCanvas !== null, viewOnly \}\)/.test(app_), 'App decides with the shared rule')
-  // Prompt 256 (RS-2) adds `!storedMissingImage`: a missing stored file shows its own empty state instead
-  assert(/\{!presentedCanvas && (?:!storedMissingImage && )?emptyView === 'map' && \(/.test(app_) && /\{!presentedCanvas && (?:!storedMissingImage && )?emptyView === 'plain' && \(/.test(app_), 'map and plain message only while no image is presented')
-  // WM-5 (Rev 298, Prompt 203): the map's Start the tutorial starts The basics at once (no picker); the title bar's `?` (K-3, Prompt 282: the one tutorial button) keeps its picker
-  assert(app_.includes('onStartTutorial={() => void startTutorial(0, DEFAULT_TUTORIAL_FLOW)}'), 'Start the tutorial on the map starts The basics at once')
-  assert(app_.includes('onHelp={openTutorial}') && !/onStartTutorial=\{[^}]*tutorial\.start/.test(app_), 'the title bar `?` keeps the picker, and no map button calls tutorial.start directly')
-  assert(app_.includes('Select an image on the left or import one.'), 'the plain message is kept for a review package')
+  // Prompt 322 (WN-1): with no image presented (and no missing stored file) App shows the welcome page in the canvas, in a library and in a review package; no map, no plain message
+  assert(/const welcomeInCanvas = !presentedCanvas && !storedMissingImage/.test(app_) && /\{welcomeInCanvas && <WelcomePage viewOnly=\{viewOnly\} actions=\{welcomeActions\} \/>\}/.test(app_), 'WN-1: the welcome page while no image is presented')
+  assert(!/<WorkflowMap|emptyCanvasView\(|Select an image on the left or import one\./.test(app_), 'WN-1: App renders neither the workflow map nor the plain message any more')
+  assert(app_.includes('onHelp={openTutorial}') && !/tutorial\.start\(/.test(read('src/renderer/src/components/welcome/WelcomePage.tsx')), 'the title bar `?` keeps the picker, and the welcome page\'s Start the tutorial asks first (no direct tutorial.start)')
 }
 
 try {

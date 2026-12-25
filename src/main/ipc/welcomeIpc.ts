@@ -1,6 +1,5 @@
-// Prompt 317 (spec Rev 341 HM-2, WP-3) - the welcome page's two questions to main:
-//   - `welcome:start`: show the welcome page at this start? Yes only at the FIRST ask of a launch (a later remount of the shell, e.g. after the tutorial, is not a start),
-//     with Settings > General `Show the welcome page at start` on. Real-app tests start with BS_WELCOME_AT_START=off (scripts/helpers/realApp.ts) unless they ask for it.
+// Prompt 317 (spec Rev 341 WP-3) - the welcome page's question to main (Prompt 322, spec Rev 343 WN-2: `welcome:start` and the start-time full view are REMOVED; the welcome
+// page is Prepare's canvas with no image selected, and a stored `showWelcomeAtStart` is ignored):
 //   - `welcome:greeting`: the greeting line of this launch, picked once per process (shared/welcomeGreetings.ts) from the counts the open library already has, and
 //     remembered in app settings (never in the library). A review package reads but never stores.
 // noteSentForWelcome() is called by Share, Create review package and Export Open Blot package after they succeed (the `Package sent` moment at the next start).
@@ -19,7 +18,6 @@ export interface WelcomeGreeting {
   group: GreetingGroupId | 'plain'
 }
 
-let startAsked = false
 let picked: WelcomeGreeting | null = null
 
 // the counts the library already has: images, finished figures (one passport folder per finished figure in `passports/`), images with MW ladder marks
@@ -71,16 +69,6 @@ async function pickOnce(): Promise<WelcomeGreeting> {
 }
 
 export function registerWelcomeIpc(): void {
-  ipcMain.handle('welcome:start', async (): Promise<{ showAtStart: boolean }> => {
-    const first = !startAsked
-    startAsked = true
-    if (!first || process.env['BS_WELCOME_AT_START'] === 'off') return { showAtStart: false }
-    try {
-      return { showAtStart: (await readSettings()).showWelcomeAtStart }
-    } catch {
-      return { showAtStart: true }
-    }
-  })
   ipcMain.handle('welcome:greeting', async (): Promise<WelcomeGreeting> => {
     try {
       return await pickOnce()

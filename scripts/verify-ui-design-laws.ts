@@ -117,7 +117,9 @@ check(defaultNameColumnWidth(300) === NAME_COLUMN_DEFAULT_WIDTH && ROW_PAD + NAM
 check(/initialWidth=\{FIGURE_LIST_PANE_DEFAULT_WIDTH\}/.test(read(`${R}/components/figures/MyFiguresView.tsx`)), 'UI-18: the figure list pane opens at the width the default Name column is sized for')
 
 // ---------------------------------------------------------------- UI-19
-check(/Import images/.test(app) && /browseNative\(undefined\)/.test(app) && /Select an image on the left or import one\.[\s\S]{0,700}bs-empty-action/.test(app), 'UI-19: the empty Import and Label centre has `Import images` (the OS dialog)')
+// Prompt 322 (WN-1): the empty Prepare centre is now the welcome page (it replaced the workflow map and the plain message); its `Import images` card button opens the OS dialog
+const welcomePage = read(`${R}/components/welcome/WelcomePage.tsx`)
+check(/\{welcomeInCanvas && <WelcomePage viewOnly=\{viewOnly\} actions=\{welcomeActions\} \/>\}/.test(app) && /onImport: \(\) => \{[\s\S]{0,300}browseNative\(undefined\)/.test(app) && /data-welcome-action="import" onClick=\{actions\.onImport\}[^>]*>Import images</.test(welcomePage), 'UI-19: the empty Prepare centre (the welcome page) has `Import images` (the OS dialog)')
 const mfv = read(`${R}/components/figures/MyFiguresView.tsx`)
 // Prompt 318 (AL-1): the empty My Figures centre is now the Assemble landing page (AssembleLanding.tsx); its `New figure` is primary and not rendered in a review package
 const landing = read(`${R}/components/figures/AssembleLanding.tsx`)

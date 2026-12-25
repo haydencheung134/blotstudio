@@ -1,16 +1,21 @@
-// Prompt 317 (spec Rev 341 HM-1, HM-2, WP-1..WP-5) - the Home button and the welcome page in the REAL built app on a synthetic library (two launches of the same profile):
-//   launch 1 (`Show the welcome page at start` On, the default):
-//     1. the app starts on the welcome page: no tab selected, Home pressed; Home is the first control of the strip, left of the tabs, in the strip's icon-button style;
-//     2. the contract's texts (lead, cards, Finish card with the real Finish entries, find row, buttons) and a greeting line from the user's groups;
-//     3. 1100 x 700 and 1600 x 900, Light and Dark Modern: nothing scrolls sideways or is cut off, text 12 px or larger at 4.5:1; one row of cards at 1600, Finish on its
-//        own row at 1100; one primary button (`Start the tutorial`). Pictures with BS317_SHOTS=<folder>;
-//     4. every button lands in its place: Open Gallery and the Finish card's button (Gallery), New figure (Assemble + the New figure form), Import images (Prepare + the
-//        open dialog), Start the tutorial (the tour picker), the magnifier (the search), Open shared file (its file dialog), Connect an AI assistant (Settings > AI
-//        assistants); Home brings the page back each time; clicking a tab leaves it;
-//     5. Motion full: hovering a card moves its illustration; Motion Off: hovering moves nothing (no transform change);
-//     6. Settings > General: both switches On by default; `Playful greetings` Off = `Welcome to BlotStudio.`; `Show the welcome page at start` turned Off (stored);
-//   launch 2 (the switch Off): the app starts on Prepare (no welcome page); Home still shows it; in a tutorial Home is disabled and the page is gone.
-// Needs `npm run build` first.
+// Prompt 317 (spec Rev 341 HM-1, WP-1..WP-5), rebuilt by Prompt 322 (spec Rev 343 WN-1..WN-6) - the welcome page IN PREPARE, Home and the page 1 / page 2 pager in the REAL built
+// app on a synthetic library (one launch; the profile's settings hold a stale `showWelcomeAtStart: false`, which must be ignored):
+//     1. the start: Prepare is the open tab and, with no image selected, its canvas shows the welcome page; the Inspector (adjustments strip) is collapsed with no collapse
+//        button; Home is the first control of the strip, left of the tabs, in the strip's icon-button style, and has no pressed state (an action, not a view);
+//     2. the contract's texts (lead, cards, Finish card with the real Finish entries, find row, buttons), a greeting line from the user's groups, the pager (`‹` `1` `2` `›`,
+//        accessible names `Page 1: Welcome` / `Page 2: Assemble`, page 1 current) and the WN-6 band thicknesses (the mock's proportions, magenta);
+//     3. 1100 x 700 and 1600 x 900, Light and Dark Modern: nothing scrolls sideways or is cut off, text 12 px or larger at 4.5:1; one row of cards at 1600, Finish on its own row
+//        at 1100; one primary button; WN-5: the page is centred both ways in the canvas when it fits, and starts at the top (scrolls) when it does not; the pager is bottom
+//        centre above the footer. Pictures with BS322_SHOTS=<folder>;
+//     4. selecting an image: the welcome page goes, the canvas and the Inspector come back in their previous state (open, then collapsed by hand and kept collapsed);
+//        Home (from Prepare and from Gallery) = Prepare with the selection cleared, the welcome page back, the same greeting line (one per launch);
+//     5. every button lands in its place: Open Gallery and the Finish card's button (Gallery), New figure (Assemble + the New figure form), Import images (Prepare + the open
+//        dialog), Start the tutorial (the tour picker), the magnifier (the search), Open shared file (its file dialog), Connect an AI assistant (Settings > AI assistants);
+//     6. the pager: `›` and `2` go to Assemble with no figure open (an open figure is closed: the landing page), the landing page carries the same pager with page 2 current and
+//        is centred the same way; `1` and `‹` there do what Home does; Enter on a focused page button works;
+//     7. Settings > General: `Playful greetings` only (On by default; Off = `Welcome to BlotStudio.`); no `Show the welcome page at start`, nothing of it stored;
+//     8. in a tutorial Home and the pager are disabled.
+// The pointer-motion loop of the illustrations has its own test (verify-pointer-motion). Needs `npm run build` first.
 import { app, dialog } from 'electron'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -21,17 +26,18 @@ import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, showSet
 import { THEME_TOKEN_NAMES, completeTokens, resolveTheme } from '../src/shared/themes'
 import { GREETING_GROUPS, PLAIN_GREETING } from '../src/shared/welcomeGreetings'
 import { FINISH_ENTRIES } from '../src/renderer/src/components/figures/finishMenu'
+import { MOCK_BAND_RATIOS } from '../src/renderer/src/components/welcome/welcomeBands'
 // the entries the Finish card shows (WelcomeIllustrations.tsx WELCOME_FINISH_IDS); their words must be the menu's
 const WELCOME_FINISH_IDS = ['saveLibrary', 'copyImage', 'share', 'createPackage', 'exportInteractive'] as const
 
-const phase = process.env['BS317_PHASE'] ?? ''
+const phase = process.env['BS322_PHASE'] ?? ''
 const lines: string[] = []
 let failures = 0
 function check(cond: boolean, label: string, detail = ''): void {
   lines.push(`  ${cond ? 'ok  ' : 'FAIL'} ${label}${!cond && detail ? `: ${detail}` : ''}`)
   if (!cond) failures++
 }
-const SHOTS = process.env['BS317_SHOTS'] ?? ''
+const SHOTS = process.env['BS322_SHOTS'] ?? ''
 
 async function setTheme(a: RealApp, id: string): Promise<void> {
   const theme = resolveTheme(id, false)
@@ -41,72 +47,70 @@ async function setTheme(a: RealApp, id: string): Promise<void> {
   await a.sleep(300)
 }
 
-const welcomeShown = (a: RealApp): Promise<boolean> => a.js<boolean>(`(() => { const e = document.querySelector('[data-testid="welcome-page"]'); return !!e && e.offsetParent !== null })()`)
+const WELCOME_VISIBLE = `(() => { const e = document.querySelector('[data-testid="welcome-page"]'); return !!e && e.offsetParent !== null })()`
+const LANDING_VISIBLE = `(() => { const e = document.querySelector('[data-testid="assemble-landing"]'); return !!e && e.offsetParent !== null })()`
+const welcomeShown = (a: RealApp): Promise<boolean> => a.js<boolean>(WELCOME_VISIBLE)
 const activeTabs = (a: RealApp): Promise<string[]> => a.js<string[]>(`[...document.querySelectorAll('.bs-topbar-tab--active')].map((e) => e.getAttribute('data-tab'))`)
-const homePressed = (a: RealApp): Promise<boolean> => a.js<boolean>(`document.querySelector('[data-testid="topbar-home"]')?.getAttribute('aria-pressed') === 'true'`)
 const clickAction = (a: RealApp, id: string): Promise<boolean> => a.clickEl(`(b) => b.getAttribute('data-welcome-action') === ${JSON.stringify(id)}`, '[data-welcome-action]')
+const inspectorWidth = (a: RealApp): Promise<number> => a.js<number>(`(() => { const p = document.querySelector('.bs-pane--inspector'); return p ? p.getBoundingClientRect().width : -1 })()`)
+const inspectorButton = (a: RealApp): Promise<string | null> => a.js<string | null>(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(Collapse|Expand) Inspector$/.test(x.getAttribute('aria-label') || '')); return b ? b.getAttribute('aria-label') : null })()`)
+const selectedRows = (a: RealApp): Promise<number> => a.js<number>(`document.querySelectorAll('.bs-fstree .bs-tree-row--selected, .bs-tree-row--selected').length`)
+const greetingNow = (a: RealApp): Promise<string> => a.js<string>(`(document.querySelector('[data-testid="welcome-greeting"]')?.textContent || '').trim()`)
+const clickPager = (a: RealApp, scope: string, attr: string): Promise<boolean> =>
+  a.js<boolean>(`(() => { const b = document.querySelector(${JSON.stringify(`${scope} .bs-page-pager ${attr}`)}); if (!b || b.disabled) return false; b.click(); return true })()`)
 async function pressHome(a: RealApp): Promise<boolean> {
   await a.clickEl(`(b) => b.getAttribute('data-testid') === 'topbar-home'`, 'button')
-  return a.waitFor(`(() => { const e = document.querySelector('[data-testid="welcome-page"]'); return !!e && e.offsetParent !== null })()`, 4000)
+  return a.waitFor(WELCOME_VISIBLE, 5000)
 }
 async function key(a: RealApp, keyCode: string): Promise<void> {
   a.win.webContents.sendInputEvent({ type: 'keyDown', keyCode })
   a.win.webContents.sendInputEvent({ type: 'keyUp', keyCode })
   await a.sleep(300)
 }
-
-// the boxes of a card's moving illustration parts and of its title, every frame for 600 ms while the pointer goes onto the card
-async function hoverCard(a: RealApp, card: string): Promise<{ parts: number; title: number; frames: number; transforms: boolean }> {
-  a.win.webContents.sendInputEvent({ type: 'mouseMove', x: 5, y: 300 })
-  await a.sleep(400)
-  const c = await a.js<{ x: number; y: number }>(`(() => { const r = document.querySelector('[data-welcome-card="${card}"] .bs-wp-card-body').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 8 } })()`)
-  await a.js(`(() => {
-    window.__bs317 = []
-    const card = document.querySelector('[data-welcome-card="${card}"]')
-    const box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] }
-    const t0 = performance.now()
-    const tick = () => {
-      window.__bs317.push({ parts: [...card.querySelectorAll('.bs-wp-move')].map(box), title: box(card.querySelector('.bs-wp-card-title')), tf: [...card.querySelectorAll('.bs-wp-move')].map((e) => getComputedStyle(e).transform) })
-      if (performance.now() - t0 < 600) requestAnimationFrame(tick)
-    }
-    tick()
-  })()`)
-  await a.sleep(30)
-  a.win.webContents.sendInputEvent({ type: 'mouseMove', x: Math.round(c.x), y: Math.round(c.y) })
-  await a.sleep(700)
-  const s = await a.js<Array<{ parts: number[][]; title: number[]; tf: string[] }>>('window.__bs317')
-  const d = (p: number[], q: number[]): number => Math.max(...p.map((v, k) => Math.abs(v - q[k])))
-  let parts = 0
-  let title = 0
-  let transforms = false
-  for (const f of s) {
-    f.parts.forEach((p, k) => (parts = Math.max(parts, d(p, s[0].parts[k]))))
-    title = Math.max(title, d(f.title, s[0].title))
-    if (f.tf.some((t, k) => t !== s[0].tf[k])) transforms = true
+// click the navigator's rows one by one until an image opens on the canvas (a folder or set row may come first)
+async function openAnImage(a: RealApp): Promise<boolean> {
+  const n = await a.js<number>(`document.querySelectorAll('.bs-tree-row[data-tree-name]').length`)
+  for (let i = 0; i < n; i++) {
+    await a.js(`(() => { const r = document.querySelectorAll('.bs-tree-row[data-tree-name]')[${i}]; if (r) r.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, detail: 1 })) })()`)
+    if (await a.waitFor(`!!document.querySelector('.bs-image-canvas')`, 2500)) return true
   }
-  a.win.webContents.sendInputEvent({ type: 'mouseMove', x: 5, y: 300 })
-  await a.sleep(300)
-  return { parts, title, frames: s.length, transforms }
+  return false
 }
 
-async function launch1(a: RealApp, dialogCalls: string[]): Promise<void> {
+// WN-5: the page box inside its scrolling canvas box: centred both ways when it fits, from the top when it does not
+interface Fit { fits: boolean; top: number; bottom: number; left: number; right: number; scrollTop: number; pageH: number; boxH: number }
+const FIT = (box: string, page: string): string => `(() => {
+  const b = document.querySelector(${JSON.stringify(box)}); const p = document.querySelector(${JSON.stringify(page)}); if (!b || !p) return null
+  const br = b.getBoundingClientRect(); const pr = p.getBoundingClientRect()
+  return { fits: pr.height <= b.clientHeight + 0.5, top: pr.top - br.top, bottom: br.top + b.clientHeight - pr.bottom, left: pr.left - br.left, right: br.left + b.clientWidth - pr.right, scrollTop: b.scrollTop, pageH: pr.height, boxH: b.clientHeight }
+})()`
+function checkCentred(f: Fit | null, label: string): void {
+  if (!f) return check(false, `${label}: the page was measured`)
+  if (f.fits) check(Math.abs(f.top - f.bottom) <= 2 && Math.abs(f.left - f.right) <= 2, `${label}: WN-5 the page fits (${Math.round(f.pageH)} of ${f.boxH} px) and is centred both ways`, `gaps top ${f.top.toFixed(1)} bottom ${f.bottom.toFixed(1)} left ${f.left.toFixed(1)} right ${f.right.toFixed(1)}`)
+  else check(Math.abs(f.top) <= 1 && f.scrollTop === 0 && Math.abs(f.left - f.right) <= 2, `${label}: WN-5 the page is taller than the canvas (${Math.round(f.pageH)} of ${f.boxH} px): it starts at the top and scrolls`, `top ${f.top.toFixed(1)} scroll ${f.scrollTop}`)
+}
+
+async function run(a: RealApp, dialogCalls: string[]): Promise<void> {
   lines.push(' 1. the start')
-  check(await a.waitFor(`(() => { const e = document.querySelector('[data-testid="welcome-page"]'); return !!e && e.offsetParent !== null })()`, 8000), 'HM-2: the app starts on the welcome page (the default `Show the welcome page at start` On)')
-  check((await activeTabs(a)).length === 0, 'HM-1: no tab is selected while it shows', (await activeTabs(a)).join(','))
-  check(await homePressed(a), 'HM-1: Home shows pressed while the page shows')
-  const strip = await a.js<{ homeRight: number; firstTabLeft: number; firstInStrip: boolean; homeLabel: string | null; homeTitle: string | null; same: boolean; sizes: string }>(`(() => {
+  check(await a.waitFor(WELCOME_VISIBLE, 10000), 'WN-1, WN-2: Prepare with no image selected shows the welcome page (a stored showWelcomeAtStart: false is ignored)')
+  check((await activeTabs(a)).join() === 'uploadAndLabel', 'WN-1: the Prepare tab is the open tab', (await activeTabs(a)).join())
+  check(await a.js<boolean>(`!!document.querySelector('.bs-pane--canvas [data-testid="welcome-page"]') && !document.querySelector('.bs-workflow-map')`), 'WN-1: the page is inside Prepare\'s canvas, in place of the old empty canvas (no workflow map)')
+  check(await a.js<boolean>(`!!document.querySelector('.bs-navigator, .bs-pane--navigator') && document.querySelector('.bs-pane--navigator').getBoundingClientRect().width > 100`), 'WN-1: the library / image list stays as it is')
+  check((await inspectorWidth(a)) <= 1.5 && (await inspectorButton(a)) === null, 'WN-1: the Inspector (adjustments strip) is collapsed while the page shows, with no collapse button', `${await inspectorWidth(a)} / ${await inspectorButton(a)}`)
+  const strip = await a.js<{ homeRight: number; firstTabLeft: number; firstInStrip: boolean; homeLabel: string | null; homeTitle: string | null; same: boolean; pressed: string | null; sizes: string }>(`(() => {
     const home = document.querySelector('[data-testid="topbar-home"]'); const tab = document.querySelector('.bs-topbar-tab'); const bin = document.querySelector('[aria-label="Recycle Bin"]')
     const bar = document.querySelector('.bs-topbar'); const firstBtn = bar.querySelector('button')
     const h = home.getBoundingClientRect(); const b = bin.getBoundingClientRect()
     const cls = (e) => ['bs-btn', 'bs-btn--sm', 'bs-topbar-history-btn', 'bs-topbar-icon-btn'].every((c) => e.classList.contains(c))
-    return { homeRight: h.right, firstTabLeft: tab.getBoundingClientRect().left, firstInStrip: firstBtn === home, homeLabel: home.getAttribute('aria-label'), homeTitle: home.getAttribute('title'),
+    return { homeRight: h.right, firstTabLeft: tab.getBoundingClientRect().left, firstInStrip: firstBtn === home, homeLabel: home.getAttribute('aria-label'), homeTitle: home.getAttribute('title'), pressed: home.getAttribute('aria-pressed'),
       same: cls(home) && cls(bin) && Math.abs(h.height - b.height) < 0.5 && getComputedStyle(home).borderRadius === getComputedStyle(bin).borderRadius && !!home.querySelector('svg.bs-topbar-icon') && (home.textContent || '').trim() === '', sizes: h.width + 'x' + h.height + ' / ' + b.width + 'x' + b.height }
   })()`)
   check(strip.firstInStrip && strip.homeRight <= strip.firstTabLeft + 0.5, 'HM-1: Home is the first control of the strip, left of the tabs')
   check(strip.homeLabel === 'Home' && strip.homeTitle === 'Home', 'HM-1: aria-label and tooltip `Home`', `${strip.homeLabel} / ${strip.homeTitle}`)
   check(strip.same, 'HM-1: icon only, the same button classes, height and corners as the strip\'s Recycle Bin button', strip.sizes)
+  check(strip.pressed === null, 'WN-3: Home has no pressed state (an action; the Prepare tab is the open one)', String(strip.pressed))
 
-  lines.push(' 2. the texts')
+  lines.push(' 2. the texts, the pager and the bands')
   const t = await a.js<{ greeting: string; lead: string; cards: string[]; texts: string[]; buttons: string[]; finish: string[]; find: string; footer: string; primaries: string[] }>(`(() => {
     const q = (s) => document.querySelector(s); const all = (s) => [...document.querySelectorAll(s)]
     return { greeting: q('[data-testid="welcome-greeting"]').textContent.trim(), lead: q('.bs-wp-lead').textContent.trim(),
@@ -128,33 +132,81 @@ async function launch1(a: RealApp, dialogCalls: string[]): Promise<void> {
   check(/^BlotStudio · Version \d+\.\d+\.\d+/.test(t.footer), 'WP-2: footer `BlotStudio · Version <version>`', t.footer)
   check(t.primaries.join('|') === 'Start the tutorial', 'WP-5: one standout (the only primary button is Start the tutorial)', t.primaries.join('|'))
   check(await a.js<boolean>(`[...document.querySelectorAll('[data-welcome-card] svg.bs-tab-icon')].map((s) => s.getAttribute('data-tab-icon')).join() === 'uploadAndLabel,myFigures,gallery'`), 'WP-2: each step card shows its tab icon (TB-2)')
-  check(await a.js<boolean>(`!!document.querySelector('.bs-wp-header svg[data-mascot="smile"]')`), 'WP-1: the mascot in the header')
+  const pager = await a.js<{ texts: string[]; names: string[]; current: string[]; disabled: boolean[]; focusable: boolean }>(`(() => {
+    const bs = [...document.querySelectorAll('.bs-wp .bs-page-pager button')]
+    return { texts: bs.map((b) => b.textContent.trim()), names: bs.map((b) => b.getAttribute('aria-label')), current: bs.filter((b) => b.getAttribute('aria-current') === 'page').map((b) => b.getAttribute('aria-label')),
+      disabled: bs.map((b) => b.disabled), focusable: bs.every((b) => b.tabIndex >= 0) }
+  })()`)
+  check(pager.texts.join(' ') === '‹ 1 2 ›', 'WN-4: the pager `‹` `1` `2` `›`', pager.texts.join(' '))
+  check(pager.names[1] === 'Page 1: Welcome' && pager.names[2] === 'Page 2: Assemble', 'WN-4: accessible names Page 1: Welcome and Page 2: Assemble', pager.names.join(' | '))
+  check(pager.current.join() === 'Page 1: Welcome', 'WN-4: page 1 is marked current', pager.current.join())
+  check(pager.disabled.join() === 'true,false,false,false' && pager.focusable, 'WN-4: `‹` is off on page 1; the others are Tab-reachable buttons', pager.disabled.join())
+  const bands = await a.js<Record<string, number[]>>(`(() => {
+    const th = (card) => [...document.querySelectorAll('[data-welcome-card="' + card + '"] .bs-wp-fill-band[data-band-thickness]')].map((r) => Number(r.getAttribute('height')))
+    return { assemble: th('myFigures'), prepare: th('uploadAndLabel'), finish: th('finish') }
+  })()`)
+  for (const [k, ratios] of Object.entries(MOCK_BAND_RATIOS)) {
+    const got = bands[k] ?? []
+    const distinct = new Set(got.map((v) => v.toFixed(1))).size
+    const prop = got.length === ratios.length && got.every((v, i) => Math.abs(v / got[0] - ratios[i] / ratios[0]) < 0.06)
+    check(distinct >= 3 && prop, `WN-6: the ${k} magenta bands have different thicknesses in the mock's proportions (${got.join(' / ')})`)
+  }
 
-  lines.push(' 3. layout, light and dark')
+  lines.push(' 3. layout, light and dark, centred')
   for (const theme of ['lightModern', 'darkModern']) {
     await setTheme(a, theme)
     for (const [w, h] of [[1100, 700], [1600, 900]] as const) {
       await a.size(w, h)
+      await a.sleep(500)
       const problems = await drawnTextProblems(a, '.bs-wp')
       check(problems.length === 0, `${theme} ${w} x ${h}: nothing cut off or sideways, text 12 px or larger at 4.5:1`, problems.slice(0, 6).join('; '))
-      const lay = await a.js<{ sameRow: boolean; below: boolean; overflow: string[] }>(`(() => {
+      const lay = await a.js<{ sameRow: boolean; below: boolean; overflow: string[]; pagerCentred: boolean; pagerAboveFooter: boolean }>(`(() => {
         const g = document.querySelector('.bs-wp-make').getBoundingClientRect(); const f = document.querySelector('.bs-wp-finish').getBoundingClientRect(); const page = document.querySelector('.bs-wp').getBoundingClientRect()
         const overflow = [...document.querySelectorAll('.bs-wp-page *')].filter((e) => e.getBoundingClientRect().width > 0 && (e.getBoundingClientRect().right > page.right + 0.5 || e.getBoundingClientRect().left < page.left - 0.5)).map((e) => e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).slice(0, 5)
-        return { sameRow: Math.abs(g.top - f.top) < 40 && f.left >= g.right - 1, below: f.top >= g.bottom - 1, overflow }
+        const pg = document.querySelector('.bs-wp .bs-page-pager').getBoundingClientRect(); const ft = document.querySelector('.bs-wp-footer').getBoundingClientRect(); const pp = document.querySelector('.bs-wp-page').getBoundingClientRect()
+        return { sameRow: Math.abs(g.top - f.top) < 40 && f.left >= g.right - 1, below: f.top >= g.bottom - 1, overflow, pagerCentred: Math.abs((pg.left + pg.right) / 2 - (pp.left + pp.right) / 2) < 2, pagerAboveFooter: pg.bottom <= ft.top + 0.5 }
       })()`)
-      check(lay.overflow.length === 0, `${theme} ${w} x ${h}: every part of the page is inside the window`, lay.overflow.join(', '))
-      check(w >= 1280 ? lay.sameRow : lay.below, `${theme} ${w} x ${h}: ${w >= 1280 ? 'the cards and Finish in one row' : 'Finish on its own row below the cards'}`)
+      check(lay.overflow.length === 0, `${theme} ${w} x ${h}: every part of the page is inside the canvas`, lay.overflow.join(', '))
+      check(w >= 1600 ? lay.sameRow : lay.below, `${theme} ${w} x ${h}: ${w >= 1600 ? 'the cards and Finish in one row' : 'Finish on its own row below the cards'}`)
+      check(lay.pagerCentred && lay.pagerAboveFooter, `${theme} ${w} x ${h}: WN-4 the pager is bottom centre, above the footer`)
+      checkCentred(await a.js<Fit | null>(FIT('.bs-wp', '.bs-wp-page')), `${theme} ${w} x ${h}`)
       if (SHOTS) await a.shot(path.join(SHOTS, `welcome-${theme}-${w}x${h}.png`))
     }
   }
   await setTheme(a, 'lightModern')
   await a.size(1280, 800)
+  await a.sleep(400)
 
-  lines.push(' 4. every button lands in its place')
+  lines.push(' 4. selecting an image, Home')
+  const greeting = await greetingNow(a)
+  check(await openAnImage(a), 'an image opens from the navigator')
+  await a.sleep(800)
+  check(!(await welcomeShown(a)), 'WN-1: with an image selected the welcome page is gone')
+  check((await inspectorWidth(a)) > 100 && (await inspectorButton(a)) === 'Collapse Inspector', 'WN-1: the Inspector comes back open (its previous state)', String(await inspectorWidth(a)))
+  check(await pressHome(a), 'WN-3: Home brings the welcome page back')
+  check((await activeTabs(a)).join() === 'uploadAndLabel' && (await selectedRows(a)) === 0, 'WN-3: Home = Prepare with the image selection cleared', `${(await activeTabs(a)).join()} / ${await selectedRows(a)} selected`)
+  check((await inspectorWidth(a)) <= 1.5, 'WN-1: the Inspector is collapsed again while the page shows')
+  check((await greetingNow(a)) === greeting, 'WN-2: one greeting per launch (the same line when the page reappears)', `${greeting} -> ${await greetingNow(a)}`)
+  check(await openAnImage(a), 'an image opens again')
+  await a.sleep(600)
+  await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Collapse Inspector'`, 'button')
+  await a.sleep(500)
+  check((await inspectorWidth(a)) <= 1.5 && (await inspectorButton(a)) === 'Expand Inspector', 'the Inspector collapsed by hand')
+  await pressHome(a)
+  check(await openAnImage(a), 'Home, then an image again')
+  await a.sleep(600)
+  check((await inspectorButton(a)) === 'Expand Inspector' && (await inspectorWidth(a)) <= 1.5, 'WN-1: the hand-collapsed Inspector stays collapsed (its previous state)', String(await inspectorButton(a)))
+  await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Expand Inspector'`, 'button')
+  await a.sleep(400)
+  await a.clickEl(`(b) => b.getAttribute('data-tab') === 'gallery'`, '.bs-topbar-tab')
+  await a.sleep(500)
+  check(await pressHome(a), 'WN-3: Home from Gallery')
+  check((await activeTabs(a)).join() === 'uploadAndLabel' && (await selectedRows(a)) === 0, 'WN-3: Home from Gallery = Prepare, nothing selected, the welcome page', (await activeTabs(a)).join())
+
+  lines.push(' 5. every button lands in its place')
   check(await clickAction(a, 'gallery'), 'Open Gallery pressed')
-  check(!(await welcomeShown(a)) && (await activeTabs(a)).join() === 'gallery', 'Open Gallery: the Gallery tab, the page gone', (await activeTabs(a)).join())
+  check(!(await welcomeShown(a)) && (await activeTabs(a)).join() === 'gallery', 'Open Gallery: the Gallery tab', (await activeTabs(a)).join())
   check(await pressHome(a), 'Home brings the welcome page back')
-  check((await activeTabs(a)).length === 0, 'no tab selected again')
   check(await clickAction(a, 'finishGallery'), 'Open Gallery to send a figure pressed')
   check((await activeTabs(a)).join() === 'gallery' && !(await welcomeShown(a)), 'Open Gallery to send a figure: the Gallery tab')
   await pressHome(a)
@@ -165,9 +217,8 @@ async function launch1(a: RealApp, dialogCalls: string[]): Promise<void> {
   const before = dialogCalls.length
   check(await clickAction(a, 'import'), 'Import images pressed')
   await a.sleep(600)
-  check((await activeTabs(a)).join() === 'uploadAndLabel' && !(await welcomeShown(a)), 'Import images: the Prepare tab', (await activeTabs(a)).join())
+  check((await activeTabs(a)).join() === 'uploadAndLabel', 'Import images: the Prepare tab', (await activeTabs(a)).join())
   check(dialogCalls.length === before + 1, 'Import images: the open dialog was asked for', String(dialogCalls.length - before))
-  await pressHome(a)
   check(await clickAction(a, 'tutorial'), 'Start the tutorial pressed')
   check(await a.waitFor(`!!document.querySelector('[role="dialog"][aria-label="Start the tutorial?"]')`, 4000), 'Start the tutorial: the tour picker opens')
   await a.clickEl(`(b) => (b.textContent || '').trim() === 'Cancel'`, '[role="dialog"] button')
@@ -186,62 +237,74 @@ async function launch1(a: RealApp, dialogCalls: string[]): Promise<void> {
   await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 3000)
   check(await welcomeShown(a), 'the page is still there after Settings closes')
   await a.clickEl(`(b) => b.getAttribute('data-tab') === 'myFigures'`, '.bs-topbar-tab')
-  check(!(await welcomeShown(a)) && (await activeTabs(a)).join() === 'myFigures' && !(await homePressed(a)), 'clicking a tab leaves the welcome page (Home no longer pressed)')
+  check(!(await welcomeShown(a)) && (await activeTabs(a)).join() === 'myFigures', 'clicking another tab leaves Prepare (and its welcome page)')
+  await a.clickEl(`(b) => b.getAttribute('data-tab') === 'uploadAndLabel'`, '.bs-topbar-tab')
+  check(await a.waitFor(WELCOME_VISIBLE, 3000), 'the Prepare tab with nothing selected shows the welcome page again')
+
+  lines.push(' 6. the pager')
+  // open a figure in Assemble first (the landing's `Open last opened figure`), so page 2 has a figure to close
+  await a.clickEl(`(b) => b.getAttribute('data-tab') === 'myFigures'`, '.bs-topbar-tab')
+  const lastLink = await a.waitFor(`[...document.querySelectorAll('a, button')].some((x) => (x.textContent || '').trim() === 'Open last opened figure')`, 6000)
+  if (lastLink) {
+    await a.js(`(() => { const x = [...document.querySelectorAll('a, button')].find((y) => (y.textContent || '').trim() === 'Open last opened figure'); if (x) x.click() })()`)
+    check(await a.waitFor(`document.querySelector('[data-tutorial="export-figure"]') !== null && !${LANDING_VISIBLE}`, 8000), 'a figure is open in Assemble')
+  } else check(false, 'Assemble offers the last opened figure (seeded in the settings)')
+  await pressHome(a)
+  check(await clickPager(a, '.bs-wp', '[data-page-step="next"]'), '`›` pressed on the welcome page')
+  check(await a.waitFor(LANDING_VISIBLE, 5000) && (await activeTabs(a)).join() === 'myFigures', 'WN-4: `›` = the Assemble tab with no figure open (the open figure was closed: the landing page)', (await activeTabs(a)).join())
+  const lp = await a.js<{ names: string[]; current: string[]; disabled: boolean[] }>(`(() => { const bs = [...document.querySelectorAll('[data-testid="assemble-landing"] .bs-page-pager button')]; return { names: bs.map((b) => b.getAttribute('aria-label')), current: bs.filter((b) => b.getAttribute('aria-current') === 'page').map((b) => b.getAttribute('aria-label')), disabled: bs.map((b) => b.disabled) } })()`)
+  check(lp.names.join('|') === 'Previous page|Page 1: Welcome|Page 2: Assemble|Next page' && lp.current.join() === 'Page 2: Assemble' && lp.disabled.join() === 'false,false,false,true', 'WN-4: the landing page carries the same pager, page 2 current, `›` off', JSON.stringify(lp))
+  for (const [w, h] of [[1100, 700], [1600, 900]] as const) {
+    await a.size(w, h)
+    await a.sleep(500)
+    checkCentred(await a.js<Fit | null>(FIT('[data-testid="assemble-landing"]', '.bs-al-page')), `the Assemble landing ${w} x ${h}`)
+    if (SHOTS) await a.shot(path.join(SHOTS, `landing-${w}x${h}.png`))
+  }
+  await a.size(1280, 800)
+  check(await clickPager(a, '[data-testid="assemble-landing"]', '[data-page="1"]'), '`1` pressed on the landing page')
+  check(await a.waitFor(WELCOME_VISIBLE, 5000) && (await activeTabs(a)).join() === 'uploadAndLabel' && (await selectedRows(a)) === 0, 'WN-4: page 1 does what Home does (Prepare, nothing selected, the welcome page)')
+  check(await clickPager(a, '.bs-wp', '[data-page="2"]'), '`2` pressed on the welcome page')
+  check(await a.waitFor(LANDING_VISIBLE, 5000), 'WN-4: `2` = the Assemble landing page')
+  check(await clickPager(a, '[data-testid="assemble-landing"]', '[data-page-step="previous"]'), '`‹` pressed on the landing page')
+  check(await a.waitFor(WELCOME_VISIBLE, 5000) && (await activeTabs(a)).join() === 'uploadAndLabel', 'WN-4: `‹` on the landing page = the welcome page')
+  await a.js(`document.querySelector('.bs-wp .bs-page-pager [data-page="2"]').focus()`)
+  a.win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Enter' })
+  a.win.webContents.sendInputEvent({ type: 'char', keyCode: '\r' })
+  a.win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' })
+  check(await a.waitFor(LANDING_VISIBLE, 5000), 'WN-4: Enter on the focused `2` goes to page 2')
   await pressHome(a)
 
-  lines.push(' 5. hover motion')
-  check((await a.js<string>(`document.documentElement.dataset.motion`)) === 'full', 'the app runs with full motion')
-  for (const card of ['uploadAndLabel', 'myFigures', 'gallery', 'finish']) {
-    const r = await hoverCard(a, card)
-    check(r.frames >= 10 && r.parts >= 0.5 && r.title < 0.5, `Motion full: hovering the ${card} card moves its illustration (${r.parts.toFixed(2)} px), its title stays (${r.title.toFixed(2)} px)`)
-  }
-  check(await showSettingsPage(a, 'Appearance'), 'Settings > Appearance opens')
-  await a.clickEl(`(l) => (l.textContent || '').trim() === 'Off'`, '[data-settings-row="motion"] label')
-  await key(a, 'Escape')
-  await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 3000)
-  for (const card of ['uploadAndLabel', 'myFigures', 'gallery', 'finish']) {
-    const r = await hoverCard(a, card)
-    check(!r.transforms && r.parts < 0.5, `Motion Off: hovering the ${card} card changes no transform (${r.parts.toFixed(2)} px)`)
-  }
-  await showSettingsPage(a, 'Appearance')
-  await a.clickEl(`(l) => (l.textContent || '').trim() === 'Follow Windows'`, '[data-settings-row="motion"] label')
-
-  lines.push(' 6. Settings > General')
+  lines.push(' 7. Settings > General')
   check(await showSettingsPage(a, 'General'), 'Settings > General opens')
-  const sw = await a.js<{ start: boolean | null; playful: boolean | null }>(`(() => { const c = (r) => { const i = document.querySelector('[data-settings-row="' + r + '"] input'); return i ? i.checked : null }; return { start: c('welcome-at-start'), playful: c('playful-greetings') } })()`)
-  check(sw.start === true && sw.playful === true, 'both switches are On by default', JSON.stringify(sw))
+  const sw = await a.js<{ start: boolean; playful: boolean | null; text: string }>(`(() => { const i = document.querySelector('[data-settings-row="playful-greetings"] input'); return { start: !!document.querySelector('[data-settings-row="welcome-at-start"]'), playful: i ? i.checked : null, text: document.querySelector('.bs-settings-body').innerText } })()`)
+  check(!sw.start && !/Show the welcome page at start/.test(sw.text), 'WN-2: no `Show the welcome page at start` in Settings > General')
+  check(sw.playful === true, 'Playful greetings is On by default', String(sw.playful))
   await a.clickEl(`(l) => l.getAttribute('data-settings-row') === 'playful-greetings'`, 'label')
   await key(a, 'Escape')
   await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 3000)
-  check((await a.js<string>(`document.querySelector('[data-testid="welcome-greeting"]').textContent.trim()`)) === PLAIN_GREETING, 'Playful greetings Off: the title is `Welcome to BlotStudio.`')
+  check((await greetingNow(a)) === PLAIN_GREETING, 'Playful greetings Off: the title is `Welcome to BlotStudio.`')
   await showSettingsPage(a, 'General')
   await a.clickEl(`(l) => l.getAttribute('data-settings-row') === 'playful-greetings'`, 'label')
-  await a.clickEl(`(l) => l.getAttribute('data-settings-row') === 'welcome-at-start'`, 'label')
   await a.sleep(500)
-  const stored = await a.js<{ showWelcomeAtStart: boolean; playfulGreetings: boolean; welcomeGreetings?: { launches: number } }>('window.api.fileNav.readSettings()')
-  check(stored.showWelcomeAtStart === false && stored.playfulGreetings === true, '`Show the welcome page at start` Off is stored; Playful greetings back On', JSON.stringify({ s: stored.showWelcomeAtStart, p: stored.playfulGreetings }))
+  const stored = await a.js<{ playfulGreetings: boolean; welcomeGreetings?: { launches: number } }>('window.api.fileNav.readSettings()')
+  check(stored.playfulGreetings === true && !('showWelcomeAtStart' in stored), 'Playful greetings back On is stored; the read settings carry no showWelcomeAtStart', JSON.stringify(Object.keys(stored).filter((k) => /welcome|playful/i.test(k))))
   check((stored.welcomeGreetings?.launches ?? 0) === 1, 'the greeting memory is in app settings (one launch so far)', JSON.stringify(stored.welcomeGreetings ?? null))
   await key(a, 'Escape')
-}
+  await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 3000)
 
-async function launch2(a: RealApp): Promise<void> {
-  lines.push(' 7. the second launch, the switch Off')
-  await a.sleep(1200)
-  check(!(await welcomeShown(a)) && (await activeTabs(a)).join() === 'uploadAndLabel', 'the app starts on Prepare (no welcome page)', (await activeTabs(a)).join())
-  check(await pressHome(a), 'Home still shows the welcome page')
   lines.push(' 8. in a tutorial')
   check(await clickAction(a, 'tutorial'), 'Start the tutorial pressed')
   await a.waitFor(`!!document.querySelector('[role="dialog"][aria-label="Start the tutorial?"]')`, 4000)
   check(await a.clickEl(`(b) => b.getAttribute('aria-pressed') === 'true'`, '.bs-tutorial-flow-list button'), 'the first tour row starts the tour')
   check(await a.waitFor(`window.api.library.getStatus().then((s) => !!s.tutorial)`, 60000), 'the tutorial runs')
-  check(await a.waitFor(`(() => { const h = document.querySelector('[data-testid="topbar-home"]'); return !!h && h.disabled })()`, 20000), 'HM-2: Home is disabled during the tutorial, like the Library button')
+  check(await a.waitFor(`(() => { const h = document.querySelector('[data-testid="topbar-home"]'); return !!h && h.disabled })()`, 20000), 'WN-3: Home is disabled during the tutorial, like the Library button')
   check(await a.js<boolean>(`(() => { const h = document.querySelector('[data-testid="topbar-home"]'); const l = document.querySelector('[data-tutorial="library-switch"]'); return h.getAttribute('title') === l.getAttribute('title') && h.dataset.shaded === 'true' })()`), 'Home has the Library button\'s shaded look and tooltip')
-  check(!(await welcomeShown(a)), 'the welcome page is not shown in the tutorial')
+  check(await a.js<boolean>(`[...document.querySelectorAll('.bs-page-pager button')].every((b) => b.disabled)`), 'WN-4: any pager on screen is disabled in the tutorial')
 }
 
 async function child(): Promise<void> {
-  const root = process.env['BS317_ROOT'] ?? ''
-  const out = process.env['BS317_OUT'] ?? ''
+  const root = process.env['BS322_ROOT'] ?? ''
+  const out = process.env['BS322_OUT'] ?? ''
   const dialogCalls: string[] = []
   // the native file dialogs are answered `cancelled` and counted (the real dialog would wait for a person)
   ;(dialog as unknown as { showOpenDialog: (...args: unknown[]) => Promise<{ canceled: boolean; filePaths: string[] }> }).showOpenDialog = async () => {
@@ -251,8 +314,7 @@ async function child(): Promise<void> {
   try {
     const a = await launchRealApp(root)
     await a.size(1280, 800)
-    if (phase === '1') await launch1(a, dialogCalls)
-    else await launch2(a)
+    await run(a, dialogCalls)
     a.win.destroy()
   } catch (error) {
     check(false, 'the run failed', error instanceof Error ? error.stack ?? error.message : String(error))
@@ -264,22 +326,25 @@ async function child(): Promise<void> {
 async function parent(): Promise<void> {
   const problem = buildProblem()
   if (problem) return check(false, `the real app can be started: ${problem}`)
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-317-welcome-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-322-welcome-'))
   try {
-    await buildFixture(root)
+    const fixture = await buildFixture(root)
+    // a profile from before Prompt 322: `Show the welcome page at start` Off (must be ignored), and a last opened figure for the pager checks
+    const settingsFile = path.join(root, 'ud-normal', 'settings.json')
+    const stored = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) as Record<string, unknown>
+    stored['showWelcomeAtStart'] = false
+    stored['lastOpenedFigureId'] = { [fixture.library]: fixture.figures.review }
+    fs.writeFileSync(settingsFile, JSON.stringify(stored))
     if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true })
-    for (const p of ['1', '2']) {
-      const out = path.join(root, `phase-${p}.txt`)
-      const env: NodeJS.ProcessEnv = { ...process.env, BS317_PHASE: p, BS317_ROOT: root, BS317_OUT: out, BS_WELCOME_AT_START: 'on' }
-      delete env['ELECTRON_RUN_AS_NODE']
-      lines.push(`launch ${p}`)
-      const run = spawnSync(process.execPath, [process.argv[1]], { env, cwd: path.resolve('.'), windowsHide: true, timeout: 200000, stdio: 'ignore' })
-      if (fs.existsSync(out)) {
-        const text = fs.readFileSync(out, 'utf8').trimEnd()
-        lines.push(text)
-        failures += text.split('\n').filter((l) => l.includes('FAIL')).length
-      } else check(false, `launch ${p} wrote no result`, `exit ${run.status}`)
-    }
+    const out = path.join(root, 'phase-1.txt')
+    const env: NodeJS.ProcessEnv = { ...process.env, BS322_PHASE: '1', BS322_ROOT: root, BS322_OUT: out }
+    delete env['ELECTRON_RUN_AS_NODE']
+    const run = spawnSync(process.execPath, [process.argv[1]], { env, cwd: path.resolve('.'), windowsHide: true, timeout: 260000, stdio: 'ignore' })
+    if (fs.existsSync(out)) {
+      const text = fs.readFileSync(out, 'utf8').trimEnd()
+      lines.push(text)
+      failures += text.split('\n').filter((l) => l.includes('FAIL')).length
+    } else check(false, 'the launch wrote no result', `exit ${run.status}`)
   } finally {
     try {
       fs.rmSync(root, { recursive: true, force: true })
@@ -291,7 +356,7 @@ async function parent(): Promise<void> {
 
 app.on('window-all-closed', () => undefined)
 if (phase) {
-  prepareRealApp(path.join(process.env['BS317_ROOT'] ?? '', 'ud-normal'))
+  prepareRealApp(path.join(process.env['BS322_ROOT'] ?? '', 'ud-normal'))
   void app.whenReady().then(child)
 } else {
   void app.whenReady().then(async () => {

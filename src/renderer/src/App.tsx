@@ -45,14 +45,12 @@ import LibraryChooserScreen from './components/library/LibraryChooserScreen'
 import { useImportManager } from './state/useImportManager'
 import { getUploadTargetFolderId } from './state/uploadTarget'
 import './components/common/EmptyStateAction.css'
-import WorkflowMap from './components/canvas/WorkflowMap'
-import { goToWorkflowBox } from './components/canvas/workflowMapActions'
-import { emptyCanvasView } from '../../shared/workflowMap'
 import { isOsFileDrag, pathsFromDrop } from './state/dragUtils'
 import type { LibraryStatus } from '../../shared/libraryTypes'
 import type { ImageRow } from '../../shared/imageTypes'
 import { withLastOpenedImage } from '../../shared/appSettingsTypes'
-import { setOpenImageId, useOpenSetHeadline } from './state/openImage'
+import { requestClearImageSelection, useOpenSetHeadline } from './state/openImage'
+import { requestHome, subscribeAssembleLanding, subscribeHome } from './state/welcomePages'
 import { requestNavigateToImage, subscribeNavigateToImage } from './state/navigateToImage'
 import QuantChannelPager from './components/quantification/QuantChannelPager'
 import { pagerChannels, showAllLayerRegions, showPager, showUseAsControl } from '../../shared/quantLayers'
@@ -62,7 +60,7 @@ import LibrarySearchOverlay from './components/search/LibrarySearchOverlay'
 import FigureChooserDialog from './components/figures/FigureChooserDialog'
 import SendChartDialog from './components/figures/SendChartDialog'
 import TransferEditsSection from './components/transfer/TransferEditsSection'
-import { subscribeDataChanged, notifyDataChanged } from './state/dataInvalidation'
+import { notifyDataChanged } from './state/dataInvalidation'
 import { startAiFigurePictures } from './components/figures/aiFigurePictures'
 import { runMutation } from './state/mutationRunner'
 import { showToast } from './state/toast'
@@ -215,14 +213,6 @@ function App(): JSX.Element | null {
   return <MainAppShell libraryName={status.currentName ?? ''} libraryPath={status.currentPath!} onOpenLibraryChooser={() => { if (!refuseDuringTutorial()) setChooserOverrideOpen(true) }} />
 }
 
-// Prompt 317 (HM-2): main answers `show the welcome page?` once per launch; the page asks once per load (a remount of the shell gets the same answer, already used)
-let welcomeStartAsk: Promise<{ showAtStart: boolean }> | null = null
-let welcomeStartUsed = false
-function askWelcomeStart(): Promise<{ showAtStart: boolean }> {
-  welcomeStartAsk ??= window.api.welcome.start().catch(() => ({ showAtStart: false }))
-  return welcomeStartAsk
-}
-
 interface MainAppShellProps {
   libraryName: string
   libraryPath: string
@@ -237,39 +227,28 @@ interface MainAppShellProps {
 // switching tabs away and back doesn't lose the currently-open image.
 function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAppShellProps): JSX.Element {
   // Prompt 258 (OC-8): after the reload of a library changed on another computer, the same tab again, and the toast
-  // Prompt 317 (HM-1, HM-2): the welcome page shows in place of the tab content (no tab selected); a reload restores `home` as the last view
+  // Prompt 322 (WN-1, WN-2): the welcome page is what Prepare shows with no image selected (no view of its own; an old `home` restores Prepare)
   const [reloadedView] = useState<string | null>(() => {
     const tab = window.sessionStorage.getItem(RELOADED_TAB)
     window.sessionStorage.removeItem(RELOADED_TAB)
     return tab
   })
   const [activeTab, setActiveTabOnly] = useState<ModuleTab>(() => (reloadedView === 'myFigures' || reloadedView === 'gallery' || reloadedView === 'uploadAndLabel' ? reloadedView : 'uploadAndLabel'))
-  const [homeOpen, setHomeOpen] = useState(() => reloadedView === 'home' && tutorialSession() === null)
-  // every way to a tab (the tabs, Go to source, a tour step, the workflow map, the welcome page's own buttons) leaves the welcome page
   const setActiveTab = useCallback((tab: ModuleTab): void => {
-    setHomeOpen(false)
     setActiveTabOnly(tab)
   }, [])
-  // HM-2: at start (the first ask of a launch; main says no for a remount after the tutorial), with no view restored and Settings > General `Show the welcome page at start` on
-  useEffect(() => {
-    loadWelcomeSettings()
-    let alive = true
-    void askWelcomeStart()
-      .then((r) => {
-        if (!alive || welcomeStartUsed) return
-        welcomeStartUsed = true
-        if (r.showAtStart && reloadedView === null && tutorialSession() === null) setHomeOpen(true)
-      })
-      .catch(() => undefined)
-    return () => {
-      alive = false
-    }
-  }, [reloadedView])
-  // a tutorial starting while the page shows (or Home disabled during it): back to the tab view
-  const inTutorialNow = useTutorialSession() !== null
-  useEffect(() => {
-    if (inTutorialNow) setHomeOpen(false)
-  }, [inTutorialNow])
+  // WN-2: Settings > General keeps `Playful greetings` (read once here); `Show the welcome page at start` and the start-time full view are gone
+  useEffect(() => loadWelcomeSettings(), [])
+  // WN-3, WN-4: Home and page 1 = Prepare with the image selection cleared (view state only); page 2 = Assemble (MyFiguresView closes the open figure). Not during a tutorial.
+  useEffect(() => subscribeHome(() => {
+    if (tutorialSession() !== null) return
+    setActiveTab('uploadAndLabel')
+    requestClearImageSelection()
+  }), [setActiveTab])
+  useEffect(() => subscribeAssembleLanding(() => {
+    if (tutorialSession() !== null) return
+    setActiveTab('myFigures')
+  }), [setActiveTab])
   useEffect(() => {
     if (window.sessionStorage.getItem(RELOADED_FLAG) === null) return
     window.sessionStorage.removeItem(RELOADED_FLAG)
@@ -333,8 +312,6 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
-  const [lastOpenedImageId, setLastOpenedImageId] = useState<string | null>(null)
-  const [liveImageIds, setLiveImageIds] = useState<Set<string>>(new Set())
   const [isCanvasFileDragOver, setIsCanvasFileDragOver] = useState(false)
   const [isTrashOpen, setIsTrashOpen] = useState(false)
   const [isCiteOpen, setIsCiteOpen] = useState(false)
@@ -463,7 +440,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
         showToast('Open an image first: Alt+1 starts Quantify on it')
         return
       }
-      setActiveTab('uploadAndLabel') // Prompt 317: also leaves the welcome page
+      setActiveTab('uploadAndLabel')
       if (anno.activeTool !== 'quantify') {
         quant.setDrawRole('signal') // the button's own defaults when Quantify turns on: Signal ...
         anno.setActiveTool('quantify')
@@ -587,7 +564,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
   // §8.2.1: Ctrl/Cmd+O expands and focuses the docked Import strip.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent): void {
-      if (activeTab !== 'uploadAndLabel' || homeOpen) return
+      if (activeTab !== 'uploadAndLabel') return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
         e.preventDefault()
         requestAnimationFrame(() => navigatorRef.current?.focusImport())
@@ -595,7 +572,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeTab, homeOpen])
+  }, [activeTab])
 
   // While a set is open, the canvas shows the composite (already tone-mapped per member through the display transfer at native depth,
   // §8.7) rather than the starred member's own solo display; a lone image brings its native-depth buffer and the canvas applies the transfer itself (Prompt 133).
@@ -611,9 +588,10 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
     composite: imageSetId !== null,
     display: openImage.display
   })
-  const emptyView = emptyCanvasView({ hasImage: presentedCanvas !== null, viewOnly }) // Prompt 189 (WM-4: always the map in a library)
   // Prompt 256 (RS-2): a lone image whose stored original is missing shows `Stored file missing` in the canvas place (not the previous picture, not the map)
   const storedMissingImage = !imageSetId && openImage.storedMissing && openImage.image ? openImage.image : null
+  // Prompt 322 (WN-1): no image selected - the welcome page fills the canvas (it replaces the workflow map and the review package's plain message) and the Inspector is collapsed
+  const welcomeInCanvas = !presentedCanvas && !storedMissingImage
 
   // §8.4.4 — the ONE MW-mark hook, shared by the canvas (marks, selection, drags) and the right-
   // strip MW-marker section. Bound to the image the canvas is actually showing. No channel selection
@@ -635,25 +613,8 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
   const visibleTabStyle = { flex: 1, minHeight: 0, display: 'flex' }
 
   useEffect(() => {
-    let cancelled = false
-    const refresh = async (): Promise<void> => {
-      const [settings, items] = await Promise.all([window.api.fileNav.readSettings(), window.api.filesystem.list()])
-      if (cancelled) return
-      setLastOpenedImageId(settings.lastOpenedImageId?.[libraryPath] ?? null)
-      setLiveImageIds(new Set(items.filter((item) => item.type === 'image').map((item) => item.id)))
-    }
-    void refresh()
-    const unsubscribe = subscribeDataChanged('filesystem_items', () => void refresh())
-    return () => {
-      cancelled = true
-      unsubscribe()
-    }
-  }, [libraryPath])
-
-  useEffect(() => {
     if (!openImage.image) return
     const imageId = openImage.image.id
-    setLastOpenedImageId(imageId)
     void window.api.fileNav.readSettings().then((settings) => {
       const next = withLastOpenedImage(settings, libraryPath, imageId)
       return window.api.fileNav.writeSettings({ lastOpenedImageId: next.lastOpenedImageId })
@@ -699,12 +660,11 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
       <ReviewPackageBar />
       <LibrarySplitBanner />
       <LibraryOpenElsewhereBanner />
-      <LibraryPausedOverlay activeTab={homeOpen ? 'home' : activeTab} />
+      <LibraryPausedOverlay activeTab={activeTab} />
       <TopBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        homeOpen={homeOpen}
-        onHome={() => { if (tutorialSession() === null) setHomeOpen(true) }}
+        onHome={requestHome}
         onHelp={openTutorial}
         onTrash={() => setIsTrashOpen(true)}
         onCite={() => setIsCiteOpen(true)}
@@ -715,14 +675,9 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
         libraryName={libraryName}
         onOpenLibraryChooser={onOpenLibraryChooser}
       />
-      {/* Prompt 317 (HM-1, WP): the welcome page in place of the tab content; the tabs stay mounted underneath (an open image, figure or Gallery search is kept) */}
-      {homeOpen && (
-        <div style={visibleTabStyle}>
-          <WelcomePage viewOnly={viewOnly} actions={welcomeActions} />
-        </div>
-      )}
-      <div style={!homeOpen && activeTab === 'uploadAndLabel' ? visibleTabStyle : { display: 'none' }}>
+      <div style={activeTab === 'uploadAndLabel' ? visibleTabStyle : { display: 'none' }}>
         <ThreePaneLayout
+          inspectorHidden={welcomeInCanvas}
           navigator={
             <UploadAndLabelNavigator
               ref={navigatorRef}
@@ -787,61 +742,8 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
                     }
                   />
                 )}
-                {/* Prompt 189 (WM-1), 197 (WM-3, WM-4): no image open in a library - the workflow map (it cannot be hidden); a review package keeps the plain message. */}
-                {!presentedCanvas && !storedMissingImage && emptyView === 'map' && (
-                  <div style={{ height: '100%', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
-                    <WorkflowMap
-                      onStep={(box) => goToWorkflowBox(box, { setActiveTab, expandImportStrip: () => setIsImportStripCollapsed(false) })}
-                      onStartTutorial={() => void startTutorial(0, DEFAULT_TUTORIAL_FLOW)} // WM-5: The basics starts at once, no picker
-                      onImport={() => {
-                        void window.api.fileNav.browseNative(undefined).then((result) => {
-                          if (!result.canceled && result.paths.length > 0) void handleImport(result.paths, getUploadTargetFolderId())
-                        })
-                      }}
-                    />
-                  </div>
-                )}
-                {!presentedCanvas && !storedMissingImage && emptyView === 'plain' && (
-                  <div
-                    style={{
-                      height: '100%',
-                      width: '100%',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: 'var(--bs-fg-muted)',
-                      fontSize: 'var(--bs-control-font-size)'
-                    }}
-                  >
-                    <div>Select an image on the left or import one.</div>
-                    {/* UI-19 (Prompt 172): the empty centre acts - the same OS open dialog as the Import strip's Browse (section 8.2.1). Prompt 174 (RP-14): not in a review package */}
-                    {!viewOnly && (
-                      <button
-                        type="button"
-                        className="bs-btn bs-btn--primary bs-empty-action"
-                        onClick={() => {
-                          void window.api.fileNav.browseNative(undefined).then((result) => {
-                            if (!result.canceled && result.paths.length > 0) void handleImport(result.paths, getUploadTargetFolderId())
-                          })
-                        }}
-                      >
-                        Import images
-                      </button>
-                    )}
-                    {lastOpenedImageId !== null && liveImageIds.has(lastOpenedImageId) && (
-                      <a
-                        href="#"
-                        onClick={(event) => {
-                          event.preventDefault()
-                          setOpenImageId(lastOpenedImageId)
-                        }}
-                      >
-                        Open last opened image
-                      </a>
-                    )}
-                  </div>
-                )}
+                {/* Prompt 322 (WN-1): no image selected - the welcome page in the canvas (in a library and in a review package), centred when it fits (WN-5) */}
+                {welcomeInCanvas && <WelcomePage viewOnly={viewOnly} actions={welcomeActions} />}
               </div>
               {/* §8.9.7 rev 169 — the results strip. Only visible while the mode is active;
                   re-entering repopulates from storage (quant.results), so nothing here is
@@ -950,11 +852,11 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
           }
         />
       </div>
-      <div style={!homeOpen && activeTab === 'myFigures' ? visibleTabStyle : { display: 'none' }}>
+      <div style={activeTab === 'myFigures' ? visibleTabStyle : { display: 'none' }}>
         <MyFiguresView libraryPath={libraryPath} />
       </div>
-      <div style={!homeOpen && activeTab === 'gallery' ? visibleTabStyle : { display: 'none' }}>
-        <GalleryView active={!homeOpen && activeTab === 'gallery'} />
+      <div style={activeTab === 'gallery' ? visibleTabStyle : { display: 'none' }}>
+        <GalleryView active={activeTab === 'gallery'} />
       </div>
       {openedFromWindows.files.length > 0 && (
         <OpenFilesQuestionModal

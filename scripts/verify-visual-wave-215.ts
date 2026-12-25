@@ -2,7 +2,7 @@
 //   the Library button: below 1400 px wide a glyph only; from 1400 px the glyph and the library name, one line, the same height as the other icon buttons, an ellipsis for a long name, the full
 //   name in its tooltip and accessible name; the tab positions do not move when it switches. The pin in the Import strip: a thumbtack (no circle in the drawing), pinned = filled with fixed
 //   colours, unpinned = a 1.1 line in the button's text colour, 16 px. The empty canvas: `BlotStudio · Version <app.getVersion()>` under the map, muted, 12 px or larger, 4.5:1, not a button,
-//   centred under the boxes and clear of them. Pictures go to BS215_SHOTS=<folder> (qa-shots/215): the title bar, the pin states beside the old drawing, the start page.
+//   centred under the boxes and clear of them. Prompt 322 (WN-1): the empty canvas is the welcome page now, so the line is its footer, under and clear of its cards. Pictures go to BS215_SHOTS=<folder> (qa-shots/215): the title bar, the pin states beside the old drawing, the start page.
 // Synthetic library in a temp folder. Needs `npm run build` first.
 //   npx tsc -p tsconfig.scripts.json && env -u ELECTRON_RUN_AS_NODE npx electron out-scripts/scripts/verify-visual-wave-215.js
 import { app } from 'electron'
@@ -80,9 +80,12 @@ async function titleBar(a: RealApp, tag: string, w: number, wide: boolean, base:
 }
 
 async function startPage(a: RealApp, tag: string): Promise<void> {
+  // Prompt 322 (WN-1): the start page is the welcome page in Prepare's canvas; its footer is the version line (scrolled into view: the page scrolls when the canvas is short)
   const ok = await a.waitFor(`document.querySelector('[data-workflow-version]') !== null`, 8000)
   check(ok, `${tag}: the start page shows the app name and version line`)
   if (!ok) return
+  await a.js(`document.querySelector('[data-workflow-version]').scrollIntoView({ block: 'nearest' })`)
+  await a.sleep(200)
   const v = await a.js<{ text: string; tag: string; font: string; ink: string; x: number; y: number; w: number; h: number; sw: number; cw: number; bg: string; inside: boolean } | null>(`(() => {
     const e = document.querySelector('[data-workflow-version]'); const b = e.getBoundingClientRect(); const cs = getComputedStyle(e)
     let node = e; let bg = 'rgb(255, 255, 255)'
@@ -95,13 +98,12 @@ async function startPage(a: RealApp, tag: string): Promise<void> {
   check(parseFloat(v.font) >= 12, `${tag}: the text is ${v.font}`)
   check(contrastRatio(parseColour(v.ink), parseColour(v.bg)) >= 4.5, `${tag}: muted but at least 4.5:1 (${v.ink} on ${v.bg})`)
   check(v.sw <= v.cw && v.inside, `${tag}: nothing is cut off and it is inside the window`)
-  const boxes = await a.js<Array<{ l: number; r: number; t: number; b: number }>>(`[...document.querySelectorAll('.bs-workflow-map__box')].map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom } })`)
+  const boxes = await a.js<Array<{ l: number; r: number; t: number; b: number }>>(`[...document.querySelectorAll('.bs-wp-card')].map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom } })`)
   const overlap = boxes.some((b) => v.x < b.r && v.x + v.w > b.l && v.y < b.b && v.y + v.h > b.t)
-  check(boxes.length === 4 && !overlap, `${tag}: it does not cover any of the boxes`)
+  check(boxes.length === 4 && !overlap, `${tag}: it does not cover any of the welcome cards`)
   const rowL = Math.min(...boxes.map((b) => b.l))
   const rowR = Math.max(...boxes.map((b) => b.r))
-  const stacked = boxes.length === 4 && boxes[1].t >= boxes[0].b - 1
-  check(stacked || v.y >= Math.max(...boxes.map((b) => b.b)) - 1, `${tag}: it sits below the boxes`)
+  check(v.y >= Math.max(...boxes.map((b) => b.b)) - 1, `${tag}: it sits below the cards`)
   check(Math.abs(v.x + v.w / 2 - (rowL + rowR) / 2) <= 24, `${tag}: it is centred under the boxes (${(v.x + v.w / 2).toFixed(0)} vs ${((rowL + rowR) / 2).toFixed(0)})`)
 }
 

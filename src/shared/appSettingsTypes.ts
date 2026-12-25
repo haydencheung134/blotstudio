@@ -116,8 +116,6 @@ export interface AppSettings {
   // OB-D2 (Prompt 300): the `Export for a data repository` dialog's last Creators (one per line, `Name; ORCID iD`) and Licence, remembered app-wide ('' = never used)
   depositCreators: string
   depositLicence: string
-  // HM-2 (Prompt 317, spec Rev 341): Settings > General `Show the welcome page at start` (default ON; only exactly `false` is off)
-  showWelcomeAtStart: boolean
   // WP-3 (Prompt 317): Settings > General `Playful greetings` (default ON; only exactly `false` is off: then always `Welcome to BlotStudio.`)
   playfulGreetings: boolean
   // WP-3 (Prompt 317): what the greeting rotation remembers (lines shown, the counts seen at the last start, packages sent). App-wide, never in a library. Absent = nothing yet.
@@ -194,7 +192,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   signExports: true,
   depositCreators: '',
   depositLicence: '',
-  showWelcomeAtStart: true,
   playfulGreetings: true
 }
 

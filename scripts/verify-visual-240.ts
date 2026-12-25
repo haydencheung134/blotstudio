@@ -189,7 +189,7 @@ async function folderPart(a: RealApp): Promise<void> {
 async function startPage(a: RealApp): Promise<void> {
   log.push('0. the start page shows the version')
   await sizeTo(a, 1280, 800)
-  // the map is on the empty canvas: the first thing the app shows (nothing is open yet)
+  // the welcome page is on the empty canvas (Prompt 322 WN-1; the workflow map before): the first thing the app shows (nothing is open yet); its footer is the version line
   let shown = await a.waitFor(`document.querySelector('[data-workflow-version]')`, 4000)
   if (!shown) {
     await a.clickEl(`b => b.getAttribute('data-tutorial') === 'tab-uploadAndLabel' || (b.textContent || '').trim() === 'Prepare'`)
@@ -197,7 +197,7 @@ async function startPage(a: RealApp): Promise<void> {
   }
   const version = await a.js<string>(`document.querySelector('[data-workflow-version]')?.textContent?.trim() ?? ''`)
   check(shown && version.endsWith(`Version ${PACKAGE_VERSION}`) && /^\d+\.\d+\.\d+$/.test(PACKAGE_VERSION), `the start page reads "${version}" (package.json ${PACKAGE_VERSION})`)
-  if (version) await shotOf(a, 'start-page-version.png', '[data-workflow-map]', `the start page: BlotStudio · Version ${PACKAGE_VERSION}`, 12)
+  if (version) await shotOf(a, 'start-page-version.png', '[data-testid="welcome-page"]', `the start page: BlotStudio · Version ${PACKAGE_VERSION}`, 12)
 }
 
 async function run(): Promise<void> {
