@@ -104,7 +104,7 @@ w.bs = {
 }
 `
   )
-  const out = await build({ entryPoints: [entry], bundle: true, write: false, format: 'iife', platform: 'browser', jsx: 'automatic', loader: { '.css': 'empty' }, nodePaths: [join(root, 'node_modules')], logLevel: 'silent', define: { 'process.env.NODE_ENV': '"production"' } })
+  const out = await build({ entryPoints: [entry], bundle: true, write: false, format: 'iife', platform: 'browser', jsx: 'automatic', loader: { '.css': 'empty', '.svg': 'dataurl', '.png': 'dataurl' }, nodePaths: [join(root, 'node_modules')], logLevel: 'silent', define: { 'process.env.NODE_ENV': '"production"' } })
   writeFileSync(join(dir, 'bundle.js'), out.outputFiles[0].text)
   const cssFiles = ['styles/tokens.css', 'components/gallery/GalleryView.css', 'components/figures/CropBrowser.css', 'components/SettingsModal.css', 'components/import/DuplicateResolutionModal.css', 'components/transfer/PasteEditsDialog.css', 'components/passport/VerifyPassportDialog.css']
   const css = cssFiles.map((c) => readFileSync(join(root, R, c), 'utf8')).join('\n')

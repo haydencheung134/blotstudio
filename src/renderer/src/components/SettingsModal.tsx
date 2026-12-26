@@ -32,7 +32,7 @@ import './SettingsModal.css'
 import CiteStatement from './CiteStatement'
 import { useAppVersion } from './useAppVersion'
 import logoUrl from '../assets/logo.svg'
-import { CITE_GITHUB_URL } from '../../../shared/citeStatement'
+import { CITE_GITHUB_URL, createdByLine } from '../../../shared/citeStatement'
 import WatchFolderSettings from './import/WatchFolderSettings'
 import SigningSettings from './settings/SigningSettings'
 import { restoreSummaryText, type RestoreProgress } from '../../../shared/restoreTypes'
@@ -586,7 +586,7 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
               <div>
                 <p className="bs-about-name">BlotStudio</p>
                 <p className="bs-about-meta">{appVersion ? `Version ${appVersion}` : ''}</p>
-                <p className="bs-about-meta">Created by haydencheung134</p>
+                <p className="bs-about-meta">{createdByLine()}</p>
                 <button type="button" className="bs-btn bs-btn--quiet bs-btn--sm bs-about-link" onClick={() => window.open(CITE_GITHUB_URL)}>
                   GitHub
                 </button>

@@ -24,15 +24,28 @@ export function readTextFile(root: string, rel: string): string | null {
 }
 
 // returns `<file>:<line> <what>` for every hit
+// Wave 326 end check: the one public name the contract wants shown (P329 FR-9 `Created by <login>`, the GitHub repository's owner) is declared once, as
+// CITE_AUTHOR_LOGIN in src/shared/citeStatement.ts. Only that exact login is let through the user-name check (it can contain this computer's user name);
+// the user name on its own, anywhere else, is still a hit. null when the line is missing.
+export function publicLogin(root: string): string | null {
+  const file = path.join(root, 'src', 'shared', 'citeStatement.ts')
+  if (!fs.existsSync(file)) return null
+  const m = /export const CITE_AUTHOR_LOGIN = '([A-Za-z0-9-]+)'/.exec(fs.readFileSync(file, 'utf8'))
+  return m ? m[1].toLowerCase() : null
+}
+
 export function scanPersonalData(root: string, rels: string[], libraryRe: RegExp | null): string[] {
   const user = os.userInfo().username
+  const login = publicLogin(root)
   const hits: string[] = []
   for (const rel of rels) {
     const text = readTextFile(root, rel)
     if (text === null) continue
     text.split(/\r?\n/).forEach((line, i) => {
       const where = `${rel}:${i + 1}`
-      if (user && line.toLowerCase().includes(user.toLowerCase())) hits.push(`${where} user name`)
+      const lower = line.toLowerCase()
+      const forUser = login ? lower.split(login).join(' ') : lower
+      if (user && forUser.includes(user.toLowerCase())) hits.push(`${where} user name`)
       if (libraryRe && libraryRe.test(line)) hits.push(`${where} real library name`)
       for (const m of line.matchAll(pathRe)) if (!standIns.has(m[1].toLowerCase()) && !/^[%$<{]/.test(m[1])) hits.push(`${where} user-folder path`)
       // package-lock.json is machine-written text from the public registry (its deprecation notes look like addresses): not scanned for email

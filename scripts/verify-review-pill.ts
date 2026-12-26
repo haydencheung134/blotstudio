@@ -33,7 +33,8 @@ check(!/<ReviewPill\b/.test(app) && !/<ReviewPill\b/.test(myFigures) && !/<Revie
 check(!/IMPORT_LABEL_PILL_ANCHOR|MY_FIGURES_PILL_ANCHOR/.test(app + myFigures + gallery + rules), 'no anchor selectors remain')
 check(!/anchorSelector|pointermove|reviewPillTop|reviewPillFaded|REVIEW_PILL_GAP_PX|ResizeObserver|MutationObserver/.test(pillSrc + rules), 'the pill has no anchor measuring, fading or top offset')
 // Prompt 317 (HM-1): the Home button and the tabs share one start group, so its </div> may follow the </nav>
-check(/<nav className="bs-topbar-tabs">[\s\S]*?<\/nav>\s*(?:<\/div>\s*)?\{\/\*[^]*?\*\/\}\s*<div className="bs-topbar-pill-slot">\s*<ReviewPill \/>\s*<\/div>\s*<div className="bs-topbar-actions">/.test(topBar), 'TopBar: the pill sits in its slot right after the tabs and before the actions')
+// Prompt 327 (FR-2): the tab nav carries a ref (it measures the open tab for the sliding shape), so other attributes may follow the class
+check(/<nav className="bs-topbar-tabs"[^>]*>[\s\S]*?<\/nav>\s*(?:<\/div>\s*)?\{\/\*[^]*?\*\/\}\s*<div className="bs-topbar-pill-slot">\s*<ReviewPill \/>\s*<\/div>\s*<div className="bs-topbar-actions">/.test(topBar), 'TopBar: the pill sits in its slot right after the tabs and before the actions')
 check(!/ReviewChip/.test(topBar), 'TopBar: the title-bar chip is gone')
 check(/border:\s*2px solid var\(--bs-attention\)/.test(pillCss), 'resting: a 2 px --bs-attention outline (RP-24 amended, Prompt 203)')
 check(/\.bs-review-pill--exploring \{[^}]*background: var\(--bs-attention\)[^}]*color: var\(--bs-on-attention\)/.test(pillCss), 'exploring: the --bs-attention fill with the --bs-on-attention ink')

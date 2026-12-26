@@ -122,7 +122,7 @@ for (const file of new Set(Object.values(ALLOW_LAYOUT))) check(/MOT-2 allow-list
 // the pane divider drag: the collapse tween is off while resizing
 const paneCss = readFileSync(join(ROOT, 'components', 'common', 'CollapsibleResizablePane.css'), 'utf8')
 const paneTsx = readFileSync(join(ROOT, 'components', 'common', 'CollapsibleResizablePane.tsx'), 'utf8')
-check(/\.bs-collapsible-pane--resizing \{\s*transition: none;/.test(paneCss) && /resizing \? ' bs-collapsible-pane--resizing'/.test(paneTsx) && /setResizing\(true\)/.test(paneTsx) && /setResizing\(false\)/.test(paneTsx), 'MOT-2: dragging a pane divider is not eased (the --resizing class turns the tween off)')
+check(/\.bs-collapsible-pane--resizing \{\s*transition: none;/.test(paneCss) && /resizing (?:\|\| jump )?\? ' bs-collapsible-pane--resizing'/.test(paneTsx) && /setResizing\(true\)/.test(paneTsx) && /setResizing\(false\)/.test(paneTsx), 'MOT-2: dragging a pane divider is not eased (the --resizing class turns the tween off)')
 
 // ---- MOT-3: Reduced / Off switch movement off; no prefers-reduced-motion media query left
 for (const file of cssFiles) check(!/@media[^{]*prefers-reduced-motion/.test(readFileSync(file, 'utf8')), `MOT-3: ${relative(ROOT, file)} still has a prefers-reduced-motion query (use :root[data-motion='reduced'] / 'off')`)
