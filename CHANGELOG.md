@@ -2,6 +2,24 @@
 
 All notable changes to BlotStudio are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are the day the installer was built; where a version's boundary is unclear the date is marked `(approximate)`.
 
+## [0.3.11] - 2026-12-26
+
+### Added
+- Cite statement: the Cite dialog and Settings > General show a short statement to put in a paper, with a `Created with BlotStudio <version>` line and a Copy button (it shows `Copied` for 2 seconds).
+- About block at the top of Settings > General: the logo, BlotStudio, the version, who made it and a GitHub link.
+- Arrows between the step cards on the welcome page and the Assemble start page.
+
+### Changed
+- The selected tab's shape now slides to the tab you open instead of jumping.
+- The Cite button in the top bar is the quotation-mark icon again.
+- The full BlotStudio logo is used at every size, including the smallest icons and the reader pages.
+- The welcome page's star now sits at the upper right of the Gallery card's picture.
+- The Assemble details panel hides on the start page, when no figure is open.
+
+### Fixed
+- No flash when a resized row or column is released: the cell no longer jumps back to its old size for a moment.
+- The save status in the top bar shows as soon as the library opens, not only after the first save.
+
 ## [0.3.10] - 2026-12-25
 
 ### Added
