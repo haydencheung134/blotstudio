@@ -120,7 +120,7 @@ async function run(): Promise<void> {
     d.source = { path: path.join(work, 'x.zip'), name: 'x.zip', sha256: 'cd'.repeat(32), sizeBytes: 5 }
     d.instrument = { vendor: 'LI-COR', model: 'Odyssey M', name: 'LICOR-ODM-0442', softwareVersion: 'LI-COR Acquisition v2.4.0.111', firmwareVersion: '1.0.34' }
     d.acquiredAt = '2026-08-07T16:19:58.018+01:00'
-    d.user = 'Hayden'
+    d.user = 'Lab User'
     d.scanAreas[0].comment = 'HC025-6 input'
     d.scanAreas[0].areaMm = { x: 9, y: 21, w: 138, h: 55 }
     d.scanAreas[0].rawMetadataText = 'ImageId=lic\r\n'
@@ -134,7 +134,7 @@ async function run(): Promise<void> {
     const licRows = acquisitionRows(lic)
     const get = (label: string): string | undefined => licRows.find((r) => r.label === label)?.value
     assert(get('Instrument') === 'LI-COR Odyssey M · LICOR-ODM-0442', `instrument model + name (${get('Instrument')})`)
-    assert(get('Software') === 'LI-COR Acquisition v2.4.0.111' && get('Firmware') === '1.0.34' && get('User') === 'Hayden' && get('Scan comment') === 'HC025-6 input' && get('Source') === 'x.zip', 'software, firmware, user, comment, source')
+    assert(get('Software') === 'LI-COR Acquisition v2.4.0.111' && get('Firmware') === '1.0.34' && get('User') === 'Lab User' && get('Scan comment') === 'HC025-6 input' && get('Source') === 'x.zip', 'software, firmware, user, comment, source')
     assert(get('Acquired') === formatAcquiredLocal('2026-08-07T16:19:58.018+01:00') && /^2026-08-0[67] \d\d:\d\d$/.test(get('Acquired') ?? ''), `acquired time in local time, app date format (${get('Acquired')})`)
     assert(get('Scan area') === 'X 9, Y 21, 138 × 55 mm', `scan area in mm (${get('Scan area')})`)
     assert(lic.rawMetadataText === 'ImageId=lic\r\n', 'the raw metadata text is available for the Copy button')

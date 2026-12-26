@@ -1,5 +1,6 @@
 appId: com.blotstudio.app
 productName: BlotStudio
+copyright: Copyright (C) 2026 Hayden Cheung
 directories:
   buildResources: build
   output: release

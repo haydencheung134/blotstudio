@@ -1,7 +1,7 @@
 {
   "name": "blotstudio",
   "version": "0.3.11",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "description": "BlotStudio — turns cropped gel/blot/microscopy image regions into publication-ready figure panels.",
   "main": "./out/main/index.js",
   "author": "BlotStudio",

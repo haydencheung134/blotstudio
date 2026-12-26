@@ -4,9 +4,13 @@ BlotStudio is an offline desktop app (Electron, React, TypeScript, better-sqlite
 
 ## Licence
 
-BlotStudio has no open-source licence yet. All rights reserved: you may read the code here, but you may not copy, change or redistribute it without written permission.
+BlotStudio is released under the GNU General Public License, version 3 (GPL-3.0); see [LICENSE](LICENSE) and the licence section of the [README](README.md#licence). The packages BlotStudio ships are listed with their own licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Because of this, please ask before you send a pull request: a change can only be accepted once the licence question is settled. The packages BlotStudio ships are listed with their own licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Contributions
+
+Contributions are welcome. Please open an issue first and describe the change, so it can be agreed before you write the code; then send a pull request that refers to the issue.
+
+By contributing, you agree that your contribution is licensed under GPL-3.0, and you also grant the maintainer the right to license your contribution under other terms (for example in a commercial edition of BlotStudio).
 
 ## What you need
 

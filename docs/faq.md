@@ -29,7 +29,7 @@ Not yet. BlotStudio is built and tested on Windows 10 and 11 only. See [Install]
 
 ### Is BlotStudio free? Can I use the code?
 
-BlotStudio has no open-source licence yet: all rights reserved. You may read the code here, but you may not copy, change or redistribute it without written permission. See [Licence](../README.md#licence).
+Yes. BlotStudio is free and is released under the GNU General Public License, version 3 (GPL-3.0): you may use, study, change and share it, and a changed version you share must be under GPL-3.0 too. See [Licence](../README.md#licence).
 
 ### How do I update to a newer version?
 

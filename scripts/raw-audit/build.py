@@ -95,7 +95,7 @@ src('bio-rad/scn/zenodo-7581530', source='Zenodo 7581530 "Fig.2- WB and 2D-rawda
 src('typhoon/gel-zenodo-17516010', source='Zenodo 17516010', licence='CC BY 4.0 (per brief; not re-verified)', url='https://zenodo.org/records/17516010', brief_item=4)
 src('typhoon/img-inf-zenodo-19248269', source='Zenodo 19248269 (Typhoon raw gels; local copy is a subset)', licence='CC BY 4.0 (per brief; not re-verified)', url='https://zenodo.org/records/19248269', brief_item=8)
 src('bio-rad/1sc-', source='GitHub itsayellow/biorad1sc_reader tests/testdata (master)', licence='MIT for the package (LICENSE.txt kept alongside); testdata has no separate licence statement', url='https://github.com/itsayellow/biorad1sc_reader/tree/master/tests/testdata', brief_item='1sc')
-src('licor/personal-odyssey-m', source="Hayden's own Odyssey M scans (2026-08-07)", licence='own data - no restriction', url=None, brief_item='n/a')
+src('licor/personal-odyssey-m', source="the project author's own Odyssey M scans (2026-08-07)", licence='own data - no restriction', url=None, brief_item='n/a')
 
 EMP = {
     'Antibody Validation.zip': 'Empiria sample "Antibody Validation"',
@@ -473,7 +473,7 @@ for t in [
     'Some `.gel` in 19248269 differ in size by a few bytes from the same-scan `.tif`; `.bmp` "rozjasniony" = "brightened" variants are display renders, not data.',
     'The `.1dp` files hold absolute Windows paths from the author (user name embedded): never ship them.',
     'The Sawyer et al zip has only Empiria exports (8-bit RGB) - cannot serve any decoder test.',
-    'Personal Odyssey M acq.txt contains `UserInfo=Hayden`; strip before sharing.',
+    'Personal Odyssey M acq.txt contains `UserInfo=<name>`; strip before sharing.',
     'Polarity: single-channel chemi/stain-free scn `zero_is="white"`; `.mscn` parts `zero_is="black"` with invertData=true; Image Lab "non-inverted" naming is opposite to the .1sc author\'s.',
     'Imager string contains a non-UTF-8 byte after "ChemiDoc" despite charset="utf8" (also in the XRS+ files).',
     'LI-COR TIFFs are 128x128 tiled with a reduced-resolution pyramid: a decoder must read IFD 0, not the last IFD.',

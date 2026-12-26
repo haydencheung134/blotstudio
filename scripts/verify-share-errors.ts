@@ -272,7 +272,7 @@ async function run(): Promise<void> {
     const pkg = JSON.parse(fs.readFileSync(path.join(projectDir, 'package.json'), 'utf8')) as { version: string; license: string; build?: unknown }
     const lock = JSON.parse(fs.readFileSync(path.join(projectDir, 'package-lock.json'), 'utf8')) as { version: string; packages: Record<string, { version?: string; license?: string }> }
     // version-agnostic since the 0.3.5 bump: each installer bumps the number, so the check is that the three places agree on a plain x.y.z (A-4)
-    check(/^\d+\.\d+\.\d+$/.test(pkg.version) && lock.version === pkg.version && lock.packages[''].version === pkg.version && pkg.license === 'UNLICENSED' && lock.packages[''].license === 'UNLICENSED', `version ${pkg.version} the same in package.json, package-lock.json and its packages[""] (A-4); the license line kept`)
+    check(/^\d+\.\d+\.\d+$/.test(pkg.version) && lock.version === pkg.version && lock.packages[''].version === pkg.version && pkg.license === 'GPL-3.0-only' && lock.packages[''].license === 'GPL-3.0-only', `version ${pkg.version} the same in package.json, package-lock.json and its packages[""] (A-4); the license line kept`)
     const dir = tmp('bs-275-argv-')
     cleanup.push(dir)
     for (const n of ['a.blotshare', 'b.blotreview', 'c.gel']) fs.writeFileSync(path.join(dir, n), 'x')

@@ -76,7 +76,15 @@ Version 0.3.7. BlotStudio is early software. It is tested on Windows only. The l
 
 ## Licence
 
-BlotStudio has no open-source licence yet. All rights reserved: you may read the code here, but you may not copy, change or redistribute it without written permission.
+BlotStudio is released under the GNU General Public License, version 3 (GPL-3.0). The full text is in [LICENSE](LICENSE).
+
+Copyright (C) 2026 Hayden Cheung
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 ## Acknowledgements
 

@@ -5,6 +5,7 @@ All notable changes to BlotStudio are listed here, newest first. The format foll
 ## [0.3.11] - 2026-12-26
 
 ### Added
+- Licence: GPL-3.0.
 - Cite statement: the Cite dialog and Settings > General show a short statement to put in a paper, with a `Created with BlotStudio <version>` line and a Copy button (it shows `Copied` for 2 seconds).
 - About block at the top of Settings > General: the logo, BlotStudio, the version, who made it and a GitHub link.
 - Arrows between the step cards on the welcome page and the Assemble start page.

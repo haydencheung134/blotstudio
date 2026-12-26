@@ -67,7 +67,7 @@ function setUserVersion(file: string, version: number, extraSql = ''): void {
 }
 
 async function names(): Promise<void> {
-  for (const n of ['project-DESKTOP-ABC123.sqlite', 'project-LAPTOP-2.sqlite', 'project (1).sqlite', "project (Hayden's conflicted copy 2026-12-14).sqlite", 'project 2.sqlite', 'PROJECT-PC.SQLITE', 'Project (replaced 2026-12-15 0130).sqlite'])
+  for (const n of ['project-DESKTOP-ABC123.sqlite', 'project-LAPTOP-2.sqlite', 'project (1).sqlite', "project (Lab User's conflicted copy 2026-12-14).sqlite", 'project 2.sqlite', 'PROJECT-PC.SQLITE', 'Project (replaced 2026-12-15 0130).sqlite'])
     assert(isSplitCopyName(n), `name flagged: ${n}`)
   for (const n of ['project.sqlite', 'Project.SQLite', 'project.sqlite.pre-v31.bak', 'project.sqlite.pre-v27.bak', 'project.sqlite-journal', 'project.sqlite-wal', 'project.sqlite-shm', 'project.upgrade-notice.json', 'library.sqlite', 'project.sqlite.tmp'])
     assert(!isSplitCopyName(n), `name not flagged: ${n}`)
@@ -77,7 +77,7 @@ async function names(): Promise<void> {
   const root = path.join(TMP, 'names')
   await makeLibrary(root, 'Names', 0, 1)
   const db = projectDbPath(root)
-  const flagged = ['project-DESKTOP-ABC123.sqlite', 'project (1).sqlite', "project (Hayden's conflicted copy 2026-12-14).sqlite", 'project 2.sqlite', 'PROJECT-LAPTOP-2.SQLITE']
+  const flagged = ['project-DESKTOP-ABC123.sqlite', 'project (1).sqlite', "project (Lab User's conflicted copy 2026-12-14).sqlite", 'project 2.sqlite', 'PROJECT-LAPTOP-2.SQLITE']
   for (const n of flagged) fs.copyFileSync(db, path.join(root, n))
   fs.copyFileSync(db, path.join(root, 'project.sqlite.pre-v31.bak'))
   fs.copyFileSync(db, path.join(root, 'project.sqlite-journal'))
@@ -108,7 +108,7 @@ async function reading(): Promise<void> {
   a.exec("CREATE TABLE filesystem_items (id TEXT PRIMARY KEY, parent_id TEXT, type TEXT NOT NULL, name TEXT NOT NULL, sort_order INTEGER, created_at TEXT, last_edited_at TEXT); INSERT INTO filesystem_items VALUES ('a', NULL, 'image', 'Old scan', 0, '2025-01-01', '2025-01-01'); INSERT INTO filesystem_items VALUES ('b', NULL, 'figurePanel', 'Old figure', 0, '2025-01-01', '2025-01-02')")
   a.pragma('user_version = 3')
   a.close()
-  const damaged = path.join(root, "project (Hayden's conflicted copy 2026-12-14).sqlite")
+  const damaged = path.join(root, "project (Lab User's conflicted copy 2026-12-14).sqlite")
   const good = fs.readFileSync(projectDbPath(other))
   const broken = Buffer.from(good)
   for (let i = 100; i < broken.length; i += 7) broken[i] = (broken[i] + 91) & 0xff
@@ -141,7 +141,7 @@ async function reading(): Promise<void> {
   const an = by.get('project 2.sqlite')!
   assert(an.readable && an.made === 'older' && an.images === 1 && an.figures === 1 && an.crops === null && splitCountsText(an) === '1 image, 1 figure', `very old copy: the crop count is left out (${splitCountsText(an)})`)
   assert(JSON.stringify(an.newest) === JSON.stringify(['Old figure', 'Old scan']), 'very old copy newest')
-  const d = by.get("project (Hayden's conflicted copy 2026-12-14).sqlite")!
+  const d = by.get("project (Lab User's conflicted copy 2026-12-14).sqlite")!
   assert(!d.readable && !d.canUse && d.images === null, 'damaged copy: cannot be read, not offered')
   const n = by.get('project-DESKTOP-ABC123.sqlite')!
   assert(n.readable && n.made === 'newer' && !n.canUse, 'newer copy: marked, not offered')
@@ -155,7 +155,7 @@ async function reading(): Promise<void> {
   const refused = swapCopyIn(root, 'project-DESKTOP-ABC123.sqlite')
   assert(refused !== null && refused.startsWith('The versions could not be swapped: ') && refused.endsWith('. Nothing was changed.'), `newer copy refused: ${refused}`)
   assert(sha(projectDbPath(root)) === liveSha && sha(newer) === before.get(newer)!.sha, 'newer refused: both files as they were')
-  assert(swapCopyIn(root, "project (Hayden's conflicted copy 2026-12-14).sqlite") !== null, 'a damaged copy is refused')
+  assert(swapCopyIn(root, "project (Lab User's conflicted copy 2026-12-14).sqlite") !== null, 'a damaged copy is refused')
   // a forced failure of the second rename: the first is undone
   let calls = 0
   setSplitRenameForTest((from, to) => {
