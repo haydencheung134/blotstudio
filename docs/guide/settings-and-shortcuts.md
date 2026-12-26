@@ -146,5 +146,6 @@ The figure toolbar's tooltips name a few more keys: Ctrl+M merges cells, Ctrl+Sh
 
 - [Install and first start](../install.md)
 - [AI assistants](ai-assistants.md)
+- [AI assistant tools](ai-tools.md)
 - [Figure Passport and review packages](passport-and-review-packages.md)
 - [Questions and answers](../faq.md)

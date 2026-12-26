@@ -102,6 +102,7 @@ The assistant reads the library while BlotStudio is open or closed. If BlotStudi
 
 ## See also
 
+- [AI assistant tools](ai-tools.md), the full tool list
 - [Settings and shortcuts](settings-and-shortcuts.md)
 - [Library and import](library-and-import.md)
 - [Questions and answers](../faq.md#can-an-ai-assistant-change-my-data)

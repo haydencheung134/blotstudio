@@ -19,6 +19,7 @@ Read them in this order, or jump to the one you need.
 | [Publishing a figure others can check](guide/publishing.md) | Signing your exports, the Open Blot package for a data repository or a journal, the interactive figure, and checking a package. The open format itself is described in [The Open Blot format](openblot/README.md). |
 | [Sharing an editable copy](guide/sharing.md) | Sending a figure or images to someone who works on them in their own library, adding a share you received, and what its messages mean. |
 | [AI assistants](guide/ai-assistants.md) | Letting an AI assistant read your library, what it can see, and how to connect one. |
+| [AI assistant tools](guide/ai-tools.md) | The list of what an assistant can ask for, tool by tool, and what each one returns. |
 | [Settings and shortcuts](guide/settings-and-shortcuts.md) | Every page of `Settings` and the keyboard shortcuts. |
 | [Questions and answers](faq.md) | About 60 short answers in ten topics: privacy, install and libraries, OneDrive and two computers, import and files, display, quantification and MW marks, figures and export, sharing and review, AI assistants, settings, troubleshooting. |
 
