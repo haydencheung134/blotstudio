@@ -20,6 +20,8 @@ All notable changes to BlotStudio are listed here, newest first. The format foll
 ### Fixed
 - No flash when a resized row or column is released: the cell no longer jumps back to its old size for a moment.
 - The save status in the top bar shows as soon as the library opens, not only after the first save.
+- The ladder window's list is readable again and its Done button is blue.
+- The arrows between the three steps on the Assemble start page are back, and step 2's handle arrows are in place.
 
 ## [0.3.10] - 2026-12-25
 

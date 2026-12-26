@@ -219,7 +219,7 @@ function MwLadderPanel({
           )}
         </div>
         <div className="bs-ladder-footer">
-          <button type="button" className="bs-btn bs-btn--sm bs-ladder-done" onClick={onDone}>Done</button>
+          <button type="button" className="bs-btn bs-btn--primary bs-btn--sm bs-ladder-done" onClick={onDone}>Done</button>
         </div>
       </div>
       {pickerOpen && <PanelLadderList anchorRef={titlePickerRef} width={listWidth} onSelect={onSelectLadder} />}

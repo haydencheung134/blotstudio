@@ -136,16 +136,12 @@
   padding: var(--bs-space-16);
 }
 
-.bs-ladder-do
+/* Prompt 330B: this rule had lost its selector's end and brace (it read `.bs-ladder-do` with a stray `er;`), so the browser dropped it and the
+   `.bs-ladder-picker` rule after it (the title list had no background). Done is the blue primary button (bs-btn--primary in MwLadderPanel.tsx):
+   this class keeps only layout (BTN-3). */
+.bs-ladder-done {
   min-width: 0;
   flex: 1;
-  padding: var(--bs-space-4) var(--bs-space-8);
-  border: 1px solid var(--bs-primary);
-  border-radius: var(--bs-radius-control);
-  background: var(--bs-accent-fill);
-  color: var(--bs-on-accent);
-  cursor: pointer;
-er;
 }
 
 .bs-ladder-picker {

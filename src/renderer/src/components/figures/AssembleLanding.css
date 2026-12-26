@@ -76,7 +76,7 @@
 .bs-al-steps {
   display: grid;
   grid-template-columns: minmax(250px, 1fr) minmax(330px, 1.7fr) minmax(250px, 1fr);
-  gap: var(--bs-space-12);
+  gap: var(--bs-space-12) var(--bs-space-24);
   text-align: left;
 }
 
@@ -609,18 +609,25 @@
   animation: none;
 }
 
-/* FR-7: a thin arrow in each gap between steps 1 -> 2 -> 3 (decorative); gone when the cards stack */
-.bs-al-arrow {
+/* FR-7 (Prompt 330C): a thin arrow in the gap between steps 1 -> 2 and 2 -> 3 (decorative), on the middle of the picture; only while the three cards sit in one row.
+   Its own class: .bs-al-arrow is the handle arrows inside step 2's picture. The column gap is 24 px (.bs-al-steps); the arrow (16 px) is centred in it:
+   right = -(card padding 16 + border 1 + half the gap 12 + half the arrow 8). */
+.bs-al-ill-box {
+  position: relative;
+}
+
+.bs-al-step-arrow {
+  display: none;
   position: absolute;
   top: 50%;
-  right: -45px;
+  right: calc(-1 * (var(--bs-space-16) + 1px + var(--bs-space-12) + 8px));
   transform: translateY(-50%);
   color: var(--bs-fg-muted);
   pointer-events: none;
 }
 
-@container (max-width: 960px) {
-  .bs-al-arrow {
-    display: none;
+@container (min-width: 961px) {
+  .bs-al-step-arrow {
+    display: block;
   }
 }

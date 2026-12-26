@@ -6,6 +6,7 @@
 // below, `Rotate` / `Zoom` beside the handles), bands in one row of EQUAL length, `Open last opened figure` as an outlined button left of `From template` (present with a last figure, absent
 // without; it was a link, so verify-visual-workflow-map's `a, button` lookup still finds it), the pointer-motion loops (P322's hook) move the illustrations only while the pointer moves, and with
 // Motion off no transform changes.
+// Prompt 330C: the between-card arrows (own class, in the gaps, one row only) and step 2's handle arrows inside its picture, at three widths.
 // BS318_SHOTS=<folder>: also save the screenshots. Needs `npm run build` first.
 //   npm run verify -- --lane 318 --only visual-assemble-landing
 import { app } from 'electron'
@@ -105,6 +106,45 @@ async function run(): Promise<void> {
   check(inFrame.boxText.includes('show more or less of the scan') && inFrame.boxText.includes('up or down to rotate, in or out to zoom'), 'step 2: the true description texts are unchanged')
   check(text.includes('The bands are never distorted. Only this cell changes: the crop on your scan stays as it was.'), 'step 2: the line under the frame is unchanged')
   check(await a.js<boolean>(`!!${LANDING}.querySelector('.bs-al-step--wide .bs-al-tilt') && ${LANDING}.querySelector('.bs-al-step--wide .bs-al-tilt').parentElement.getAttribute('transform').startsWith('rotate(')`), 'step 2: the dashed outline behind the frame is tilted')
+
+  // Prompt 330C (FR-7 repaired): the between-card arrows have their own class `bs-al-step-arrow` and sit in the gap between cards 1 -> 2 and 2 -> 3, on the picture row, only while the
+  // three cards sit in one row; the handle arrows `.bs-al-arrow` stay static inside step 2's picture. BS330C_SHOTS=<folder>: screenshots at the three widths.
+  const SHOTS_330C = process.env['BS330C_SHOTS'] ?? ''
+  const arrowState = (): Promise<{ oneRow: boolean; arrows: { shown: boolean; between: boolean; onPictures: boolean; overlaps: boolean; aria: boolean; muted: boolean }[]; handles: { pos: string; inside: boolean }[]; step3: number }> => a.js(`(() => {
+    const steps = [...${LANDING}.querySelectorAll('.bs-al-step')]
+    const r = steps.map((s) => s.getBoundingClientRect())
+    const oneRow = Math.abs(r[0].top - r[1].top) < 2 && Math.abs(r[1].top - r[2].top) < 2
+    const probe = document.createElement('i'); probe.style.color = 'var(--bs-fg-muted)'; document.body.appendChild(probe); const muted = getComputedStyle(probe).color; probe.remove()
+    const arrows = [0, 1].map((i) => {
+      const el = steps[i].querySelector(':scope .bs-al-step-arrow')
+      if (!el) return { shown: false, between: false, onPictures: false, overlaps: true, aria: false, muted: false }
+      const b = el.getBoundingClientRect()
+      const boxes = [steps[i], steps[i + 1]].map((s) => s.querySelector('.bs-al-ill-box').getBoundingClientRect())
+      const shown = getComputedStyle(el).display !== 'none' && b.width > 0
+      return { shown, between: b.left >= r[i].right && b.right <= r[i + 1].left, onPictures: b.top >= Math.max(boxes[0].top, boxes[1].top) && b.bottom <= Math.min(boxes[0].bottom, boxes[1].bottom),
+        overlaps: steps.some((s, j) => { const c = r[j]; return b.left < c.right && b.right > c.left && b.top < c.bottom && b.bottom > c.top }), aria: el.getAttribute('aria-hidden') === 'true', muted: getComputedStyle(el).color === muted }
+    })
+    const svg = steps[1].querySelector('svg.bs-al-ill').getBoundingClientRect()
+    const handles = [...steps[1].querySelectorAll('.bs-al-arrow')].map((h) => { const b = h.getBoundingClientRect(); return { pos: getComputedStyle(h).position, inside: getComputedStyle(h).display !== 'none' && b.width + b.height > 0 && b.left >= svg.left - 1 && b.right <= svg.right + 1 && b.top >= svg.top - 1 && b.bottom <= svg.bottom + 1 } })
+    return { oneRow, arrows, handles, step3: steps[2].querySelectorAll('.bs-al-step-arrow').length }
+  })()`)
+  check(await a.js<boolean>(`${LANDING}.querySelectorAll('.bs-al-step-arrow').length === 2 && ![...${LANDING}.querySelectorAll('.bs-al-step-arrow')].some((e) => e.classList.contains('bs-al-arrow'))`), '330C: two between-card arrows with their own class (not .bs-al-arrow)')
+  for (const [w, h, name] of [[1600, 900, 'wide'], [1100, 760, 'medium'], [820, 760, 'narrow']] as const) {
+    await a.size(w, h)
+    await a.sleep(400)
+    const st = await arrowState()
+    check(st.handles.length === 4 && st.handles.every((x) => x.pos === 'static' && x.inside), `330C ${name} ${w}: step 2's four handle arrows are static and inside its picture (${st.handles.map((x) => x.pos + (x.inside ? '' : ' out')).join(', ')})`)
+    check(st.step3 === 0, `330C ${name} ${w}: no arrow after step 3`)
+    if (name === 'wide') check(st.oneRow, `330C ${name} ${w}: the three cards sit in one row`)
+    if (st.oneRow) {
+      check(st.arrows.every((x) => x.shown && x.between && x.onPictures && !x.overlaps), `330C ${name} ${w}: one row: each arrow lies in the gap between its two cards, on the picture row, overlapping no card (${JSON.stringify(st.arrows)})`)
+      check(st.arrows.every((x) => x.aria && x.muted), `330C ${name} ${w}: the arrows are aria-hidden and drawn in --bs-fg-muted`)
+    } else check(st.arrows.every((x) => !x.shown), `330C ${name} ${w}: the cards are not in one row and no arrow is shown`)
+    if (name === 'narrow') check(!st.oneRow, `330C ${name} ${w}: the cards stack`)
+    if (SHOTS_330C) { await a.js(`${LANDING}.querySelector('.bs-al-steps').scrollIntoView({ block: 'center' })`); await a.sleep(200); await a.shot(path.join(SHOTS_330C, `assemble-${name}-${w}.png`)) }
+  }
+  await a.size(1280, 800)
+  await a.sleep(300)
 
   // AL2-1 / AL2-2: every band is --bs-band; bands in one row have equal length
   const bands = await a.js<{ rows: number; unequal: number; wrongFill: number }>(`(() => {

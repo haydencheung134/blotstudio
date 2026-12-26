@@ -177,6 +177,34 @@ async function run(a: RealApp, dialogCalls: string[]): Promise<void> {
   await a.size(1280, 800)
   await a.sleep(400)
 
+  // Prompt 330C (FR-6 repaired): the step arrows were never shown (no container bs-wpc, the card clipped them). Now each sits in the gap between two cards while the three sit in one row,
+  // card 3 -> Finish only while Finish is beside the cards; none when the cards wrap. BS330C_SHOTS=<folder>: screenshots.
+  lines.push(' 3b. the step arrows (P330C)')
+  const SHOTS_330C = process.env['BS330C_SHOTS'] ?? ''
+  for (const [w, h, name] of [[1600, 900, 'wide'], [1100, 760, 'medium'], [820, 760, 'narrow']] as const) {
+    await a.size(w, h)
+    await a.sleep(500)
+    const st = await a.js<{ oneRow: boolean; finishBeside: boolean; arrows: { tab: string; shown: boolean; between: boolean; overlaps: boolean }[] }>(`(() => {
+      const cards = [...document.querySelectorAll('.bs-wp-cards > .bs-wp-card')].concat([document.querySelector('.bs-wp-card--finish')])
+      const r = cards.map((c) => c.getBoundingClientRect())
+      const oneRow = Math.abs(r[0].top - r[1].top) < 2 && Math.abs(r[1].top - r[2].top) < 2
+      const finishBeside = Math.abs(r[2].top - r[3].top) < 40 && r[3].left >= r[2].right
+      const arrows = [0, 1, 2].map((i) => {
+        const el = cards[i].querySelector('.bs-wp-arrow'); const b = el.getBoundingClientRect(); const shown = getComputedStyle(el).display !== 'none' && b.width > 0
+        return { tab: cards[i].className, shown, between: b.left >= r[i].right && b.right <= r[i + 1].left && b.top >= r[i].top && b.bottom <= r[i].bottom,
+          overlaps: r.some((c) => b.left < c.right && b.right > c.left && b.top < c.bottom && b.bottom > c.top) }
+      })
+      return { oneRow, finishBeside, arrows }
+    })()`)
+    const want = [st.oneRow, st.oneRow, st.oneRow && st.finishBeside]
+    check(st.arrows.every((x, i) => x.shown === want[i]), `P330C ${name} ${w}: arrows shown only between cards in one row (one row ${st.oneRow}, Finish beside ${st.finishBeside})`, JSON.stringify(st.arrows.map((x) => x.shown)))
+    check(st.arrows.every((x) => !x.shown || (x.between && !x.overlaps)), `P330C ${name} ${w}: every shown arrow lies in the gap between its two cards, overlapping no card`, JSON.stringify(st.arrows))
+    if (name === 'wide') check(st.oneRow && st.arrows[0].shown, `P330C ${name} ${w}: at a wide canvas the arrows are shown`)
+    if (SHOTS_330C) await a.shot(path.join(SHOTS_330C, `welcome-${name}-${w}.png`))
+  }
+  await a.size(1280, 800)
+  await a.sleep(400)
+
   lines.push(' 4. selecting an image, Home')
   const greeting = await greetingNow(a)
   check(await openAnImage(a), 'an image opens from the navigator')

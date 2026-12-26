@@ -81,6 +81,7 @@
   border: 1px solid var(--bs-border);
   border-radius: 10px;
   padding: var(--bs-space-8) var(--bs-space-12) var(--bs-space-12);
+  container: bs-wpc / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--bs-space-8);
@@ -621,7 +622,18 @@
   transform: none;
 }
 
-/* FR-6: a thin arrow in each gap between the step cards (decorative); only while the three sit in one row */
+/* FR-6: a thin arrow in each gap between the step cards (decorative); only while the three sit in one row.
+   Prompt 330C: the container bs-wpc (.bs-wp-make) did not exist and the card clipped the arrow (overflow hidden), so the arrows never showed. Now: the three step cards
+   do not clip (their picture keeps the top corners itself), and in one row the column gap is 24 px (3 x 258 + 2 x 24 = 822) with the 16 px arrow centred in it. */
+.bs-wp-cards .bs-wp-card {
+  overflow: visible;
+}
+
+.bs-wp-cards .bs-wp-ill {
+  position: relative;
+  border-radius: 7px 7px 0 0;
+}
+
 .bs-wp-arrow {
   display: none;
   position: absolute;
@@ -633,6 +645,10 @@
 }
 
 @container bs-wpc (min-width: 822px) {
+  .bs-wp-cards {
+    column-gap: var(--bs-space-24);
+  }
+
   .bs-wp-card--uploadAndLabel .bs-wp-arrow,
   .bs-wp-card--myFigures .bs-wp-arrow {
     display: block;

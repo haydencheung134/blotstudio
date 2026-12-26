@@ -439,7 +439,8 @@
   justify-content: center;
   transition: opacity var(--bs-dur-fast) var(--bs-ease-move);
 }
-.bs-tutorial-press-num
+/* Prompt 330B: repaired (the selector had lost its end and brace, with a stray `ite;` below, so this rule and the ring rule after it were dropped) */
+.bs-tutorial-press-number {
   min-width: 20px;
   height: 20px;
   padding: 0 var(--bs-space-4);
@@ -452,7 +453,6 @@
   line-height: 20px;
   text-align: center;
   box-shadow: 0 0 0 1px var(--bs-white);
-ite;
 }
 .bs-tutorial-press-mark--ring {
   justify-content: flex-start;
