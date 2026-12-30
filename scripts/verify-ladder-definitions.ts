@@ -1,0 +1,123 @@
+// Prompt 332 (spec Rev 348 LD-1/LD-2) - the bundled ladders (plain Node): ids unique, every picture file present and free of c2pa, sizes strictly falling down the lane, positions
+// inside 0..1, the nine Thermo Fisher protein ladders there and the list in vendor order; for each of those nine, the cropped SVG is rendered (1 unit = 1 px) and every size must sit
+// within 2 px of a drawn band. Run: npm run verify -- --only ladder-definitions
+import fs from 'node:fs'
+import path from 'node:path'
+import sharp from 'sharp'
+import ts from 'typescript'
+
+interface Ladder {
+  id: string
+  name: string
+  referenceImage: string
+  referenceCrop: { left: number; top: number; width: number; height: number }
+  values: Array<{ kDa: number; labelYFrac: number }>
+}
+
+const NEW_IDS = [
+  'thermo-himark-prestained',
+  'thermo-himark-unstained',
+  'thermo-ibright-prestained',
+  'thermo-magicmark-xp-western',
+  'thermo-pageruler-plus-prestained',
+  'thermo-pageruler-unstained',
+  'thermo-pageruler-unstained-broad-range',
+  'thermo-seeblue-prestained',
+  'thermo-spectra-multicolor-broad-range'
+]
+const VENDORS = ['Bio-Rad', 'LI-COR', 'NEB', 'Thermo Fisher']
+const TOLERANCE_PX = 2
+const MIN_CONTRAST = 6 // colour distance (0-441) a band must stand above the lane right beside it
+
+let failures = 0
+function check(cond: boolean, label: string): void {
+  console.log(`  ${cond ? 'ok  ' : 'FAIL'} ${label}`)
+  if (!cond) failures++
+}
+
+const dataDir = path.join(process.cwd(), 'src/renderer/src/data')
+
+// The definitions module imports its pictures the Vite way, so it is transpiled here with each import giving the picture's file path.
+function loadLadders(): Ladder[] {
+  const source = fs.readFileSync(path.join(dataDir, 'ladderDefinitions.ts'), 'utf8')
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText
+  const module = { exports: {} as { LADDERS: Ladder[] } }
+  new Function('require', 'module', 'exports', code)((spec: string) => ({ default: path.resolve(dataDir, spec), __esModule: true }), module, module.exports)
+  return module.exports.LADDERS
+}
+
+// How far each row of the lane's middle stands from the lane's background (per channel the 90th percentile over the rows, so a tinted lane counts as background).
+async function rowProfile(file: string): Promise<number[]> {
+  const svg = fs.readFileSync(file)
+  const { data, info } = await sharp(svg, { density: 72 }).flatten({ background: '#ffffff' }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+  const x0 = Math.floor(info.width * 0.3)
+  const x1 = Math.max(x0 + 1, Math.ceil(info.width * 0.7))
+  const rows: number[][] = []
+  for (let y = 0; y < info.height; y++) {
+    const sum = [0, 0, 0]
+    for (let x = x0; x < x1; x++) for (let c = 0; c < 3; c++) sum[c] += data[(y * info.width + x) * info.channels + c]
+    rows.push(sum.map((v) => v / (x1 - x0)))
+  }
+  const background = [0, 1, 2].map((c) => [...rows.map((r) => r[c])].sort((a, b) => a - b)[Math.floor(rows.length * 0.9)])
+  return rows.map((r) => Math.hypot(r[0] - background[0], r[1] - background[1], r[2] - background[2]))
+}
+
+// A band at `y`: the strongest row near it (never past half way to the next size), the run around it that is within 5 % of that peak, whose middle is within the tolerance of `y`.
+function bandError(profile: number[], y: number, reach: number): { offset: number; contrast: number } {
+  // the outer 3 rows are the lane's own outline, never a band
+  const from = Math.max(3, Math.round(y - reach))
+  const to = Math.min(profile.length - 4, Math.round(y + reach))
+  let peak = from
+  for (let i = from; i <= to; i++) if (profile[i] > profile[peak]) peak = i
+  const lowAbove = Math.min(...profile.slice(Math.max(3, peak - 30), peak + 1))
+  const lowBelow = Math.min(...profile.slice(peak, Math.min(profile.length - 3, peak + 30) + 1))
+  const contrast = profile[peak] - Math.max(lowAbove, lowBelow)
+  const floor = profile[peak] - contrast * 0.05
+  let a = peak
+  let b = peak
+  while (a > from && profile[a - 1] >= floor) a--
+  while (b < to && profile[b + 1] >= floor) b++
+  return { offset: Math.abs((a + b + 1) / 2 - y), contrast }
+}
+
+async function main(): Promise<void> {
+  const ladders = loadLadders()
+  const ids = ladders.map((l) => l.id)
+  check(new Set(ids).size === ids.length, `every ladder has a unique id (${ids.length})`)
+  check(NEW_IDS.every((id) => ids.includes(id)), 'the nine Thermo Fisher protein ladders are there')
+  const order = ladders.map((l) => VENDORS.findIndex((v) => l.name.startsWith(v)))
+  check(
+    order.every((v, i) => v >= 0 && (i === 0 || order[i - 1] < v || (order[i - 1] === v && ladders[i - 1].name.localeCompare(ladders[i].name) < 0))),
+    'the list is in vendor order (Bio-Rad, LI-COR, NEB, Thermo Fisher), then by name'
+  )
+  for (const ladder of ladders) {
+    const exists = fs.existsSync(ladder.referenceImage)
+    check(exists && !/c2pa/i.test(fs.readFileSync(ladder.referenceImage, 'utf8')), `${ladder.id}: the picture exists and holds no c2pa text`)
+    const v = ladder.values
+    check(
+      v.length > 0 && v.every((m, i) => m.labelYFrac >= 0 && m.labelYFrac <= 1 && (i === 0 || (m.kDa < v[i - 1].kDa && m.labelYFrac > v[i - 1].labelYFrac))),
+      `${ladder.id}: ${v.length} sizes fall strictly down the lane, all inside it`
+    )
+    if (!exists || !NEW_IDS.includes(ladder.id)) continue
+    const profile = await rowProfile(ladder.referenceImage)
+    const ys = v.map((m) => m.labelYFrac * ladder.referenceCrop.height)
+    check(Math.abs(profile.length - ladder.referenceCrop.height) <= 1, `${ladder.id}: the picture is cropped to the definition's lane (${profile.length} px vs ${ladder.referenceCrop.height})`)
+    const bad: string[] = []
+    ys.forEach((y, i) => {
+      const gap = Math.min(i === 0 ? 40 : y - ys[i - 1], i === ys.length - 1 ? 40 : ys[i + 1] - y)
+      const { offset, contrast } = bandError(profile, y, Math.max(TOLERANCE_PX + 1, Math.min(8, gap / 2)))
+      if (offset > TOLERANCE_PX || contrast < MIN_CONTRAST) bad.push(`${v[i].kDa} kDa (off ${offset.toFixed(1)} px, contrast ${contrast.toFixed(1)})`)
+    })
+    check(bad.length === 0, `${ladder.id}: a band within ${TOLERANCE_PX} px of every size${bad.length ? `; not at ${bad.join(', ')}` : ''}`)
+    // the check can fail: the same sizes moved 6 px down must not all pass
+    const moved = ys.filter((y) => {
+      const r = bandError(profile, y + 6, TOLERANCE_PX + 2)
+      return r.offset <= TOLERANCE_PX && r.contrast >= MIN_CONTRAST
+    })
+    check(moved.length < ys.length / 2, `${ladder.id}: positions moved 6 px are refused (${moved.length} of ${ys.length} still pass)`)
+  }
+  console.log(failures === 0 ? 'verify-ladder-definitions: all checks passed' : `verify-ladder-definitions: ${failures} FAILED`)
+  process.exit(failures === 0 ? 0 : 1)
+}
+
+void main()

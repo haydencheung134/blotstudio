@@ -24,6 +24,28 @@ export const MW_LADDER_PANEL_CHROME_HEIGHT = 50
 const MIN_PANEL_CONTENT_SIZE = { width: 130, height: 300 }
 const MAX_PANEL_CONTENT_SIZE = { width: 500, height: 700 }
 const VALUE_COLUMN_WIDTH = 43
+const VALUE_PILL_HEIGHT = 20 // `.bs-ladder-value` in the CSS
+
+// Where each size's pill sits: at its band, except that bands closer than a pill's height share out the room around their middle so every row stays readable (kept inside the
+// stage). The pill's connector tick still points at the band.
+function pillTops(bandTops: number[], stageHeight: number): number[] {
+  const clusters: Array<{ sum: number; count: number; top: number }> = []
+  for (const bandTop of bandTops) {
+    let cluster = { sum: bandTop, count: 1, top: bandTop }
+    let previous = clusters[clusters.length - 1]
+    while (previous && previous.top + previous.count * VALUE_PILL_HEIGHT > cluster.top) {
+      clusters.pop()
+      const sum = previous.sum + cluster.sum - previous.count * VALUE_PILL_HEIGHT * cluster.count
+      const count = previous.count + cluster.count
+      const lowest = VALUE_PILL_HEIGHT / 2
+      const highest = Math.max(lowest, stageHeight - VALUE_PILL_HEIGHT / 2 - (count - 1) * VALUE_PILL_HEIGHT)
+      cluster = { sum, count, top: Math.min(highest, Math.max(lowest, sum / count)) }
+      previous = clusters[clusters.length - 1]
+    }
+    clusters.push(cluster)
+  }
+  return clusters.flatMap((c) => Array.from({ length: c.count }, (_, i) => c.top + i * VALUE_PILL_HEIGHT))
+}
 
 const CATEGORY_LABELS: Record<LadderCategory, string> = {
   protein: 'Protein ladders',
@@ -140,10 +162,12 @@ function MwLadderPanel({
   const imageHeight = crop ? crop.height * scale : 0
   const croppedImageWidth = crop ? crop.width * scale : 0
   const stageWidth = VALUE_COLUMN_WIDTH + croppedImageWidth
+  const bandTops = ladder ? ladder.values.map((value) => imageHeight * value.labelYFrac) : []
+  const tops = pillTops(bandTops, imageHeight)
 
   const title = (
     <>
-      <span className="bs-ladder-title-label">{ladder?.name ?? 'Select a ladder'}</span>
+      <span className="bs-ladder-title-label" title={ladder?.name}>{ladder?.name ?? 'Select a ladder'}</span>
       <button
         type="button"
         ref={titlePickerRef}
@@ -201,7 +225,7 @@ function MwLadderPanel({
                     key={value.kDa}
                     type="button"
                     className={`bs-btn-bare bs-ladder-value${active ? ' bs-ladder-value--active' : ''}${placed ? ' bs-ladder-value--placed' : ''}`}
-                    style={{ left: 0, top: imageHeight * value.labelYFrac }}
+                    style={{ left: 0, top: tops[index], '--bs-ladder-tick': `${bandTops[index] - tops[index]}px` } as React.CSSProperties}
                     onClick={() => onSelectValue(index)}
                     aria-pressed={active}
                     aria-label={`${value.kDa} kDa${placed ? ', placed' : ''}${active ? ', active' : ''}`}
