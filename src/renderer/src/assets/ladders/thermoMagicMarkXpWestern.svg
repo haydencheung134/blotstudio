@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="103 72 81 682" width="81" height="682" data-catalog="LC5602/LC5603">
+<defs>
+<filter id="bandSoften" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.8"/></filter>
+<linearGradient id="grad-220" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.0"/><stop offset="10%" stop-color="black" stop-opacity="0.1222"/><stop offset="25%" stop-color="black" stop-opacity="0.2798"/><stop offset="40%" stop-color="black" stop-opacity="0.4373"/><stop offset="55%" stop-color="black" stop-opacity="0.5788"/><stop offset="66%" stop-color="black" stop-opacity="0.6431"/><stop offset="79%" stop-color="black" stop-opacity="0.5949"/><stop offset="89%" stop-color="black" stop-opacity="0.3762"/><stop offset="100%" stop-color="black" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-120" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.0"/><stop offset="10%" stop-color="black" stop-opacity="0.0857"/><stop offset="25%" stop-color="black" stop-opacity="0.1962"/><stop offset="40%" stop-color="black" stop-opacity="0.3067"/><stop offset="55%" stop-color="black" stop-opacity="0.4059"/><stop offset="66%" stop-color="black" stop-opacity="0.451"/><stop offset="79%" stop-color="black" stop-opacity="0.4172"/><stop offset="89%" stop-color="black" stop-opacity="0.2638"/><stop offset="100%" stop-color="black" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-100" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.0"/><stop offset="10%" stop-color="black" stop-opacity="0.1185"/><stop offset="25%" stop-color="black" stop-opacity="0.2712"/><stop offset="40%" stop-color="black" stop-opacity="0.424"/><stop offset="55%" stop-color="black" stop-opacity="0.5612"/><stop offset="66%" stop-color="black" stop-opacity="0.6235"/><stop offset="79%" stop-color="black" stop-opacity="0.5768"/><stop offset="89%" stop-color="black" stop-opacity="0.3648"/><stop offset="100%" stop-color="black" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-80" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.0"/><stop offset="10%" stop-color="black" stop-opacity="0.19"/><stop offset="25%" stop-color="black" stop-opacity="0.435"/><stop offset="40%" stop-color="black" stop-opacity="0.68"/><stop offset="55%" stop-color="black" stop-opacity="0.9"/><stop offset="66%" stop-color="black" stop-opacity="1.0"/><stop offset="79%" stop-color="black" stop-opacity="0.925"/><stop offset="89%" stop-color="black" stop-opacity="0.585"/><stop offset="100%" stop-color="black" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-60" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.0"/><stop offset="10%" stop-color="black" stop-opacity="0.1654"/><stop offset="25%" stop-color="black" stop-opacity="0.3787"/><stop offset="40%" stop-color="black" stop-opacity="0.592"/><stop offset="55%" stop-color="black" stop-opacity="0.7835"/><stop offset="66%" stop-color="black" stop-opacity="0.8706"/><stop offset="79%" stop-color="black" stop-opacity="0.8053"/><stop offset="89%" stop-color="black" stop-opacity="0.5093"/><stop offset="100%" stop-color="black" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-50" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.0"/><stop offset="10%" stop-color="black" stop-opacity="0.1893"/><stop offset="25%" stop-color="black" stop-opacity="0.4333"/><stop offset="40%" stop-color="black" stop-opacity="0.6773"/><stop offset="55%" stop-color="black" stop-opacity="0.8965"/><stop offset="66%" stop-color="black" stop-opacity="0.9961"/><stop offset="79%" stop-color="black" stop-opacity="0.9214"/><stop offset="89%" stop-color="black" stop-opacity="0.5827"/><stop offset="100%" stop-color="black" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-40" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.0"/><stop offset="10%" stop-color="black" stop-opacity="0.1885"/><stop offset="25%" stop-color="black" stop-opacity="0.4316"/><stop offset="40%" stop-color="black" stop-opacity="0.6747"/><stop offset="55%" stop-color="black" stop-opacity="0.8929"/><stop offset="66%" stop-color="black" stop-opacity="0.9922"/><stop offset="79%" stop-color="black" stop-opacity="0.9177"/><stop offset="89%" stop-color="black" stop-opacity="0.5804"/><stop offset="100%" stop-color="black" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-30" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.0"/><stop offset="10%" stop-color="black" stop-opacity="0.19"/><stop offset="25%" stop-color="black" stop-opacity="0.435"/><stop offset="40%" stop-color="black" stop-opacity="0.68"/><stop offset="55%" stop-color="black" stop-opacity="0.9"/><stop offset="66%" stop-color="black" stop-opacity="1.0"/><stop offset="79%" stop-color="black" stop-opacity="0.925"/><stop offset="89%" stop-color="black" stop-opacity="0.585"/><stop offset="100%" stop-color="black" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-20" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.0"/><stop offset="10%" stop-color="black" stop-opacity="0.19"/><stop offset="25%" stop-color="black" stop-opacity="0.435"/><stop offset="40%" stop-color="black" stop-opacity="0.68"/><stop offset="55%" stop-color="black" stop-opacity="0.9"/><stop offset="66%" stop-color="black" stop-opacity="1.0"/><stop offset="79%" stop-color="black" stop-opacity="0.925"/><stop offset="89%" stop-color="black" stop-opacity="0.585"/><stop offset="100%" stop-color="black" stop-opacity="0.0"/></linearGradient>
+</defs>
+<g id="ladder-graphic">
+<rect id="lane-outline" x="104" y="73" width="79" height="680" fill="white" stroke="black" stroke-width="2"/>
+<g id="bands">
+<g class="band" data-mw="220" data-unit="kDa" data-color="black">
+<rect x="107" y="128" width="67" height="9" rx="4.5" ry="4.5" fill="url(#grad-220)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="120" data-unit="kDa" data-color="black">
+<rect x="107" y="194" width="67" height="9" rx="4.5" ry="4.5" fill="url(#grad-120)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="100" data-unit="kDa" data-color="black">
+<rect x="107" y="216" width="69" height="8" rx="4.0" ry="4.0" fill="url(#grad-100)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="80" data-unit="kDa" data-color="black">
+<rect x="107" y="253" width="69" height="13" rx="6.5" ry="6.5" fill="url(#grad-80)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="60" data-unit="kDa" data-color="black">
+<rect x="107" y="318" width="69" height="12" rx="6.0" ry="6.0" fill="url(#grad-60)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="50" data-unit="kDa" data-color="black">
+<rect x="107" y="363" width="73" height="15" rx="7.5" ry="7.5" fill="url(#grad-50)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="40" data-unit="kDa" data-color="black">
+<rect x="107" y="428" width="73" height="17" rx="8.5" ry="8.5" fill="url(#grad-40)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="30" data-unit="kDa" data-color="black">
+<rect x="107" y="513" width="73" height="21" rx="10.5" ry="10.5" fill="url(#grad-30)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="20" data-unit="kDa" data-color="black">
+<rect x="107" y="606" width="73" height="34" rx="17.0" ry="17.0" fill="url(#grad-20)" filter="url(#bandSoften)"/>
+</g>
+</g>
+</g>
+<g id="labels" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#1a1a1a">
+<text class="header-text" x="76" y="62.5" text-anchor="end" dominant-baseline="central">kDa</text>
+<g class="label" data-mw="220">
+<text class="mw-text" x="75" y="133.5" text-anchor="end" dominant-baseline="central">220</text>
+</g>
+<g class="label" data-mw="120">
+<text class="mw-text" x="75" y="197.5" text-anchor="end" dominant-baseline="central">120</text>
+</g>
+<g class="label" data-mw="100">
+<text class="mw-text" x="75" y="224.5" text-anchor="end" dominant-baseline="central">100</text>
+</g>
+<g class="label" data-mw="80">
+<text class="mw-text" x="75" y="258.5" text-anchor="end" dominant-baseline="central">80</text>
+</g>
+<g class="label" data-mw="60">
+<text class="mw-text" x="75" y="323.5" text-anchor="end" dominant-baseline="central">60</text>
+</g>
+<g class="label" data-mw="50">
+<text class="mw-text" x="75" y="368.5" text-anchor="end" dominant-baseline="central">50</text>
+</g>
+<g class="label" data-mw="40">
+<text class="mw-text" x="75" y="435.5" text-anchor="end" dominant-baseline="central">40</text>
+</g>
+<g class="label" data-mw="30">
+<text class="mw-text" x="75" y="521.5" text-anchor="end" dominant-baseline="central">30</text>
+</g>
+<g class="label" data-mw="20">
+<text class="mw-text" x="75" y="625.5" text-anchor="end" dominant-baseline="central">20</text>
+</g>
+</g>
+<metadata></metadata></svg>

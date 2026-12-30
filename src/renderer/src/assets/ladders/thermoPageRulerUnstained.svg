@@ -1,0 +1,603 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="149.5 22 49 305" width="49" height="305"
+     font-family="Arial, Helvetica, sans-serif" data-catalog="26614">
+  <defs>
+  <linearGradient id="grad-gel-200" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(175,199,212)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(175,199,212)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(175,199,212)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(175,199,212)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(175,199,212)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(175,199,212)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(175,199,212)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(175,199,212)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(175,199,212)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-200" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-200" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(199,197,204)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(199,197,204)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(199,197,204)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(199,197,204)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(199,197,204)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(199,197,204)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(199,197,204)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(199,197,204)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(199,197,204)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-200" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-gel-150" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(179,192,209)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(179,192,209)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(179,192,209)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(179,192,209)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(179,192,209)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(179,192,209)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(179,192,209)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(179,192,209)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(179,192,209)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-150" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-150" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(126,122,147)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(126,122,147)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(126,122,147)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(126,122,147)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(126,122,147)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(126,122,147)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(126,122,147)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(126,122,147)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(126,122,147)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-150" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-gel-120" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(201,208,214)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(201,208,214)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(201,208,214)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(201,208,214)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(201,208,214)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(201,208,214)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(201,208,214)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(201,208,214)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(201,208,214)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-120" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-120" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(143,142,150)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(143,142,150)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(143,142,150)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(143,142,150)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(143,142,150)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(143,142,150)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(143,142,150)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(143,142,150)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(143,142,150)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-120" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-gel-100" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(188,207,222)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(188,207,222)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(188,207,222)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(188,207,222)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(188,207,222)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(188,207,222)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(188,207,222)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(188,207,222)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(188,207,222)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-100" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-100" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(158,155,176)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(158,155,176)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(158,155,176)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(158,155,176)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(158,155,176)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(158,155,176)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(158,155,176)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(158,155,176)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(158,155,176)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-100" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-gel-85" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(184,205,222)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(184,205,222)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(184,205,222)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(184,205,222)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(184,205,222)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(184,205,222)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(184,205,222)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(184,205,222)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(184,205,222)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-85" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-85" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(153,149,174)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(153,149,174)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(153,149,174)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(153,149,174)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(153,149,174)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(153,149,174)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(153,149,174)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(153,149,174)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(153,149,174)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-85" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-gel-70" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(184,198,209)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(184,198,209)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(184,198,209)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(184,198,209)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(184,198,209)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(184,198,209)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(184,198,209)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(184,198,209)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(184,198,209)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-70" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-70" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(109,104,135)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(109,104,135)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(109,104,135)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(109,104,135)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(109,104,135)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(109,104,135)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(109,104,135)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(109,104,135)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(109,104,135)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-70" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-gel-60" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(185,201,214)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(185,201,214)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(185,201,214)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(185,201,214)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(185,201,214)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(185,201,214)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(185,201,214)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(185,201,214)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(185,201,214)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-60" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-60" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(155,152,171)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(155,152,171)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(155,152,171)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(155,152,171)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(155,152,171)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(155,152,171)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(155,152,171)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(155,152,171)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(155,152,171)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-60" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-gel-50" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(106,156,193)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(106,156,193)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(106,156,193)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(106,156,193)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(106,156,193)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(106,156,193)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(106,156,193)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(106,156,193)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(106,156,193)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-50" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.56"/>
+  </filter>
+  <linearGradient id="grad-blot-50" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(75,61,110)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(75,61,110)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(75,61,110)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(75,61,110)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(75,61,110)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(75,61,110)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(75,61,110)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(75,61,110)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(75,61,110)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-50" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="2.50"/>
+  </filter>
+  <linearGradient id="grad-gel-40" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(150,172,196)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(150,172,196)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(150,172,196)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(150,172,196)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(150,172,196)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(150,172,196)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(150,172,196)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(150,172,196)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(150,172,196)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-40" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-40" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(64,54,104)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(64,54,104)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(64,54,104)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(64,54,104)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(64,54,104)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(64,54,104)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(64,54,104)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(64,54,104)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(64,54,104)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-40" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="2.04"/>
+  </filter>
+  <linearGradient id="grad-gel-30" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(195,207,219)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(195,207,219)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(195,207,219)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(195,207,219)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(195,207,219)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(195,207,219)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(195,207,219)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(195,207,219)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(195,207,219)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-30" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-30" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(77,71,105)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(77,71,105)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(77,71,105)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(77,71,105)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(77,71,105)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(77,71,105)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(77,71,105)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(77,71,105)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(77,71,105)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-30" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.32"/>
+  </filter>
+  <linearGradient id="grad-gel-25" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(181,206,227)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(181,206,227)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(181,206,227)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(181,206,227)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(181,206,227)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(181,206,227)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(181,206,227)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(181,206,227)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(181,206,227)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-25" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-25" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(88,73,138)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(88,73,138)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(88,73,138)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(88,73,138)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(88,73,138)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(88,73,138)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(88,73,138)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(88,73,138)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(88,73,138)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-25" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-gel-20" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(159,193,221)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(159,193,221)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(159,193,221)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(159,193,221)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(159,193,221)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(159,193,221)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(159,193,221)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(159,193,221)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(159,193,221)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-20" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-20" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(36,29,71)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(36,29,71)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(36,29,71)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(36,29,71)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(36,29,71)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(36,29,71)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(36,29,71)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(36,29,71)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(36,29,71)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-20" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.80"/>
+  </filter>
+  <linearGradient id="grad-gel-15" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(189,213,225)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(189,213,225)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(189,213,225)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(189,213,225)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(189,213,225)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(189,213,225)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(189,213,225)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(189,213,225)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(189,213,225)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-15" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.20"/>
+  </filter>
+  <linearGradient id="grad-blot-15" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(42,29,107)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(42,29,107)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(42,29,107)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(42,29,107)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(42,29,107)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(42,29,107)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(42,29,107)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(42,29,107)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(42,29,107)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-15" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="2.16"/>
+  </filter>
+  <linearGradient id="grad-gel-10" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(181,207,222)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(181,207,222)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(181,207,222)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(181,207,222)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(181,207,222)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(181,207,222)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(181,207,222)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(181,207,222)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(181,207,222)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-gel-10" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.44"/>
+  </filter>
+  <linearGradient id="grad-blot-10" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(74,63,110)" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="rgb(74,63,110)" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="rgb(74,63,110)" stop-opacity="0.42"/>
+      <stop offset="40%" stop-color="rgb(74,63,110)" stop-opacity="0.66"/>
+      <stop offset="55%" stop-color="rgb(74,63,110)" stop-opacity="0.88"/>
+      <stop offset="67%" stop-color="rgb(74,63,110)" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="rgb(74,63,110)" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="rgb(74,63,110)" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="rgb(74,63,110)" stop-opacity="0.0"/>
+  </linearGradient>
+  <filter id="blur-blot-10" x="-50%" y="-100%" width="200%" height="300%">
+    <feGaussianBlur stdDeviation="1.80"/>
+  </filter>
+  </defs>
+
+  <g id="ladder-graphic">
+    <g id="gel-lane">
+      <rect id="lane-outline-gel" x="51" y="22.5" width="48" height="304"
+            fill="#f1f1f4" stroke="#9a9a9a" stroke-width="1"/>
+      <g id="gel-bands">
+    <g class="band" data-mw="200" data-unit="kDa" data-color="#afc7d4">
+      <rect x="53" y="39" width="44" height="9" rx="4.5" ry="4.5"
+            fill="url(#grad-gel-200)" filter="url(#blur-gel-200)"/>
+    </g>
+    <g class="band" data-mw="150" data-unit="kDa" data-color="#b3c0d1">
+      <rect x="53" y="48" width="44" height="7" rx="3.5" ry="3.5"
+            fill="url(#grad-gel-150)" filter="url(#blur-gel-150)"/>
+    </g>
+    <g class="band" data-mw="120" data-unit="kDa" data-color="#c9d0d6">
+      <rect x="53" y="65" width="44" height="4" rx="2.0" ry="2.0"
+            fill="url(#grad-gel-120)" filter="url(#blur-gel-120)"/>
+    </g>
+    <g class="band" data-mw="100" data-unit="kDa" data-color="#bccfde">
+      <rect x="53" y="80" width="44" height="4" rx="2.0" ry="2.0"
+            fill="url(#grad-gel-100)" filter="url(#blur-gel-100)"/>
+    </g>
+    <g class="band" data-mw="85" data-unit="kDa" data-color="#b8cdde">
+      <rect x="53" y="89" width="44" height="5" rx="2.5" ry="2.5"
+            fill="url(#grad-gel-85)" filter="url(#blur-gel-85)"/>
+    </g>
+    <g class="band" data-mw="70" data-unit="kDa" data-color="#b8c6d1">
+      <rect x="53" y="110" width="44" height="5" rx="2.5" ry="2.5"
+            fill="url(#grad-gel-70)" filter="url(#blur-gel-70)"/>
+    </g>
+    <g class="band" data-mw="60" data-unit="kDa" data-color="#b9c9d6">
+      <rect x="53" y="122" width="44" height="5" rx="2.5" ry="2.5"
+            fill="url(#grad-gel-60)" filter="url(#blur-gel-60)"/>
+    </g>
+    <g class="band" data-mw="50" data-unit="kDa" data-color="#6a9cc1">
+      <rect x="53" y="139" width="44" height="13" rx="6.5" ry="6.5"
+            fill="url(#grad-gel-50)" filter="url(#blur-gel-50)"/>
+    </g>
+    <g class="band" data-mw="40" data-unit="kDa" data-color="#96acc4">
+      <rect x="53" y="164" width="44" height="8" rx="4.0" ry="4.0"
+            fill="url(#grad-gel-40)" filter="url(#blur-gel-40)"/>
+    </g>
+    <g class="band" data-mw="30" data-unit="kDa" data-color="#c3cfdb">
+      <rect x="53" y="207" width="44" height="7" rx="3.5" ry="3.5"
+            fill="url(#grad-gel-30)" filter="url(#blur-gel-30)"/>
+    </g>
+    <g class="band" data-mw="25" data-unit="kDa" data-color="#b5cee3">
+      <rect x="53" y="227" width="44" height="8" rx="4.0" ry="4.0"
+            fill="url(#grad-gel-25)" filter="url(#blur-gel-25)"/>
+    </g>
+    <g class="band" data-mw="20" data-unit="kDa" data-color="#9fc1dd">
+      <rect x="53" y="243" width="44" height="9" rx="4.5" ry="4.5"
+            fill="url(#grad-gel-20)" filter="url(#blur-gel-20)"/>
+    </g>
+    <g class="band" data-mw="15" data-unit="kDa" data-color="#bdd5e1">
+      <rect x="53" y="277" width="44" height="10" rx="5.0" ry="5.0"
+            fill="url(#grad-gel-15)" filter="url(#blur-gel-15)"/>
+    </g>
+    <g class="band" data-mw="10" data-unit="kDa" data-color="#b5cfde">
+      <rect x="53" y="299" width="44" height="12" rx="6.0" ry="6.0"
+            fill="url(#grad-gel-10)" filter="url(#blur-gel-10)"/>
+    </g>
+      </g>
+    </g>
+    <g id="blot-lane">
+      <rect id="lane-outline-blot" x="150" y="22.5" width="48" height="304"
+            fill="#fefeff" stroke="#9a9a9a" stroke-width="1"/>
+      <g id="blot-bands">
+    <g class="band" data-mw="200" data-unit="kDa" data-color="#c7c5cc">
+      <rect x="152" y="40" width="44" height="3" rx="1.5" ry="1.5"
+            fill="url(#grad-blot-200)" filter="url(#blur-blot-200)"/>
+    </g>
+    <g class="band" data-mw="150" data-unit="kDa" data-color="#7e7a93">
+      <rect x="152" y="49" width="44" height="6" rx="3.0" ry="3.0"
+            fill="url(#grad-blot-150)" filter="url(#blur-blot-150)"/>
+    </g>
+    <g class="band" data-mw="120" data-unit="kDa" data-color="#8f8e96">
+      <rect x="152" y="63" width="44" height="5" rx="2.5" ry="2.5"
+            fill="url(#grad-blot-120)" filter="url(#blur-blot-120)"/>
+    </g>
+    <g class="band" data-mw="100" data-unit="kDa" data-color="#9e9bb0">
+      <rect x="152" y="77" width="44" height="7" rx="3.5" ry="3.5"
+            fill="url(#grad-blot-100)" filter="url(#blur-blot-100)"/>
+    </g>
+    <g class="band" data-mw="85" data-unit="kDa" data-color="#9995ae">
+      <rect x="152" y="87" width="44" height="7" rx="3.5" ry="3.5"
+            fill="url(#grad-blot-85)" filter="url(#blur-blot-85)"/>
+    </g>
+    <g class="band" data-mw="70" data-unit="kDa" data-color="#6d6887">
+      <rect x="152" y="105" width="44" height="10" rx="5.0" ry="5.0"
+            fill="url(#grad-blot-70)" filter="url(#blur-blot-70)"/>
+    </g>
+    <g class="band" data-mw="60" data-unit="kDa" data-color="#9b98ab">
+      <rect x="152" y="120" width="44" height="8" rx="4.0" ry="4.0"
+            fill="url(#grad-blot-60)" filter="url(#blur-blot-60)"/>
+    </g>
+    <g class="band" data-mw="50" data-unit="kDa" data-color="#4b3d6e">
+      <rect x="152" y="132" width="44" height="21" rx="10.5" ry="10.5"
+            fill="url(#grad-blot-50)" filter="url(#blur-blot-50)"/>
+    </g>
+    <g class="band" data-mw="40" data-unit="kDa" data-color="#403668">
+      <rect x="152" y="156" width="44" height="17" rx="8.5" ry="8.5"
+            fill="url(#grad-blot-40)" filter="url(#blur-blot-40)"/>
+    </g>
+    <g class="band" data-mw="30" data-unit="kDa" data-color="#4d4769">
+      <rect x="152" y="204" width="44" height="11" rx="5.5" ry="5.5"
+            fill="url(#grad-blot-30)" filter="url(#blur-blot-30)"/>
+    </g>
+    <g class="band" data-mw="25" data-unit="kDa" data-color="#58498a">
+      <rect x="152" y="221" width="44" height="10" rx="5.0" ry="5.0"
+            fill="url(#grad-blot-25)" filter="url(#blur-blot-25)"/>
+    </g>
+    <g class="band" data-mw="20" data-unit="kDa" data-color="#241d47">
+      <rect x="152" y="239" width="44" height="15" rx="7.5" ry="7.5"
+            fill="url(#grad-blot-20)" filter="url(#blur-blot-20)"/>
+    </g>
+    <g class="band" data-mw="15" data-unit="kDa" data-color="#2a1d6b">
+      <rect x="152" y="269" width="44" height="18" rx="9.0" ry="9.0"
+            fill="url(#grad-blot-15)" filter="url(#blur-blot-15)"/>
+    </g>
+    <g class="band" data-mw="10" data-unit="kDa" data-color="#4a3f6e">
+      <rect x="152" y="296" width="44" height="15" rx="7.5" ry="7.5"
+            fill="url(#grad-blot-10)" filter="url(#blur-blot-10)"/>
+    </g>
+      </g>
+    </g>
+  </g>
+
+  <g id="labels" font-size="11.5" font-weight="700">
+    <g class="label" data-mw="200">
+      <line class="tick" x1="100" y1="43.5" x2="109" y2="43.5" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="43.5" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">200</text>
+    </g>
+    <g class="label" data-mw="150">
+      <line class="tick" x1="100" y1="51.5" x2="109" y2="51.5" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="51.5" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">150</text>
+    </g>
+    <g class="label" data-mw="120">
+      <line class="tick" x1="100" y1="67.0" x2="109" y2="67.0" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="67.0" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">120</text>
+    </g>
+    <g class="label" data-mw="100">
+      <line class="tick" x1="100" y1="82.0" x2="109" y2="82.0" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="82.0" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">100</text>
+    </g>
+    <g class="label" data-mw="85">
+      <line class="tick" x1="100" y1="91.5" x2="109" y2="91.5" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="91.5" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">85</text>
+    </g>
+    <g class="label" data-mw="70">
+      <line class="tick" x1="100" y1="112.5" x2="109" y2="112.5" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="112.5" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">70</text>
+    </g>
+    <g class="label" data-mw="60">
+      <line class="tick" x1="100" y1="124.5" x2="109" y2="124.5" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="124.5" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">60</text>
+    </g>
+    <g class="label" data-mw="50">
+      <line class="tick" x1="100" y1="145.5" x2="109" y2="145.5" stroke="#b13a4a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="145.5" text-anchor="middle"
+            dominant-baseline="central" fill="#b13a4a">50</text>
+    </g>
+    <g class="label" data-mw="40">
+      <line class="tick" x1="100" y1="168.0" x2="109" y2="168.0" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="168.0" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">40</text>
+    </g>
+    <g class="label" data-mw="30">
+      <line class="tick" x1="100" y1="210.5" x2="109" y2="210.5" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="210.5" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">30</text>
+    </g>
+    <g class="label" data-mw="25">
+      <line class="tick" x1="100" y1="231.0" x2="109" y2="231.0" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="231.0" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">25</text>
+    </g>
+    <g class="label" data-mw="20">
+      <line class="tick" x1="100" y1="247.5" x2="109" y2="247.5" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="247.5" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">20</text>
+    </g>
+    <g class="label" data-mw="15">
+      <line class="tick" x1="100" y1="282.0" x2="109" y2="282.0" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="282.0" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">15</text>
+    </g>
+    <g class="label" data-mw="10">
+      <line class="tick" x1="100" y1="305.0" x2="109" y2="305.0" stroke="#1a1a1a" stroke-width="1.3"/>
+      <text class="mw-text" x="124.5" y="305.0" text-anchor="middle"
+            dominant-baseline="central" fill="#1a1a1a">10</text>
+    </g>
+  </g>
+
+  <g id="caption">
+    <text x="124.5" y="15" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">kDa</text>
+    <text x="22" y="305" text-anchor="start" font-size="11.5" font-weight="400" fill="#1a1a1a">Gel</text>
+    <text x="226" y="305" text-anchor="start" font-size="11.5" font-weight="400" fill="#1a1a1a">Blot</text>
+  </g>
+<metadata></metadata></svg>

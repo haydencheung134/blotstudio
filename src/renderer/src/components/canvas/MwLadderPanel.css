@@ -92,7 +92,7 @@
   content: '';
   position: absolute;
   left: 100%;
-  top: 50%;
+  top: calc(50% + var(--bs-ladder-tick, 0px));
   width: 4px;
   border-top: 1px solid currentColor;
 }

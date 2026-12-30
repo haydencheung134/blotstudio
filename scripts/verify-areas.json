@@ -2,6 +2,7 @@
   "_note": "Authoritative test map (replaces the tables in TEST_MAP.md). 'areas': area -> test names (scripts/verify-<name>.ts); every Electron test is in exactly one area, a plain-Node test in at most one. 'alsoRun': area -> tests owned by another area that this area also runs. 'skipUnlessNamed': tests that need real libraries (BS_REAL_LIBS); the runner prints SKIP unless they are named with --only. The plain-Node list is derived by the runner from each test's source; never type it here. A new verify script is added here.",
   "areas": {
     "figures": [
+      "ladder-definitions",
       "tick-marks-button",
       "bracket-sides",
       "border-toggle",

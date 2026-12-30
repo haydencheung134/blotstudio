@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="91.8 54.8 90.4 751.4" width="90.4" height="751.4" data-catalog="LC5699">
+<defs>
+<filter id="bandSoften" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="0.45 2.0"/></filter>
+<linearGradient id="grad-460" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#6372ab" stop-opacity="0.0"/>
+<stop offset="10%" stop-color="#6372ab" stop-opacity="0.1"/>
+<stop offset="20%" stop-color="#6372ab" stop-opacity="0.24"/>
+<stop offset="30%" stop-color="#6372ab" stop-opacity="0.53"/>
+<stop offset="40%" stop-color="#6372ab" stop-opacity="0.87"/>
+<stop offset="50%" stop-color="#6372ab" stop-opacity="1.0"/>
+<stop offset="60%" stop-color="#6372ab" stop-opacity="0.83"/>
+<stop offset="70%" stop-color="#6372ab" stop-opacity="0.39"/>
+<stop offset="80%" stop-color="#6372ab" stop-opacity="0.18"/>
+<stop offset="90%" stop-color="#6372ab" stop-opacity="0.12"/>
+<stop offset="100%" stop-color="#6372ab" stop-opacity="0.0"/>
+</linearGradient>
+<linearGradient id="grad-268" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#afbde2" stop-opacity="0.0"/>
+<stop offset="10%" stop-color="#afbde2" stop-opacity="0.1"/>
+<stop offset="20%" stop-color="#afbde2" stop-opacity="0.24"/>
+<stop offset="30%" stop-color="#afbde2" stop-opacity="0.53"/>
+<stop offset="40%" stop-color="#afbde2" stop-opacity="0.87"/>
+<stop offset="50%" stop-color="#afbde2" stop-opacity="1.0"/>
+<stop offset="60%" stop-color="#afbde2" stop-opacity="0.83"/>
+<stop offset="70%" stop-color="#afbde2" stop-opacity="0.39"/>
+<stop offset="80%" stop-color="#afbde2" stop-opacity="0.18"/>
+<stop offset="90%" stop-color="#afbde2" stop-opacity="0.12"/>
+<stop offset="100%" stop-color="#afbde2" stop-opacity="0.0"/>
+</linearGradient>
+<linearGradient id="grad-238" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#9da7c3" stop-opacity="0.0"/>
+<stop offset="10%" stop-color="#9da7c3" stop-opacity="0.1"/>
+<stop offset="20%" stop-color="#9da7c3" stop-opacity="0.24"/>
+<stop offset="30%" stop-color="#9da7c3" stop-opacity="0.53"/>
+<stop offset="40%" stop-color="#9da7c3" stop-opacity="0.87"/>
+<stop offset="50%" stop-color="#9da7c3" stop-opacity="1.0"/>
+<stop offset="60%" stop-color="#9da7c3" stop-opacity="0.83"/>
+<stop offset="70%" stop-color="#9da7c3" stop-opacity="0.39"/>
+<stop offset="80%" stop-color="#9da7c3" stop-opacity="0.18"/>
+<stop offset="90%" stop-color="#9da7c3" stop-opacity="0.12"/>
+<stop offset="100%" stop-color="#9da7c3" stop-opacity="0.0"/>
+</linearGradient>
+<linearGradient id="grad-171" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#c694b5" stop-opacity="0.0"/>
+<stop offset="10%" stop-color="#c694b5" stop-opacity="0.1"/>
+<stop offset="20%" stop-color="#c694b5" stop-opacity="0.24"/>
+<stop offset="30%" stop-color="#c694b5" stop-opacity="0.53"/>
+<stop offset="40%" stop-color="#c694b5" stop-opacity="0.87"/>
+<stop offset="50%" stop-color="#c694b5" stop-opacity="1.0"/>
+<stop offset="60%" stop-color="#c694b5" stop-opacity="0.83"/>
+<stop offset="70%" stop-color="#c694b5" stop-opacity="0.39"/>
+<stop offset="80%" stop-color="#c694b5" stop-opacity="0.18"/>
+<stop offset="90%" stop-color="#c694b5" stop-opacity="0.12"/>
+<stop offset="100%" stop-color="#c694b5" stop-opacity="0.0"/>
+</linearGradient>
+<linearGradient id="grad-117" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#969ec5" stop-opacity="0.0"/>
+<stop offset="10%" stop-color="#969ec5" stop-opacity="0.1"/>
+<stop offset="20%" stop-color="#969ec5" stop-opacity="0.24"/>
+<stop offset="30%" stop-color="#969ec5" stop-opacity="0.53"/>
+<stop offset="40%" stop-color="#969ec5" stop-opacity="0.87"/>
+<stop offset="50%" stop-color="#969ec5" stop-opacity="1.0"/>
+<stop offset="60%" stop-color="#969ec5" stop-opacity="0.83"/>
+<stop offset="70%" stop-color="#969ec5" stop-opacity="0.39"/>
+<stop offset="80%" stop-color="#969ec5" stop-opacity="0.18"/>
+<stop offset="90%" stop-color="#969ec5" stop-opacity="0.12"/>
+<stop offset="100%" stop-color="#969ec5" stop-opacity="0.0"/>
+</linearGradient>
+<linearGradient id="grad-71" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#828cb0" stop-opacity="0.0"/>
+<stop offset="10%" stop-color="#828cb0" stop-opacity="0.1"/>
+<stop offset="20%" stop-color="#828cb0" stop-opacity="0.24"/>
+<stop offset="30%" stop-color="#828cb0" stop-opacity="0.53"/>
+<stop offset="40%" stop-color="#828cb0" stop-opacity="0.87"/>
+<stop offset="50%" stop-color="#828cb0" stop-opacity="1.0"/>
+<stop offset="60%" stop-color="#828cb0" stop-opacity="0.83"/>
+<stop offset="70%" stop-color="#828cb0" stop-opacity="0.39"/>
+<stop offset="80%" stop-color="#828cb0" stop-opacity="0.18"/>
+<stop offset="90%" stop-color="#828cb0" stop-opacity="0.12"/>
+<stop offset="100%" stop-color="#828cb0" stop-opacity="0.0"/>
+</linearGradient>
+<linearGradient id="grad-55" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#929ece" stop-opacity="0.0"/>
+<stop offset="10%" stop-color="#929ece" stop-opacity="0.1"/>
+<stop offset="20%" stop-color="#929ece" stop-opacity="0.24"/>
+<stop offset="30%" stop-color="#929ece" stop-opacity="0.53"/>
+<stop offset="40%" stop-color="#929ece" stop-opacity="0.87"/>
+<stop offset="50%" stop-color="#929ece" stop-opacity="1.0"/>
+<stop offset="60%" stop-color="#929ece" stop-opacity="0.83"/>
+<stop offset="70%" stop-color="#929ece" stop-opacity="0.39"/>
+<stop offset="80%" stop-color="#929ece" stop-opacity="0.18"/>
+<stop offset="90%" stop-color="#929ece" stop-opacity="0.12"/>
+<stop offset="100%" stop-color="#929ece" stop-opacity="0.0"/>
+</linearGradient>
+<linearGradient id="grad-41" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#3b55a0" stop-opacity="0.0"/>
+<stop offset="10%" stop-color="#3b55a0" stop-opacity="0.1"/>
+<stop offset="20%" stop-color="#3b55a0" stop-opacity="0.24"/>
+<stop offset="30%" stop-color="#3b55a0" stop-opacity="0.53"/>
+<stop offset="40%" stop-color="#3b55a0" stop-opacity="0.87"/>
+<stop offset="50%" stop-color="#3b55a0" stop-opacity="1.0"/>
+<stop offset="60%" stop-color="#3b55a0" stop-opacity="0.83"/>
+<stop offset="70%" stop-color="#3b55a0" stop-opacity="0.39"/>
+<stop offset="80%" stop-color="#3b55a0" stop-opacity="0.18"/>
+<stop offset="90%" stop-color="#3b55a0" stop-opacity="0.12"/>
+<stop offset="100%" stop-color="#3b55a0" stop-opacity="0.0"/>
+</linearGradient>
+<linearGradient id="grad-31" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#25338a" stop-opacity="0.0"/>
+<stop offset="10%" stop-color="#25338a" stop-opacity="0.1"/>
+<stop offset="20%" stop-color="#25338a" stop-opacity="0.24"/>
+<stop offset="30%" stop-color="#25338a" stop-opacity="0.53"/>
+<stop offset="40%" stop-color="#25338a" stop-opacity="0.87"/>
+<stop offset="50%" stop-color="#25338a" stop-opacity="1.0"/>
+<stop offset="60%" stop-color="#25338a" stop-opacity="0.83"/>
+<stop offset="70%" stop-color="#25338a" stop-opacity="0.39"/>
+<stop offset="80%" stop-color="#25338a" stop-opacity="0.18"/>
+<stop offset="90%" stop-color="#25338a" stop-opacity="0.12"/>
+<stop offset="100%" stop-color="#25338a" stop-opacity="0.0"/>
+</linearGradient>
+</defs>
+<g id="ladder-graphic">
+<rect id="lane-outline" x="92.5" y="55.5" width="89" height="750" fill="white" stroke="#3c3c3c" stroke-width="1.4"/>
+<g id="bands">
+<g class="band" data-mw="460" data-unit="kDa" data-color="#6372ab">
+<rect x="106" y="88" width="66" height="20" rx="2.50" fill="url(#grad-460)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="268" data-unit="kDa" data-color="#afbde2">
+<rect x="107" y="166" width="65" height="17" rx="2.50" fill="url(#grad-268)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="238" data-unit="kDa" data-color="#9da7c3">
+<rect x="107" y="183" width="65" height="21" rx="2.50" fill="url(#grad-238)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="171" data-unit="kDa" data-color="#c694b5">
+<rect x="107" y="272" width="67" height="46" rx="2.50" fill="url(#grad-171)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="117" data-unit="kDa" data-color="#969ec5">
+<rect x="107" y="384" width="68" height="31" rx="2.50" fill="url(#grad-117)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="71" data-unit="kDa" data-color="#828cb0">
+<rect x="106" y="523" width="70" height="43" rx="2.50" fill="url(#grad-71)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="55" data-unit="kDa" data-color="#929ece">
+<rect x="104" y="612" width="72" height="54" rx="2.50" fill="url(#grad-55)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="41" data-unit="kDa" data-color="#3b55a0">
+<rect x="103" y="700" width="75" height="48" rx="2.50" fill="url(#grad-41)" filter="url(#bandSoften)"/>
+</g>
+<g class="band" data-mw="31" data-unit="kDa" data-color="#25338a">
+<rect x="103" y="748" width="75" height="56" rx="2.50" fill="url(#grad-31)" filter="url(#bandSoften)"/>
+</g>
+</g>
+</g>
+<g id="labels" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#1a1a1a">
+<g class="label" data-mw="header">
+<text class="mw-text" x="80" y="45.5" text-anchor="end" dominant-baseline="central">kDa</text>
+</g>
+<g class="label" data-mw="460">
+<text class="mw-text" x="80" y="97.0" text-anchor="end" dominant-baseline="central">460</text>
+</g>
+<g class="label" data-mw="268">
+<text class="mw-text" x="80" y="168.0" text-anchor="end" dominant-baseline="central">268</text>
+</g>
+<g class="label" data-mw="238">
+<text class="mw-text" x="80" y="198.0" text-anchor="end" dominant-baseline="central">238</text>
+</g>
+<g class="label" data-mw="171">
+<text class="mw-text" x="80" y="292.0" text-anchor="end" dominant-baseline="central">171</text>
+</g>
+<g class="label" data-mw="117">
+<text class="mw-text" x="80" y="391.0" text-anchor="end" dominant-baseline="central">117</text>
+</g>
+<g class="label" data-mw="71">
+<text class="mw-text" x="80" y="535.0" text-anchor="end" dominant-baseline="central">71</text>
+</g>
+<g class="label" data-mw="55">
+<text class="mw-text" x="80" y="628.0" text-anchor="end" dominant-baseline="central">55</text>
+</g>
+<g class="label" data-mw="41">
+<text class="mw-text" x="80" y="723.0" text-anchor="end" dominant-baseline="central">41</text>
+</g>
+<g class="label" data-mw="31">
+<text class="mw-text" x="80" y="790.0" text-anchor="end" dominant-baseline="central">31</text>
+</g>
+</g>
+<metadata></metadata></svg>
