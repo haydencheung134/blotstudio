@@ -4,18 +4,25 @@
 //   findPeaks:     local maxima whose prominence (above the higher of the two lowest points toward the nearest higher point on each side) is at least 5 % of its range
 //                  (Prompt 271, B-4; was: above the background), at least 3 points apart; no smoothing.
 
+// Prompt 333 (LD-9): the same rule in the marks' own unit (kDa, bp or nt); the `kda` names stay (stored ids), `unit` says what the number is.
+type MwUnit = 'kDa' | 'bp' | 'nt' // shared/mwUnits.ts MwUnit; this file imports nothing
+
 export const MSG_KDA_NEEDS_TWO = 'Needs at least two MW marks with kDa values on this crop.'
+export const MSG_KDA_MIXED_UNITS = 'The MW marks on this crop have different units (kDa, bp or nt); no estimate is made.'
 export const MSG_KDA_NOT_IN_ORDER = 'The MW marks on this crop are not in order; check them in BlotStudio.'
 export const KDA_OUTSIDE_FLAG = 'outside the marker range (less reliable)'
-export const KDA_METHOD = 'linear in log10(kDa) between the two neighbouring MW marks; outside the marks, extrapolated from the nearest two (flagged)'
+export const kdaMethod = (unit: string): string => `linear in log10(${unit}) between the two neighbouring MW marks; outside the marks, extrapolated from the nearest two (flagged)`
+export const KDA_METHOD = kdaMethod('kDa')
 
 export interface KdaMark {
   kda: number | null
+  unit?: MwUnit // absent = kDa
   height: number // any unit, growing downwards (crop px or a fraction of the height)
 }
 
 export interface KdaLadder {
   ok: true
+  unit: MwUnit
   marks: Array<{ kda: number; height: number }> // one per kDa value (marks with the same value averaged), top to bottom
 }
 
@@ -27,19 +34,22 @@ export interface KdaEstimate {
   outsideMarkerRange: boolean
 }
 
-// the usable marks of a crop: those with a kDa value; marks with the same value (two ladders) are averaged; kDa must fall from top to bottom
+// the usable marks of a crop: those with a value, all in one unit; marks with the same value (two ladders) are averaged; the size must fall from top to bottom
 export function kdaLadder(marks: readonly KdaMark[]): KdaLadderResult {
   const byValue = new Map<number, number[]>()
+  const units = new Set<MwUnit>()
   for (const m of marks) {
     if (typeof m.kda !== 'number' || !Number.isFinite(m.kda) || m.kda <= 0 || !Number.isFinite(m.height)) continue
     const list = byValue.get(m.kda) ?? []
     list.push(m.height)
+    units.add(m.unit ?? 'kDa')
     byValue.set(m.kda, list)
   }
-  if (byValue.size < 2) return { ok: false, reason: MSG_KDA_NEEDS_TWO }
+  if (units.size > 1) return { ok: false, reason: MSG_KDA_MIXED_UNITS }
+  if (byValue.size < 2) return { ok: false, reason: units.size === 1 && !units.has('kDa') ? MSG_KDA_NEEDS_TWO.replace('kDa', [...units][0]) : MSG_KDA_NEEDS_TWO }
   const ladder = [...byValue.entries()].map(([kda, hs]) => ({ kda, height: hs.reduce((s, h) => s + h, 0) / hs.length })).sort((a, b) => a.height - b.height || b.kda - a.kda)
   for (let i = 1; i < ladder.length; i++) if (!(ladder[i].height > ladder[i - 1].height && ladder[i].kda < ladder[i - 1].kda)) return { ok: false, reason: MSG_KDA_NOT_IN_ORDER }
-  return { ok: true, marks: ladder }
+  return { ok: true, unit: [...units][0], marks: ladder }
 }
 
 export function estimateKdaAt(ladder: KdaLadder, height: number): KdaEstimate {

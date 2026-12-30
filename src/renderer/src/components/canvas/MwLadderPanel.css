@@ -186,8 +186,20 @@
   cursor: pointer;
 }
 
-.bs-ladder-picker-row:hover {
+.bs-ladder-picker-row:hover:not(:disabled) {
   background: var(--bs-row-hover);
+}
+
+.bs-ladder-picker-row:disabled {
+  color: var(--bs-text-disabled);
+  cursor: default;
+}
+
+/* Prompt 333 (LD-7): why the ladders under this heading cannot be chosen on this image */
+.bs-ladder-picker-note {
+  padding: 0 var(--bs-space-8) var(--bs-space-4);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
 }
 
 .bs-ladder-picker-empty {

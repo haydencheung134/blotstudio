@@ -10,7 +10,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type Database from 'better-sqlite3'
 import { deriveCropCells } from '../db/cropCellDerive'
-import { GROUP_VALUE_SQL } from '../db/mwGroupValueSql'
+import { GROUP_UNIT_SQL, GROUP_VALUE_SQL } from '../db/mwGroupValueSql'
+import type { MwUnit } from '../../shared/mwUnits'
 import { cellPixelRect, computeLayout, isLayoutVisible, widthForCell, type FigureLayout } from '../../shared/figureLayout'
 import { parseCellStyle } from '../../shared/figureCellStyle'
 import { frameAngle, frameToRectangleGeometry, type CropFrame } from '../../shared/figureCellFrame'
@@ -32,7 +33,7 @@ export const FIGURE_LAYOUT_TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'get_figure_layout',
     description: describeTool(
-      `BlotStudio (read only): one figure AS DATA, so its lanes, labels and marks need not be read from pixels. figure: title, template or not, locked or not (lockedAt), the newest passport id saved in the library (or "not stored"). units says how to read every number. grid: row and column counts, column widths and row heights in figure px (the figure's own units at 1 x; text rows are approximate), spacing, merged ranges. cells, in grid order (row by row, left to right; a merged range is one cell): row, column, rowSpan, columnSpan (1-based), rectPx {x, y, width, height} in figure px, and kind: "crop" (a blot panel: panelRef such as "R2C3" for view_figure's panel, cropId, entryName, proteinName, sourceImage, the display as drawn (orientation of the source: quarter turns clockwise after an optional mirror; frame rotation in degrees; Min / Max / Gamma / Invert and whether they come from the lock), mwMarks: kDa value and heightFraction (0 = top edge of the panel, 1 = bottom edge), lanes: the quantification lanes of the source that lie inside the panel (entry number, centreFraction 0 = left edge, 1 = right edge) or "not stored", labelCells: the text cells directly above and below the panel's columns), "text" (text as userText, fontSizePx, bold, italic, alignment, angleDeg), "label" (a cell bound to a crop: its protein name or its MW labels), "empty". Each cell may list borders (edge, length %, dashed, colour, thickness px, tick px), bracketTicksPx and shape. brackets: every bracket / brace shape and bracket tick with the cells it spans. shapes: floating rectangles, ovals, lines, arrows and text boxes (box in figure px, rotation, the cells they lie over). charts: chartId and the cells it lies over; its numbers come from get_chart_data. Fields the app does not store read "not stored". Lists come in pages of ${PAGE_SIZE}: pass nextCursor back as cursor.`
+      `BlotStudio (read only): one figure AS DATA, so its lanes, labels and marks need not be read from pixels. figure: title, template or not, locked or not (lockedAt), the newest passport id saved in the library (or "not stored"). units says how to read every number. grid: row and column counts, column widths and row heights in figure px (the figure's own units at 1 x; text rows are approximate), spacing, merged ranges. cells, in grid order (row by row, left to right; a merged range is one cell): row, column, rowSpan, columnSpan (1-based), rectPx {x, y, width, height} in figure px, and kind: "crop" (a blot panel: panelRef such as "R2C3" for view_figure's panel, cropId, entryName, proteinName, sourceImage, the display as drawn (orientation of the source: quarter turns clockwise after an optional mirror; frame rotation in degrees; Min / Max / Gamma / Invert and whether they come from the lock), mwMarks: value (valueKda, in the mark's unit: kDa, bp or nt), unit and heightFraction (0 = top edge of the panel, 1 = bottom edge), lanes: the quantification lanes of the source that lie inside the panel (entry number, centreFraction 0 = left edge, 1 = right edge) or "not stored", labelCells: the text cells directly above and below the panel's columns), "text" (text as userText, fontSizePx, bold, italic, alignment, angleDeg), "label" (a cell bound to a crop: its protein name or its MW labels), "empty". Each cell may list borders (edge, length %, dashed, colour, thickness px, tick px), bracketTicksPx and shape. brackets: every bracket / brace shape and bracket tick with the cells it spans. shapes: floating rectangles, ovals, lines, arrows and text boxes (box in figure px, rotation, the cells they lie over). charts: chartId and the cells it lies over; its numbers come from get_chart_data. Fields the app does not store read "not stored". Lists come in pages of ${PAGE_SIZE}: pass nextCursor back as cursor.`
     ),
     inputSchema: {
       type: 'object',
@@ -150,18 +151,19 @@ export function panelFractions(g: PanelGeometry, p: Point): { across: number; do
 export interface PanelMark {
   markId: string
   valueKda: number | null
+  unit: MwUnit
   heightFraction: number
   withinPanel: boolean
 }
 
 export function panelMarks(db: Database.Database, cropId: string, g: PanelGeometry): PanelMark[] {
   const marks = db
-    .prepare(`SELECT m.id, m.position_x AS x, m.position_y AS y, ${GROUP_VALUE_SQL} AS kda FROM mw_mark_crops mc JOIN mw_marks m ON m.id = mc.mw_mark_id WHERE mc.annotation_id = ?`)
-    .all(cropId) as Array<{ id: string; x: number; y: number; kda: number | null }>
+    .prepare(`SELECT m.id, m.position_x AS x, m.position_y AS y, ${GROUP_VALUE_SQL} AS kda, ${GROUP_UNIT_SQL} AS unit FROM mw_mark_crops mc JOIN mw_marks m ON m.id = mc.mw_mark_id WHERE mc.annotation_id = ?`)
+    .all(cropId) as Array<{ id: string; x: number; y: number; kda: number | null; unit: MwUnit }>
   return marks
     .map((m) => {
       const f = panelFractions(g, { x: m.x, y: m.y })
-      return { markId: m.id, valueKda: m.kda, heightFraction: round(f.down, 4), withinPanel: f.down >= 0 && f.down <= 1 }
+      return { markId: m.id, valueKda: m.kda, unit: m.unit, heightFraction: round(f.down, 4), withinPanel: f.down >= 0 && f.down <= 1 }
     })
     .sort((a, b) => a.heightFraction - b.heightFraction)
 }
@@ -415,7 +417,7 @@ export function figureLayoutTool(lib: OpenLibrary, args: Args): Body {
       passport: newestPassport(lib.root, model.item.id)
     },
     units:
-      'Positions and sizes (rectPx, boxPx, widthsPx, heightsPx) are figure px: the figure’s own units at 1 x (a PNG export multiplies them by its scale); x grows to the right, y downwards, from the figure’s top-left corner. Rows and columns are numbered from 1. Fractions run from 0 to 1. kDa values are the MW marks’ stored values. Source px are pixels of the source image.',
+      'Positions and sizes (rectPx, boxPx, widthsPx, heightsPx) are figure px: the figure’s own units at 1 x (a PNG export multiplies them by its scale); x grows to the right, y downwards, from the figure’s top-left corner. Rows and columns are numbered from 1. Fractions run from 0 to 1. valueKda is an MW mark’s stored value in its unit (kDa for protein, bp for DNA, nt for RNA). Source px are pixels of the source image.',
     grid: {
       rows: model.rows.length,
       columns: model.panel.column_count,

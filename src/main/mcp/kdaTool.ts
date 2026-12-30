@@ -1,10 +1,11 @@
 // Prompt 264 (spec Rev 323 KD-1, KD-2) - `estimate_kda` (a text tool) and the kDa estimates other results add where they give heights. Read-only SELECTs of the
 // stored MW marks of a crop (or of a figure panel's crop, through the panel's frame); the arithmetic is kdaEstimate.ts. Nothing is measured or stored.
 import type Database from 'better-sqlite3'
-import { GROUP_VALUE_SQL } from '../db/mwGroupValueSql'
+import { GROUP_UNIT_SQL, GROUP_VALUE_SQL } from '../db/mwGroupValueSql'
+import { formatMwValue, type MwUnit } from '../../shared/mwUnits'
 import { polygonCornersFor } from '../../shared/cropGeometry'
 import type { AnnotationGeometry, AnnotationTool, Point } from '../../shared/annotationTypes'
-import { estimateKdaAt, KDA_METHOD, KDA_OUTSIDE_FLAG, kdaLadder, roundKda, type KdaLadder, type KdaLadderResult } from './kdaEstimate'
+import { estimateKdaAt, KDA_METHOD, KDA_OUTSIDE_FLAG, kdaLadder, kdaMethod, roundKda, type KdaLadder, type KdaLadderResult } from './kdaEstimate'
 import { findPanelCell, panelFractions, panelGeometry, panelRefOf, readFigureModel, type PanelGeometry } from './figureLayoutTool'
 import { LibraryIndex } from './libraryIndex'
 import { badArgs, notFound, optionalString, type Args, type Body, type ToolDefinition } from './args'
@@ -18,7 +19,7 @@ export const KDA_TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'estimate_kda',
     description: describeTool(
-      `BlotStudio (read only): the estimated molecular weight (kDa) at one or more heights of a crop, from the crop's stored MW marks (arithmetic only: nothing is measured or stored). Give cropId, or figureId and panel (a panelRef such as "R2C3" or a crop id, from get_figure_layout) for a blot panel as the figure shows it. Give the heights as heightsPx (crop pixels from the crop's top edge: the cropSize of view_crop, or for a panel the source pixels down the panel, frameOnSource.thicknessPx of get_figure_layout) or as heightFractions (0 = top edge, 1 = bottom edge); at most ${KDA_MAX_HEIGHTS}. Each estimate gives the kDa, the two marks it lies between (kDa and height) and the method: ${KDA_METHOD}. A height outside the marks is flagged "${KDA_OUTSIDE_FLAG}". Marks with the same kDa value (two ladders) are averaged. Needs two marks with kDa values; marks whose kDa does not fall from top to bottom give no number.`
+      `BlotStudio (read only): the estimated size (kDa for a protein ladder, bp for DNA, nt for RNA: the unit of the crop's MW marks, given as unit) at one or more heights of a crop, from the crop's stored MW marks (arithmetic only: nothing is measured or stored). Give cropId, or figureId and panel (a panelRef such as "R2C3" or a crop id, from get_figure_layout) for a blot panel as the figure shows it. Give the heights as heightsPx (crop pixels from the crop's top edge: the cropSize of view_crop, or for a panel the source pixels down the panel, frameOnSource.thicknessPx of get_figure_layout) or as heightFractions (0 = top edge, 1 = bottom edge); at most ${KDA_MAX_HEIGHTS}. Each estimate gives the size as a number in that unit (estimatedKda; the field keeps this name for every unit, so read it with unit) and as text with its unit (estimatedSize), the two marks it lies between (size and height) and the method: ${KDA_METHOD} (bp or nt in place of kDa). A height outside the marks is flagged "${KDA_OUTSIDE_FLAG}". Marks with the same value (two ladders) are averaged. Needs two marks with values in one unit; marks whose size does not fall from top to bottom give no number.`
     ),
     inputSchema: {
       type: 'object',
@@ -37,19 +38,19 @@ export const KDA_TOOL_DEFINITIONS: ToolDefinition[] = [
 // ---------------------------------------------------------------- the marks of a crop, as heights down it
 export interface CropKdaFacts {
   heightPx: number // the crop's height in its own (source) pixels
-  marks: Array<{ markId: string; kda: number | null; heightPx: number }>
+  marks: Array<{ markId: string; kda: number | null; unit: MwUnit; heightPx: number }>
   ladder: KdaLadderResult
 }
 
-function marksOf(db: Database.Database, cropId: string): Array<{ id: string; x: number; y: number; kda: number | null }> {
+function marksOf(db: Database.Database, cropId: string): Array<{ id: string; x: number; y: number; kda: number | null; unit: MwUnit }> {
   return db
-    .prepare(`SELECT m.id, m.position_x AS x, m.position_y AS y, ${GROUP_VALUE_SQL} AS kda FROM mw_mark_crops mc JOIN mw_marks m ON m.id = mc.mw_mark_id WHERE mc.annotation_id = ?`)
-    .all(cropId) as Array<{ id: string; x: number; y: number; kda: number | null }>
+    .prepare(`SELECT m.id, m.position_x AS x, m.position_y AS y, ${GROUP_VALUE_SQL} AS kda, ${GROUP_UNIT_SQL} AS unit FROM mw_mark_crops mc JOIN mw_marks m ON m.id = mc.mw_mark_id WHERE mc.annotation_id = ?`)
+    .all(cropId) as Array<{ id: string; x: number; y: number; kda: number | null; unit: MwUnit }>
 }
 
-function factsFrom(marks: Array<{ markId: string; kda: number | null; heightPx: number }>, heightPx: number): CropKdaFacts {
+function factsFrom(marks: CropKdaFacts['marks'], heightPx: number): CropKdaFacts {
   const sorted = [...marks].sort((a, b) => a.heightPx - b.heightPx)
-  return { heightPx, marks: sorted, ladder: kdaLadder(sorted.map((m) => ({ kda: m.kda, height: m.heightPx }))) }
+  return { heightPx, marks: sorted, ladder: kdaLadder(sorted.map((m) => ({ kda: m.kda, unit: m.unit, height: m.heightPx }))) }
 }
 
 // a crop: heights are image px down the crop's own height axis (as view_crop's mwMarks, before any picture scaling)
@@ -58,12 +59,12 @@ export function cropKdaFacts(db: Database.Database, cropId: string, tool: Annota
   const ev = { x: bl.x - tl.x, y: bl.y - tl.y }
   const lv = Math.hypot(ev.x, ev.y) || 1
   const down = (p: Point): number => ((p.x - tl.x) * ev.x + (p.y - tl.y) * ev.y) / lv
-  return factsFrom(marksOf(db, cropId).map((m) => ({ markId: m.id, kda: m.kda, heightPx: down(m) })), lv)
+  return factsFrom(marksOf(db, cropId).map((m) => ({ markId: m.id, kda: m.kda, unit: m.unit, heightPx: down(m) })), lv)
 }
 
 // a figure panel: heights are source px down the panel's frame (its thickness), as get_figure_layout's frameOnSource
 export function panelKdaFacts(db: Database.Database, cropId: string, g: PanelGeometry): CropKdaFacts {
-  return factsFrom(marksOf(db, cropId).map((m) => ({ markId: m.id, kda: m.kda, heightPx: panelFractions(g, m).down * g.thicknessPx })), g.thicknessPx)
+  return factsFrom(marksOf(db, cropId).map((m) => ({ markId: m.id, kda: m.kda, unit: m.unit, heightPx: panelFractions(g, m).down * g.thicknessPx })), g.thicknessPx)
 }
 
 const r2 = (v: number): number => Number(v.toFixed(2))
@@ -74,6 +75,8 @@ export function kdaEstimateBody(ladder: KdaLadder, heightPx: number, cropHeightP
   const e = estimateKdaAt(ladder, heightPx)
   return {
     estimatedKda: roundKda(e.estimatedKda),
+    unit: ladder.unit,
+    estimatedSize: formatMwValue(roundKda(e.estimatedKda), ladder.unit),
     between: e.between.map((m) => ({ kda: m.kda, heightPx: r2(m.height), heightFraction: r4(m.height / cropHeightPx) })),
     ...(e.outsideMarkerRange ? { flag: KDA_OUTSIDE_FLAG } : {})
   }
@@ -89,9 +92,9 @@ export function kdaScaleBody(facts: CropKdaFacts, picture?: { top: number; heigh
   for (let k = 0; k <= 10; k++) {
     const f = k / 10
     const e = kdaEstimateBody(ladder, f * facts.heightPx, facts.heightPx)
-    at.push({ heightFraction: f, cropPx: r2(f * facts.heightPx), ...(picture ? { yPicturePx: r2(picture.top + f * picture.height) } : {}), estimatedKda: e['estimatedKda'], ...(e['flag'] ? { flag: e['flag'] } : {}) })
+    at.push({ heightFraction: f, cropPx: r2(f * facts.heightPx), ...(picture ? { yPicturePx: r2(picture.top + f * picture.height) } : {}), estimatedKda: e['estimatedKda'], unit: ladder.unit, ...(e['flag'] ? { flag: e['flag'] } : {}) })
   }
-  return { method: KDA_METHOD, marksUsed: ladder.marks.map((m) => ({ kda: m.kda, heightPx: r2(m.height), heightFraction: r4(m.height / facts.heightPx) })), at, more: 'estimate_kda gives the kDa at any other height' }
+  return { unit: ladder.unit, method: kdaMethod(ladder.unit), marksUsed: ladder.marks.map((m) => ({ kda: m.kda, heightPx: r2(m.height), heightFraction: r4(m.height / facts.heightPx) })), at, more: `estimate_kda gives the ${ladder.unit} at any other height` }
 }
 
 // ---------------------------------------------------------------- estimate_kda
@@ -147,7 +150,8 @@ export function estimateKdaTool(lib: OpenLibrary, args: Args): Body {
   return {
     ...about,
     heightPx: r2(facts.heightPx),
-    method: KDA_METHOD,
+    unit: ladder.unit,
+    method: kdaMethod(ladder.unit),
     marks: ladder.marks.map((m) => ({ kda: m.kda, heightPx: r2(m.height), heightFraction: r4(m.height / facts.heightPx) })),
     estimates,
     note: 'Arithmetic on the stored MW marks only; nothing is measured or stored.'

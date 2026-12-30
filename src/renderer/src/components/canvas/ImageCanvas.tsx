@@ -82,7 +82,7 @@ interface ImageCanvasProps {
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
-  return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
+  return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable
 }
 
 // `Math.round()` can turn a mathematically fitting 99.9% image into a 100%-sized canvas that is
@@ -385,9 +385,10 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
   }, [])
   const [ladderPickerOpen, setLadderPickerOpen] = useState(anno.selectedLadderId === null)
   const completionAnnouncedRef = useRef(new Set<string>())
+  // Prompt 333 (LD-7): one unit per image. A ladder chosen on another image whose unit is not this image's counts as not chosen here (the list opens instead).
   const activeLadder = useMemo(
-    () => LADDERS.find((ladder) => ladder.id === anno.selectedLadderId) ?? null,
-    [anno.selectedLadderId]
+    () => LADDERS.find((ladder) => ladder.id === anno.selectedLadderId && (mw.imageUnit === null || ladder.unit === mw.imageUnit)) ?? null,
+    [anno.selectedLadderId, mw.imageUnit]
   )
   const placedLadderValues = useMemo(
     () => new Set(mw.marks.flatMap((mark) => mark.value_kda === null ? [] : [mark.value_kda])),
@@ -481,24 +482,24 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
   const placeLadderMark = useCallback(async (position: Point): Promise<void> => {
     if (!activeLadder || anno.activeTool !== 'mwLadder') return
     // Once the whole series is placed, the next click drops an EMPTY marker (no value) whose editor opens at once, for a custom value.
-    if (shouldPlaceEmptyLadderMark(activeLadder.values.map((candidate) => candidate.kDa), placedLadderValues)) {
+    if (shouldPlaceEmptyLadderMark(activeLadder.values.map((candidate) => candidate.value), placedLadderValues)) {
       await mw.createMark(position, [...anno.selectedIds])
       return
     }
     const placedIndex = Math.max(0, Math.min(activeLadder.values.length - 1, anno.ladderActiveIndex))
     const value = activeLadder.values[placedIndex]
-    const markId = await mw.createMark(position, [...anno.selectedIds], value.kDa)
+    const markId = await mw.createMark(position, [...anno.selectedIds], value.value, activeLadder.unit)
     if (!markId) return
 
     const placedAfter = new Set(placedLadderValues)
-    placedAfter.add(value.kDa)
-    const nextIndex = activeLadder.values.findIndex((candidate, index) => index > placedIndex && !placedAfter.has(candidate.kDa))
+    placedAfter.add(value.value)
+    const nextIndex = activeLadder.values.findIndex((candidate, index) => index > placedIndex && !placedAfter.has(candidate.value))
     if (nextIndex !== -1) anno.setLadderActiveIndex(nextIndex)
 
     const completionKey = `${image.id}:${activeLadder.id}`
     if (
       !completionAnnouncedRef.current.has(completionKey) &&
-      activeLadder.values.every((candidate) => placedAfter.has(candidate.kDa))
+      activeLadder.values.every((candidate) => placedAfter.has(candidate.value))
     ) {
       completionAnnouncedRef.current.add(completionKey)
       showToast('All marks placed.')
@@ -831,7 +832,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
       {/* First selection of the Ladder tool (no ladder chosen yet): ONLY the options menu. Once a ladder is chosen
           the menu goes away and the ladder window appears. */}
       {anno.ladderPanelOpen && activeLadder === null && anno.activeTool === 'mwLadder' && paneSize.width > 0 && paneSize.height > 0 && (
-        <MwLadderChooser position={ladderDefaultPosition} width={ladderListWidth} onSelect={selectLadder} />
+        <MwLadderChooser position={ladderDefaultPosition} width={ladderListWidth} imageUnit={mw.imageUnit} onSelect={selectLadder} />
       )}
       {anno.ladderPanelOpen && activeLadder !== null && paneSize.width > 0 && paneSize.height > 0 && (
         <MwLadderPanel
@@ -842,6 +843,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
           maxContentHeight={ladderMaxContent}
           defaultPosition={ladderDefaultPosition}
           listWidth={ladderListWidth}
+          imageUnit={mw.imageUnit}
           rememberPosition={!inTutorial}
           onTogglePicker={() => setLadderPickerOpen((open) => !open)}
           onSelectLadder={selectLadder}

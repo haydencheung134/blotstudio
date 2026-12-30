@@ -1,8 +1,9 @@
 import crypto from 'node:crypto'
 import type Database from 'better-sqlite3'
 import { mutate, mutateMany, type MutationChange } from './mutate'
-import { reportSizeSkips, splitBySize } from './imageSizeGate'
+import { imageSizeOf, reportNotes, reportSizeSkips, splitBySize } from './imageSizeGate'
 import type { CreateMwMarkInput, MwMarkRow } from '../../shared/mwMarkTypes'
+import { asMwUnit, mwUnitOfMarks, type MwUnit } from '../../shared/mwUnits'
 
 function row(db: Database.Database, id: string): MwMarkRow | undefined { return db.prepare('SELECT * FROM mw_marks WHERE id = ?').get(id) as MwMarkRow | undefined }
 
@@ -83,18 +84,37 @@ function planSetMwMarkAttachments(
 // Prompt 145: a mark placed in an image set is ONE logical mark stored as one row per channel (a linked group). Its kDa value is a property of the whole group, so every
 // reader resolves it through the group: a row's own value, else the first value any row of its group holds. (Before Prompt 145 only the row on the channel that was open
 // when the mark was placed / edited carried the value, so any other channel - viewed alone, or hidden-then-shown, or in a figure crop - showed `Unlabelled`.)
-export function groupValue(db: Database.Database, mark: Pick<MwMarkRow, 'value_kda' | 'linked_group_id'>): number | null {
-  if (mark.value_kda !== null || mark.linked_group_id === null) return mark.value_kda
-  const sibling = db.prepare('SELECT value_kda FROM mw_marks WHERE linked_group_id = ? AND value_kda IS NOT NULL ORDER BY rowid LIMIT 1').get(mark.linked_group_id) as { value_kda: number } | undefined
-  return sibling?.value_kda ?? null
+// Prompt 333 (LD-6): the value's unit comes from the same row as the value.
+export function groupValue(db: Database.Database, mark: Pick<MwMarkRow, 'value_kda' | 'value_unit' | 'linked_group_id'>): { value: number | null; unit: MwUnit } {
+  if (mark.value_kda !== null || mark.linked_group_id === null) return { value: mark.value_kda, unit: asMwUnit(mark.value_unit) }
+  const sibling = db.prepare('SELECT value_kda, value_unit FROM mw_marks WHERE linked_group_id = ? AND value_kda IS NOT NULL ORDER BY rowid LIMIT 1').get(mark.linked_group_id) as
+    | { value_kda: number; value_unit: string }
+    | undefined
+  return { value: sibling?.value_kda ?? null, unit: asMwUnit(sibling?.value_unit ?? mark.value_unit) }
 }
 // the same rule as an SQL expression over `mw_marks` aliased `m` (for readers that select rows directly)
-export { GROUP_VALUE_SQL } from './mwGroupValueSql' // Prompt 230: moved (unchanged) so read-only readers need not import this module
+export { GROUP_UNIT_SQL, GROUP_VALUE_SQL } from './mwGroupValueSql' // Prompt 230: moved (unchanged) so read-only readers need not import this module
+
+// Prompt 333 (LD-7): the unit of an image's marks, null while none has a value
+export function mwUnitOfImage(db: Database.Database, imageId: string): MwUnit | null {
+  return mwUnitOfMarks(listMwMarks(db, imageId))
+}
+
+// LD-7: a mark is not copied to a channel whose own marks have another unit (reported like a channel of another size)
+function hasOtherUnit(db: Database.Database, imageId: string, source: { value: number | null; unit: MwUnit }): boolean {
+  const unit = mwUnitOfImage(db, imageId)
+  if (source.value === null || unit === null || unit === source.unit) return false
+  reportNotes([`Not applied to ${imageSizeOf(db, imageId)?.name ?? 'the image'}: it has ${unit} marks.`])
+  return true
+}
 
 export function listMwMarks(db: Database.Database, imageId: string): MwMarkRow[] {
   const marks = db.prepare('SELECT * FROM mw_marks WHERE image_id = ?').all(imageId) as MwMarkRow[]
   const attachments = db.prepare('SELECT annotation_id FROM mw_mark_crops WHERE mw_mark_id = ?')
-  return marks.map((mark) => ({ ...mark, value_kda: groupValue(db, mark), attached_annotation_ids: (attachments.all(mark.id) as Array<{ annotation_id: string }>).map((row) => row.annotation_id) }))
+  return marks.map((mark) => {
+    const { value, unit } = groupValue(db, mark)
+    return { ...mark, value_kda: value, value_unit: unit, attached_annotation_ids: (attachments.all(mark.id) as Array<{ annotation_id: string }>).map((row) => row.annotation_id) }
+  })
 }
 
 // §8.4/§8.4.3: single click, not drag. Standalone marks start unlabelled; ladder marks may supply
@@ -126,9 +146,10 @@ export function createMwMark(db: Database.Database, input: CreateMwMarkInput): M
     if (member.id === input.imageId) sourceAttachments = targetAnnotationIds
     const x = input.position.x * (member.pixel_width / sourceImage.pixel_width)
     const y = input.position.y * (member.pixel_height / sourceImage.pixel_height)
-    const valueKda = input.valueKda ?? null // every channel row of the mark carries the value (Prompt 145)
+    const valueKda = input.valueKda ?? null // every channel row of the mark carries the value (Prompt 145) and its unit (Prompt 333)
+    const valueUnit = asMwUnit(input.valueUnit)
     changes.push(
-      { tableName: 'mw_marks', entityId: markId, updateFn: () => db.prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, label_offset_x, label_offset_y, linked_group_id) VALUES (?,?,?,?,?,0,0,?)').run(markId, member.id, x, y, valueKda, groupId) },
+      { tableName: 'mw_marks', entityId: markId, updateFn: () => db.prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, value_unit, label_offset_x, label_offset_y, linked_group_id) VALUES (?,?,?,?,?,?,0,0,?)').run(markId, member.id, x, y, valueKda, valueUnit, groupId) },
       ...targetAnnotationIds.map((annotationId) => ({ tableName: 'mw_mark_crops', entityId: `${markId}::${annotationId}`, updateFn: () => db.prepare('INSERT OR IGNORE INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(markId, annotationId) }))
     )
   }
@@ -167,6 +188,8 @@ export function setMwMarkChannelMembership(db: Database.Database, sourceMarkIds:
     const sizeSplit = splitBySize(db, source.image_id, [targetImageId]) // IS-1
     if (sizeSplit.skipped.length > 0) { reportSizeSkips(sizeSplit.skipped); continue }
 
+    const sourceValue = groupValue(db, source)
+    if (hasOtherUnit(db, targetImageId, sourceValue)) continue
     const groupId = source.linked_group_id ?? crypto.randomUUID()
     if (!source.linked_group_id) {
       changes.push({ tableName: 'mw_marks', entityId: source.id, updateFn: () => db.prepare('UPDATE mw_marks SET linked_group_id = ? WHERE id = ?').run(groupId, source.id) })
@@ -176,7 +199,7 @@ export function setMwMarkChannelMembership(db: Database.Database, sourceMarkIds:
     // its crop set stays exactly what Bind to crop… established.
     const attachments = source.auto_attach === 1 ? activeAnnotationIdsForImage(db, targetImageId) : []
     changes.push(
-      { tableName: 'mw_marks', entityId: newId, updateFn: () => db.prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, label_offset_x, label_offset_y, auto_attach, linked_group_id) VALUES (?,?,?,?,?,?,?,?,?)').run(newId, targetImageId, source.position_x * (target.pixel_width / sourceImage.pixel_width), source.position_y * (target.pixel_height / sourceImage.pixel_height), groupValue(db, source), source.label_offset_x, source.label_offset_y, source.auto_attach, groupId) },
+      { tableName: 'mw_marks', entityId: newId, updateFn: () => db.prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, value_unit, label_offset_x, label_offset_y, auto_attach, linked_group_id) VALUES (?,?,?,?,?,?,?,?,?,?)').run(newId, targetImageId, source.position_x * (target.pixel_width / sourceImage.pixel_width), source.position_y * (target.pixel_height / sourceImage.pixel_height), sourceValue.value, sourceValue.unit, source.label_offset_x, source.label_offset_y, source.auto_attach, groupId) },
       ...attachments.map((annotationId) => ({ tableName: 'mw_mark_crops', entityId: `${newId}::${annotationId}`, updateFn: () => db.prepare('INSERT OR IGNORE INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(newId, annotationId) }))
     )
   }
@@ -206,14 +229,16 @@ export function unbindMwMarks(db: Database.Database, markIds: string[]): void {
 // §8.4: commit-on-blur from the value bubble. mw_marks has no last_edited_at column (unlike
 // annotations) — position/creation time is all this table tracks.
 // Prompt 145: the value belongs to the whole linked group (every channel row of the mark): ONE undo step writes all of them.
-export function updateMwMarkValue(db: Database.Database, id: string, valueKda: number | null): void {
+// Prompt 333: with its unit; left out = the mark keeps the unit it has.
+export function updateMwMarkValue(db: Database.Database, id: string, valueKda: number | null, valueUnit?: MwUnit): void {
   const current = row(db, id)
+  const unit = valueUnit === undefined ? (current ? groupValue(db, current).unit : 'kDa') : asMwUnit(valueUnit)
   const ids = current?.linked_group_id ? (db.prepare('SELECT id FROM mw_marks WHERE linked_group_id = ?').all(current.linked_group_id) as Array<{ id: string }>).map((r) => r.id) : [id]
   if (ids.length <= 1) {
-    mutate(db, 'mw_marks', id, () => db.prepare('UPDATE mw_marks SET value_kda = ? WHERE id = ?').run(valueKda, id))
+    mutate(db, 'mw_marks', id, () => db.prepare('UPDATE mw_marks SET value_kda = ?, value_unit = ? WHERE id = ?').run(valueKda, unit, id))
     return
   }
-  mutateMany(db, ids.map((markId): MutationChange => ({ tableName: 'mw_marks', entityId: markId, updateFn: () => db.prepare('UPDATE mw_marks SET value_kda = ? WHERE id = ?').run(valueKda, markId) })))
+  mutateMany(db, ids.map((markId): MutationChange => ({ tableName: 'mw_marks', entityId: markId, updateFn: () => db.prepare('UPDATE mw_marks SET value_kda = ?, value_unit = ? WHERE id = ?').run(valueKda, unit, markId) })))
 }
 
 // Dragging the dot (or its edge-connector line) repositions the mark — one write per drag
@@ -270,6 +295,7 @@ export function applyMwMarksToChannels(db: Database.Database, sourceMarkIds: str
       | undefined
     if (!sourceImage) continue
 
+    const sourceValue = groupValue(db, source)
     const groupId = source.linked_group_id ?? crypto.randomUUID()
     if (source.linked_group_id === null) {
       changes.push({ tableName: 'mw_marks', entityId: sourceMarkId, updateFn: () => db.prepare('UPDATE mw_marks SET linked_group_id = ? WHERE id = ?').run(groupId, sourceMarkId) })
@@ -284,6 +310,7 @@ export function applyMwMarksToChannels(db: Database.Database, sourceMarkIds: str
     reportSizeSkips(applySplit.skipped)
     for (const targetImageId of applySplit.allowed) {
       if (alreadyLinkedImageIds.has(targetImageId)) continue
+      if (hasOtherUnit(db, targetImageId, sourceValue)) continue
       const targetImage = db.prepare('SELECT pixel_width, pixel_height FROM images WHERE id = ?').get(targetImageId) as
         | { pixel_width: number; pixel_height: number }
         | undefined
@@ -298,8 +325,8 @@ export function applyMwMarksToChannels(db: Database.Database, sourceMarkIds: str
           entityId: newId,
           updateFn: () =>
             db
-              .prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, label_offset_x, label_offset_y, auto_attach, linked_group_id) VALUES (?,?,?,?,?,0,0,?,?)')
-              .run(newId, targetImageId, source.position_x * scaleX, source.position_y * scaleY, groupValue(db, source), source.auto_attach, groupId)
+              .prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, value_unit, label_offset_x, label_offset_y, auto_attach, linked_group_id) VALUES (?,?,?,?,?,?,0,0,?,?)')
+              .run(newId, targetImageId, source.position_x * scaleX, source.position_y * scaleY, sourceValue.value, sourceValue.unit, source.auto_attach, groupId)
         },
         ...targetAnnotationIds.map((annotationId) => ({ tableName: 'mw_mark_crops', entityId: `${newId}::${annotationId}`, updateFn: () => db.prepare('INSERT OR IGNORE INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(newId, annotationId) }))
       )

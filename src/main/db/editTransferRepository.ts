@@ -22,11 +22,13 @@ import type {
   TransferTargetInfo
 } from '../../shared/editTransferTypes'
 import type { AnnotationGeometry, AnnotationTool } from '../../shared/annotationTypes'
+import { asMwUnit } from '../../shared/mwUnits'
 import { planCropPlacements, planTransfer } from '../../shared/editTransferPlan'
 import { planInvalidateQuantResultsForImage } from './quantificationRepository'
 import { ensureImageStats } from '../import/imageStats'
 import { autoDisplay } from '../../shared/displayModel'
 import { planMwMarkAttachments } from './annotationRepository'
+import { mwUnitOfImage } from './mwMarkRepository'
 import { getAntibodies, planAntibodyRecord } from './cropAntibodyRepository'
 import { planOrientationTransform } from './imageOrientationRepository'
 import { encodeEntityId, mutateMany, type MutationChange } from './mutate'
@@ -109,13 +111,14 @@ function captureImage(db: Database.Database, row: ImageRowLite): SnapshotImage {
   const cropIds = new Set(crops.map((crop) => crop.id))
   const marks = (
     db.prepare('SELECT * FROM mw_marks WHERE image_id = ? ORDER BY id').all(row.id) as Array<{
-      id: string; position_x: number; position_y: number; value_kda: number | null; label_offset_x: number; label_offset_y: number; auto_attach: 0 | 1; linked_group_id: string | null
+      id: string; position_x: number; position_y: number; value_kda: number | null; value_unit: string; label_offset_x: number; label_offset_y: number; auto_attach: 0 | 1; linked_group_id: string | null
     }>
   ).map((m): SnapshotMwMark => ({
     id: m.id,
     x: m.position_x,
     y: m.position_y,
     valueKda: m.value_kda,
+    valueUnit: asMwUnit(m.value_unit),
     labelOffsetX: m.label_offset_x,
     labelOffsetY: m.label_offset_y,
     autoAttach: m.auto_attach,
@@ -296,6 +299,12 @@ export function planPasteEdits(db: Database.Database, request: PasteEditsRequest
   if (displayLock) return { ok: false, error: `${displayLock}. Unlock the figure, or paste without Adjustments / Orientation / Channel appearance.` }
   const quantLock = items.regions ? lockedTooltip(lockedFiguresChartingImages(db, targetIds)) : null
   if (quantLock) return { ok: false, error: `${quantLock}. Unlock the figure, or paste without the quantification regions.` }
+  // Prompt 333 (LD-7): one unit per image, no conversion
+  for (const pair of items.marks ? pairs : []) {
+    const copied = pair.source.marks.find((mark) => mark.valueKda !== null)
+    const unit = copied ? mwUnitOfImage(db, pair.target.id) : null
+    if (copied && unit !== null && unit !== asMwUnit(copied.valueUnit)) return { ok: false, error: `This image has ${unit} marks and the copied ones are in ${asMwUnit(copied.valueUnit)}. Paste without the MW marks.` }
+  }
   const backgroundChoice = request.backgroundChoice ?? 'keep'
   const targetBySourceImage = new Map(pairs.map((pair) => [pair.source.imageId, pair.target.id]))
 
@@ -438,8 +447,8 @@ export function planPasteEdits(db: Database.Database, request: PasteEditsRequest
           entityId: id,
           updateFn: () =>
             db
-              .prepare('INSERT INTO mw_marks (id,image_id,position_x,position_y,value_kda,label_offset_x,label_offset_y,auto_attach,linked_group_id) VALUES (?,?,?,?,?,?,?,?,?)')
-              .run(id, pair.target.id, placed.x, placed.y, mark.valueKda, placed.labelOffsetX, placed.labelOffsetY, mark.autoAttach, linkedGroupId)
+              .prepare('INSERT INTO mw_marks (id,image_id,position_x,position_y,value_kda,value_unit,label_offset_x,label_offset_y,auto_attach,linked_group_id) VALUES (?,?,?,?,?,?,?,?,?,?)')
+              .run(id, pair.target.id, placed.x, placed.y, mark.valueKda, asMwUnit(mark.valueUnit), placed.labelOffsetX, placed.labelOffsetY, mark.autoAttach, linkedGroupId)
         })
         // Only links whose crop is also in the bundle (and was pasted).
         for (const sourceCropId of mark.cropIds) {

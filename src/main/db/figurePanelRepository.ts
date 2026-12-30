@@ -1991,7 +1991,10 @@ export function resolveBoundAnnotation(
        )`
     )
     .all(ann.image_id, ann.image_id) as MwMarkRow[]
-  const marks: MwMarkWithValue[] = allMarkRows.map((m) => ({ id: m.id, position: { x: m.position_x, y: m.position_y }, valueKda: groupValue(db, m) }))
+  const marks: MwMarkWithValue[] = allMarkRows.map((m) => {
+    const { value, unit } = groupValue(db, m)
+    return { id: m.id, position: { x: m.position_x, y: m.position_y }, valueKda: value, unit }
+  })
 
   // §8.4.1's allCropsVisibleTo, UNLESS a frameOverride names exactly which crop (and which of its
   // possibly-diverged frames) to use — in that case there's only ONE real candidate, already known,
@@ -2009,7 +2012,7 @@ export function resolveBoundAnnotation(
       ).map((a) => ({ id: a.id, tool: a.tool, geometry: JSON.parse(a.geometry_json) as AnnotationGeometry }))
 
   const matches = marksForCropSide(marks, crops, ann.id, markSide)
-  const markLabels = matches.map((m) => ({ valueKda: m.valueKda, frac: m.frac }))
+  const markLabels = matches.map((m) => ({ valueKda: m.valueKda, unit: m.unit, frac: m.frac }))
 
   // Post-launch (entry_name/protein_name split), priority flipped 2026-08-26 (feedback: My
   // Figures crop cells should display the entry name): entry_name is now the primary display

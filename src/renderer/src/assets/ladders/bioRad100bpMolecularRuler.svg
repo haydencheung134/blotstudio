@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" viewBox="95 17 39 233" width="39" height="233">
+  <defs>
+    <linearGradient id="grad-1000" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(205,121,179)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(205,121,179)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(205,121,179)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(205,121,179)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(205,121,179)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(205,121,179)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(205,121,179)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(205,121,179)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(205,121,179)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-1000" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="0.48"/>
+    </filter>
+    <linearGradient id="grad-900" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(208,132,205)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(208,132,205)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(208,132,205)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(208,132,205)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(208,132,205)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(208,132,205)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(208,132,205)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(208,132,205)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(208,132,205)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-900" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="0.64"/>
+    </filter>
+    <linearGradient id="grad-800" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(209,129,197)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(209,129,197)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(209,129,197)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(209,129,197)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(209,129,197)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(209,129,197)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(209,129,197)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(209,129,197)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(209,129,197)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-800" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="0.64"/>
+    </filter>
+    <linearGradient id="grad-700" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(206,129,196)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(206,129,196)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(206,129,196)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(206,129,196)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(206,129,196)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(206,129,196)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(206,129,196)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(206,129,196)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(206,129,196)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-700" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="0.64"/>
+    </filter>
+    <linearGradient id="grad-600" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(205,131,208)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(205,131,208)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(205,131,208)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(205,131,208)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(205,131,208)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(205,131,208)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(205,131,208)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(205,131,208)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(205,131,208)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-600" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="0.8"/>
+    </filter>
+    <linearGradient id="grad-500" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(209,134,200)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(209,134,200)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(209,134,200)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(209,134,200)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(209,134,200)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(209,134,200)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(209,134,200)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(209,134,200)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(209,134,200)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-500" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="0.96"/>
+    </filter>
+    <linearGradient id="grad-400" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(222,116,179)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(222,116,179)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(222,116,179)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(222,116,179)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(222,116,179)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(222,116,179)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(222,116,179)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(222,116,179)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(222,116,179)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-400" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="0.96"/>
+    </filter>
+    <linearGradient id="grad-300" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(218,130,169)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(218,130,169)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(218,130,169)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(218,130,169)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(218,130,169)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(218,130,169)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(218,130,169)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(218,130,169)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(218,130,169)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-300" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.12"/>
+    </filter>
+    <linearGradient id="grad-200" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(204,116,166)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(204,116,166)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(204,116,166)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(204,116,166)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(204,116,166)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(204,116,166)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(204,116,166)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(204,116,166)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(204,116,166)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-200" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.28"/>
+    </filter>
+    <linearGradient id="grad-100" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgb(193,103,166)" stop-opacity="0.0"/>
+        <stop offset="10%" stop-color="rgb(193,103,166)" stop-opacity="0.19"/>
+        <stop offset="25%" stop-color="rgb(193,103,166)" stop-opacity="0.44"/>
+        <stop offset="40%" stop-color="rgb(193,103,166)" stop-opacity="0.68"/>
+        <stop offset="55%" stop-color="rgb(193,103,166)" stop-opacity="0.9"/>
+        <stop offset="66%" stop-color="rgb(193,103,166)" stop-opacity="1.0"/>
+        <stop offset="80%" stop-color="rgb(193,103,166)" stop-opacity="0.92"/>
+        <stop offset="90%" stop-color="rgb(193,103,166)" stop-opacity="0.58"/>
+        <stop offset="100%" stop-color="rgb(193,103,166)" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="soften-100" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.44"/>
+    </filter>
+  </defs>
+
+  <g id="ladder-graphic">
+    <rect id="lane-outline" x="95" y="17" width="39" height="233" fill="rgb(121,98,169)"/>
+    <g id="bands">
+      <g class="band" data-size="1000" data-unit="bp" data-color="rgb(205,121,179)">
+        <rect x="105.00" y="24" width="19" height="3" rx="1.50" ry="1.50"
+              fill="url(#grad-1000)" filter="url(#soften-1000)"/>
+      </g>
+      <g class="band" data-size="900" data-unit="bp" data-color="rgb(208,132,205)">
+        <rect x="105.00" y="31" width="19" height="4" rx="2.00" ry="2.00"
+              fill="url(#grad-900)" filter="url(#soften-900)"/>
+      </g>
+      <g class="band" data-size="800" data-unit="bp" data-color="rgb(209,129,197)">
+        <rect x="105.00" y="40" width="19" height="4" rx="2.00" ry="2.00"
+              fill="url(#grad-800)" filter="url(#soften-800)"/>
+      </g>
+      <g class="band" data-size="700" data-unit="bp" data-color="rgb(206,129,196)">
+        <rect x="105.00" y="50" width="19" height="4" rx="2.00" ry="2.00"
+              fill="url(#grad-700)" filter="url(#soften-700)"/>
+      </g>
+      <g class="band" data-size="600" data-unit="bp" data-color="rgb(205,131,208)">
+        <rect x="105.00" y="62" width="19" height="5" rx="2.50" ry="2.50"
+              fill="url(#grad-600)" filter="url(#soften-600)"/>
+      </g>
+      <g class="band" data-size="500" data-unit="bp" data-color="rgb(209,134,200)">
+        <rect x="105.00" y="76" width="19" height="6" rx="3.00" ry="3.00"
+              fill="url(#grad-500)" filter="url(#soften-500)"/>
+      </g>
+      <g class="band" data-size="400" data-unit="bp" data-color="rgb(222,116,179)">
+        <rect x="105.00" y="95" width="19" height="6" rx="3.00" ry="3.00"
+              fill="url(#grad-400)" filter="url(#soften-400)"/>
+      </g>
+      <g class="band" data-size="300" data-unit="bp" data-color="rgb(218,130,169)">
+        <rect x="105.00" y="119" width="19" height="7" rx="3.50" ry="3.50"
+              fill="url(#grad-300)" filter="url(#soften-300)"/>
+      </g>
+      <g class="band" data-size="200" data-unit="bp" data-color="rgb(204,116,166)">
+        <rect x="105.00" y="152" width="19" height="8" rx="4.00" ry="4.00"
+              fill="url(#grad-200)" filter="url(#soften-200)"/>
+      </g>
+      <g class="band" data-size="100" data-unit="bp" data-color="rgb(193,103,166)">
+        <rect x="105.00" y="201" width="19" height="9" rx="4.50" ry="4.50"
+              fill="url(#grad-100)" filter="url(#soften-100)"/>
+      </g>
+    </g>
+  </g>
+
+</svg>

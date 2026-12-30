@@ -14,11 +14,31 @@ import thermoPageRulerUnstainedImage from '../assets/ladders/thermoPageRulerUnst
 import thermoPageRulerUnstainedBroadRangeImage from '../assets/ladders/thermoPageRulerUnstainedBroadRange.svg'
 import thermoSeeBluePrestainedImage from '../assets/ladders/thermoSeeBluePrestained.svg'
 import thermoSpectraMulticolorBroadRangeImage from '../assets/ladders/thermoSpectraMulticolorBroadRange.svg'
+import bioRad1kbMolecularRulerImage from '../assets/ladders/bioRad1kbMolecularRuler.svg'
+import bioRad100bpMolecularRulerImage from '../assets/ladders/bioRad100bpMolecularRuler.svg'
+import neb1kbImage from '../assets/ladders/neb1kb.svg'
+import neb1kbPlusImage from '../assets/ladders/neb1kbPlus.svg'
+import neb100bpImage from '../assets/ladders/neb100bp.svg'
+import nebQuickLoad1kbExtendImage from '../assets/ladders/nebQuickLoad1kbExtend.svg'
+import nebQuickLoad100bpImage from '../assets/ladders/nebQuickLoad100bp.svg'
+import thermoGeneRuler1kbImage from '../assets/ladders/thermoGeneRuler1kb.svg'
+import thermoGeneRuler1kbPlusImage from '../assets/ladders/thermoGeneRuler1kbPlus.svg'
+import thermoGeneRuler100bpImage from '../assets/ladders/thermoGeneRuler100bp.svg'
+import thermoGeneRuler100bpPlusImage from '../assets/ladders/thermoGeneRuler100bpPlus.svg'
+import thermoGeneRuler50bpImage from '../assets/ladders/thermoGeneRuler50bp.svg'
+import thermoGeneRulerLowRangeImage from '../assets/ladders/thermoGeneRulerLowRange.svg'
+import thermoGeneRulerUltraLowRangeImage from '../assets/ladders/thermoGeneRulerUltraLowRange.svg'
+import thermoRiboRulerHighRangeImage from '../assets/ladders/thermoRiboRulerHighRange.svg'
+import thermoRiboRulerLowRangeImage from '../assets/ladders/thermoRiboRulerLowRange.svg'
+import type { MwUnit } from '../../../shared/mwUnits'
 
-export type LadderCategory = 'protein' | 'dna'
+export type LadderCategory = 'protein' | 'dna' | 'rna'
+
+// LD-5: every ladder has one unit, that of its category; its values are numbers in it (DNA in bp, never kb)
+export const LADDER_UNITS: Record<LadderCategory, MwUnit> = { protein: 'kDa', dna: 'bp', rna: 'nt' }
 
 export interface LadderValueMark {
-  kDa: number
+  value: number // in the ladder's unit
   labelYFrac: number
 }
 
@@ -35,19 +55,21 @@ export interface LadderDefinition {
   id: string
   name: string
   category: LadderCategory
+  unit: MwUnit
   referenceImage: string
   referenceCrop: LadderReferenceCrop
   values: LadderValueMark[]
 }
 
 function values(cropTop: number, cropHeight: number, entries: Array<[number, number]>): LadderValueMark[] {
-  return entries.map(([kDa, sourceY]) => ({ kDa, labelYFrac: (sourceY - cropTop) / cropHeight }))
+  return entries.map(([value, sourceY]) => ({ value, labelYFrac: (sourceY - cropTop) / cropHeight }))
 }
 
-// Order (LD-1): protein ladders by vendor (Bio-Rad, LI-COR, NEB, Thermo Fisher), then by name.
+// Order (LD-1): protein ladders by vendor (Bio-Rad, LI-COR, NEB, Thermo Fisher), then by name; then the DNA ladders and the RNA ladders
+// (Prompt 333, LD-4), each in the same order. The two EZ Load rulers share the plain rulers' pictures: the user's drawings of each pair are the same file.
 // The crop bounds retain only each gel lane. Authored labels, ticks, headings, and captions are
 // outside the viewport and replaced by the interactive values rendered by MwLadderPanel.
-export const LADDERS: LadderDefinition[] = [
+const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'>> = [
   {
     id: 'bio-rad-all-blue',
     name: 'Bio-Rad Precision Plus Protein All Blue',
@@ -175,5 +197,151 @@ export const LADDERS: LadderDefinition[] = [
     referenceImage: thermoSpectraMulticolorBroadRangeImage,
     referenceCrop: { sourceWidth: 53, sourceHeight: 305, left: 0, top: 0, width: 53, height: 305 },
     values: values(21.5, 305, [[260, 47.71], [140, 83.09], [100, 112.17], [70, 135.43], [50, 167.57], [40, 193.51], [35, 212.11], [25, 235.11], [15, 273.55], [10, 302.36]])
+  },
+  {
+    id: 'bio-rad-1kb-molecular-ruler',
+    name: 'Bio-Rad 1 kb Molecular Ruler',
+    category: 'dna',
+    referenceImage: bioRad1kbMolecularRulerImage,
+    referenceCrop: { sourceWidth: 106, sourceHeight: 738, left: 0, top: 0, width: 106, height: 738 },
+    values: values(3, 738, [[15000, 86.38], [10000, 144.5], [7000, 209.13], [5000, 275.5], [4000, 325.13], [3000, 396.13], [2000, 501.75], [1000, 681.13]])
+  },
+  {
+    id: 'bio-rad-100bp-molecular-ruler',
+    name: 'Bio-Rad 100 bp Molecular Ruler',
+    category: 'dna',
+    referenceImage: bioRad100bpMolecularRulerImage,
+    referenceCrop: { sourceWidth: 39, sourceHeight: 233, left: 0, top: 0, width: 39, height: 233 },
+    values: values(17, 233, [[1000, 25.86], [900, 33.5], [800, 42.43], [700, 52.5], [600, 65.14], [500, 79.79], [400, 98.79], [300, 123.43], [200, 156.86], [100, 206.57]])
+  },
+  {
+    id: 'bio-rad-ez-load-1kb-molecular-ruler',
+    name: 'Bio-Rad EZ Load 1 kb Molecular Ruler',
+    category: 'dna',
+    referenceImage: bioRad1kbMolecularRulerImage,
+    referenceCrop: { sourceWidth: 106, sourceHeight: 738, left: 0, top: 0, width: 106, height: 738 },
+    values: values(3, 738, [[15000, 86.38], [10000, 144.5], [7000, 209.13], [5000, 275.5], [4000, 325.13], [3000, 396.13], [2000, 501.75], [1000, 681.13]])
+  },
+  {
+    id: 'bio-rad-ez-load-100bp-molecular-ruler',
+    name: 'Bio-Rad EZ Load 100 bp Molecular Ruler',
+    category: 'dna',
+    referenceImage: bioRad100bpMolecularRulerImage,
+    referenceCrop: { sourceWidth: 39, sourceHeight: 233, left: 0, top: 0, width: 39, height: 233 },
+    values: values(17, 233, [[1000, 25.86], [900, 33.5], [800, 42.43], [700, 52.5], [600, 65.14], [500, 79.79], [400, 98.79], [300, 123.43], [200, 156.86], [100, 206.57]])
+  },
+  {
+    id: 'neb-1kb',
+    name: 'NEB 1 kb DNA Ladder',
+    category: 'dna',
+    referenceImage: neb1kbImage,
+    referenceCrop: { sourceWidth: 110, sourceHeight: 755, left: 0, top: 0, width: 110, height: 755 },
+    values: values(46, 755, [[10000, 64.5], [8000, 88], [6000, 124], [5000, 152.88], [4000, 193.25], [3000, 266.63], [2000, 373], [1500, 460.88], [1000, 585.13], [500, 774.38]])
+  },
+  {
+    id: 'neb-1kb-plus',
+    name: 'NEB 1 kb Plus DNA Ladder',
+    category: 'dna',
+    referenceImage: neb1kbPlusImage,
+    referenceCrop: { sourceWidth: 120, sourceHeight: 782, left: 0, top: 0, width: 120, height: 782 },
+    values: values(42, 782, [[10000, 63.63], [8000, 77.13], [6000, 94.13], [5000, 105.88], [4000, 127.25], [3000, 176.75], [2000, 238.5], [1500, 303.25], [1200, 361.13], [1000, 402.63], [900, 427.13], [800, 452.75], [700, 485.25], [600, 519.13], [500, 562], [400, 606.63], [300, 662.63], [200, 728.25], [100, 807.5]])
+  },
+  {
+    id: 'neb-100bp',
+    name: 'NEB 100 bp DNA Ladder',
+    category: 'dna',
+    referenceImage: neb100bpImage,
+    referenceCrop: { sourceWidth: 115.5, sourceHeight: 630.5, left: 0, top: 0, width: 115.5, height: 630.5 },
+    values: values(37.25, 630.5, [[1517, 59.13], [1200, 131.5], [1000, 188.13], [900, 215.88], [800, 248.75], [700, 286.38], [600, 326.13], [500, 373.38], [400, 423.63], [300, 482.13], [200, 546], [100, 614]])
+  },
+  {
+    id: 'neb-quick-load-1kb-extend',
+    name: 'NEB Quick-Load 1 kb Extend DNA Ladder',
+    category: 'dna',
+    referenceImage: nebQuickLoad1kbExtendImage,
+    referenceCrop: { sourceWidth: 111, sourceHeight: 637, left: 0, top: 0, width: 111, height: 637 },
+    values: values(16, 637, [[48500, 103.63], [20000, 120.25], [15000, 139.63], [10000, 179.5], [8000, 207.13], [6000, 242.63], [5000, 266.63], [4000, 299], [3000, 345.75], [2000, 412.88], [1500, 463.13], [1000, 529.25], [500, 618]])
+  },
+  {
+    id: 'neb-quick-load-100bp',
+    name: 'NEB Quick-Load 100 bp DNA Ladder',
+    category: 'dna',
+    referenceImage: nebQuickLoad100bpImage,
+    referenceCrop: { sourceWidth: 111, sourceHeight: 627, left: 0, top: 0, width: 111, height: 627 },
+    values: values(39, 627, [[1517, 59.13], [1200, 131.13], [1000, 187.63], [900, 217.25], [800, 248], [700, 286.25], [600, 326.63], [500, 371.5], [400, 422.63], [300, 481.13], [200, 544.25], [100, 613.63]])
+  },
+  {
+    id: 'thermo-generuler-1kb',
+    name: 'Thermo Fisher GeneRuler 1 kb (ready-to-use)',
+    category: 'dna',
+    referenceImage: thermoGeneRuler1kbImage,
+    referenceCrop: { sourceWidth: 57, sourceHeight: 418, left: 0, top: 0, width: 57, height: 418 },
+    values: values(70, 418, [[10000, 181.75], [8000, 189.75], [6000, 201.38], [5000, 210.75], [4000, 221.75], [3500, 228], [3000, 237.13], [2500, 247.75], [2000, 262], [1500, 282.38], [1000, 312.13], [750, 332.75], [500, 360.13], [250, 394.13]])
+  },
+  {
+    id: 'thermo-generuler-1kb-plus',
+    name: 'Thermo Fisher GeneRuler 1 kb Plus',
+    category: 'dna',
+    referenceImage: thermoGeneRuler1kbPlusImage,
+    referenceCrop: { sourceWidth: 175, sourceHeight: 1303, left: 0, top: 0, width: 175, height: 1303 },
+    values: values(21, 1303, [[20000, 346.63], [10000, 379.5], [7000, 423.25], [5000, 468.5], [4000, 506.25], [3000, 555], [2000, 635.63], [1500, 699.25], [1000, 797], [700, 879.25], [500, 949.13], [400, 991.63], [300, 1037.75], [200, 1087.75], [75, 1143.75]])
+  },
+  {
+    id: 'thermo-generuler-100bp',
+    name: 'Thermo Fisher GeneRuler 100 bp',
+    category: 'dna',
+    referenceImage: thermoGeneRuler100bpImage,
+    referenceCrop: { sourceWidth: 46.5, sourceHeight: 349.2, left: 0, top: 0, width: 46.5, height: 349.2 },
+    values: values(6.3, 349.2, [[1000, 126.5], [900, 134.5], [800, 144.1], [700, 154.1], [600, 166.8], [500, 181.8], [400, 198.8], [300, 219.5], [200, 244.9], [100, 277.3]])
+  },
+  {
+    id: 'thermo-generuler-100bp-plus',
+    name: 'Thermo Fisher GeneRuler 100 bp Plus',
+    category: 'dna',
+    referenceImage: thermoGeneRuler100bpPlusImage,
+    referenceCrop: { sourceWidth: 29, sourceHeight: 217, left: 0, top: 0, width: 29, height: 217 },
+    values: values(61, 217, [[3000, 101.29], [2000, 112.29], [1500, 122.29], [1200, 132.29], [1000, 140.71], [900, 145.86], [800, 151.86], [700, 158.5], [600, 166.5], [500, 176.14], [400, 187.5], [300, 200.5], [200, 217.71], [100, 238.86]])
+  },
+  {
+    id: 'thermo-generuler-50bp',
+    name: 'Thermo Fisher GeneRuler 50 bp',
+    category: 'dna',
+    referenceImage: thermoGeneRuler50bpImage,
+    referenceCrop: { sourceWidth: 108, sourceHeight: 816, left: 0, top: 0, width: 108, height: 816 },
+    values: values(228, 816, [[1000, 414.63], [900, 430.38], [800, 449.13], [700, 470.75], [600, 497.13], [500, 529.25], [400, 569.63], [300, 621.13], [250, 651.38], [200, 689.13], [150, 732.13], [100, 781.5], [50, 853.25]])
+  },
+  {
+    id: 'thermo-generuler-low-range',
+    name: 'Thermo Fisher GeneRuler Low Range',
+    category: 'dna',
+    referenceImage: thermoGeneRulerLowRangeImage,
+    referenceCrop: { sourceWidth: 30, sourceHeight: 221, left: 0, top: 0, width: 30, height: 221 },
+    values: values(62, 221, [[700, 96], [500, 108.43], [400, 116.79], [300, 129.79], [200, 147.43], [150, 161.07], [100, 178.43], [75, 189.36], [50, 204.86], [25, 226.79]])
+  },
+  {
+    id: 'thermo-generuler-ultra-low-range',
+    name: 'Thermo Fisher GeneRuler Ultra Low Range',
+    category: 'dna',
+    referenceImage: thermoGeneRulerUltraLowRangeImage,
+    referenceCrop: { sourceWidth: 28, sourceHeight: 209, left: 0, top: 0, width: 28, height: 209 },
+    values: values(62, 209, [[300, 85.88], [200, 96.75], [150, 105.5], [100, 119.25], [75, 129.31], [50, 144.19], [35, 157.5], [25, 170], [20, 177.56], [15, 187.81], [10, 204.25]])
+  },
+  {
+    id: 'thermo-riboruler-high-range',
+    name: 'Thermo Fisher RiboRuler High Range',
+    category: 'rna',
+    referenceImage: thermoRiboRulerHighRangeImage,
+    referenceCrop: { sourceWidth: 44, sourceHeight: 328, left: 0, top: 0, width: 44, height: 328 },
+    values: values(11, 328, [[6000, 74.6], [4000, 101.3], [3000, 118], [2000, 143.4], [1500, 156.4], [1000, 176.4], [500, 206.8], [200, 242]])
+  },
+  {
+    id: 'thermo-riboruler-low-range',
+    name: 'Thermo Fisher RiboRuler Low Range',
+    category: 'rna',
+    referenceImage: thermoRiboRulerLowRangeImage,
+    referenceCrop: { sourceWidth: 43, sourceHeight: 326, left: 0, top: 0, width: 43, height: 326 },
+    values: values(10, 326, [[1000, 112], [800, 126], [600, 141], [400, 161], [300, 180], [200, 199], [100, 225]])
   }
 ]
+
+export const LADDERS: LadderDefinition[] = DEFINITIONS.map((ladder) => ({ ...ladder, unit: LADDER_UNITS[ladder.category] }))

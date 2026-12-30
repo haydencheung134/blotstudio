@@ -3,7 +3,8 @@
 // path only), no pixels or thumbnails, Recycle Bin items excluded. Every tool description ends with the AI-5 sentence (describeTool).
 import type Database from 'better-sqlite3'
 import { SCHEMA_VERSION } from '../db/schema'
-import { GROUP_VALUE_SQL } from '../db/mwGroupValueSql'
+import { GROUP_UNIT_SQL, GROUP_VALUE_SQL } from '../db/mwGroupValueSql'
+import type { MwUnit } from '../../shared/mwUnits'
 import { duplicateOfRecord } from '../db/duplicateOf'
 import { tryParseBoundAnnotationJson } from '../../shared/boundAnnotationCell'
 import { figuresUsingCrops, LibraryIndex, type FsRow } from './libraryIndex'
@@ -248,10 +249,9 @@ function cropItem(db: Database.Database, index: LibraryIndex, cropId: string, ke
   const antibody = db.prepare('SELECT antibody, product_code AS productCode, dilution, supplier FROM crop_antibodies WHERE annotation_id = ?').get(crop.id) as
     | { antibody: string; productCode: string; dilution: string; supplier: string }
     | undefined
-  const mw = (db.prepare(`SELECT ${GROUP_VALUE_SQL} AS kda FROM mw_mark_crops mc JOIN mw_marks m ON m.id = mc.mw_mark_id WHERE mc.annotation_id = ?`).all(crop.id) as Array<{ kda: number | null }>)
-    .map((r) => r.kda)
-    .filter((v): v is number => typeof v === 'number')
-    .sort((a, b) => b - a)
+  const mw = (db.prepare(`SELECT ${GROUP_VALUE_SQL} AS kda, ${GROUP_UNIT_SQL} AS unit FROM mw_mark_crops mc JOIN mw_marks m ON m.id = mc.mw_mark_id WHERE mc.annotation_id = ?`).all(crop.id) as Array<{ kda: number | null; unit: MwUnit }>)
+    .filter((r): r is { kda: number; unit: MwUnit } => typeof r.kda === 'number')
+    .sort((a, b) => b.kda - a.kda)
   const lists = pagedLists({ figuresUsingIt: figuresUsingCrops(db, index, [crop.id]) }, key, offset)
   return {
     kind: 'crop',
@@ -264,7 +264,8 @@ function cropItem(db: Database.Database, index: LibraryIndex, cropId: string, ke
       : null,
     tags: tagNames(db, 'SELECT t.name FROM annotation_tags x JOIN tags t ON t.id = x.tag_id WHERE x.annotation_id = ? ORDER BY t.name COLLATE NOCASE', crop.id),
     notes: userText(crop.notes),
-    mwValuesKda: mw,
+    mwValuesKda: mw.map((r) => r.kda),
+    mwUnit: [...new Set(mw.map((r) => r.unit))].join(' / ') || null, // Prompt 333: the unit of those values (kDa, bp or nt)
     expectedMwKda: crop.expectedMwKda,
     loadingControl: crop.loadingControl === 1,
     locked: crop.locked === 1,

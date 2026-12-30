@@ -1,5 +1,5 @@
 // Prompt 305 (spec Rev 338) - schema v35: quantification_regions.group_name (RS-1) and figure_panels.column_spacings_json (FE-3), on SYNTHETIC libraries in temporary
-// folders (never a user library). A fresh library is v35 with both columns; a v34 library (this build's DDL with both columns dropped, user_version 34, a quant region
+// folders (never a user library). A fresh library has both columns; a v34 library (this build's DDL with both columns dropped, user_version 34, a quant region
 // and a figure in it) upgrades at open: both columns added (NULL), every other value unchanged, no backup (additive step); opening again is a no-op; a v33 library
 // (no duplicate_of_image_id either) gets all three; a review package's cache copy (`backup: false`) upgrades the same; the figure repository round-trips a NULL and
 // an array in column_spacings_json.
@@ -63,7 +63,7 @@ function run(): void {
   try {
     log.push('1. a fresh library')
     const f = openOrCreateProjectDatabase(lib())
-    check(SCHEMA_VERSION === 35 && version(f) === 35 && both(f), `v${version(f)} with quantification_regions.group_name and figure_panels.column_spacings_json`)
+    check(SCHEMA_VERSION === 36 && version(f) === 36 && both(f), `v${version(f)} with quantification_regions.group_name and figure_panels.column_spacings_json`)
     f.close()
 
     log.push('2. a v34 library upgrades at open')
@@ -74,7 +74,7 @@ function run(): void {
     const before = fingerprint(pre)
     pre.close()
     const up = openOrCreateProjectDatabase(old)
-    check(version(up) === 35 && both(up), `v34 -> v${version(up)} with both columns`)
+    check(version(up) === 36 && both(up), `v34 -> v${version(up)} with both columns`)
     const q = up.prepare("SELECT group_name AS g FROM quantification_regions WHERE id = 'q-1'").get() as { g: unknown } | undefined
     const p = up.prepare("SELECT column_spacings_json AS c FROM figure_panels WHERE id = 'fig-1'").get() as { c: unknown } | undefined
     check(q !== undefined && q.g === null && p !== undefined && p.c === null, 'existing rows: no group, every gap uses column_spacing (NULL)')
@@ -88,7 +88,7 @@ function run(): void {
     const before2 = fingerprint(pre2)
     pre2.close()
     const again = openOrCreateProjectDatabase(old)
-    check(version(again) === 35 && both(again) && fingerprint(again) === before2, 'opens at v35, nothing changed')
+    check(version(again) === 36 && both(again) && fingerprint(again) === before2, 'opens at the current version, nothing changed')
     again.close()
 
     log.push('4. a v33 library (no duplicate_of_image_id either) gets all three')
@@ -99,7 +99,7 @@ function run(): void {
     d.pragma('user_version = 33')
     d.close()
     const o33 = openOrCreateProjectDatabase(v33)
-    check(version(o33) === 35 && both(o33) && has(o33, 'images', 'duplicate_of_image_id'), `v33 -> v${version(o33)} with the v34 and v35 columns`)
+    check(version(o33) === 36 && both(o33) && has(o33, 'images', 'duplicate_of_image_id'), `v33 -> v${version(o33)} with the v34 and v35 columns`)
     o33.close()
 
     log.push('5. the figure repository: column_spacings_json (FE-3 builds on it)')
@@ -122,7 +122,7 @@ function run(): void {
     const cache = lib()
     makeV34(cache)
     const c = openOrCreateProjectDatabase(cache, { backup: false })
-    check(version(c) === 35 && both(c), 'v35 with both columns')
+    check(version(c) === 36 && both(c), 'the current version with both columns')
     c.close()
   } finally {
     for (const r of roots) {

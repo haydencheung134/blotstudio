@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { LADDERS, type LadderCategory, type LadderDefinition } from '../../data/ladderDefinitions'
+import { LADDERS, LADDER_UNITS, type LadderCategory, type LadderDefinition } from '../../data/ladderDefinitions'
+import { formatMwValue, type MwUnit } from '../../../../shared/mwUnits'
 import DraggableFloatingPanel, { type FloatingPanelPoint } from '../common/DraggableFloatingPanel'
 import './MwLadderPanel.css'
 
@@ -12,6 +13,7 @@ interface MwLadderPanelProps {
   defaultPosition: FloatingPanelPoint
   maxContentHeight: number
   listWidth?: number // Prompt 212 (TU-17 amended): the ladder list's width where it opens (narrowed to fit left of the image); absent = its CSS width
+  imageUnit: MwUnit | null // Prompt 333 (LD-7): the unit of the image's marks (null = none yet): ladders of another unit cannot be chosen
   rememberPosition?: boolean // Prompt 212: false during a tutorial (the tour's panel always opens left of the image; a moved place is not stored)
   onTogglePicker: () => void
   onSelectLadder: (ladder: LadderDefinition) => void
@@ -24,6 +26,7 @@ export const MW_LADDER_PANEL_CHROME_HEIGHT = 50
 const MIN_PANEL_CONTENT_SIZE = { width: 130, height: 300 }
 const MAX_PANEL_CONTENT_SIZE = { width: 500, height: 700 }
 const VALUE_COLUMN_WIDTH = 43
+const VALUE_COLUMN_WIDTH_WITH_UNIT = 68 // Prompt 333: `1.25 kb` and `6000 nt` are written out
 const VALUE_PILL_HEIGHT = 20 // `.bs-ladder-value` in the CSS
 
 // Where each size's pill sits: at its band, except that bands closer than a pill's height share out the room around their middle so every row stays readable (kept inside the
@@ -49,25 +52,29 @@ function pillTops(bandTops: number[], stageHeight: number): number[] {
 
 const CATEGORY_LABELS: Record<LadderCategory, string> = {
   protein: 'Protein ladders',
-  dna: 'DNA ladders'
+  dna: 'DNA ladders',
+  rna: 'RNA ladders'
 }
 
 // Prompt 212 (TU-35): `data-tutorial-hole` - the list reaches outside the panel's own box, so the tutorial's dim leaves it clear too (never shaded or greyed)
-function LadderPicker({ onSelect, width, maxHeight }: { onSelect: (ladder: LadderDefinition) => void; width?: number; maxHeight?: number }): JSX.Element {
+function LadderPicker({ onSelect, imageUnit, width, maxHeight }: { onSelect: (ladder: LadderDefinition) => void; imageUnit: MwUnit | null; width?: number; maxHeight?: number }): JSX.Element {
   const style = width !== undefined || maxHeight !== undefined ? { ...(width !== undefined ? { width } : {}), ...(maxHeight !== undefined ? { maxHeight } : {}) } : undefined
   return (
     <div className="bs-ladder-picker" role="menu" aria-label="Choose a ladder" data-tutorial-hole="true" style={style}>
-      {(['protein', 'dna'] as const).map((category) => {
+      {(['protein', 'dna', 'rna'] as const).map((category) => {
         const entries = LADDERS.filter((entry) => entry.category === category)
+        const otherUnit = imageUnit !== null && LADDER_UNITS[category] !== imageUnit // LD-7: no two units on one image
         return (
           <section key={category} className="bs-ladder-picker-category">
             <div className="bs-ladder-picker-category-label">{CATEGORY_LABELS[category]}</div>
+            {otherUnit && entries.length > 0 && <div className="bs-ladder-picker-note">{`This image has ${imageUnit} marks`}</div>}
             {entries.map((entry) => (
               <button
                 key={entry.id}
                 type="button"
                 role="menuitem"
                 className="bs-btn-bare bs-ladder-picker-row"
+                disabled={otherUnit}
                 onClick={() => onSelect(entry)}
               >
                 {entry.name}
@@ -83,10 +90,10 @@ function LadderPicker({ onSelect, width, maxHeight }: { onSelect: (ladder: Ladde
 
 // The ladder OPTIONS MENU on its own (no window): shown first when the Ladder tool is engaged and no ladder has
 // been chosen yet. Once a ladder is chosen the menu goes away and the ladder window appears.
-export function MwLadderChooser({ position, width, onSelect }: { position: FloatingPanelPoint; width?: number; onSelect: (ladder: LadderDefinition) => void }): JSX.Element {
+export function MwLadderChooser({ position, width, imageUnit, onSelect }: { position: FloatingPanelPoint; width?: number; imageUnit: MwUnit | null; onSelect: (ladder: LadderDefinition) => void }): JSX.Element {
   return (
     <div className="bs-ladder-chooser" style={{ left: position.x, top: position.y }} data-tutorial="ladder-panel">
-      <LadderPicker onSelect={onSelect} width={width} />
+      <LadderPicker onSelect={onSelect} imageUnit={imageUnit} width={width} />
     </div>
   )
 }
@@ -98,7 +105,7 @@ export function MwLadderChooser({ position, width, onSelect }: { position: Float
 const LIST_TOP_OFFSET = 47 // px below the panel's top: under its title bar (the list's place before Prompt 220)
 const LIST_MAX_HEIGHT = 430
 const LIST_EDGE = 8
-function PanelLadderList({ anchorRef, width, onSelect }: { anchorRef: React.RefObject<HTMLElement>; width?: number; onSelect: (ladder: LadderDefinition) => void }): JSX.Element | null {
+function PanelLadderList({ anchorRef, width, imageUnit, onSelect }: { anchorRef: React.RefObject<HTMLElement>; width?: number; imageUnit: MwUnit | null; onSelect: (ladder: LadderDefinition) => void }): JSX.Element | null {
   const [place, setPlace] = useState<{ left: number; top: number; maxHeight: number } | null>(null)
   useLayoutEffect(() => {
     let raf = 0
@@ -120,7 +127,7 @@ function PanelLadderList({ anchorRef, width, onSelect }: { anchorRef: React.RefO
   if (!place) return null
   return createPortal(
     <div className="bs-ladder-picker-layer" data-tutorial="ladder-panel" data-tutorial-ring-part="ladder-panel" style={{ left: place.left, top: place.top }}>
-      <LadderPicker onSelect={onSelect} width={width} maxHeight={place.maxHeight} />
+      <LadderPicker onSelect={onSelect} imageUnit={imageUnit} width={width} maxHeight={place.maxHeight} />
     </div>,
     document.body
   )
@@ -134,6 +141,7 @@ function MwLadderPanel({
   defaultPosition,
   maxContentHeight,
   listWidth,
+  imageUnit,
   rememberPosition = true,
   onTogglePicker,
   onSelectLadder,
@@ -155,13 +163,14 @@ function MwLadderPanel({
   }, [ladder?.id])
 
   const crop = ladder?.referenceCrop
+  const valueColumnWidth = ladder && ladder.unit !== 'kDa' ? VALUE_COLUMN_WIDTH_WITH_UNIT : VALUE_COLUMN_WIDTH
   const scale = crop ? Math.max(0.01, Math.min(
     viewportSize.height / crop.height || 0.58,
-    (viewportSize.width - VALUE_COLUMN_WIDTH) / crop.width || 0.58
+    (viewportSize.width - valueColumnWidth) / crop.width || 0.58
   )) : 1
   const imageHeight = crop ? crop.height * scale : 0
   const croppedImageWidth = crop ? crop.width * scale : 0
-  const stageWidth = VALUE_COLUMN_WIDTH + croppedImageWidth
+  const stageWidth = valueColumnWidth + croppedImageWidth
   const bandTops = ladder ? ladder.values.map((value) => imageHeight * value.labelYFrac) : []
   const tops = pillTops(bandTops, imageHeight)
 
@@ -202,7 +211,7 @@ function MwLadderPanel({
             <div className="bs-ladder-reference-stage" style={{ width: stageWidth, height: imageHeight }}>
               <div
                 className="bs-ladder-reference-crop"
-                style={{ left: VALUE_COLUMN_WIDTH, width: croppedImageWidth, height: imageHeight }}
+                style={{ left: valueColumnWidth, width: croppedImageWidth, height: imageHeight }}
               >
                 <img
                   className="bs-ladder-reference-image"
@@ -218,20 +227,20 @@ function MwLadderPanel({
                 />
               </div>
               {ladder.values.map((value, index) => {
-                const placed = placedValues.has(value.kDa)
+                const placed = placedValues.has(value.value)
                 const active = index === activeIndex
                 return (
                   <button
-                    key={value.kDa}
+                    key={value.value}
                     type="button"
                     className={`bs-btn-bare bs-ladder-value${active ? ' bs-ladder-value--active' : ''}${placed ? ' bs-ladder-value--placed' : ''}`}
                     style={{ left: 0, top: tops[index], '--bs-ladder-tick': `${bandTops[index] - tops[index]}px` } as React.CSSProperties}
                     onClick={() => onSelectValue(index)}
                     aria-pressed={active}
-                    aria-label={`${value.kDa} kDa${placed ? ', placed' : ''}${active ? ', active' : ''}`}
+                    aria-label={`${formatMwValue(value.value, ladder.unit)}${placed ? ', placed' : ''}${active ? ', active' : ''}`}
                   >
                     <span className="bs-ladder-value-check" aria-hidden="true">{placed ? '✓' : '○'}</span>
-                    <span>{value.kDa}</span>
+                    <span>{formatMwValue(value.value, ladder.unit, { bareKda: true })}</span>
                   </button>
                 )
               })}
@@ -246,7 +255,7 @@ function MwLadderPanel({
           <button type="button" className="bs-btn bs-btn--primary bs-btn--sm bs-ladder-done" onClick={onDone}>Done</button>
         </div>
       </div>
-      {pickerOpen && <PanelLadderList anchorRef={titlePickerRef} width={listWidth} onSelect={onSelectLadder} />}
+      {pickerOpen && <PanelLadderList anchorRef={titlePickerRef} width={listWidth} imageUnit={imageUnit} onSelect={onSelectLadder} />}
     </DraggableFloatingPanel>
   )
 }

@@ -206,7 +206,7 @@ export async function writeLibraryPassport(
 // The facts that make a figure what it is, per panel: the cell, the source, the crop geometry, the display numbers and the crop pixels. Times, ids, report
 // files, the export format and the source copies are not part of it.
 function panelFingerprint(p: PassportPanel): string {
-  return JSON.stringify([p.panel, p.cellId, p.image.id, p.image.contentHash, p.orientation.code, p.crop.frame, p.crop.frameHeightPx, p.crop.fromLockSnapshot, p.display.min, p.display.max, p.display.gamma, p.display.inverted, p.cropPixels?.sha256 ?? null, p.label, p.mwValuesShownKda])
+  return JSON.stringify([p.panel, p.cellId, p.image.id, p.image.contentHash, p.orientation.code, p.crop.frame, p.crop.frameHeightPx, p.crop.fromLockSnapshot, p.display.min, p.display.max, p.display.gamma, p.display.inverted, p.cropPixels?.sha256 ?? null, p.label, p.mwValuesShownKda, ...(p.mwValuesShownUnits ? [p.mwValuesShownUnits] : [])])
 }
 export function figureFingerprint(json: PassportJson): string {
   return JSON.stringify([json.figure.id, json.figure.name, json.figure.lockedAt, json.panels.map(panelFingerprint)])

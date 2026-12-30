@@ -3,6 +3,7 @@ import { runMutation } from '../../state/mutationRunner'
 import { notifyDataChanged, subscribeDataChanged } from '../../state/dataInvalidation'
 import type { AnnotationWithTags, Point } from '../../../../shared/annotationTypes'
 import type { CreateMwMarkInput, MwMarkRow } from '../../../../shared/mwMarkTypes'
+import { mwUnitOfMarks, type MwUnit } from '../../../../shared/mwUnits'
 import { showFailure } from '../../state/failureToast'
 
 const TABLE_NAME = 'mw_marks'
@@ -22,6 +23,10 @@ export interface MwMarkMembership {
 
 export interface UseMwMarksResult {
   marks: MwMarkRow[]
+  // Prompt 333 (LD-7): the unit of the open image's marks (every channel of its set), null while none has a value
+  imageUnit: MwUnit | null
+  // LD-8: the unit of its OTHER marks: null = this mark is the only one with a value (or the first), so its unit can still be chosen
+  unitOfOthers: (markId: string) => MwUnit | null
   // §8.4.4 — membership of a mark by any of its row ids (undefined while not loaded / unknown).
   membershipFor: (markId: string) => MwMarkMembership | undefined
   // §8.4.4 — every NON-orphan crop on every channel of the open set (just the open image when it is
@@ -43,8 +48,8 @@ export interface UseMwMarksResult {
   select: (id: string | null) => void
   // §8.4 marquee mouseup: replaces or ADDS to the current selection (Shift-held convention).
   selectMarquee: (ids: string[], additive: boolean) => void
-  createMark: (position: Point, annotationIds?: string[], valueKda?: number | null) => Promise<string | undefined>
-  updateValue: (id: string, valueKda: number | null) => Promise<void>
+  createMark: (position: Point, annotationIds?: string[], valueKda?: number | null, valueUnit?: MwUnit) => Promise<string | undefined>
+  updateValue: (id: string, valueKda: number | null, valueUnit?: MwUnit) => Promise<void>
   updatePosition: (id: string, x: number, y: number) => Promise<void>
   updateLabelOffset: (id: string, offsetX: number, offsetY: number) => Promise<void>
   deleteMark: (id: string) => Promise<void>
@@ -180,6 +185,15 @@ export function useMwMarks(
     return collapseLinkedMarkRows(rawRows.filter((mark) => visible.has(mark.image_id)))
   }, [rawRows, visibleImageIdsKey])
 
+  const imageUnit = useMemo(() => mwUnitOfMarks(rawRows), [rawRows])
+  const unitOfOthers = useCallback(
+    (markId: string): MwUnit | null => {
+      const key = groupKeyByIdRef.current.get(markId) ?? markId
+      return mwUnitOfMarks(rawRows.filter((mark) => (mark.linked_group_id ?? mark.id) !== key))
+    },
+    [rawRows]
+  )
+
   const membershipFor = useCallback(
     (markId: string): MwMarkMembership | undefined => {
       const row = rawRows.find((mark) => mark.id === markId)
@@ -213,9 +227,9 @@ export function useMwMarks(
   }, [])
 
   const createMark = useCallback(
-    async (position: Point, annotationIds: string[] = [], valueKda?: number | null): Promise<string | undefined> => {
+    async (position: Point, annotationIds: string[] = [], valueKda?: number | null, valueUnit?: MwUnit): Promise<string | undefined> => {
       if (!imageId) return undefined
-      const input: CreateMwMarkInput = { imageId, position, annotationIds, valueKda }
+      const input: CreateMwMarkInput = { imageId, position, annotationIds, valueKda, valueUnit }
       const created = await runMutation(() => window.api.mwMarks.create(input))
       notifyDataChanged(TABLE_NAME)
       // Standalone empty marks engage their editor immediately. An atomically-valued ladder mark
@@ -226,8 +240,8 @@ export function useMwMarks(
     [imageId]
   )
 
-  const updateValue = useCallback(async (id: string, valueKda: number | null) => {
-    await runMutation(() => window.api.mwMarks.updateValue(id, valueKda))
+  const updateValue = useCallback(async (id: string, valueKda: number | null, valueUnit?: MwUnit) => {
+    await runMutation(() => window.api.mwMarks.updateValue(id, valueKda, valueUnit))
     notifyDataChanged(TABLE_NAME)
   }, [])
 
@@ -323,6 +337,8 @@ export function useMwMarks(
 
   return {
     marks,
+    imageUnit,
+    unitOfOthers,
     membershipFor,
     channelCrops,
     selectedIds,

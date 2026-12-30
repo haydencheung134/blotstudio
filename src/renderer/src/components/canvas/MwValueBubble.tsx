@@ -3,6 +3,8 @@ import { rotate } from '../../../../shared/cropGeometry'
 import { sourceToLocal } from '../../../../shared/coordinates'
 import { BUBBLE_SPACING_PX, type MwMarkLayoutItem } from '../../../../shared/mwMarkGeometry'
 import type { MwMarkRow } from '../../../../shared/mwMarkTypes'
+import { asMwUnit, formatMwValue, MW_UNITS, parseMwValue, type MwUnit } from '../../../../shared/mwUnits'
+import { showToast } from '../../state/toast'
 import type { UseMwMarksResult } from './useMwMarks'
 import './MwValueBubble.css'
 
@@ -18,6 +20,12 @@ interface MwValueBubbleProps {
   autoFocus: boolean
 }
 
+// Prompt 333 (LD-8): the number and the unit as shown (`1.5` + `kb`); while typing, a DNA number is the stored one in bp (`1500` + `bp`), so nothing is rounded by an edit
+function shownParts(value: number, unit: MwUnit): { text: string; unit: string } {
+  const [text, shownUnit] = formatMwValue(value, unit).split(' ')
+  return { text, unit: shownUnit }
+}
+
 // A persistent value-entry bubble, one per mark, always rendered (unlike the crop name bubble's
 // visible-only-while-selected convention — every mark's kDa value needs to stay readable/editable
 // at a glance, since several can be on screen at once with auto-repel between them). Rotates
@@ -30,6 +38,11 @@ function MwValueBubble({ mw, mark, layout, allLayouts, renderScale, autoFocus }:
   const measureRef = useRef<HTMLSpanElement>(null)
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null)
   const [draft, setDraft] = useState(mark.value_kda !== null ? String(mark.value_kda) : '')
+  const [editing, setEditing] = useState(false)
+  // One unit per image: the other marks' unit; free (a small choice) while no other mark has a value
+  const othersUnit = mw.unitOfOthers(mark.id)
+  const [chosenUnit, setChosenUnit] = useState<MwUnit>(mark.value_kda !== null ? asMwUnit(mark.value_unit) : 'kDa')
+  const unit: MwUnit = othersUnit === null ? chosenUnit : mark.value_kda !== null ? asMwUnit(mark.value_unit) : othersUnit
 
   // Reset the draft only when a DIFFERENT mark's bubble mounts (keyed on id alone) — an unrelated
   // update to this same mark (e.g. a position drag committing) must never clobber in-progress
@@ -37,6 +50,13 @@ function MwValueBubble({ mw, mark, layout, allLayouts, renderScale, autoFocus }:
   useEffect(() => {
     setDraft(mark.value_kda !== null ? String(mark.value_kda) : '')
   }, [mark.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Prompt 333: a stored value or unit that changed elsewhere (undo, another channel) shows at once, but never while typing here.
+  useEffect(() => {
+    if (editing) return
+    setDraft(mark.value_kda !== null ? String(mark.value_kda) : '')
+    if (mark.value_kda !== null) setChosenUnit(asMwUnit(mark.value_unit))
+  }, [mark.value_kda, mark.value_unit]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-focus once, the instant this bubble first mounts — which happens exactly once, the
   // moment the mark is created (every later render reuses the same component instance, since
@@ -47,18 +67,35 @@ function MwValueBubble({ mw, mark, layout, allLayouts, renderScale, autoFocus }:
     inputRef.current?.select()
   }, [autoFocus])
 
+  // the draft holds the number in the mark's own unit; at rest it is shown by the one formatting rule (1500 bp reads `1.5 kb`)
+  const resting = editing ? null : parseMwValue(draft, unit)
+  const shown = resting ? shownParts(resting.value, resting.unit) : { text: draft, unit: unit as string }
+  const shownText = shown.text
+  const typedUnit = editing && /[a-z]/i.test(draft)
+
   useLayoutEffect(() => {
     if (measureRef.current) setMeasuredWidth(measureRef.current.offsetWidth)
-  }, [draft])
+  }, [shownText])
 
   const commit = (): void => {
-    const trimmed = draft.trim()
-    if (trimmed === '') {
+    if (draft.trim() === '') {
       void mw.updateValue(mark.id, null)
       return
     }
-    const parsed = Number(trimmed)
-    void mw.updateValue(mark.id, Number.isFinite(parsed) ? parsed : null)
+    const parsed = parseMwValue(draft, unit)
+    if (parsed === null) {
+      setDraft(mark.value_kda !== null ? String(mark.value_kda) : '') // half a number or half a unit: the value stays as it was
+      return
+    }
+    if (othersUnit !== null && parsed.unit !== unit) {
+      // LD-7 / LD-8: no second unit on an image that has marks; the value stays as it was
+      showToast(`This image has ${othersUnit} marks`)
+      setDraft(mark.value_kda !== null ? String(mark.value_kda) : '')
+      return
+    }
+    setDraft(String(parsed.value))
+    setChosenUnit(parsed.unit)
+    void mw.updateValue(mark.id, parsed.value, parsed.unit)
   }
 
   // Dragging the border/padding area (not the text) repositions the bubble — a plain vanilla
@@ -132,6 +169,7 @@ function MwValueBubble({ mw, mark, layout, allLayouts, renderScale, autoFocus }:
   // the selection (existing behaviour), reverting the colour.
   const isEmpty = mark.value_kda === null
   const isEngaged = mw.selectedId === mark.id
+  const canChooseUnit = othersUnit === null && (isEmpty || isEngaged || editing)
   const local = sourceToLocal(layout.bubbleWorld, renderScale)
   const sideClass = layout.side === 'left' ? 'bs-mw-value-bubble-border--left' : 'bs-mw-value-bubble-border--right'
 
@@ -140,27 +178,35 @@ function MwValueBubble({ mw, mark, layout, allLayouts, renderScale, autoFocus }:
       <div
         className={`bs-mw-value-bubble-border ${sideClass}${isEmpty || isEngaged ? ' bs-mw-value-bubble-border--attention' : ''}`}
         onMouseDown={handleBorderMouseDown}
+        onFocus={() => setEditing(true)}
+        onBlur={(e) => {
+          if (e.currentTarget.contains(e.relatedTarget)) return // from the number to the unit choice, or back
+          setEditing(false)
+          commit()
+        }}
       >
         <input
           ref={inputRef}
           className="bs-mw-value-bubble"
           style={measuredWidth !== null ? { width: measuredWidth } : undefined}
-          value={draft}
+          value={shownText}
           placeholder={PLACEHOLDER}
           inputMode="decimal"
           onChange={(e) => {
             const next = e.currentTarget.value
-            // Numeric-only, rejecting non-numeric input outright (same convention as every other
+            // Prompt 333: a unit may be typed after the number (`1.5 kb`). Otherwise numeric-only, rejecting non-numeric input outright (same convention as every other
             // numeric field in this app) — a lone leading "-" and a trailing "." are allowed
             // transiently while typing.
-            if (next === '' || /^-?\d*\.?\d*$/.test(next)) setDraft(next)
+            if (next === '' || /^-?\d*\.?\d*\s*(k(da?|b)?|bp?|nt?)?$/i.test(next)) {
+              setDraft(next)
+              const typed = /[a-z]/i.test(next) ? parseMwValue(next, unit) : null
+              if (typed) setChosenUnit(typed.unit) // the choice follows a typed unit
+            }
           }}
-          onBlur={commit}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === 'Escape') {
               e.stopPropagation()
-              const trimmed = draft.trim()
-              const committedValueIsValid = trimmed !== '' && Number.isFinite(Number(trimmed))
+              const committedValueIsValid = parseMwValue(draft, unit) !== null
               // Esc also clears selection — the global canvas keydown handler never sees this
               // Escape at all (isEditableTarget guards it while focus is inside this input), so
               // reverting the "engaged" orange border on Esc has to happen here directly.
@@ -172,9 +218,27 @@ function MwValueBubble({ mw, mark, layout, allLayouts, renderScale, autoFocus }:
             }
           }}
         />
+        {canChooseUnit ? (
+          <select
+            className="bs-mw-value-bubble-unit-choice"
+            aria-label="Unit"
+            value={unit}
+            onChange={(e) => {
+              const next = asMwUnit(e.currentTarget.value)
+              setChosenUnit(next)
+              inputRef.current?.focus()
+            }}
+          >
+            {MW_UNITS.map((u) => (
+              <option key={u} value={u}>{u}</option>
+            ))}
+          </select>
+        ) : (
+          shownText !== '' && !typedUnit && <span className="bs-mw-value-bubble-unit">{shown.unit}</span>
+        )}
       </div>
       <span ref={measureRef} className="bs-mw-value-bubble-measure" aria-hidden="true">
-        {draft || PLACEHOLDER}
+        {shownText || PLACEHOLDER}
       </span>
     </div>
   )

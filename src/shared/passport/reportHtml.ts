@@ -3,6 +3,7 @@
 // text from the library HTML-escaped. Images are referenced by RELATIVE path from the passport folder: the exported figure as `../<exported file name>` (the
 // folder sits beside it; a ` (2)` folder too), the marked-up maps as `source/NN_<stem>_crops.png`. The same page is printed to `passport.pdf` (A4 portrait).
 import { antibodyReportLine } from '../antibodyTypes'
+import { formatMwValue } from '../mwUnits'
 import { lossySourceText, saturationCannotText } from '../sourceKind'
 import { sourceKindInputOf } from './legendText'
 import { PASSPORT_TIFF_PREVIEW_NAME, type PassportJson, type PassportPanel, type PassportSource } from './passportTypes'
@@ -18,6 +19,12 @@ const THUMB_MAX_CSS_PX = 260
 
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
+// `250, 130 kDa`; values in bp / nt each with their own unit (`1.5 kb, 500 bp`)
+function mwValuesText(panel: PassportPanel): string {
+  const units = panel.mwValuesShownUnits
+  return units ? panel.mwValuesShownKda.map((v, i) => formatMwValue(v, units[i] ?? 'kDa')).join(', ') : `${panel.mwValuesShownKda.join(', ')} kDa`
 }
 
 // a relative URL from path segments: each segment percent-encoded (spaces, `#`, `?` ...), so a file name can never become a scheme or a query
@@ -141,7 +148,7 @@ function panelBlock(json: PassportJson, panel: PassportPanel): string {
     row('Quantification regions', String(panel.quantificationRegions)),
     row('Names', names.length > 0 ? escapeHtml(names.join('; ')) : null),
     row('Antibody', panel.antibody ? escapeHtml(antibodyReportLine(panel.antibody)) : null),
-    row('MW values shown', panel.mwValuesShownKda.length > 0 ? escapeHtml(`${panel.mwValuesShownKda.join(', ')} kDa`) : null),
+    row('MW values shown', panel.mwValuesShownKda.length > 0 ? escapeHtml(mwValuesText(panel)) : null),
     row('Rendered', panel.rendered ? null : 'could not be rendered and is blank in the figure')
   ].join('')
   return `<section class="panel"><h3>${escapeHtml(panel.panel)} <span class="muted">row ${panel.grid.row}, column ${panel.grid.column}</span></h3>${cropThumb(json, panel, source)}<table class="facts">${rows}</table></section>`

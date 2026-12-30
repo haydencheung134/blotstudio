@@ -74,7 +74,7 @@ export interface OpenBlotPanel {
   panelImage: string // path of panel.png
   quantification: string | null // path of quantification.json, or null
   antibody: { antibody: string; productCode: string; dilution: string; supplier: string; rrid: null } | null
-  mwMarkers: Array<{ kda: number; yInPanel: number }>
+  mwMarkers: Array<{ kda: number; unit?: 'bp' | 'nt'; yInPanel: number }> // `kda` is the number in `unit`; no unit = kDa (Prompt 333, LD-6)
   detectorClipping: OpenBlotDetectorClipping | null
   duplicateOf: OpenBlotDuplicateOf | null
 }

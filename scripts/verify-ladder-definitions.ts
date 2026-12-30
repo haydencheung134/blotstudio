@@ -1,6 +1,7 @@
 // Prompt 332 (spec Rev 348 LD-1/LD-2) - the bundled ladders (plain Node): ids unique, every picture file present and free of c2pa, sizes strictly falling down the lane, positions
 // inside 0..1, the nine Thermo Fisher protein ladders there and the list in vendor order; for each of those nine, the cropped SVG is rendered (1 unit = 1 px) and every size must sit
-// within 2 px of a drawn band. Run: npm run verify -- --only ladder-definitions
+// within 2 px of a drawn band. Prompt 333 (LD-3..LD-5): the same for the sixteen DNA and two RNA ladders; every ladder has a category and the unit that goes with it, and the list is
+// protein, DNA, RNA. Run: npm run verify -- --only ladder-definitions
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -8,10 +9,12 @@ import ts from 'typescript'
 
 interface Ladder {
   id: string
+  category: string
+  unit: string
   name: string
   referenceImage: string
   referenceCrop: { left: number; top: number; width: number; height: number }
-  values: Array<{ kDa: number; labelYFrac: number }>
+  values: Array<{ value: number; labelYFrac: number }>
 }
 
 const NEW_IDS = [
@@ -25,6 +28,28 @@ const NEW_IDS = [
   'thermo-seeblue-prestained',
   'thermo-spectra-multicolor-broad-range'
 ]
+const NUCLEIC_IDS = [
+  'bio-rad-100bp-molecular-ruler',
+  'bio-rad-1kb-molecular-ruler',
+  'bio-rad-ez-load-100bp-molecular-ruler',
+  'bio-rad-ez-load-1kb-molecular-ruler',
+  'neb-100bp',
+  'neb-1kb',
+  'neb-1kb-plus',
+  'neb-quick-load-100bp',
+  'neb-quick-load-1kb-extend',
+  'thermo-generuler-50bp',
+  'thermo-generuler-100bp',
+  'thermo-generuler-100bp-plus',
+  'thermo-generuler-1kb',
+  'thermo-generuler-1kb-plus',
+  'thermo-generuler-low-range',
+  'thermo-generuler-ultra-low-range',
+  'thermo-riboruler-high-range',
+  'thermo-riboruler-low-range'
+]
+const UNITS: Record<string, string> = { protein: 'kDa', dna: 'bp', rna: 'nt' }
+const CATEGORIES = Object.keys(UNITS)
 const VENDORS = ['Bio-Rad', 'LI-COR', 'NEB', 'Thermo Fisher']
 const TOLERANCE_PX = 2
 const MIN_CONTRAST = 6 // colour distance (0-441) a band must stand above the lane right beside it
@@ -46,8 +71,9 @@ function loadLadders(): Ladder[] {
   return module.exports.LADDERS
 }
 
-// How far each row of the lane's middle stands from the lane's background (per channel the 90th percentile over the rows, so a tinted lane counts as background).
-async function rowProfile(file: string): Promise<number[]> {
+// How far each row of the lane's middle stands from the lane's background (per channel the 90th percentile over the rows, so a tinted lane counts as background;
+// `median` for the DNA and RNA gels, whose lanes are dark or full of bands).
+async function rowProfile(file: string, quantile: number): Promise<number[]> {
   const svg = fs.readFileSync(file)
   const { data, info } = await sharp(svg, { density: 72 }).flatten({ background: '#ffffff' }).removeAlpha().raw().toBuffer({ resolveWithObject: true })
   const x0 = Math.floor(info.width * 0.3)
@@ -58,7 +84,7 @@ async function rowProfile(file: string): Promise<number[]> {
     for (let x = x0; x < x1; x++) for (let c = 0; c < 3; c++) sum[c] += data[(y * info.width + x) * info.channels + c]
     rows.push(sum.map((v) => v / (x1 - x0)))
   }
-  const background = [0, 1, 2].map((c) => [...rows.map((r) => r[c])].sort((a, b) => a - b)[Math.floor(rows.length * 0.9)])
+  const background = [0, 1, 2].map((c) => [...rows.map((r) => r[c])].sort((a, b) => a - b)[Math.floor(rows.length * quantile)])
   return rows.map((r) => Math.hypot(r[0] - background[0], r[1] - background[1], r[2] - background[2]))
 }
 
@@ -85,28 +111,33 @@ async function main(): Promise<void> {
   const ids = ladders.map((l) => l.id)
   check(new Set(ids).size === ids.length, `every ladder has a unique id (${ids.length})`)
   check(NEW_IDS.every((id) => ids.includes(id)), 'the nine Thermo Fisher protein ladders are there')
-  const order = ladders.map((l) => VENDORS.findIndex((v) => l.name.startsWith(v)))
+  check(NUCLEIC_IDS.every((id) => ids.includes(id)), 'the sixteen DNA and two RNA ladders are there')
+  check(ladders.every((l) => CATEGORIES.includes(l.category) && l.unit === UNITS[l.category]), 'every ladder has a category and its unit (protein kDa, DNA bp, RNA nt)')
+  check(ladders.every((l) => (l.category === 'protein') === !NUCLEIC_IDS.includes(l.id)), 'the DNA and RNA ladders are in their categories')
+  const order = ladders.map((l) => CATEGORIES.indexOf(l.category) * VENDORS.length + VENDORS.findIndex((v) => l.name.startsWith(v)))
   check(
-    order.every((v, i) => v >= 0 && (i === 0 || order[i - 1] < v || (order[i - 1] === v && ladders[i - 1].name.localeCompare(ladders[i].name) < 0))),
-    'the list is in vendor order (Bio-Rad, LI-COR, NEB, Thermo Fisher), then by name'
+    ladders.every((l) => VENDORS.some((v) => l.name.startsWith(v))) &&
+      order.every((v, i) => (i === 0 || order[i - 1] < v || (order[i - 1] === v && ladders[i - 1].name.localeCompare(ladders[i].name) < 0))),
+    'the list is protein, DNA, RNA, each in vendor order (Bio-Rad, LI-COR, NEB, Thermo Fisher), then by name'
   )
   for (const ladder of ladders) {
     const exists = fs.existsSync(ladder.referenceImage)
     check(exists && !/c2pa/i.test(fs.readFileSync(ladder.referenceImage, 'utf8')), `${ladder.id}: the picture exists and holds no c2pa text`)
     const v = ladder.values
     check(
-      v.length > 0 && v.every((m, i) => m.labelYFrac >= 0 && m.labelYFrac <= 1 && (i === 0 || (m.kDa < v[i - 1].kDa && m.labelYFrac > v[i - 1].labelYFrac))),
+      v.length > 0 && v.every((m, i) => m.labelYFrac >= 0 && m.labelYFrac <= 1 && (i === 0 || (m.value < v[i - 1].value && m.labelYFrac > v[i - 1].labelYFrac))),
       `${ladder.id}: ${v.length} sizes fall strictly down the lane, all inside it`
     )
-    if (!exists || !NEW_IDS.includes(ladder.id)) continue
-    const profile = await rowProfile(ladder.referenceImage)
+    const nucleic = NUCLEIC_IDS.includes(ladder.id)
+    if (!exists || !(nucleic || NEW_IDS.includes(ladder.id))) continue
+    const profile = await rowProfile(ladder.referenceImage, nucleic ? 0.5 : 0.9)
     const ys = v.map((m) => m.labelYFrac * ladder.referenceCrop.height)
     check(Math.abs(profile.length - ladder.referenceCrop.height) <= 1, `${ladder.id}: the picture is cropped to the definition's lane (${profile.length} px vs ${ladder.referenceCrop.height})`)
     const bad: string[] = []
     ys.forEach((y, i) => {
       const gap = Math.min(i === 0 ? 40 : y - ys[i - 1], i === ys.length - 1 ? 40 : ys[i + 1] - y)
       const { offset, contrast } = bandError(profile, y, Math.max(TOLERANCE_PX + 1, Math.min(8, gap / 2)))
-      if (offset > TOLERANCE_PX || contrast < MIN_CONTRAST) bad.push(`${v[i].kDa} kDa (off ${offset.toFixed(1)} px, contrast ${contrast.toFixed(1)})`)
+      if (offset > TOLERANCE_PX || contrast < MIN_CONTRAST) bad.push(`${v[i].value} ${ladder.unit} (off ${offset.toFixed(1)} px, contrast ${contrast.toFixed(1)})`)
     })
     check(bad.length === 0, `${ladder.id}: a band within ${TOLERANCE_PX} px of every size${bad.length ? `; not at ${bad.join(', ')}` : ''}`)
     // the check can fail: the same sizes moved 6 px down must not all pass

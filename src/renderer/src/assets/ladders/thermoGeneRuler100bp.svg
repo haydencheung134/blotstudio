@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" font-size="10" viewBox="23.5 6.3 46.5 349.2" width="46.5" height="349.2">
+  <defs>
+    <filter id="bandSoften" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.1"/>
+    </filter>
+    <linearGradient id="grad-1000" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.181"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.41"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.648"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.858"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="0.953"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.877"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.553"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="grad-900" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.176"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.398"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.629"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.833"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="0.925"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.851"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.536"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="grad-800" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.166"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.376"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.595"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.787"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="0.875"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.805"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.507"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="grad-700" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.156"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.353"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.558"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.738"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="0.82"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.754"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.476"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="grad-600" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.151"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.342"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.541"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.716"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="0.796"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.732"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.462"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="grad-500" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.19"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.43"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.68"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="1.0"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="grad-400" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.123"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.278"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.44"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.582"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="0.647"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.595"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.375"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="grad-300" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.111"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.251"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.397"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.526"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="0.584"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.537"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.339"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="grad-200" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.092"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.209"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.33"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.437"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="0.486"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.447"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.282"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="grad-100" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="10%" stop-color="#ffffff" stop-opacity="0.054"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.121"/>
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.192"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.254"/>
+      <stop offset="66%" stop-color="#ffffff" stop-opacity="0.282"/>
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.259"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.164"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="200" height="400" fill="#ffffff"/>
+
+  <g id="ladder-graphic">
+    <rect id="lane-outline" x="23.5" y="6.3" width="46.50" height="349.20" fill="#000000"/>
+    <g id="bands">
+      <g class="band" data-size="1000" data-unit="bp" data-color="#ffffff">
+        <rect x="28.90" y="122.00" width="35.70" height="7.00" rx="3.50" ry="3.50" fill="url(#grad-1000)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-size="900" data-unit="bp" data-color="#ffffff">
+        <rect x="29.10" y="130.00" width="35.60" height="7.00" rx="3.50" ry="3.50" fill="url(#grad-900)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-size="800" data-unit="bp" data-color="#ffffff">
+        <rect x="29.00" y="139.00" width="35.60" height="8.00" rx="4.00" ry="4.00" fill="url(#grad-800)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-size="700" data-unit="bp" data-color="#ffffff">
+        <rect x="28.90" y="149.00" width="35.80" height="8.00" rx="4.00" ry="4.00" fill="url(#grad-700)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-size="600" data-unit="bp" data-color="#ffffff">
+        <rect x="28.90" y="161.00" width="35.80" height="9.00" rx="4.50" ry="4.50" fill="url(#grad-600)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-size="500" data-unit="bp" data-color="#ffffff">
+        <rect x="28.50" y="176.00" width="36.70" height="9.00" rx="4.50" ry="4.50" fill="url(#grad-500)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-size="400" data-unit="bp" data-color="#ffffff">
+        <rect x="28.70" y="193.00" width="35.70" height="9.00" rx="4.50" ry="4.50" fill="url(#grad-400)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-size="300" data-unit="bp" data-color="#ffffff">
+        <rect x="28.60" y="213.00" width="35.70" height="10.00" rx="5.00" ry="5.00" fill="url(#grad-300)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-size="200" data-unit="bp" data-color="#ffffff">
+        <rect x="28.30" y="237.00" width="36.00" height="12.00" rx="6.00" ry="6.00" fill="url(#grad-200)" filter="url(#bandSoften)"/>
+      </g>
+      <g class="band" data-size="100" data-unit="bp" data-color="#ffffff">
+        <rect x="27.70" y="268.00" width="36.10" height="14.00" rx="7.00" ry="7.00" fill="url(#grad-100)" filter="url(#bandSoften)"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="labels">
+    <g class="header" font-weight="bold" font-size="11" fill="#000000">
+      <text x="91" y="15">bp</text>
+      <text x="111" y="15">ng/0.5&#956;g</text>
+      <text x="169" y="15">%</text>
+    </g>
+    <g class="label" data-size="1000">
+      <line class="tick" x1="71" y1="125.5" x2="90" y2="116.0" stroke="#6e6e6e" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="116.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">1000</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="116.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">45</text>
+      <text class="percent-text" data-field="percent" x="175" y="116.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">9</text>
+    </g>
+    <g class="label" data-size="900">
+      <line class="tick" x1="71" y1="133.5" x2="90" y2="129.0" stroke="#6e6e6e" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="129.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">900</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="129.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">45</text>
+      <text class="percent-text" data-field="percent" x="175" y="129.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">9</text>
+    </g>
+    <g class="label" data-size="800">
+      <line class="tick" x1="71" y1="142.0" x2="90" y2="142.0" stroke="#6e6e6e" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="142.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">800</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="142.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">45</text>
+      <text class="percent-text" data-field="percent" x="175" y="142.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">9</text>
+    </g>
+    <g class="label" data-size="700">
+      <line class="tick" x1="71" y1="154.0" x2="90" y2="154.0" stroke="#6e6e6e" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="154.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">700</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="154.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">45</text>
+      <text class="percent-text" data-field="percent" x="175" y="154.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">9</text>
+    </g>
+    <g class="label" data-size="600">
+      <line class="tick" x1="71" y1="167.0" x2="90" y2="167.0" stroke="#6e6e6e" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="167.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">600</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="167.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">45</text>
+      <text class="percent-text" data-field="percent" x="175" y="167.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">9</text>
+    </g>
+    <g class="label" data-size="500">
+      <line class="tick" x1="71" y1="183.0" x2="90" y2="183.0" stroke="#000000" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="183.0" fill="#000000" font-weight="bold" dominant-baseline="central">500</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="183.0" fill="#000000" font-weight="bold" dominant-baseline="central">115</text>
+      <text class="percent-text" data-field="percent" x="175" y="183.0" fill="#000000" font-weight="bold" dominant-baseline="central">23</text>
+    </g>
+    <g class="label" data-size="400">
+      <line class="tick" x1="71" y1="198.0" x2="90" y2="198.0" stroke="#6e6e6e" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="198.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">400</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="198.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">40</text>
+      <text class="percent-text" data-field="percent" x="175" y="198.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">8</text>
+    </g>
+    <g class="label" data-size="300">
+      <line class="tick" x1="71" y1="219.0" x2="90" y2="219.0" stroke="#6e6e6e" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="219.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">300</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="219.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">40</text>
+      <text class="percent-text" data-field="percent" x="175" y="219.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">8</text>
+    </g>
+    <g class="label" data-size="200">
+      <line class="tick" x1="71" y1="243.0" x2="90" y2="243.0" stroke="#6e6e6e" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="243.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">200</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="243.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">40</text>
+      <text class="percent-text" data-field="percent" x="175" y="243.0" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">8</text>
+    </g>
+    <g class="label" data-size="100">
+      <line class="tick" x1="71" y1="275.5" x2="90" y2="275.5" stroke="#6e6e6e" stroke-width="1.1"/>
+      <text class="size-text" data-field="size" x="91" y="275.5" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">100</text>
+      <text class="mass-text" data-field="mass-ng" x="132" y="275.5" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">40</text>
+      <text class="percent-text" data-field="percent" x="175" y="275.5" fill="#6e6e6e" font-weight="normal" dominant-baseline="central">8</text>
+    </g>
+  </g>
+
+  <g id="caption" fill="#808080" font-size="9">
+    <text x="23" y="365">0.5 &#956;g/lane, 8 cm length gel,</text>
+    <text x="23" y="378">1X TBE, 5 V/cm, 1 h</text>
+    <text x="13" y="320" transform="rotate(-90 13 320)" text-anchor="middle">1.7% agarose</text>
+  </g>
+</svg>

@@ -392,6 +392,13 @@
     }
   }
 
+  // the app's own rule for a marker's size (src/shared/mwUnits.ts formatMwValue): no unit = kDa, bp from 1000 up as kb, nt always nt
+  function mwText(m) {
+    if (m.unit === 'nt') return m.kda + ' nt'
+    if (m.unit === 'bp') return m.kda >= 1000 ? Math.round(m.kda / 10) / 100 + ' kb' : m.kda + ' bp'
+    return fmt(m.kda) + ' kDa'
+  }
+
   // Record: antibody, acquisition, display disclosure, MW markers, methods, detector clipping (DC-5), duplicate (DU-3)
   async function renderRecord(pane, p, src) {
     var recipe = await jsonOf(p.recipe)
@@ -411,7 +418,7 @@
     } else facts(pane, ['Not recorded'])
     pane.appendChild(el('h3', null, 'Molecular weight markers'))
     var mw = Array.isArray(p.mwMarkers) ? p.mwMarkers : []
-    facts(pane, mw.length ? mw.map(function (m) { return fmt(m.kda) + ' kDa at ' + fmt(m.yInPanel) + ' px from the top of the panel' }) : ['None'])
+    facts(pane, mw.length ? mw.map(function (m) { return mwText(m) + ' at ' + fmt(m.yInPanel) + ' px from the top of the panel' }) : ['None'])
     pane.appendChild(el('h3', null, 'Detector clipping'))
     var dc = p.detectorClipping
     if (!dc) facts(pane, ['Not recorded'])

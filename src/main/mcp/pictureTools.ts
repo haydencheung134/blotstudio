@@ -12,7 +12,8 @@ import type { AiAllow } from '../../shared/appSettingsTypes'
 import type { AnnotationGeometry, AnnotationTool, Point } from '../../shared/annotationTypes'
 import type { ImageRow } from '../../shared/imageTypes'
 import { polygonCornersFor } from '../../shared/cropGeometry'
-import { GROUP_VALUE_SQL } from '../db/mwGroupValueSql'
+import { GROUP_UNIT_SQL, GROUP_VALUE_SQL } from '../db/mwGroupValueSql'
+import type { MwUnit } from '../../shared/mwUnits'
 import { computeProfilesWith } from '../quantification/profileCore'
 import type { MeasureRegionOptions } from '../quantification/measureValues'
 import { LibraryIndex, type FsRow } from './libraryIndex'
@@ -92,7 +93,7 @@ export const PICTURE_TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'view_crop',
     description: describeTool(
-      `BlotStudio (read only): a PICTURE of one crop exactly as BlotStudio's Copy as Image draws it (the crop's own rectangle, deskewed, through the image's display settings). The caption names the entry / protein and gives each MW mark of the crop as a position in crop pixels with its kDa value; with two marks or more, kdaScale gives the estimated kDa down the crop (as estimate_kda). ${FORMAT} ${NEEDS('Images, as you see them')}`
+      `BlotStudio (read only): a PICTURE of one crop exactly as BlotStudio's Copy as Image draws it (the crop's own rectangle, deskewed, through the image's display settings). The caption names the entry / protein and gives each MW mark of the crop as a position in crop pixels with its value and unit (kDa, bp or nt); with two marks or more, kdaScale gives the estimated size down the crop in that unit (as estimate_kda). ${FORMAT} ${NEEDS('Images, as you see them')}`
     ),
     inputSchema: { type: 'object', properties: { cropId: { type: 'string', description: 'id of a crop from an earlier result' } }, required: ['cropId'], additionalProperties: false }
   },
@@ -205,16 +206,17 @@ function overlaysOf(db: Database.Database, imageId: string, which: ReadonlySet<O
     })
   }
   if (which.has('mw')) {
-    const marks = db.prepare(`SELECT m.id, m.position_x AS x, m.position_y AS y, ${GROUP_VALUE_SQL} AS kda FROM mw_marks m WHERE m.image_id = ? ORDER BY m.position_y, m.id`).all(imageId) as Array<{
+    const marks = db.prepare(`SELECT m.id, m.position_x AS x, m.position_y AS y, ${GROUP_VALUE_SQL} AS kda, ${GROUP_UNIT_SQL} AS unit FROM mw_marks m WHERE m.image_id = ? ORDER BY m.position_y, m.id`).all(imageId) as Array<{
       id: string
       x: number
       y: number
       kda: number | null
+      unit: MwUnit
     }>
     marks.forEach((m, i) => {
       const label = `M${i + 1}`
       shapes.push({ label, kind: 'mw', point: { x: m.x, y: m.y } })
-      key.push({ label, kind: 'mwMark', colour: `${OVERLAY_COLOURS.mw} with a dark edge`, markId: m.id, valueKda: m.kda, at: { x: m.x, y: m.y } })
+      key.push({ label, kind: 'mwMark', colour: `${OVERLAY_COLOURS.mw} with a dark edge`, markId: m.id, valueKda: m.kda, unit: m.unit, at: { x: m.x, y: m.y } })
     })
   }
   if (which.has('quant')) {
@@ -335,8 +337,8 @@ function cropMwMarks(db: Database.Database, cropId: string, tool: AnnotationTool
   const lu = Math.hypot(eu.x, eu.y) || 1
   const lv = Math.hypot(ev.x, ev.y) || 1
   const marks = db
-    .prepare(`SELECT m.id, m.position_x AS x, m.position_y AS y, ${GROUP_VALUE_SQL} AS kda FROM mw_mark_crops mc JOIN mw_marks m ON m.id = mc.mw_mark_id WHERE mc.annotation_id = ?`)
-    .all(cropId) as Array<{ id: string; x: number; y: number; kda: number | null }>
+    .prepare(`SELECT m.id, m.position_x AS x, m.position_y AS y, ${GROUP_VALUE_SQL} AS kda, ${GROUP_UNIT_SQL} AS unit FROM mw_mark_crops mc JOIN mw_marks m ON m.id = mc.mw_mark_id WHERE mc.annotation_id = ?`)
+    .all(cropId) as Array<{ id: string; x: number; y: number; kda: number | null; unit: MwUnit }>
   return marks
     .map((m) => {
       const rx = m.x - tl.x
@@ -345,7 +347,7 @@ function cropMwMarks(db: Database.Database, cropId: string, tool: AnnotationTool
       const v = (rx * ev.x + ry * ev.y) / lv // image pixels down the crop's height
       const x = (u / lu) * picture.width
       const y = (v / lv) * picture.height
-      return { markId: m.id, valueKda: m.kda, cropPixel: { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) }, withinCropHeight: y >= 0 && y <= picture.height, side: x < 0 ? 'left of the crop' : x > picture.width ? 'right of the crop' : 'over the crop' }
+      return { markId: m.id, valueKda: m.kda, unit: m.unit, cropPixel: { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) }, withinCropHeight: y >= 0 && y <= picture.height, side: x < 0 ? 'left of the crop' : x > picture.width ? 'right of the crop' : 'over the crop' }
     })
     .sort((a, b) => a.cropPixel.y - b.cropPixel.y)
 }
@@ -383,7 +385,7 @@ async function viewCrop(lib: OpenLibrary, args: Args): Promise<PictureOutput> {
   // Prompt 264 (KD-2): with two MW marks or more, the estimated kDa down the crop (crop px and picture px)
   const kdaScale = kdaScaleBody(cropKdaFacts(lib.db, crop.id, crop.tool, geometry), { top: 0, height: enc.height })
   if (kdaScale) caption['kdaScale'] = kdaScale
-  return { body: { captions: [caption] }, pictures: [{ png: enc.png, caption: captionLine(1, 1, 'view_crop', enc, 'view_crop: the crop as Copy as Image draws it; MW marks are in captions[0].mwMarks (crop pixels, kDa).') }] }
+  return { body: { captions: [caption] }, pictures: [{ png: enc.png, caption: captionLine(1, 1, 'view_crop', enc, 'view_crop: the crop as Copy as Image draws it; MW marks are in captions[0].mwMarks (crop pixels, each with its value and unit).') }] }
 }
 
 // ---------------------------------------------------------------- view_folder
