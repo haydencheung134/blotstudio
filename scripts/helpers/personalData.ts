@@ -34,16 +34,24 @@ export function publicLogin(root: string): string | null {
   return m ? m[1].toLowerCase() : null
 }
 
+// Prompt 331: the licence's copyright line names its holder in public on purpose (spec Rev 347), in electron-builder.yml and README.md. Only a line that is exactly
+// that text is let through the user-name check. null when electron-builder.yml has none.
+function copyrightLine(root: string): string | null {
+  const file = path.join(root, 'electron-builder.yml')
+  return fs.existsSync(file) ? (/^copyright: (Copyright \(C\) .+?)\r?$/m.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? null) : null
+}
+
 export function scanPersonalData(root: string, rels: string[], libraryRe: RegExp | null): string[] {
   const user = os.userInfo().username
   const login = publicLogin(root)
+  const copyright = copyrightLine(root)
   const hits: string[] = []
   for (const rel of rels) {
     const text = readTextFile(root, rel)
     if (text === null) continue
     text.split(/\r?\n/).forEach((line, i) => {
       const where = `${rel}:${i + 1}`
-      const lower = line.toLowerCase()
+      const lower = copyright && (line === copyright || line === `copyright: ${copyright}`) ? '' : line.toLowerCase()
       const forUser = login ? lower.split(login).join(' ') : lower
       if (user && forUser.includes(user.toLowerCase())) hits.push(`${where} user name`)
       if (libraryRe && libraryRe.test(line)) hits.push(`${where} real library name`)

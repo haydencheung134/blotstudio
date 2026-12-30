@@ -23,7 +23,8 @@ const PLANNED: string[] = []
 const SPEC_ID_ALLOW: Record<string, string> = {
   'UTF-8': 'a text encoding',
   'SHA-256': 'the hash named in the passport and the review package identifier',
-  'SHA-1': 'a hash name'
+  'SHA-1': 'a hash name',
+  'GPL-3': 'the licence GPL-3.0'
 }
 
 const walk = (dir: string): string[] => {

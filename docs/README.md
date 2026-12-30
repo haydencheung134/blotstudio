@@ -7,6 +7,7 @@ Read them in this order, or jump to the one you need.
 | Page | What it is for |
 | --- | --- |
 | [Install and first start](install.md) | Installing BlotStudio, the Windows SmartScreen warning, where your library lives, moving it, keeping it in OneDrive, upgrading and uninstalling. |
+| [Code signing policy](code-signing.md) | How the installer is built and signed, who approves it, and what BlotStudio sends over the network. |
 | [Tutorial](tutorial/index.md) | A written copy of the in-app tours, then step-by-step lessons for the rest of the app, AI assistants included, one page each with pictures. Best first read. |
 | [Home and the welcome page](guide/welcome.md) | The Home button, the welcome page inside Prepare, pages 1 and 2, and the one setting for it. |
 | [Library and import](guide/library-and-import.md) | Opening and creating libraries, importing instrument files, image sets, folders and the Recycle Bin. |

@@ -1,0 +1,154 @@
+# Builds the Windows installer on GitHub, has it signed through SignPath when that is set up, and puts it on a DRAFT release.
+# A pushed tag v* is a release build. A run by hand (workflow_dispatch) is a test build: the installer is a workflow artifact only, no release.
+# Signing waits for the repository variable SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN; without the variable the signing job is skipped.
+# Every job must stay on a GitHub-hosted runner: SignPath refuses the build otherwise.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Sign the test build through SignPath
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check the tag against package.json and CHANGELOG.md
+        if: github.event_name == 'push'
+        run: node scripts/ci/check-tag.mjs "$env:GITHUB_REF_NAME"
+
+      - name: Read the version
+        id: version
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Install packages
+        run: npm ci
+
+      # bash for the next two steps: PowerShell can swallow the `--` that hands the options on to the npm script
+      - name: Build the installer
+        shell: bash
+        run: npm run dist:win -- --publish never
+
+      # Starts release/win-unpacked on temporary libraries: better-sqlite3 and sharp must load there. The runner ends with 0 on a SKIP, so a skip is an error here.
+      - name: Check the built app
+        shell: bash
+        run: |
+          npm run verify -- --only mcp-packaged --timeout 600 | tee packaged.log
+          grep -q '1 pass, 0 FAIL, 0 SKIP' packaged.log || { echo 'The check of the built app did not run.' >&2; exit 1; }
+
+      - name: Upload the unsigned installer
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer-unsigned
+          path: release/BlotStudio Setup *.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  sign:
+    needs: build
+    if: vars.SIGNPATH_ORGANIZATION_ID != '' && (github.event_name == 'push' || inputs.sign)
+    runs-on: windows-latest
+    # a person approves each request in SignPath: 6 hours, the longest a GitHub-hosted job may run
+    timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Sign through SignPath
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'blotstudio' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'installer' }}
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          parameters: |
+            version: "${{ needs.build.outputs.version }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 21000
+          output-artifact-directory: signed
+
+      - name: Check that the installer carries a signature
+        run: |
+          $files = @(Get-ChildItem signed -Filter *.exe)
+          if ($files.Count -ne 1) { throw "Expected one signed installer, found $($files.Count)." }
+          $signature = Get-AuthenticodeSignature $files[0].FullName
+          Write-Output "$($signature.Status): $($signature.SignerCertificate.Subject)"
+          if (-not $signature.SignerCertificate) { throw 'The installer that came back is not signed.' }
+
+      - name: Upload the signed installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer-signed
+          path: signed/*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  # Never publishes. A refused or failed signing stops the release: the unsigned installer is used only when signing is not set up.
+  release:
+    needs: [build, sign]
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Download the installer
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.sign.result == 'success' && 'installer-signed' || 'installer-unsigned' }}
+          path: installer
+
+      - name: Draft the release and attach the installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SIGNED: ${{ needs.sign.result == 'success' }}
+        run: |
+          if found=$(gh release view "$TAG" --json tagName 2>&1); then
+            echo "The release $TAG exists: its text stays, only the installer is replaced."
+          elif [[ "$found" != *"release not found"* ]]; then
+            echo "$found" >&2
+            exit 1
+          else
+            notes=()
+            if [[ "$SIGNED" != true ]]; then notes+=(--unsigned); fi
+            node scripts/ci/release-notes.mjs "$VERSION" "${notes[@]}" > release-notes.md
+            options=()
+            if [[ "$TAG" == *-* ]]; then options+=(--prerelease); fi
+            gh release create "$TAG" --draft --verify-tag --title "BlotStudio ${TAG#v}" --notes-file release-notes.md "${options[@]}"
+          fi
+          gh release upload "$TAG" installer/*.exe --clobber
