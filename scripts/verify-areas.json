@@ -3,6 +3,7 @@
   "areas": {
     "figures": [
       "ladder-definitions",
+      "ladder-units-db",
       "tick-marks-button",
       "bracket-sides",
       "border-toggle",

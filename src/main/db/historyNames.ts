@@ -135,7 +135,7 @@ function nameOne(change: Change, all: Change[]): { name: string; weight: number 
     case 'mw_marks':
       if (added) return { name: plural(count(sameKind), 'Add MW mark', 'Add MW marks'), weight: 70 }
       if (removed) return { name: plural(count(sameKind), 'Delete MW mark', 'Delete MW marks'), weight: 70 }
-      if (changed.has('value_kda')) return { name: 'Change MW value', weight: 50 }
+      if (some(changed, 'value_kda', 'value_unit')) return { name: 'Change MW value', weight: 50 }
       if (some(changed, 'label_offset_x', 'label_offset_y')) return { name: 'Move MW label', weight: 50 }
       if (some(changed, 'position_x', 'position_y')) return { name: 'Move MW mark', weight: 50 }
       return { name: 'Change MW mark', weight: 45 }

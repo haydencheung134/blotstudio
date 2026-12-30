@@ -52,7 +52,11 @@ export function readFigureFingerprintRows(db: Database.Database, panelId: string
   const setIds = [...new Set(firstImages.map((r) => r['image_set_id']).filter((v): v is string => typeof v === 'string'))]
   for (const r of allIn(db, (m) => `SELECT id FROM images WHERE image_set_id IN (${m})`, setIds)) imageIds.add(String(r['id']))
   const images = allIn(db, (m) => `SELECT * FROM images WHERE id IN (${m})`, [...imageIds])
-  const mwMarks = allIn(db, (m) => `SELECT * FROM mw_marks WHERE image_id IN (${m})`, [...imageIds])
+  // Prompt 333: a kDa mark hashes as it did before units existed (its picture stays current after the v36 upgrade)
+  const mwMarks = allIn(db, (m) => `SELECT * FROM mw_marks WHERE image_id IN (${m})`, [...imageIds]).map((mark) => {
+    const { value_unit: unit, ...rest } = mark
+    return unit === 'kDa' ? rest : mark
+  })
   const mwMarkCrops = allIn(db, (m) => `SELECT * FROM mw_mark_crops WHERE annotation_id IN (${m})`, [...cropIds])
   const hiddenChannels = allIn(db, (m) => `SELECT * FROM annotation_hidden_channels WHERE annotation_id IN (${m})`, [...cropIds])
   // a chart's numbers: the quantification areas (and their saved results) of its source image and of the other channels of that set (the loading control)

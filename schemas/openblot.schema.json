@@ -279,8 +279,16 @@
               "properties": {
                 "kda": {
                   "title": "kDa",
-                  "description": "The marker size in kilodaltons.",
+                  "description": "The marker size: in kilodaltons, or in the unit given by unit.",
                   "type": "number"
+                },
+                "unit": {
+                  "title": "Unit",
+                  "description": "The unit of the size when it is not kDa: bp (DNA base pairs) or nt (RNA nucleotides). Absent = kDa.",
+                  "enum": [
+                    "bp",
+                    "nt"
+                  ]
                 },
                 "yInPanel": {
                   "title": "Row in the panel",

@@ -94,6 +94,7 @@ import {
   type PanelShapeType
 } from '../../../../shared/panelShapeTypes'
 import { cropCellHeightPx, frameToRectangleGeometry, type CropFrame } from '../../../../shared/figureCellFrame'
+import { formatMwValue } from '../../../../shared/mwUnits'
 import { marksForCropSide, type MwMarkCropCandidate, type MwMarkWithValue } from '../../../../shared/mwMarkGeometry'
 import {
   DEFAULT_CELL_STYLE,
@@ -1394,7 +1395,7 @@ function drawMwLabels(ctx: CanvasRenderingContext2D, cell: FigureCellRow, labels
   ctx.textAlign = mirrored ? 'right' : 'left'
   ctx.textBaseline = 'alphabetic'
   ctx.font = `${mwStyle.fontStyle === 'italic' ? 'italic ' : ''}${mwStyle.fontWeight === 'bold' ? 'bold ' : ''}${mwStyle.fontSize}px ${mwStyle.fontFamily}`
-  for (const { valueKda, frac } of labels) {
+  for (const { valueKda, unit, frac } of labels) {
     const yPos = rowTop + frac * rowHeight
     const pointerStartX = mirrored ? rect.x + rect.width : rect.x
     const pointerEndX = mirrored ? pointerStartX - panel.mw_pointer_width : pointerStartX + panel.mw_pointer_width
@@ -1403,7 +1404,7 @@ function drawMwLabels(ctx: CanvasRenderingContext2D, cell: FigureCellRow, labels
     ctx.lineTo(pointerEndX, yPos)
     ctx.stroke()
     const labelX = mirrored ? pointerEndX - panel.mw_label_spacing : pointerEndX + panel.mw_label_spacing
-    const text = valueKda !== null ? String(valueKda) : ''
+    const text = valueKda !== null ? formatMwValue(valueKda, unit, { bareKda: true }) : ''
     ctx.fillText(text, labelX, inkCenteredBaselineY(ctx, text, yPos))
   }
   ctx.restore()
@@ -4883,7 +4884,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
       void window.api.mwMarks.list(sourceImage.id).then((markRows) => {
         const current = alignmentDragRef.current
         if (!current || current.cell.id !== cell.id) return // drag already ended/changed target
-        current.mwMarks = markRows.map((m) => ({ id: m.id, position: { x: m.position_x, y: m.position_y }, valueKda: m.value_kda }))
+        current.mwMarks = markRows.map((m) => ({ id: m.id, position: { x: m.position_x, y: m.position_y }, valueKda: m.value_kda, unit: m.value_unit }))
       })
     }
   }
@@ -4942,7 +4943,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
         drawMwLabels(
           ctx,
           target.cell,
-          matches.map((m) => ({ valueKda: m.valueKda, frac: m.frac })),
+          matches.map((m) => ({ valueKda: m.valueKda, unit: m.unit, frac: m.frac })),
           target.rect,
           drag.rowTop,
           drag.rowHeight,

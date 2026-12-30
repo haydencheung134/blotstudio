@@ -751,6 +751,31 @@ function ensureV35Columns(db: Database.Database): void {
   add('figure_panels', 'column_spacings_json', 'TEXT')
 }
 
+// v36 (Prompt 333, spec Rev 348 LD-6): mw_marks.value_unit, added when missing (idempotent; every existing mark is kDa). Like v33 an existing v31 - v35 library is first copied
+// beside itself as `project.sqlite.pre-v36.bak` (once, never overwritten; not with `backup: false`); a failed copy does not stop the library from opening. It runs before the
+// v33 - v35 steps, so the copy is the library as it arrived. Returns the backup's name or null.
+export const PRE_V36_BACKUP_SUFFIX = '.pre-v36.bak'
+function ensureMwMarksValueUnitColumn(db: Database.Database, projectRoot: string, versionOnArrival: number, options: { backup: boolean }): string | null {
+  const columns = db.prepare('PRAGMA table_info(mw_marks)').all() as Array<{ name: string }>
+  if (columns.length === 0 || columns.some((column) => column.name === 'value_unit')) return null
+  let backupFile: string | null = null
+  if (options.backup && versionOnArrival >= 31 && versionOnArrival < SCHEMA_VERSION) {
+    const target = `${projectDbPath(projectRoot)}${PRE_V36_BACKUP_SUFFIX}`
+    try {
+      if (!fs.existsSync(target)) {
+        db.pragma('wal_checkpoint(TRUNCATE)')
+        fs.copyFileSync(projectDbPath(projectRoot), target)
+      }
+      backupFile = path.basename(target)
+    } catch {
+      backupFile = null
+    }
+  }
+  db.exec("ALTER TABLE mw_marks ADD COLUMN value_unit TEXT NOT NULL DEFAULT 'kDa'")
+  return backupFile
+}
+export let lastMwUnitBackup: string | null = null
+
 // v31 (Prompt 177, CG-6): the crop = figure upgrade (Prompt 176's planCropGeometryUpgrade / applyCropGeometryUpgrade), ONCE, at open, after every earlier step.
 // Order: plan (reads only) -> a blocker keeps the library on v30, untouched (user decision 2026-12-07: stay on v30 + a toast; the next open tries again) ->
 // the backup project.sqlite.pre-v31.bak (not for a review package's cache copy, RP-7, nor for a library with nothing to change and no undo history) -> ONE
@@ -865,6 +890,7 @@ export function openOrCreateProjectDatabase(projectRoot: string, options: { back
   ensureImagesSetIndex(db)
   ensureImageReplacementsTable(db)
   ensureCropAntibodiesTable(db) // Prompt 191 (v32): additive, before the v31 step so a library that stays on v30 has it too
+  lastMwUnitBackup = ensureMwMarksValueUnitColumn(db, projectRoot, versionOnArrival, { backup: options.backup !== false }) // Prompt 333 (v36): additive, with the pre-v36 copy
   lastSharedFromBackup = ensureSharedFromTable(db, projectRoot, versionOnArrival, { backup: options.backup !== false }) // Prompt 274 (v33): additive, with the pre-v33 copy
   ensureImagesDuplicateOfColumn(db) // Prompt 302 (v34): additive
   ensureV35Columns(db) // Prompt 305 (v35): additive

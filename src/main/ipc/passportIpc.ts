@@ -14,6 +14,7 @@ import { wasFolderPicked } from './galleryIpc'
 import type { FigureFileExportRequest, FigurePdfRequest, FigurePdfResultDto, PassportOutcomeDto } from '../../shared/passport/passportApi'
 import type { PassportVerifyOutcome } from '../../shared/passport/verifyTypes'
 import type { ExportLayoutRecord } from '../../shared/passport/passportTypes'
+import { asMwUnit } from '../../shared/mwUnits'
 import { prepareLibraryExport } from '../export/libraryExports'
 import { PASSPORT_HTML_NAME, PASSPORT_PDF_NAME } from '../../shared/passport/reportHtml'
 import { writeFiguresPdf } from '../export/figurePdf'
@@ -42,7 +43,11 @@ export function cleanLayout(value: unknown): ExportLayoutRecord | null {
       rendered: c.rendered !== false,
       ...(num(c.cropOutputPxPerFigureUnit) > 0 ? { cropOutputPxPerFigureUnit: num(c.cropOutputPxPerFigureUnit) } : {})
     })),
-    mwLabels: (Array.isArray(l.mwLabels) ? l.mwLabels : []).map((m) => ({ annotationId: String(m.annotationId), valuesKda: (Array.isArray(m.valuesKda) ? m.valuesKda : []).filter((v): v is number => typeof v === 'number' && Number.isFinite(v)) }))
+    mwLabels: (Array.isArray(l.mwLabels) ? l.mwLabels : []).map((m) => {
+      const units = Array.isArray(m.units) ? m.units : []
+      const values = (Array.isArray(m.valuesKda) ? m.valuesKda : []).map((value, i) => ({ value, unit: asMwUnit(units[i]) })).filter((v) => typeof v.value === 'number' && Number.isFinite(v.value))
+      return { annotationId: String(m.annotationId), valuesKda: values.map((v) => v.value), units: values.map((v) => v.unit) }
+    })
   }
 }
 

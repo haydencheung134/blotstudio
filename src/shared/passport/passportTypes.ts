@@ -8,6 +8,7 @@
 
 import type { QuantStatisticsRecord } from '../quantStats'
 import type { CropFrame } from '../figureCellFrame'
+import type { MwUnit } from '../mwUnits'
 import type { ImageReplacementRecord } from '../replaceImageTypes'
 import type { DetectorClippingRecord } from '../detectorClipping'
 
@@ -38,6 +39,7 @@ export interface ExportCropRecord {
 export interface ExportMwRecord {
   annotationId: string
   valuesKda: number[] // the MW values drawn next to that crop (nulls dropped)
+  units?: MwUnit[] // Prompt 333: the unit of each value; absent = kDa
 }
 export interface ExportLayoutRecord {
   scale: number // exported pixels per figure unit: 3 for PNG, 1 for SVG (user units)
@@ -150,6 +152,8 @@ export interface PassportPanel {
   tintOnCanvasOnly: string | null // a canvas tint the image has; it never reaches figures (CH-6 / CH-7)
   label: { protein: string; entryName: string; cropName: string }
   mwValuesShownKda: number[]
+  // Prompt 333 (LD-6): the unit of each of those values, ABSENT when all are kDa (an optional field - passportVersion stays 1)
+  mwValuesShownUnits?: MwUnit[]
   quantificationRegions: number
   // RI-1 (rev 261, Prompt 162): that image's replacement records, oldest first; ABSENT when it has none (an optional field - passportVersion stays 1)
   replacements?: PassportReplacement[]

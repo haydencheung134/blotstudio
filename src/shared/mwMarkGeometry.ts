@@ -1,4 +1,5 @@
 import { rotate, toRectangleShape } from './cropGeometry'
+import type { MwUnit } from './mwUnits'
 import type { AnnotationGeometry, AnnotationTool, Point, RectangleGeometry, RectilinearCropGeometry } from './annotationTypes'
 
 // MW marks now live OUTSIDE their associated crop, next to its left or right edge, at whatever
@@ -190,18 +191,20 @@ export function computeMwMarkLayout(
   })
 }
 
-// §8.4.1 — a mark, carrying its own kDa value alongside the plain {id, position} `resolveOne`
+// §8.4.1 — a mark, carrying its own value (and its unit) alongside the plain {id, position} `resolveOne`
 // needs. `marksForCropSide`'s pure-function shape (no DB access) mirrors this whole module's
 // existing design — the caller (figurePanelRepository.ts's resolveBoundAnnotation) is the one
 // that actually reads mw_marks.value_kda from SQLite; this module only ever receives already-
 // fetched rows, same as computeMwMarkLayout's own MwMarkInput[] parameter.
 export interface MwMarkWithValue extends MwMarkInput {
   valueKda: number | null
+  unit: MwUnit
 }
 
 export interface CropSideMarkMatch {
   markId: string
   valueKda: number | null
+  unit: MwUnit
   frac: number // 0..1 across the paired crop's thickness — same convention §5.3's markFrac() used
 }
 
@@ -211,13 +214,14 @@ export interface CropSideMarkMatch {
 // `computeMwMarkLayout`: a figure cell has no draggable bubbles, so no repel/label-offset pass is
 // needed here, just the underlying per-mark resolution plus a filter.
 export function marksForCropSide(marks: MwMarkWithValue[], crops: MwMarkCropCandidate[], targetCropId: string, targetSide: MwMarkSide): CropSideMarkMatch[] {
-  const valueById = new Map(marks.map((m) => [m.id, m.valueKda]))
+  const markById = new Map(marks.map((m) => [m.id, m]))
   const resolved = marks.map((m) => resolveOne(m, crops))
   const matches = resolved
     .filter((r) => r.cropId === targetCropId && r.side === targetSide && r.valid)
     .map((r) => ({
       markId: r.id,
-      valueKda: valueById.get(r.id) ?? null,
+      valueKda: markById.get(r.id)?.valueKda ?? null,
+      unit: markById.get(r.id)?.unit ?? 'kDa',
       frac: (r.localY + r.halfThickness) / (2 * r.halfThickness) // [-halfThickness, +halfThickness] -> [0, 1]
     }))
   return matches.sort((a, b) => a.frac - b.frac)

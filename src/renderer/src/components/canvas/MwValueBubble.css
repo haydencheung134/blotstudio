@@ -13,6 +13,9 @@
   border: 1.5px solid var(--bs-primary); /* filled, unfocused */
   border-radius: 6px;
   padding: var(--bs-space-4) var(--bs-space-8);
+  display: flex;
+  align-items: center;
+  gap: 3px;
   top: 0;
   cursor: grab; /* the border/padding area is draggable — the text itself keeps the default text cursor */
 }
@@ -59,6 +62,29 @@
 
 .bs-mw-value-bubble::placeholder {
   color: var(--bs-text-disabled);
+}
+
+/* Prompt 333 (LD-8): the unit after the number (a press on it drags the bubble, like the padding), and the small choice while the image has no other mark */
+.bs-mw-value-bubble-unit,
+.bs-mw-value-bubble-unit-choice {
+  flex: none;
+  font-family: var(--bs-control-font-family);
+  font-size: var(--bs-control-font-size);
+  color: var(--bs-fg);
+}
+
+.bs-mw-value-bubble-unit {
+  pointer-events: none;
+  user-select: none;
+}
+
+.bs-mw-value-bubble-unit-choice {
+  height: 20px;
+  padding: 0 2px;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-bg-panel);
+  cursor: pointer;
 }
 
 .bs-mw-value-bubble-measure {

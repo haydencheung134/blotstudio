@@ -9,7 +9,7 @@
 //   npx tsc -p tsconfig.scripts.json && node out-scripts/scripts/verify-mcp-kda.js
 import fs from 'node:fs'
 import path from 'node:path'
-import { estimateKdaAt, findPeaks, KDA_OUTSIDE_FLAG, kdaLadder, MSG_KDA_NEEDS_TWO, MSG_KDA_NOT_IN_ORDER, PEAK_RULE, type KdaLadder } from '../src/main/mcp/kdaEstimate'
+import { estimateKdaAt, findPeaks, KDA_OUTSIDE_FLAG, kdaLadder, MSG_KDA_MIXED_UNITS, MSG_KDA_NEEDS_TWO, MSG_KDA_NOT_IN_ORDER, PEAK_RULE, type KdaLadder } from '../src/main/mcp/kdaEstimate'
 
 const log: string[] = []
 let failures = 0
@@ -65,6 +65,13 @@ function run(): void {
   check(!level.ok && level.reason === MSG_KDA_NOT_IN_ORDER, 'two values at one height: the not-in-order text')
   const twoLadders = kdaLadder([{ kda: 250, height: 20 }, { kda: 250, height: 22 }, { kda: 100, height: 80 }, { kda: 100, height: 84 }, { kda: null, height: 5 }])
   check(twoLadders.ok && twoLadders.marks.length === 2 && twoLadders.marks[0].height === 21 && twoLadders.marks[1].height === 82, 'two ladders: marks of the same value averaged (21 and 82 px); a mark without a value ignored', JSON.stringify(twoLadders))
+
+  // Prompt 333 (LD-9): the same arithmetic in bp and nt; no estimate across units
+  const dna = kdaLadder([{ kda: 2000, unit: 'bp', height: 50 }, { kda: 500, unit: 'bp', height: 150 }])
+  check(dna.ok && dna.unit === 'bp' && near(estimateKdaAt(dna, 100).estimatedKda, 1000), 'bp marks: 1000 bp half way between 2000 and 500, unit bp')
+  check(lad.unit === 'kDa', 'marks without a unit are kDa')
+  const mixed = kdaLadder([{ kda: 2000, unit: 'bp', height: 50 }, { kda: 50, height: 150 }])
+  check(!mixed.ok && mixed.reason === MSG_KDA_MIXED_UNITS, 'marks of two units: no estimate')
 
   // peaks: background 10, bands at 60 (height 200, sigma 5) and 180 (height 100, sigma 8) on 240 points
   const n = 240

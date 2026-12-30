@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="219 42 120 782" width="120" height="782">
+<defs>
+<linearGradient id="laneBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgb(66, 66, 66)"/>
+      <stop offset="100%" stop-color="rgb(47, 47, 47)"/>
+    </linearGradient>
+<filter id="bandSoftenS" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="1.0"/></filter>
+<filter id="bandSoftenM" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<filter id="bandSoftenL" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="1.7"/></filter>
+<linearGradient id="grad-10_0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(212,212,212)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(212,212,212)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(212,212,212)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(212,212,212)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(212,212,212)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(212,212,212)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(212,212,212)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(212,212,212)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(212,212,212)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-8_0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(194,194,194)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(194,194,194)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(194,194,194)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(194,194,194)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(194,194,194)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(194,194,194)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(194,194,194)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(194,194,194)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(194,194,194)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-6_0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(184,184,184)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(184,184,184)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(184,184,184)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(184,184,184)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(184,184,184)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(184,184,184)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(184,184,184)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(184,184,184)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(184,184,184)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-5_0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(160,160,160)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(160,160,160)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(160,160,160)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(160,160,160)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(160,160,160)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(160,160,160)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(160,160,160)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(160,160,160)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(160,160,160)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-4_0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(146,146,146)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(146,146,146)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(146,146,146)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(146,146,146)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(146,146,146)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(146,146,146)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(146,146,146)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(146,146,146)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(146,146,146)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-3_0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(251,251,251)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(251,251,251)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(251,251,251)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(251,251,251)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(251,251,251)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(251,251,251)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(251,251,251)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(251,251,251)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(251,251,251)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-2_0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(139,139,139)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(139,139,139)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(139,139,139)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(139,139,139)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(139,139,139)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(139,139,139)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(139,139,139)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(139,139,139)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(139,139,139)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-1_5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(184,184,184)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(184,184,184)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(184,184,184)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(184,184,184)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(184,184,184)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(184,184,184)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(184,184,184)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(184,184,184)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(184,184,184)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-1_2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(168,168,168)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(168,168,168)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(168,168,168)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(168,168,168)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(168,168,168)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(168,168,168)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(168,168,168)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(168,168,168)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(168,168,168)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-1_0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(241,241,241)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(241,241,241)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(241,241,241)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(241,241,241)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(241,241,241)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(241,241,241)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(241,241,241)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(241,241,241)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(241,241,241)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-0_9" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(153,153,153)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(153,153,153)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(153,153,153)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(153,153,153)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(153,153,153)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(153,153,153)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(153,153,153)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(153,153,153)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(153,153,153)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-0_8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(151,151,151)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(151,151,151)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(151,151,151)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(151,151,151)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(151,151,151)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(151,151,151)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(151,151,151)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(151,151,151)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(151,151,151)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-0_7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(127,127,127)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(127,127,127)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(127,127,127)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(127,127,127)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(127,127,127)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(127,127,127)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(127,127,127)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(127,127,127)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(127,127,127)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-0_6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(119,119,119)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(119,119,119)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(119,119,119)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(119,119,119)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(119,119,119)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(119,119,119)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(119,119,119)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(119,119,119)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(119,119,119)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-0_5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(180,180,180)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(180,180,180)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(180,180,180)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(180,180,180)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(180,180,180)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(180,180,180)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(180,180,180)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(180,180,180)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(180,180,180)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-0_4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(128,128,128)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(128,128,128)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(128,128,128)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(128,128,128)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(128,128,128)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(128,128,128)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(128,128,128)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(128,128,128)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(128,128,128)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-0_3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(98,98,98)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(98,98,98)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(98,98,98)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(98,98,98)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(98,98,98)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(98,98,98)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(98,98,98)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(98,98,98)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(98,98,98)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-0_2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(102,102,102)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(102,102,102)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(102,102,102)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(102,102,102)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(102,102,102)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(102,102,102)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(102,102,102)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(102,102,102)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(102,102,102)" stop-opacity="0.0"/></linearGradient>
+<linearGradient id="grad-0_1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgb(94,94,94)" stop-opacity="0.0"/><stop offset="10%" stop-color="rgb(94,94,94)" stop-opacity="0.19"/><stop offset="25%" stop-color="rgb(94,94,94)" stop-opacity="0.44"/><stop offset="40%" stop-color="rgb(94,94,94)" stop-opacity="0.68"/><stop offset="55%" stop-color="rgb(94,94,94)" stop-opacity="0.9"/><stop offset="66%" stop-color="rgb(94,94,94)" stop-opacity="1.0"/><stop offset="79%" stop-color="rgb(94,94,94)" stop-opacity="0.92"/><stop offset="89%" stop-color="rgb(94,94,94)" stop-opacity="0.58"/><stop offset="100%" stop-color="rgb(94,94,94)" stop-opacity="0.0"/></linearGradient>
+</defs>
+<g id="ladder-graphic">
+<rect id="lane-outline" x="219" y="42" width="120" height="782" fill="url(#laneBg)"/>
+<g id="bands">
+<g class="band" data-size="10.0" data-unit="kb" data-color="#d4d4d4">
+<rect x="231.0" y="51" width="96.0" height="19" rx="3" ry="3" fill="url(#grad-10_0)" filter="url(#bandSoftenM)"/>
+</g>
+<g class="band" data-size="8.0" data-unit="kb" data-color="#c2c2c2">
+<rect x="231.0" y="70" width="96.0" height="11" rx="2.75" ry="2.75" fill="url(#grad-8_0)" filter="url(#bandSoftenS)"/>
+</g>
+<g class="band" data-size="6.0" data-unit="kb" data-color="#b8b8b8">
+<rect x="231.0" y="87" width="96.0" height="11" rx="2.75" ry="2.75" fill="url(#grad-6_0)" filter="url(#bandSoftenS)"/>
+</g>
+<g class="band" data-size="5.0" data-unit="kb" data-color="#a0a0a0">
+<rect x="231.0" y="98" width="96.0" height="12" rx="3" ry="3" fill="url(#grad-5_0)" filter="url(#bandSoftenS)"/>
+</g>
+<g class="band" data-size="4.0" data-unit="kb" data-color="#929292">
+<rect x="231.0" y="118" width="96.0" height="14" rx="3" ry="3" fill="url(#grad-4_0)" filter="url(#bandSoftenM)"/>
+</g>
+<g class="band" data-size="3.0" data-unit="kb" data-color="#fbfbfb">
+<rect x="227.4" y="152" width="103.2" height="37" rx="3" ry="3" fill="url(#grad-3_0)" filter="url(#bandSoftenL)"/>
+</g>
+<g class="band" data-size="2.0" data-unit="kb" data-color="#8b8b8b">
+<rect x="231.0" y="228" width="96.0" height="16" rx="3" ry="3" fill="url(#grad-2_0)" filter="url(#bandSoftenM)"/>
+</g>
+<g class="band" data-size="1.5" data-unit="kb" data-color="#b8b8b8">
+<rect x="231.0" y="288" width="96.0" height="23" rx="3" ry="3" fill="url(#grad-1_5)" filter="url(#bandSoftenM)"/>
+</g>
+<g class="band" data-size="1.2" data-unit="kb" data-color="#a8a8a8">
+<rect x="231.0" y="347" width="96.0" height="21" rx="3" ry="3" fill="url(#grad-1_2)" filter="url(#bandSoftenM)"/>
+</g>
+<g class="band" data-size="1.0" data-unit="kb" data-color="#f1f1f1">
+<rect x="227.4" y="390" width="103.2" height="19" rx="3" ry="3" fill="url(#grad-1_0)" filter="url(#bandSoftenM)"/>
+</g>
+<g class="band" data-size="0.9" data-unit="kb" data-color="#999999">
+<rect x="231.0" y="420" width="96.0" height="11" rx="2.75" ry="2.75" fill="url(#grad-0_9)" filter="url(#bandSoftenS)"/>
+</g>
+<g class="band" data-size="0.8" data-unit="kb" data-color="#979797">
+<rect x="231.0" y="445" width="96.0" height="12" rx="3" ry="3" fill="url(#grad-0_8)" filter="url(#bandSoftenS)"/>
+</g>
+<g class="band" data-size="0.7" data-unit="kb" data-color="#7f7f7f">
+<rect x="231.0" y="478" width="96.0" height="11" rx="2.75" ry="2.75" fill="url(#grad-0_7)" filter="url(#bandSoftenS)"/>
+</g>
+<g class="band" data-size="0.6" data-unit="kb" data-color="#777777">
+<rect x="231.0" y="512" width="96.0" height="11" rx="2.75" ry="2.75" fill="url(#grad-0_6)" filter="url(#bandSoftenS)"/>
+</g>
+<g class="band" data-size="0.5" data-unit="kb" data-color="#b4b4b4">
+<rect x="227.4" y="542" width="103.2" height="30" rx="3" ry="3" fill="url(#grad-0_5)" filter="url(#bandSoftenL)"/>
+</g>
+<g class="band" data-size="0.4" data-unit="kb" data-color="#808080">
+<rect x="231.0" y="596" width="96.0" height="16" rx="3" ry="3" fill="url(#grad-0_4)" filter="url(#bandSoftenM)"/>
+</g>
+<g class="band" data-size="0.3" data-unit="kb" data-color="#626262">
+<rect x="231.0" y="654" width="96.0" height="13" rx="3" ry="3" fill="url(#grad-0_3)" filter="url(#bandSoftenS)"/>
+</g>
+<g class="band" data-size="0.2" data-unit="kb" data-color="#666666">
+<rect x="231.0" y="717" width="96.0" height="17" rx="3" ry="3" fill="url(#grad-0_2)" filter="url(#bandSoftenM)"/>
+</g>
+<g class="band" data-size="0.1" data-unit="kb" data-color="#5e5e5e">
+<rect x="231.0" y="794" width="96.0" height="20" rx="3" ry="3" fill="url(#grad-0_1)" filter="url(#bandSoftenM)"/>
+</g>
+</g>
+
+</g>
+<g id="labels" font-family="Arial, Helvetica, sans-serif">
+<g id="header">
+<text x="16" y="32.5" font-size="15" font-weight="bold" text-anchor="start" dominant-baseline="central" data-field="mass-ng-header">Mass (ng)</text>
+<text x="196" y="32.5" font-size="15" font-weight="bold" text-anchor="end" dominant-baseline="central" data-field="size-header">kb</text>
+</g>
+<g class="label" data-size="10.0">
+<line class="tick" x1="202" y1="60.0" x2="218" y2="62.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="60.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">40</text>
+<text x="196" y="60.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">10.0</text>
+</g>
+<g class="label" data-size="8.0">
+<line class="tick" x1="202" y1="81.0" x2="218" y2="81.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="81.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">40</text>
+<text x="196" y="81.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">8.0</text>
+</g>
+<g class="label" data-size="6.0">
+<line class="tick" x1="202" y1="104.0" x2="218" y2="92.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="104.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">48</text>
+<text x="196" y="104.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">6.0</text>
+</g>
+<g class="label" data-size="5.0">
+<line class="tick" x1="202" y1="125.0" x2="218" y2="107.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="125.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">40</text>
+<text x="196" y="125.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">5.0</text>
+</g>
+<g class="label" data-size="4.0">
+<line class="tick" x1="202" y1="150.0" x2="218" y2="134.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="150.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">32</text>
+<text x="196" y="150.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">4.0</text>
+</g>
+<g class="label" data-size="3.0">
+<line class="tick" x1="202" y1="175.0" x2="218" y2="175.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="175.0" font-size="18" font-weight="bold" text-anchor="end" dominant-baseline="central" data-field="mass-ng">120</text>
+<text x="196" y="175.0" font-size="18" font-weight="bold" text-anchor="end" dominant-baseline="central" data-field="size">3.0</text>
+</g>
+<g class="label" data-size="2.0">
+<line class="tick" x1="202" y1="237.0" x2="218" y2="237.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="237.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">40</text>
+<text x="196" y="237.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">2.0</text>
+</g>
+<g class="label" data-size="1.5">
+<line class="tick" x1="202" y1="300.0" x2="218" y2="300.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="300.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">57</text>
+<text x="196" y="300.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">1.5</text>
+</g>
+<g class="label" data-size="1.2">
+<line class="tick" x1="202" y1="354.0" x2="218" y2="354.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="354.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">45</text>
+<text x="196" y="354.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">1.2</text>
+</g>
+<g class="label" data-size="1.0">
+<line class="tick" x1="202" y1="400.0" x2="218" y2="400.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="400.0" font-size="18" font-weight="bold" text-anchor="end" dominant-baseline="central" data-field="mass-ng">122</text>
+<text x="196" y="400.0" font-size="18" font-weight="bold" text-anchor="end" dominant-baseline="central" data-field="size">1.0</text>
+</g>
+<g class="label" data-size="0.9">
+<line class="tick" x1="202" y1="429.0" x2="218" y2="429.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="429.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">34</text>
+<text x="196" y="429.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">0.9</text>
+</g>
+<g class="label" data-size="0.8">
+<line class="tick" x1="202" y1="458.0" x2="218" y2="458.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="458.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">31</text>
+<text x="196" y="458.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">0.8</text>
+</g>
+<g class="label" data-size="0.7">
+<line class="tick" x1="202" y1="487.0" x2="218" y2="487.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="487.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">27</text>
+<text x="196" y="487.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">0.7</text>
+</g>
+<g class="label" data-size="0.6">
+<line class="tick" x1="202" y1="520.0" x2="218" y2="520.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="520.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">23</text>
+<text x="196" y="520.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">0.6</text>
+</g>
+<g class="label" data-size="0.5">
+<line class="tick" x1="202" y1="558.0" x2="218" y2="558.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="558.0" font-size="18" font-weight="bold" text-anchor="end" dominant-baseline="central" data-field="mass-ng">124</text>
+<text x="196" y="558.0" font-size="18" font-weight="bold" text-anchor="end" dominant-baseline="central" data-field="size">0.5</text>
+</g>
+<g class="label" data-size="0.4">
+<line class="tick" x1="202" y1="608.0" x2="218" y2="608.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="608.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">49</text>
+<text x="196" y="608.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">0.4</text>
+</g>
+<g class="label" data-size="0.3">
+<line class="tick" x1="202" y1="662.0" x2="218" y2="662.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="662.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">37</text>
+<text x="196" y="662.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">0.3</text>
+</g>
+<g class="label" data-size="0.2">
+<line class="tick" x1="202" y1="729.0" x2="218" y2="729.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="729.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">32</text>
+<text x="196" y="729.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">0.2</text>
+</g>
+<g class="label" data-size="0.1">
+<line class="tick" x1="202" y1="804.0" x2="218" y2="804.0" stroke="#000" stroke-width="1"/>
+<text x="114" y="804.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="mass-ng">61</text>
+<text x="196" y="804.0" font-size="18" font-weight="normal" text-anchor="end" dominant-baseline="central" data-field="size">0.1</text>
+</g>
+</g>
+</svg>

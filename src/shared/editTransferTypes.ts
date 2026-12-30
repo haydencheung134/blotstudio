@@ -1,6 +1,7 @@
 // §8.3.4.1 — the snapshot a `Copy all edits` takes, and the IPC contract for pasting it.
 import type { AnnotationGeometry, AnnotationTool } from './annotationTypes'
 import type { PlacementMode } from './editTransfer'
+import type { MwUnit } from './mwUnits'
 
 export interface SnapshotCrop {
   id: string
@@ -29,6 +30,7 @@ export interface SnapshotMwMark {
   x: number
   y: number
   valueKda: number | null
+  valueUnit?: MwUnit // Prompt 333: absent (edits copied by an older version) = kDa
   labelOffsetX: number
   labelOffsetY: number
   autoAttach: 0 | 1

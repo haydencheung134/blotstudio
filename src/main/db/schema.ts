@@ -24,7 +24,10 @@
 // v35 (Prompt 305, spec Rev 338): quantification_regions.group_name (RS-1: the replicate group of a Signal entry; NULL / empty = not in the statistics) and
 // figure_panels.column_spacings_json (FE-3: JSON array of column_count - 1 gaps, null entries = column_spacing; NULL = every gap uses column_spacing). Additive and idempotent
 // (ALTER TABLE ADD COLUMN when missing), no backup, no backfill.
-export const SCHEMA_VERSION = 35
+// v36 (Prompt 333, spec Rev 348 LD-6): mw_marks.value_unit (`kDa` | `bp` | `nt`), the unit of `value_kda`'s number (the column keeps its name; DNA is stored in bp, never kb).
+// Additive and idempotent (ALTER TABLE ADD COLUMN when missing), every existing mark is kDa. An existing v31 - v35 library is copied once to `project.sqlite.pre-v36.bak` first
+// (never overwritten; not for a review package's cache copy or a fresh library), like v33.
+export const SCHEMA_VERSION = 36
 
 // SH-6: written ONLY inside the `Add shared <name>` mutateMany() (undo removes the rows with the items). The tag `shared` is an ordinary tag beside it: removing the tag keeps
 // this record. `shared_at` = the share's own `createdAt`; `added_at` = when it was added here (`You added this on <date>`, SH-7). `sha256` = the raw file's (images only).
@@ -467,6 +470,7 @@ CREATE TABLE mw_marks (
   position_x       REAL NOT NULL,
   position_y       REAL NOT NULL,
   value_kda        REAL,
+  value_unit       TEXT NOT NULL DEFAULT 'kDa',
   label_offset_x   REAL NOT NULL DEFAULT 0,
   label_offset_y   REAL NOT NULL DEFAULT 0,
   auto_attach      INTEGER NOT NULL DEFAULT 1,

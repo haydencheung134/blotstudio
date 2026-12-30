@@ -9,6 +9,7 @@ import sharp from 'sharp'
 import { currentFigureFingerprint } from '../aiFigurePictures/fingerprintRows'
 import { readSavedLargePicture, readSavedPicture } from '../aiFigurePictures/pictureFiles'
 import { frameToRectangleGeometry } from '../../shared/figureCellFrame'
+import { formatMwValue, type MwUnit } from '../../shared/mwUnits'
 import { LibraryIndex } from './libraryIndex'
 import { conformPng, cropPngReadOnly, encodePicture, MAX_EDGE, MAX_UPSCALE, rasterSourceReadOnly, readImageRow } from './render'
 import { displayBody, findPanelCell, panelDisplay, panelGeometry, panelLanes, panelMarks, panelRefOf, readFigureModel } from './figureLayoutTool'
@@ -27,7 +28,7 @@ export const FIGURE_TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'view_figure',
     description: describeTool(
-      `BlotStudio (read only): a PICTURE of one figure (incl. its charts, text, labels and locked crops) exactly as BlotStudio's PNG export draws it, at most ${MAX_EDGE} px on the long edge. BlotStudio saves this picture itself after the figure changes, so it can be older than the figure: the caption says "current", or that it is older (it is still returned). A figure never saved has no picture yet. Charts are seen here; their exact numbers come from get_chart_data. Needs the permission "Figures and charts" in BlotStudio Settings > AI assistants; when it is off the tool says so. Optional region {x, y, w, h} (fractions 0-1 of the saved picture's width and height, from its top-left corner) returns that part of the figure from a larger saved picture (up to 4096 px long edge) at up to ${MAX_EDGE} px, never enlarged more than 2 x; same permission and same current / older rule. Optional panel (a panelRef such as "R2C3" or a crop id from get_figure_layout) instead returns that one blot panel at full resolution: the panel drawn from its source image by the same code as view_crop, as the figure shows it (its frame, orientation and display, the lock's when the figure is locked), at up to ${MAX_EDGE} px long edge (never enlarged more than 2 x), with the stored quantification lanes numbered above it and the MW marks drawn as ticks with their kDa values at its left; the caption explains every number (picture px); with two marks or more, kdaScale gives the estimated kDa down the panel (as estimate_kda). panel needs "Images, as you see them" instead of "Figures and charts"; the lane numbers, kDa ticks and kdaScale also need "Crops, MW marks and regions drawn on images" (without it the bare panel is returned and the caption says so). Give at most one of region and panel.`
+      `BlotStudio (read only): a PICTURE of one figure (incl. its charts, text, labels and locked crops) exactly as BlotStudio's PNG export draws it, at most ${MAX_EDGE} px on the long edge. BlotStudio saves this picture itself after the figure changes, so it can be older than the figure: the caption says "current", or that it is older (it is still returned). A figure never saved has no picture yet. Charts are seen here; their exact numbers come from get_chart_data. Needs the permission "Figures and charts" in BlotStudio Settings > AI assistants; when it is off the tool says so. Optional region {x, y, w, h} (fractions 0-1 of the saved picture's width and height, from its top-left corner) returns that part of the figure from a larger saved picture (up to 4096 px long edge) at up to ${MAX_EDGE} px, never enlarged more than 2 x; same permission and same current / older rule. Optional panel (a panelRef such as "R2C3" or a crop id from get_figure_layout) instead returns that one blot panel at full resolution: the panel drawn from its source image by the same code as view_crop, as the figure shows it (its frame, orientation and display, the lock's when the figure is locked), at up to ${MAX_EDGE} px long edge (never enlarged more than 2 x), with the stored quantification lanes numbered above it and the MW marks drawn as ticks with their values (kDa, or bp / kb / nt) at its left; the caption explains every number (picture px); with two marks or more, kdaScale gives the estimated size down the panel in the marks' unit (as estimate_kda). panel needs "Images, as you see them" instead of "Figures and charts"; the lane numbers, kDa ticks and kdaScale also need "Crops, MW marks and regions drawn on images" (without it the bare panel is returned and the caption says so). Give at most one of region and panel.`
     ),
     inputSchema: {
       type: 'object',
@@ -149,7 +150,7 @@ async function viewRegion(lib: OpenLibrary, figureId: string, region: FractionRe
 // ---------------------------------------------------------------- panel (FL-2)
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const FONT = 'font-family="Arial, Helvetica, sans-serif" font-weight="bold"'
-const kdaText = (v: number | null): string => (v === null ? '?' : String(Number(v.toFixed(2))))
+const kdaText = (v: number | null, unit: MwUnit): string => (v === null ? '?' : formatMwValue(Number(v.toFixed(2)), unit, { bareKda: true }))
 
 async function viewPanel(lib: OpenLibrary, figureId: string, args: Args, withMarks: boolean): Promise<PictureOutput> {
   const ref = optionalString(args, 'panel')
@@ -197,13 +198,13 @@ async function viewPanel(lib: OpenLibrary, figureId: string, args: Args, withMar
   const notDrawn: Body[] = []
   for (const k of marks) {
     if (!k.withinPanel) {
-      notDrawn.push({ markId: k.markId, valueKda: k.valueKda, heightFraction: k.heightFraction, why: k.heightFraction < 0 ? 'above the panel' : 'below the panel' })
+      notDrawn.push({ markId: k.markId, valueKda: k.valueKda, unit: k.unit, heightFraction: k.heightFraction, why: k.heightFraction < 0 ? 'above the panel' : 'below the panel' })
       continue
     }
     const y = m.top + k.heightFraction * ph
     svg.push(`<line x1="${m.left - 14}" y1="${y.toFixed(1)}" x2="${m.left - 1}" y2="${y.toFixed(1)}" stroke="#000000" stroke-width="2"/>`)
-    svg.push(`<text x="${m.left - 18}" y="${(y + 5).toFixed(1)}" ${FONT} font-size="14" text-anchor="end" fill="#000000">${esc(kdaText(k.valueKda))}</text>`)
-    tickOut.push({ markId: k.markId, valueKda: k.valueKda, yPicturePx: Number(y.toFixed(1)), heightFraction: k.heightFraction })
+    svg.push(`<text x="${m.left - 18}" y="${(y + 5).toFixed(1)}" ${FONT} font-size="14" text-anchor="end" fill="#000000">${esc(kdaText(k.valueKda, k.unit))}</text>`)
+    tickOut.push({ markId: k.markId, valueKda: k.valueKda, unit: k.unit, yPicturePx: Number(y.toFixed(1)), heightFraction: k.heightFraction })
   }
   const composed = await sharp({ create: { width: W, height: H, channels: 3, background: '#ffffff' } })
     .composite([
@@ -236,12 +237,12 @@ async function viewPanel(lib: OpenLibrary, figureId: string, args: Args, withMar
           ...(notDrawn.length ? { mwMarksNotDrawn: notDrawn } : {}),
           ...(kdaScale ? { kdaScale } : {}),
           numbers:
-            'The black frame is the panel’s edge. Numbers ABOVE the panel are the stored quantification lanes (their entry numbers), each with a short tick at the lane’s centre. Numbers at the LEFT are MW marks in kDa, each with a tick at the mark’s height. Positions are picture px from the top-left corner.'
+            'The black frame is the panel’s edge. Numbers ABOVE the panel are the stored quantification lanes (their entry numbers), each with a short tick at the lane’s centre. Numbers at the LEFT are MW marks (a bare number is kDa; bp, kb and nt are written out), each with a tick at the mark’s height. Positions are picture px from the top-left corner.'
         }
       : { note: MSG_PANEL_BARE, numbers: 'The black frame is the panel’s edge. No numbers are drawn: ' + MSG_PANEL_BARE })
   }
   const where = `Picture 1 of 1 (view_figure panel ${panelRef}): ${enc.width} x ${enc.height} px, RGB PNG. The panel is at x ${m.left}..${m.left + pw}, y ${m.top}..${m.top + ph} (black frame).`
   if (!withMarks) return { body: { captions: [caption] }, pictures: [{ png: enc.png, caption: `${where} ${MSG_PANEL_BARE} Names are in the JSON text above (captions[0]).` }] }
-  const line = `${where} Numbers above it: ${laneOut.length ? `quantification lanes ${laneOut.map((l) => l['number']).join(', ')}` : 'none (no lanes stored)'}. Numbers at its left: ${tickOut.length ? `MW marks in kDa (${tickOut.map((t) => kdaText(t['valueKda'] as number | null)).join(', ')})` : 'none (no MW mark inside the panel)'}. Names and exact positions are in the JSON text above (captions[0]).`
+  const line = `${where} Numbers above it: ${laneOut.length ? `quantification lanes ${laneOut.map((l) => l['number']).join(', ')}` : 'none (no lanes stored)'}. Numbers at its left: ${tickOut.length ? `MW marks in ${[...new Set(tickOut.map((t) => t['unit'] as string))].join(' / ')} (${tickOut.map((t) => kdaText(t['valueKda'] as number | null, t['unit'] as MwUnit)).join(', ')})` : 'none (no MW mark inside the panel)'}. Names and exact positions are in the JSON text above (captions[0]).`
   return { body: { captions: [caption] }, pictures: [{ png: enc.png, caption: line }] }
 }

@@ -66,6 +66,7 @@ import {
 } from '../../../../shared/figureLayout'
 import { inkCenteredBaselineY, layoutTextLines, measureStyledWidth, parseCellStyle, resolveMwLabelStyle, type CellStyle } from '../../../../shared/figureCellStyle'
 import { cellFillRects } from '../../../../shared/figureFill'
+import { formatMwValue } from '../../../../shared/mwUnits'
 import { panelInkBleed } from '../../../../shared/figureTickBleed'
 import { isOverlapActive } from '../../../../shared/angleAnchor'
 import { substituteGreek } from '../../../../shared/greekSubstitution'
@@ -213,7 +214,9 @@ function startLayoutRecord(out: ExportLayoutRecord | undefined, scale: number, b
 function recordMwLabels(out: ExportLayoutRecord | undefined, cell: FigureCellRow, labels: ResolvedBoundAnnotation['markLabels']): void {
   if (!out || cell.text_value === null) return
   const ref = tryParseBoundAnnotationJson(cell.text_value)
-  if (ref) out.mwLabels.push({ annotationId: ref.annotationId, valuesKda: labels.map((l) => l.valueKda).filter((v): v is number => typeof v === 'number') })
+  if (!ref) return
+  const shown = labels.filter((l) => typeof l.valueKda === 'number')
+  out.mwLabels.push({ annotationId: ref.annotationId, valuesKda: shown.map((l) => l.valueKda as number), units: shown.map((l) => l.unit) })
 }
 export function emptyLayoutRecord(): ExportLayoutRecord {
   return { scale: 1, bleedLeft: 0, bleedTop: 0, widthPx: 0, heightPx: 0, crops: [], mwLabels: [] }
@@ -303,13 +306,13 @@ function drawMwLabelsSvg(root: SVGElement, cell: FigureCellRow, labels: Resolved
   const mirrored = labelSide === 'left'
   const measureCtx = getSvgMeasureCtx()
   measureCtx.font = `${mwStyle.fontStyle === 'italic' ? 'italic ' : ''}${mwStyle.fontWeight === 'bold' ? 'bold ' : ''}${mwStyle.fontSize}px ${mwStyle.fontFamily}`
-  for (const { valueKda, frac } of labels) {
+  for (const { valueKda, unit, frac } of labels) {
     const yPos = rowTop + frac * rowHeight
     const pointerStartX = mirrored ? rect.x + rect.width : rect.x
     const pointerEndX = mirrored ? pointerStartX - panel.mw_pointer_width : pointerStartX + panel.mw_pointer_width
     root.append(svgEl('line', { x1: pointerStartX, y1: yPos, x2: pointerEndX, y2: yPos, stroke: mwStyle.color, 'stroke-width': 1 }))
     const labelX = mirrored ? pointerEndX - panel.mw_label_spacing : pointerEndX + panel.mw_label_spacing
-    const displayValue = valueKda !== null ? String(valueKda) : ''
+    const displayValue = valueKda !== null ? formatMwValue(valueKda, unit, { bareKda: true }) : ''
     const text = svgEl('text', {
       x: labelX,
       y: inkCenteredBaselineY(measureCtx, displayValue, yPos),
@@ -857,7 +860,7 @@ function drawMwLabelsCanvas(
   ctx.textAlign = mirrored ? 'right' : 'left'
   ctx.textBaseline = 'alphabetic'
   ctx.font = `${mwStyle.fontStyle === 'italic' ? 'italic ' : ''}${mwStyle.fontWeight === 'bold' ? 'bold ' : ''}${mwStyle.fontSize}px ${mwStyle.fontFamily}`
-  for (const { valueKda, frac } of labels) {
+  for (const { valueKda, unit, frac } of labels) {
     const yPos = rowTop + frac * rowHeight
     const pointerStartX = mirrored ? rect.x + rect.width : rect.x
     const pointerEndX = mirrored ? pointerStartX - panel.mw_pointer_width : pointerStartX + panel.mw_pointer_width
@@ -866,7 +869,7 @@ function drawMwLabelsCanvas(
     ctx.lineTo(pointerEndX, yPos)
     ctx.stroke()
     const labelX = mirrored ? pointerEndX - panel.mw_label_spacing : pointerEndX + panel.mw_label_spacing
-    const text = valueKda !== null ? String(valueKda) : ''
+    const text = valueKda !== null ? formatMwValue(valueKda, unit, { bareKda: true }) : ''
     ctx.fillText(text, labelX, inkCenteredBaselineY(ctx, text, yPos))
   }
   ctx.restore()

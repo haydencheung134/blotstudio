@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" fill="#1c2340" viewBox="19 10 43 326" width="43" height="326">
+  <defs>
+    <filter id="bandSoften-1000" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.2"/></filter>
+    <filter id="bandSoften-800" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.2"/></filter>
+    <filter id="bandSoften-600" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.2"/></filter>
+    <filter id="bandSoften-400" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.2"/></filter>
+    <filter id="bandSoften-300" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.2"/></filter>
+    <filter id="bandSoften-200" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.2"/></filter>
+    <filter id="bandSoften-100" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.2"/></filter>
+    <linearGradient id="grad-1000" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8d6d7" stop-opacity="0.0"/><stop offset="7%" stop-color="#d8d6d7" stop-opacity="0.08"/><stop offset="14%" stop-color="#d8d6d7" stop-opacity="0.25"/><stop offset="21%" stop-color="#d8d6d7" stop-opacity="0.45"/><stop offset="29%" stop-color="#d8d6d7" stop-opacity="0.65"/><stop offset="36%" stop-color="#d8d6d7" stop-opacity="0.85"/><stop offset="43%" stop-color="#d8d6d7" stop-opacity="0.97"/><stop offset="50%" stop-color="#d8d6d7" stop-opacity="1.0"/><stop offset="57%" stop-color="#d8d6d7" stop-opacity="0.97"/><stop offset="64%" stop-color="#d8d6d7" stop-opacity="0.85"/><stop offset="71%" stop-color="#d8d6d7" stop-opacity="0.65"/><stop offset="79%" stop-color="#d8d6d7" stop-opacity="0.45"/><stop offset="86%" stop-color="#d8d6d7" stop-opacity="0.25"/><stop offset="93%" stop-color="#d8d6d7" stop-opacity="0.08"/><stop offset="100%" stop-color="#d8d6d7" stop-opacity="0.0"/></linearGradient>
+    <linearGradient id="grad-800" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d9d7d8" stop-opacity="0.0"/><stop offset="7%" stop-color="#d9d7d8" stop-opacity="0.08"/><stop offset="14%" stop-color="#d9d7d8" stop-opacity="0.25"/><stop offset="21%" stop-color="#d9d7d8" stop-opacity="0.45"/><stop offset="29%" stop-color="#d9d7d8" stop-opacity="0.65"/><stop offset="36%" stop-color="#d9d7d8" stop-opacity="0.85"/><stop offset="43%" stop-color="#d9d7d8" stop-opacity="0.97"/><stop offset="50%" stop-color="#d9d7d8" stop-opacity="1.0"/><stop offset="57%" stop-color="#d9d7d8" stop-opacity="0.97"/><stop offset="64%" stop-color="#d9d7d8" stop-opacity="0.85"/><stop offset="71%" stop-color="#d9d7d8" stop-opacity="0.65"/><stop offset="79%" stop-color="#d9d7d8" stop-opacity="0.45"/><stop offset="86%" stop-color="#d9d7d8" stop-opacity="0.25"/><stop offset="93%" stop-color="#d9d7d8" stop-opacity="0.08"/><stop offset="100%" stop-color="#d9d7d8" stop-opacity="0.0"/></linearGradient>
+    <linearGradient id="grad-600" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cccacb" stop-opacity="0.0"/><stop offset="7%" stop-color="#cccacb" stop-opacity="0.08"/><stop offset="14%" stop-color="#cccacb" stop-opacity="0.25"/><stop offset="21%" stop-color="#cccacb" stop-opacity="0.45"/><stop offset="29%" stop-color="#cccacb" stop-opacity="0.65"/><stop offset="36%" stop-color="#cccacb" stop-opacity="0.85"/><stop offset="43%" stop-color="#cccacb" stop-opacity="0.97"/><stop offset="50%" stop-color="#cccacb" stop-opacity="1.0"/><stop offset="57%" stop-color="#cccacb" stop-opacity="0.97"/><stop offset="64%" stop-color="#cccacb" stop-opacity="0.85"/><stop offset="71%" stop-color="#cccacb" stop-opacity="0.65"/><stop offset="79%" stop-color="#cccacb" stop-opacity="0.45"/><stop offset="86%" stop-color="#cccacb" stop-opacity="0.25"/><stop offset="93%" stop-color="#cccacb" stop-opacity="0.08"/><stop offset="100%" stop-color="#cccacb" stop-opacity="0.0"/></linearGradient>
+    <linearGradient id="grad-400" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cdcbcc" stop-opacity="0.0"/><stop offset="7%" stop-color="#cdcbcc" stop-opacity="0.08"/><stop offset="14%" stop-color="#cdcbcc" stop-opacity="0.25"/><stop offset="21%" stop-color="#cdcbcc" stop-opacity="0.45"/><stop offset="29%" stop-color="#cdcbcc" stop-opacity="0.65"/><stop offset="36%" stop-color="#cdcbcc" stop-opacity="0.85"/><stop offset="43%" stop-color="#cdcbcc" stop-opacity="0.97"/><stop offset="50%" stop-color="#cdcbcc" stop-opacity="1.0"/><stop offset="57%" stop-color="#cdcbcc" stop-opacity="0.97"/><stop offset="64%" stop-color="#cdcbcc" stop-opacity="0.85"/><stop offset="71%" stop-color="#cdcbcc" stop-opacity="0.65"/><stop offset="79%" stop-color="#cdcbcc" stop-opacity="0.45"/><stop offset="86%" stop-color="#cdcbcc" stop-opacity="0.25"/><stop offset="93%" stop-color="#cdcbcc" stop-opacity="0.08"/><stop offset="100%" stop-color="#cdcbcc" stop-opacity="0.0"/></linearGradient>
+    <linearGradient id="grad-300" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b9bbba" stop-opacity="0.0"/><stop offset="7%" stop-color="#b9bbba" stop-opacity="0.08"/><stop offset="14%" stop-color="#b9bbba" stop-opacity="0.25"/><stop offset="21%" stop-color="#b9bbba" stop-opacity="0.45"/><stop offset="29%" stop-color="#b9bbba" stop-opacity="0.65"/><stop offset="36%" stop-color="#b9bbba" stop-opacity="0.85"/><stop offset="43%" stop-color="#b9bbba" stop-opacity="0.97"/><stop offset="50%" stop-color="#b9bbba" stop-opacity="1.0"/><stop offset="57%" stop-color="#b9bbba" stop-opacity="0.97"/><stop offset="64%" stop-color="#b9bbba" stop-opacity="0.85"/><stop offset="71%" stop-color="#b9bbba" stop-opacity="0.65"/><stop offset="79%" stop-color="#b9bbba" stop-opacity="0.45"/><stop offset="86%" stop-color="#b9bbba" stop-opacity="0.25"/><stop offset="93%" stop-color="#b9bbba" stop-opacity="0.08"/><stop offset="100%" stop-color="#b9bbba" stop-opacity="0.0"/></linearGradient>
+    <linearGradient id="grad-200" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c3c3c3" stop-opacity="0.0"/><stop offset="7%" stop-color="#c3c3c3" stop-opacity="0.08"/><stop offset="14%" stop-color="#c3c3c3" stop-opacity="0.25"/><stop offset="21%" stop-color="#c3c3c3" stop-opacity="0.45"/><stop offset="29%" stop-color="#c3c3c3" stop-opacity="0.65"/><stop offset="36%" stop-color="#c3c3c3" stop-opacity="0.85"/><stop offset="43%" stop-color="#c3c3c3" stop-opacity="0.97"/><stop offset="50%" stop-color="#c3c3c3" stop-opacity="1.0"/><stop offset="57%" stop-color="#c3c3c3" stop-opacity="0.97"/><stop offset="64%" stop-color="#c3c3c3" stop-opacity="0.85"/><stop offset="71%" stop-color="#c3c3c3" stop-opacity="0.65"/><stop offset="79%" stop-color="#c3c3c3" stop-opacity="0.45"/><stop offset="86%" stop-color="#c3c3c3" stop-opacity="0.25"/><stop offset="93%" stop-color="#c3c3c3" stop-opacity="0.08"/><stop offset="100%" stop-color="#c3c3c3" stop-opacity="0.0"/></linearGradient>
+    <linearGradient id="grad-100" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b1b1b1" stop-opacity="0.0"/><stop offset="7%" stop-color="#b1b1b1" stop-opacity="0.08"/><stop offset="14%" stop-color="#b1b1b1" stop-opacity="0.25"/><stop offset="21%" stop-color="#b1b1b1" stop-opacity="0.45"/><stop offset="29%" stop-color="#b1b1b1" stop-opacity="0.65"/><stop offset="36%" stop-color="#b1b1b1" stop-opacity="0.85"/><stop offset="43%" stop-color="#b1b1b1" stop-opacity="0.97"/><stop offset="50%" stop-color="#b1b1b1" stop-opacity="1.0"/><stop offset="57%" stop-color="#b1b1b1" stop-opacity="0.97"/><stop offset="64%" stop-color="#b1b1b1" stop-opacity="0.85"/><stop offset="71%" stop-color="#b1b1b1" stop-opacity="0.65"/><stop offset="79%" stop-color="#b1b1b1" stop-opacity="0.45"/><stop offset="86%" stop-color="#b1b1b1" stop-opacity="0.25"/><stop offset="93%" stop-color="#b1b1b1" stop-opacity="0.08"/><stop offset="100%" stop-color="#b1b1b1" stop-opacity="0.0"/></linearGradient>
+  </defs>
+
+  <g id="ladder-graphic">
+    <rect id="lane-outline" x="19" y="10" width="43" height="326" fill="rgb(34,31,32)"/>
+    <g id="bands">
+      <g class="band" data-size="1000" data-unit="bases" data-color="#d8d6d7">
+        <rect x="23.50" y="105.00" width="34.00" height="14.00" rx="2.00" ry="2.00" fill="url(#grad-1000)" filter="url(#bandSoften-1000)"/>
+      </g>
+      <g class="band" data-size="800" data-unit="bases" data-color="#d9d7d8">
+        <rect x="23.50" y="119.00" width="34.00" height="14.00" rx="2.00" ry="2.00" fill="url(#grad-800)" filter="url(#bandSoften-800)"/>
+      </g>
+      <g class="band" data-size="600" data-unit="bases" data-color="#cccacb">
+        <rect x="23.50" y="134.00" width="34.00" height="14.00" rx="2.00" ry="2.00" fill="url(#grad-600)" filter="url(#bandSoften-600)"/>
+      </g>
+      <g class="band" data-size="400" data-unit="bases" data-color="#cdcbcc">
+        <rect x="23.50" y="154.00" width="34.00" height="14.00" rx="2.00" ry="2.00" fill="url(#grad-400)" filter="url(#bandSoften-400)"/>
+      </g>
+      <g class="band" data-size="300" data-unit="bases" data-color="#b9bbba">
+        <rect x="23.50" y="173.00" width="34.00" height="14.00" rx="2.00" ry="2.00" fill="url(#grad-300)" filter="url(#bandSoften-300)"/>
+      </g>
+      <g class="band" data-size="200" data-unit="bases" data-color="#c3c3c3">
+        <rect x="23.50" y="192.00" width="34.00" height="14.00" rx="2.00" ry="2.00" fill="url(#grad-200)" filter="url(#bandSoften-200)"/>
+      </g>
+      <g class="band" data-size="100" data-unit="bases" data-color="#b1b1b1">
+        <rect x="23.50" y="218.00" width="34.00" height="14.00" rx="2.00" ry="2.00" fill="url(#grad-100)" filter="url(#bandSoften-100)"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="labels">
+    <text x="80" y="15.5" font-size="11.5" font-weight="bold" text-anchor="start">bases</text>
+    <text x="124" y="15.5" font-size="11.5" font-weight="bold" text-anchor="start">ng/2 µl</text>
+    <g class="label" data-size="1000">
+      <line class="tick" x1="63" y1="114.0" x2="72" y2="114.0" stroke="#1c2340" stroke-width="1.4"/>
+      <text class="size-text" data-field="size" x="80" y="113.3" font-size="10.5" text-anchor="start" dominant-baseline="central">1000</text>
+      <text class="mass-text" data-field="mass-ng" x="124" y="113.3" font-size="10.5" text-anchor="start" dominant-baseline="central">140</text>
+    </g>
+    <g class="label" data-size="800">
+      <line class="tick" x1="63" y1="127.5" x2="72" y2="127.5" stroke="#1c2340" stroke-width="1.4"/>
+      <text class="size-text" data-field="size" x="80" y="126.8" font-size="10.5" text-anchor="start" dominant-baseline="central">800</text>
+      <text class="mass-text" data-field="mass-ng" x="124" y="126.8" font-size="10.5" text-anchor="start" dominant-baseline="central">140</text>
+    </g>
+    <g class="label" data-size="600">
+      <line class="tick" x1="63" y1="144.0" x2="72" y2="144.0" stroke="#1c2340" stroke-width="1.4"/>
+      <text class="size-text" data-field="size" x="80" y="143.3" font-size="10.5" text-anchor="start" dominant-baseline="central">600</text>
+      <text class="mass-text" data-field="mass-ng" x="124" y="143.3" font-size="10.5" text-anchor="start" dominant-baseline="central">140</text>
+    </g>
+    <g class="label" data-size="400">
+      <line class="tick" x1="63" y1="163.0" x2="72" y2="163.0" stroke="#1c2340" stroke-width="1.4"/>
+      <text class="size-text" data-field="size" x="80" y="162.3" font-size="10.5" text-anchor="start" dominant-baseline="central">400</text>
+      <text class="mass-text" data-field="mass-ng" x="124" y="162.3" font-size="10.5" text-anchor="start" dominant-baseline="central">140</text>
+    </g>
+    <g class="label" data-size="300">
+      <line class="tick" x1="63" y1="182.0" x2="72" y2="182.0" stroke="#1c2340" stroke-width="1.4"/>
+      <text class="size-text" data-field="size" x="80" y="181.3" font-size="10.5" text-anchor="start" dominant-baseline="central">300</text>
+      <text class="mass-text" data-field="mass-ng" x="124" y="181.3" font-size="10.5" text-anchor="start" dominant-baseline="central">140</text>
+    </g>
+    <g class="label" data-size="200">
+      <line class="tick" x1="63" y1="202.0" x2="72" y2="202.0" stroke="#1c2340" stroke-width="1.4"/>
+      <text class="size-text" data-field="size" x="80" y="201.3" font-size="10.5" text-anchor="start" dominant-baseline="central">200</text>
+      <text class="mass-text" data-field="mass-ng" x="124" y="201.3" font-size="10.5" text-anchor="start" dominant-baseline="central">140</text>
+    </g>
+    <g class="label" data-size="100">
+      <line class="tick" x1="63" y1="225.5" x2="72" y2="225.5" stroke="#1c2340" stroke-width="1.4"/>
+      <text class="size-text" data-field="size" x="80" y="224.8" font-size="10.5" text-anchor="start" dominant-baseline="central">100</text>
+      <text class="mass-text" data-field="mass-ng" x="124" y="224.8" font-size="10.5" text-anchor="start" dominant-baseline="central">140</text>
+    </g>
+  </g>
+
+  <g id="caption">
+    <text x="12" y="245" font-size="9.5" text-anchor="middle" transform="rotate(-90 12 245)">2% native TopVision Agarose (#R0491)</text>
+    <text x="4" y="345" font-size="9" text-anchor="start">2 µl of #SM1831/lane,</text>
+    <text x="4" y="359" font-size="9" text-anchor="start">8 cm length gel,</text>
+    <text x="4" y="373" font-size="9" text-anchor="start">1X TAE, 5 V/cm</text>
+  </g>
+</svg>

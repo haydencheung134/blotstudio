@@ -2,7 +2,7 @@
 // set of figures that may have renditions. READ ONLY: nothing here writes the database.
 import type Database from 'better-sqlite3'
 import { assertWritable } from '../viewOnly'
-import { GROUP_VALUE_SQL } from './mwMarkRepository'
+import { GROUP_UNIT_SQL, GROUP_VALUE_SQL } from './mwMarkRepository'
 import { figureContentHash } from '../../shared/galleryHash'
 import type { GalleryAlbum, GalleryFigure } from '../../shared/galleryTypes'
 import { getPanelWithContents } from './figurePanelRepository'
@@ -107,6 +107,12 @@ export function listGalleryFigures(db: Database.Database): GalleryFigure[] {
   return out
 }
 
+// Prompt 333: the unit is in the hash only when it is not kDa, so no figure drawn before units existed counts as changed
+function withoutKdaUnit(mark: Record<string, unknown>): Record<string, unknown> {
+  const { value_unit: unit, ...rest } = mark
+  return unit === 'kDa' ? rest : mark
+}
+
 // One deterministic string per crop source the figure draws: the crop's geometry and names, the image's pixels (content hash) and adjustments,
 // and the image's MW marks (which the cells' MW labels are drawn from). last_edited_at is deliberately NOT included (a star would change it).
 function sourceKeys(db: Database.Database, panelId: string): string[] {
@@ -121,8 +127,8 @@ function sourceKeys(db: Database.Database, panelId: string): string[] {
        WHERE fr.panel_id = ? AND fc.content_type = 'crop'`
     )
     .all(panelId) as Array<Record<string, unknown> & { iid: string }>
-  const marks = db.prepare(`SELECT m.position_x, m.position_y, ${GROUP_VALUE_SQL} AS value_kda, m.label_offset_x, m.label_offset_y, m.auto_attach FROM mw_marks m WHERE m.image_id = ? ORDER BY m.id`)
-  return crops.map((c) => JSON.stringify([c, marks.all(c.iid)]))
+  const marks = db.prepare(`SELECT m.position_x, m.position_y, ${GROUP_VALUE_SQL} AS value_kda, m.label_offset_x, m.label_offset_y, m.auto_attach, ${GROUP_UNIT_SQL} AS value_unit FROM mw_marks m WHERE m.image_id = ? ORDER BY m.id`)
+  return crops.map((c) => JSON.stringify([c, (marks.all(c.iid) as Array<Record<string, unknown>>).map(withoutKdaUnit)]))
 }
 
 // A figure's current content hash, or null when it is not a live figure.

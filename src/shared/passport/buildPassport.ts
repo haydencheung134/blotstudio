@@ -9,6 +9,7 @@ import { decodeOrientation } from '../imageOrientation'
 import { disclosureLines, type DisclosureStats } from '../displayModel'
 import type { PixelFormat } from '../floatWindow'
 import { isEmptyAntibody, type AntibodyRecord } from '../antibodyTypes'
+import { asMwUnit } from '../mwUnits'
 import { buildLegend } from './legendText'
 import type { DetectorClippingRecord } from '../detectorClipping'
 import {
@@ -180,7 +181,7 @@ export function buildPassport(input: BuildPassportInput): PassportJson {
     const length = frameLength(cell.frame)
     const crop = input.cropFacts.get(cell.cellId) ?? { cropPixels: null, withinCropBox: null }
     const stats = image.stats
-    const mw = input.layout?.mwLabels.filter((m) => m.annotationId === cell.annotation.id).flatMap((m) => m.valuesKda) ?? []
+    const mw = input.layout?.mwLabels.filter((m) => m.annotationId === cell.annotation.id).flatMap((m) => m.valuesKda.map((value, i) => ({ value, unit: asMwUnit(m.units?.[i]) }))) ?? []
     return {
       panel: `P${i + 1}`,
       cellId: cell.cellId,
@@ -236,7 +237,8 @@ export function buildPassport(input: BuildPassportInput): PassportJson {
       renderedAs: image.greyscale ? 'greyscale' : 'colour',
       tintOnCanvasOnly: !image.channel.tintOff && image.channel.color ? image.channel.color : null,
       label: { protein: cell.annotation.proteinName, entryName: cell.annotation.entryName, cropName: cell.annotation.name },
-      mwValuesShownKda: mw,
+      mwValuesShownKda: mw.map((v) => v.value),
+      ...(mw.some((v) => v.unit !== 'kDa') ? { mwValuesShownUnits: mw.map((v) => v.unit) } : {}), // Prompt 333: ABSENT when all are kDa
       quantificationRegions: image.quantificationRegions,
       ...(image.replacements && image.replacements.length > 0 ? { replacements: image.replacements.map((r) => ({ ...r })) } : {}),
       ...(image.decoder ? { decoder: { ...image.decoder } } : {}), // IR-4 (Prompt 239)

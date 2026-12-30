@@ -46,6 +46,16 @@ function run(): void {
     mark('ms1', 'S1', 31, 'g2')
     mark('ms2', 'S2', null, 'g2')
     assert(names('31 kda').includes('old-set'), 'the image set holding an old-style mark is found by its ladder value')
+    // Prompt 333 (LD-9): a DNA mark is found by its kb and by its bp, an RNA mark by its nt; neither by a kDa of the same number
+    image('D', 'dna-gel', null, null)
+    image('R', 'rna-gel', null, null)
+    mark('md', 'D', 1500, 'g3')
+    mark('mr', 'R', 6000, 'g4')
+    db.prepare("UPDATE mw_marks SET value_unit = 'bp' WHERE id = 'md'").run()
+    db.prepare("UPDATE mw_marks SET value_unit = 'nt' WHERE id = 'mr'").run()
+    for (const q of ['1.5 kb', '1500 bp']) assert(names(q).includes('dna-gel') && !names(q).includes('rna-gel'), `the DNA image is found by "${q}" (${names(q).join(', ')})`)
+    assert(names('6000 nt').includes('rna-gel'), 'the RNA image is found by "6000 nt"')
+    assert(!names('1500 kda').includes('dna-gel'), 'a 1500 bp mark is not a 1500 kDa one')
     // a value that exists nowhere finds nothing, and the old rows were not written
     assert(!names('9999 kda').includes('single-old'), 'an absent value finds nothing')
     assert((db.prepare('SELECT value_kda FROM mw_marks WHERE id = ?').get('mp') as { value_kda: number | null }).value_kda === null && (db.prepare('SELECT value_kda FROM mw_marks WHERE id = ?').get('ms2') as { value_kda: number | null }).value_kda === null, 'search wrote nothing: the old rows still hold NULL')

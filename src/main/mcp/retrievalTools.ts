@@ -56,7 +56,7 @@ export const RETRIEVAL_TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'get_quantification_table',
     description: describeTool(
-      `BlotStudio (read only): the Quantify results table of one image, as BlotStudio shows it (Entry, Type, Channel, Area, Raw Integrated Density, Background Subtracted Value, the scaled columns and, when the image set has a loading control, Control value and Normalised), from the values BlotStudio SAVED; numbers are full precision. This tool never measures: a value BlotStudio has not computed since a region changed reads "${NOT_COMPUTED}", and then stale is true. A null value is shown as a dash in BlotStudio; reasons gives its hover text. When a Signal region lies inside a crop with two MW marks or more, regionKda gives the estimated kDa at the region's centre (as estimate_kda; arithmetic only). Pages of ${PAGE_SIZE} rows: pass nextCursor back as cursor.`
+      `BlotStudio (read only): the Quantify results table of one image, as BlotStudio shows it (Entry, Type, Channel, Area, Raw Integrated Density, Background Subtracted Value, the scaled columns and, when the image set has a loading control, Control value and Normalised), from the values BlotStudio SAVED; numbers are full precision. This tool never measures: a value BlotStudio has not computed since a region changed reads "${NOT_COMPUTED}", and then stale is true. A null value is shown as a dash in BlotStudio; reasons gives its hover text. When a Signal region lies inside a crop with two MW marks or more, regionKda gives the estimated size (with its unit: kDa, bp or nt) at the region's centre (as estimate_kda; arithmetic only). Pages of ${PAGE_SIZE} rows: pass nextCursor back as cursor.`
     ),
     inputSchema: {
       type: 'object',
@@ -302,7 +302,7 @@ export function quantTableTool(lib: OpenLibrary, args: Args): Body {
     total: page.total,
     nextCursor: page.nextCursor,
     ...(regionKda.length > 0
-      ? { regionKda, regionKdaNote: 'The estimated kDa at the centre of each Signal region that lies inside a crop with two MW marks or more (heights in that crop’s pixels); estimate_kda explains the method.' }
+      ? { regionKda, regionKdaNote: 'The estimated size (in unit: kDa, bp or nt) at the centre of each Signal region that lies inside a crop with two MW marks or more (heights in that crop’s pixels); estimate_kda explains the method.' }
       : {})
   }
 }

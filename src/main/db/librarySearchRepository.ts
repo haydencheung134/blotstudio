@@ -1,4 +1,4 @@
-import { GROUP_VALUE_SQL } from './mwGroupValueSql'
+import { GROUP_UNIT_SQL, GROUP_VALUE_SQL } from './mwGroupValueSql'
 import type Database from 'better-sqlite3'
 import { tryParseBoundAnnotationJson } from '../../shared/boundAnnotationCell'
 import { compareRanked, escapeLike, matchFields, parseQuery, sqlWordVariants, type SearchField } from '../../shared/librarySearch'
@@ -18,6 +18,13 @@ interface ItemRow {
 }
 
 const NL = '\n'
+
+// Prompt 333 (LD-9): a mark's searchable text. kDa: its number, as before (the word `kda` is matched by the field being there). bp: both spellings (`1.5 kb (1500 bp)`,
+// `500 bp (0.5 kb)`), so `1.5 kb` and `1500 bp` find the same marks; nt: `6000 nt`.
+const MW_TEXT_SQL = `CASE ${GROUP_UNIT_SQL}
+  WHEN 'bp' THEN CASE WHEN ${GROUP_VALUE_SQL} >= 1000 THEN printf('%.15g kb (%.15g bp)', round(${GROUP_VALUE_SQL} / 1000.0, 2), ${GROUP_VALUE_SQL}) ELSE printf('%.15g bp (%.15g kb)', ${GROUP_VALUE_SQL}, ${GROUP_VALUE_SQL} / 1000.0) END
+  WHEN 'nt' THEN printf('%.15g nt', ${GROUP_VALUE_SQL})
+  ELSE CAST(${GROUP_VALUE_SQL} AS TEXT) END`
 
 // One clause per word: (expr1 LIKE v1 OR expr1 LIKE v2 ... OR expr2 ...). A word equal to a unit word
 // (`kda`) is also satisfied by a present numeric field.
@@ -86,13 +93,13 @@ export function searchLibrary(db: Database.Database, request: LibrarySearchReque
     })
   }
   const tagFields = (value: string | null, label = 'tag'): SearchField[] => split(value).map((tag) => ({ label, weight: 2, value: tag }))
-  const mwFields = (value: string | null): SearchField[] => split(value).map((mw) => ({ label: 'MW marker', weight: 1, value: mw, unitWords: ['kda'] }))
+  const mwFields = (value: string | null): SearchField[] => split(value).map((mw) => ({ label: 'MW marker', weight: 1, value: mw, ...(/(bp|kb|nt)\)?$/.test(mw) ? {} : { unitWords: ['kda'] }) }))
 
   // SC-8 (Prompt 156): the ladder value of a mark is the GROUP value (`GROUP_VALUE_SQL`, Prompt 145's read-side rule), so an old-style mark whose value sits on a sibling row is found; nothing is written
   // --- images (standalone) and image sets ---------------------------------------------------------
   if (wanted.has('imagesAndSets')) {
     const imageTags = `(SELECT group_concat(t.name, char(10)) FROM filesystem_image_tags x JOIN tags t ON t.id = x.tag_id WHERE x.image_id = f.id)`
-    const imageMw = `(SELECT group_concat(CAST(${GROUP_VALUE_SQL} AS TEXT), char(10)) FROM mw_marks m WHERE m.image_id = f.id AND ${GROUP_VALUE_SQL} IS NOT NULL)`
+    const imageMw = `(SELECT group_concat(${MW_TEXT_SQL}, char(10)) FROM mw_marks m WHERE m.image_id = f.id AND ${GROUP_VALUE_SQL} IS NOT NULL)`
     const where = wordClauses(['f.name', 'i.original_filename', imageTags, imageMw], words, imageMw)
     const images = db
       .prepare(
@@ -115,7 +122,7 @@ export function searchLibrary(db: Database.Database, request: LibrarySearchReque
     const memberFrom = `FROM images mi JOIN filesystem_items mf ON mf.id = mi.id WHERE mi.image_set_id = f.id AND mf.is_archived = 0`
     const setFiles = `(SELECT group_concat(mi.original_filename, char(10)) ${memberFrom})`
     const setTags = `(SELECT group_concat(t.name, char(10)) FROM images mi JOIN filesystem_items mf ON mf.id = mi.id JOIN filesystem_image_tags x ON x.image_id = mi.id JOIN tags t ON t.id = x.tag_id WHERE mi.image_set_id = f.id AND mf.is_archived = 0)`
-    const setMw = `(SELECT group_concat(CAST(${GROUP_VALUE_SQL} AS TEXT), char(10)) FROM images mi JOIN filesystem_items mf ON mf.id = mi.id JOIN mw_marks m ON m.image_id = mi.id WHERE mi.image_set_id = f.id AND mf.is_archived = 0 AND ${GROUP_VALUE_SQL} IS NOT NULL)`
+    const setMw = `(SELECT group_concat(${MW_TEXT_SQL}, char(10)) FROM images mi JOIN filesystem_items mf ON mf.id = mi.id JOIN mw_marks m ON m.image_id = mi.id WHERE mi.image_set_id = f.id AND mf.is_archived = 0 AND ${GROUP_VALUE_SQL} IS NOT NULL)`
     const setWhere = wordClauses(['f.name', setFiles, setTags, setMw], words, setMw)
     const sets = db
       .prepare(

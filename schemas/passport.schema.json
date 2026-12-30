@@ -1118,12 +1118,26 @@
           },
           "mwValuesShownKda": {
             "title": "Molecular weights shown (kDa)",
-            "description": "Molecular-weight values drawn next to this crop, in kilodaltons.",
+            "description": "Molecular-weight values drawn next to this crop, in kilodaltons, or in the units mwValuesShownUnits gives.",
             "type": "array",
             "items": {
               "title": "Value",
-              "description": "One molecular weight in kilodaltons (kDa).",
+              "description": "One value: a molecular weight in kilodaltons (kDa), or a length in the unit mwValuesShownUnits gives.",
               "type": "number"
+            }
+          },
+          "mwValuesShownUnits": {
+            "title": "Units of the values shown",
+            "description": "The unit of each value in mwValuesShownKda, in the same order. Absent when all are kDa.",
+            "type": "array",
+            "items": {
+              "title": "Unit",
+              "description": "kDa (protein), bp (DNA base pairs) or nt (RNA nucleotides).",
+              "enum": [
+                "kDa",
+                "bp",
+                "nt"
+              ]
             }
           },
           "quantificationRegions": {

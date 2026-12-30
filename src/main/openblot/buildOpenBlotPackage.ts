@@ -28,6 +28,7 @@ import { getPanelWithContents } from '../db/figurePanelRepository'
 import { parseCellStyle } from '../../shared/figureCellStyle'
 import { getQuantResults, listQuantRegions } from '../db/quantificationRepository'
 import { groupValue } from '../db/mwMarkRepository'
+import type { MwUnit } from '../../shared/mwUnits'
 import { ensureImageStats } from '../import/imageStats'
 import { sha256Stream } from '../import/hash'
 import { nativePath } from '../storage/longPath'
@@ -529,12 +530,12 @@ export async function buildOpenBlotPackage(db: Database.Database, projectRoot: s
         const annotationId = (db.prepare('SELECT crop_annotation_id AS a FROM figure_cells WHERE id = ?').get(p.cellId) as { a: string | null } | undefined)?.a ?? null
         const mwMarkers: OpenBlotPanel['mwMarkers'] = []
         if (annotationId && w.orientation === image.orientation) {
-          const marks = db.prepare('SELECT m.* FROM mw_marks m JOIN mw_mark_crops c ON c.mw_mark_id = m.id WHERE c.annotation_id = ? ORDER BY m.position_y').all(annotationId) as Array<{ value_kda: number | null; linked_group_id: string | null; position_x: number; position_y: number }>
+          const marks = db.prepare('SELECT m.* FROM mw_marks m JOIN mw_mark_crops c ON c.mw_mark_id = m.id WHERE c.annotation_id = ? ORDER BY m.position_y').all(annotationId) as Array<{ value_kda: number | null; value_unit: MwUnit; linked_group_id: string | null; position_x: number; position_y: number }>
           for (const mk of marks) {
-            const kda = groupValue(db, mk)
+            const { value: kda, unit } = groupValue(db, mk)
             const yInPanel = round(mapping.toFigure(mk.position_x, mk.position_y).Y - box.y, 2)
             if (kda === null || yInPanel < 0 || yInPanel > box.height) continue // a mark of the image whose row this panel does not show
-            mwMarkers.push({ kda, yInPanel })
+            mwMarkers.push({ kda, ...(unit === 'kDa' ? {} : { unit }), yInPanel }) // Prompt 333: absent = kDa
           }
         }
 

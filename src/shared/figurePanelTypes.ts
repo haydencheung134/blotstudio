@@ -2,6 +2,7 @@
 // creation-form input/API surface. Shared between main (repository/IPC) and renderer.
 
 import type { ImageRow } from './imageTypes'
+import type { MwUnit } from './mwUnits'
 import type { SideRelativeToImage } from './boundAnnotationCell'
 import type { CropFrame } from './figureCellFrame'
 import type { PanelShapeRow, PanelShapeType } from './panelShapeTypes'
@@ -244,7 +245,7 @@ export interface FillRangeInput {
 export interface ResolvedBoundAnnotation {
   proteinName: string // for a 'left'-side bound cell — entry_name-fallback already applied server-side
   proteinTarget: string // raw annotations.protein_name, for a P53 nameSource='protein' bound cell
-  markLabels: Array<{ valueKda: number | null; frac: number }> // for a 'right'-side bound cell, §8.4.1
+  markLabels: Array<{ valueKda: number | null; unit: MwUnit; frac: number }> // for a 'right'-side bound cell, §8.4.1
 }
 
 export interface FigurePanelApi {

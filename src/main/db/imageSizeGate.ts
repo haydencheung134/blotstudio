@@ -59,9 +59,14 @@ export function collectingSizeNotes<T>(action: () => T): T {
 }
 
 export function reportSizeSkips(skipped: readonly SizeSkip[]): void {
-  if (skipped.length === 0) return
-  if (pending !== null) pending.push(...skipped.map((skip) => skip.note))
-  else flushNotes(skipped.map((skip) => skip.note))
+  reportNotes(skipped.map((skip) => skip.note))
+}
+
+// Prompt 333: any other `Not applied to ...` note of the same action, in the same toast
+export function reportNotes(notes: readonly string[]): void {
+  if (notes.length === 0) return
+  if (pending !== null) pending.push(...notes)
+  else flushNotes([...notes])
 }
 
 function flushNotes(notes: string[]): void {
