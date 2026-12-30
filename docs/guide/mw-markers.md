@@ -1,6 +1,6 @@
 # Molecular weight markers
 
-Molecular weight (MW) marks record where the bands of a protein ladder sit on a blot, in kDa. BlotStudio keeps each mark with the crops beside it, so when you place a crop in a figure its MW labels come with it and stay in the right place.
+Molecular weight (MW) marks record where the bands of a ladder sit on a blot or gel: protein sizes in kDa, DNA sizes in bp and RNA sizes in nt. BlotStudio keeps each mark with the crops beside it, so when you place a crop in a figure its MW labels come with it and stay in the right place.
 
 You place marks on the `Prepare` tab, on the open image, with the `MW marker` tool in the toolbar above it.
 
@@ -15,13 +15,72 @@ You place marks on the `Prepare` tab, on the open image, with the `MW marker` to
 
 To place a size out of order, click it in the ladder window first, then click its band. To change the ladder, use the ladder window's title (`Choose another ladder`). When every size is placed, BlotStudio says `All marks placed.`; another click then drops an empty mark whose value you type yourself.
 
-The list holds ladders from Bio-Rad, LI-COR and NEB. A ladder that is not in the list can be marked by hand.
+A ladder that is not in the list can be marked by hand.
+
+## The ladders in the list
+
+The list has three groups. Each group has one unit.
+
+### Protein ladders (kDa)
+
+- `Bio-Rad Precision Plus Protein All Blue`
+- `Bio-Rad Precision Plus Protein Dual Color`
+- `Bio-Rad Precision Plus Protein Kaleidoscope`
+- `LI-COR Chameleon Duo Pre-stained`
+- `NEB Blue Prestained, Broad Range (11–250 kDa)`
+- `NEB Color Prestained, Broad Range (10–250 kDa)`
+- `NEB Unstained, Broad Range (10–200 kDa)`
+- `Thermo Fisher HiMark Pre-stained`
+- `Thermo Fisher HiMark Unstained`
+- `Thermo Fisher iBright Prestained (LC5615)`
+- `Thermo Fisher MagicMark XP Western`
+- `Thermo Fisher PageRuler Plus Prestained (10–250 kDa)`
+- `Thermo Fisher PageRuler Unstained (26614)`
+- `Thermo Fisher PageRuler Unstained Broad Range (26630)`
+- `Thermo Fisher SeeBlue Pre-stained (LC5625)`
+- `Thermo Fisher Spectra Multicolor Broad Range`
+
+### DNA ladders (bp, shown as kb from 1000 bp)
+
+- `Bio-Rad 1 kb Molecular Ruler`
+- `Bio-Rad 100 bp Molecular Ruler`
+- `Bio-Rad EZ Load 1 kb Molecular Ruler`
+- `Bio-Rad EZ Load 100 bp Molecular Ruler`
+- `NEB 1 kb DNA Ladder`
+- `NEB 1 kb Plus DNA Ladder`
+- `NEB 100 bp DNA Ladder`
+- `NEB Quick-Load 1 kb Extend DNA Ladder`
+- `NEB Quick-Load 100 bp DNA Ladder`
+- `Thermo Fisher GeneRuler 1 kb (ready-to-use)`
+- `Thermo Fisher GeneRuler 1 kb Plus`
+- `Thermo Fisher GeneRuler 100 bp`
+- `Thermo Fisher GeneRuler 100 bp Plus`
+- `Thermo Fisher GeneRuler 50 bp`
+- `Thermo Fisher GeneRuler Low Range`
+- `Thermo Fisher GeneRuler Ultra Low Range`
+
+The two `EZ Load` rulers use the same drawing as the plain ruler of the same range.
+
+### RNA ladders (nt)
+
+- `Thermo Fisher RiboRuler High Range`
+- `Thermo Fisher RiboRuler Low Range`
+
+## Units
+
+- **kDa** for proteins, shown as before.
+- **bp and kb** for DNA. Below 1000 a size reads in bp (`500 bp`); from 1000 it reads in kb with up to two decimals (`1.5 kb`, `10 kb`).
+- **nt** for RNA, always in nt (`6000 nt`).
+
+The same form is used in the value box, in figures and exports and in passports and reports. In the ladder window and in a figure's MW labels, a kDa size is the number alone.
+
+**One unit per image.** Once an image has marks of one unit, the ladders of the other units are greyed out on it, with a line such as "This image has bp marks". A DNA image therefore greys the protein and RNA ladders. BlotStudio does not mix units on one image and does not convert between them.
 
 ## Place single marks by hand
 
 1. Hold the pointer on `MW marker` and choose `Manual`.
 2. Click on the blot where the band is. A small box opens next to the mark.
-3. Type the size in kDa and press Enter.
+3. Type the size and press Enter. On an image with no marks yet, choose `kDa`, `bp` or `nt` beside the number (kDa unless you change it); after that the image keeps its unit. Typing `1.5 kb` means 1500 bp.
 
 Use this for a ladder that is not in the list, or to add a single reference size.
 

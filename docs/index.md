@@ -18,7 +18,7 @@ BlotStudio is built and tested on Windows 10 and 11. Open the repository's **Rel
 
 - **Import** scanner files and ordinary images. Files with several channels become one image set. See [Library and import](guide/library-and-import.md).
 - **Crop and adjust** without changing the original, with every change undoable. See [Crops and display](guide/crops-and-display.md).
-- **Mark molecular weights** with a ladder. See [Molecular weight markers](guide/mw-markers.md).
+- **Mark molecular weights and sizes** with a protein, DNA or RNA ladder. See [Molecular weight markers](guide/mw-markers.md).
 - **Quantify bands** and compare groups of replicates with a test. See [Quantification](guide/quantification.md).
 - **Build figures** in a grid of cells with labels, brackets, symbols, arrows and a sample key. See [Figures](guide/figures.md).
 - **Finish and export** as PNG, SVG, TIFF or PDF. See [Finish and export](guide/finish-and-export.md).
