@@ -32,7 +32,7 @@ With access on, an assistant can read more than names and notes. Ask in your own
 
 - **A figure as data.** Where every panel, label, lane, kDa mark, border, bracket and chart sits in a figure, in figure pixels, so it does not have to guess from a picture.
 - **A closer look.** A single panel of a figure, or a region of the figure, at a larger size, with numbered lanes and kDa marks drawn beside it. This needs the matching picture choices above.
-- **A size estimate.** The kDa of a band, worked out between the two nearest MW marks of its panel. A result outside the marker range says so.
+- **A size estimate.** The size of a band (kDa, bp or nt), worked out between the two nearest MW marks of its panel. A result outside the marker range says so.
 - **Lane profiles.** The profile of a lane of a figure panel, with its peaks (position, height, width and kDa).
 - **The facts for a methods paragraph.** For each panel: antibody, instrument, bit depth, channel, display changes and orientation, with `not recorded` where BlotStudio does not know. The assistant writes the sentences; BlotStudio only gives the facts.
 - **A filtered search.** Search the library by kind, instrument, acquisition date, bit depth, antibody, used in a figure, locked, quantified or folder.

@@ -25,7 +25,7 @@ What an assistant can and cannot do:
 | `get_figure_methods` | The facts a legend or methods section needs, per panel and summed up (antibodies, source images, bit depths, channels). |
 | `get_figure_layout` | One figure as data: grid, merged ranges, lanes, labels and marks, so nothing has to be read from pixels. |
 | `get_chart_data` | The charts of a figure as numbers: bars, axis titles, which kind of value is plotted and the loading control. |
-| `estimate_kda` | The estimated molecular weight at given heights of a crop, from its stored MW marks (arithmetic only). |
+| `estimate_kda` | The estimated size (kDa, bp or nt) at given heights of a crop, from its stored MW marks (arithmetic only). |
 | `get_profile` | The two intensity profiles of one region, measured from the pixels as the app's profile plots are. |
 
 ## Picture tools (only when you allow pictures)

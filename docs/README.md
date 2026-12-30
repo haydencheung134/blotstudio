@@ -1,6 +1,6 @@
 # <img src="images/logo.svg" alt="" width="36" height="36" align="absmiddle"> <img src="images/wordmark.svg" alt="BlotStudio" height="28" align="absmiddle"> help
 
-These pages explain BlotStudio for a scientist who wants to get from raw scans to a finished figure. They describe BlotStudio 0.3.9. Names of buttons, tabs and menu entries are written exactly as they appear on screen, in `code style`.
+These pages explain BlotStudio for a scientist who wants to get from raw scans to a finished figure. They describe BlotStudio 0.3.12. Names of buttons, tabs and menu entries are written exactly as they appear on screen, in `code style`.
 
 Read them in this order, or jump to the one you need.
 
@@ -67,7 +67,7 @@ The help pages use one word for each thing, the same word the app uses.
 | Crop | A named region of an image, usually one band row: what you place in a figure. It has an entry name and a protein name. |
 | Entry name | The name that tells crops apart, such as an experiment, a sample or a date. |
 | Display settings | Min, Max, gamma, Invert and tint: how an image looks on screen and in figures. They never change the original or a measurement. |
-| MW mark | A molecular weight mark on a blot, in kDa, placed by hand or from a ladder. |
+| MW mark | A size mark on a blot or gel, in kDa (protein), bp or kb (DNA) or nt (RNA), placed by hand or from a ladder. |
 | Region | A box drawn in Quantify: a Signal region on a band or the one Background region. |
 | Figure | A grid of cells in `Assemble` that holds crops, labels, shapes and charts. |
 | Cell | One box of a figure's grid. Cells can be merged. |

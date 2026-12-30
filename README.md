@@ -14,7 +14,7 @@ BlotStudio is an offline desktop app that takes raw gel, blot and microscopy sca
 
 - **Import instrument files.** Bring in scanner files and ordinary images, one at a time or as a whole folder. Files that hold several channels become one image set.
 - **Crop and adjust without changing the original.** Draw crops with the band tools, adjust black and white points and gamma, tint channels. The original file is never altered, and every change can be undone.
-- **Mark molecular weights.** Place ladder marks on the image and BlotStudio uses them to label your crops with molecular weights.
+- **Mark molecular weights and sizes.** Place marks from protein (kDa), DNA (bp, kb) or RNA (nt) ladders on the image and BlotStudio uses them to label your crops.
 - **Quantify bands.** Draw regions on the signal and the background, read the values and plot them as a chart in a figure.
 - **Build figure grids.** Place crops in a grid of cells, merge cells, add labels, brackets, arrows and text, and keep figures in folders and as templates.
 - **Finish and export at 300 dpi.** Save a figure as PNG, SVG, TIFF or PDF, copy it as an image, or save it into the library.
@@ -76,7 +76,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for what you need, how to build and run t
 
 ## Status
 
-Version 0.3.11, on the [releases page](https://github.com/haydencheung134/blotstudio/releases). BlotStudio is early software. It is tested on Windows only. The library format may still change; when a newer BlotStudio opens an older library it upgrades it automatically, and saves a backup copy of the database next to it first when the upgrade changes it. Keep your own backups of your originals and your library folder as well. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 0.3.12, on the [releases page](https://github.com/haydencheung134/blotstudio/releases). BlotStudio is early software. It is tested on Windows only. The library format may still change; when a newer BlotStudio opens an older library it upgrades it automatically, and saves a backup copy of the database next to it first when the upgrade changes it. Keep your own backups of your originals and your library folder as well. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Licence
 

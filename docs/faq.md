@@ -6,7 +6,7 @@ Short answers to the questions new users ask most, grouped by topic. Each answer
 - [Install and library](#install-and-library) (9)
 - [Images and files](#images-and-files) (9)
 - [Crops and display](#crops-and-display) (4)
-- [Quantification and MW markers](#quantification-and-mw-markers) (6)
+- [Quantification and MW markers](#quantification-and-mw-markers) (7)
 - [Figures and export](#figures-and-export) (16)
 - [Sharing and review](#sharing-and-review) (4)
 - [AI assistants](#ai-assistants) (3)
@@ -157,7 +157,11 @@ Yes. In `Statistics`, press `Add another blot…` and pick another quantified im
 
 ### My ladder is not in the list. How do I mark it?
 
-Place the marks by hand. Hold the pointer on `MW marker`, choose `Manual`, click the band on the blot, type its size in kDa and press Enter. Repeat for each band you want labelled. The list holds ladders from Bio-Rad, LI-COR and NEB. See [Place single marks by hand](guide/mw-markers.md#place-single-marks-by-hand).
+Place the marks by hand. Hold the pointer on `MW marker`, choose `Manual`, click the band on the blot, type its size (in kDa, bp or nt) and press Enter. Repeat for each band you want labelled. The list holds protein ladders from Bio-Rad, LI-COR, NEB and Thermo Fisher, DNA ladders from Bio-Rad, NEB and Thermo Fisher, and RNA ladders from Thermo Fisher. See [Place single marks by hand](guide/mw-markers.md#place-single-marks-by-hand).
+
+### Can I use BlotStudio for DNA or RNA gels?
+
+Yes, for size marks: the list has DNA ladders (bp, kb) and RNA ladders (nt), and you can type a size by hand. The rest of the app still uses blot words, such as `MW marker` and `Molecular weight ladder`. An image holds one unit only. See [Molecular weight markers](guide/mw-markers.md#units).
 
 ## Figures and export
 

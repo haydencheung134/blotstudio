@@ -14,6 +14,8 @@ Mark a ladder on a blot, set its sizes, read them on a crop and see them in a fi
 
 The finished card links to `Next: Reviewing`.
 
+The tour uses a protein ladder. The list also has DNA ladders (bp, kb) and RNA ladders (nt), and they are used the same way.
+
 **Try it yourself:** on a blot of your own with a ladder lane, choose your ladder, mark its bands, and put a crop of the same blot into a figure to see the MW labels. See [Molecular weight markers](../guide/mw-markers.md).
 
 ---

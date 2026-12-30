@@ -2,6 +2,24 @@
 
 All notable changes to BlotStudio are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are the day the installer was built; where a version's boundary is unclear the date is marked `(approximate)`.
 
+## [0.3.12] - 2026-12-30
+
+A library opened in 0.3.12 is upgraded (database version 36) and from then on needs 0.3.12 or newer. BlotStudio saves a backup of the database (`project.sqlite.pre-v36.bak`) next to it first.
+
+### Added
+- Nine Thermo Fisher protein ladders (kDa): HiMark Pre-stained, HiMark Unstained, iBright Prestained (LC5615), MagicMark XP Western, PageRuler Plus Prestained (10–250 kDa), PageRuler Unstained (26614), PageRuler Unstained Broad Range (26630), SeeBlue Pre-stained (LC5625) and Spectra Multicolor Broad Range.
+- DNA ladders in bp and kb: 16 ladders from Bio-Rad (100 bp, 1 kb, EZ Load 100 bp, EZ Load 1 kb), NEB (100 bp, 1 kb, 1 kb Plus, Quick-Load 100 bp, Quick-Load 1 kb Extend) and Thermo Fisher GeneRuler (50 bp, 100 bp, 100 bp Plus, 1 kb, 1 kb Plus, Low Range, Ultra Low Range).
+- RNA ladders in nt: Thermo Fisher RiboRuler Low Range and High Range.
+- A mark you type by hand can be in kDa, bp or nt (on an image that has no marks yet). `1.5 kb` is read as 1500 bp.
+- A Code signing policy page (`docs/code-signing.md`).
+
+### Changed
+- One unit per image: once an image has marks in kDa, bp or nt, the ladders of the other units are greyed out on it. BlotStudio does not mix or convert units.
+- The box for a mark's value shows the unit after the number.
+- Ladder sizes that are close together are spread apart in the ladder window so that they can be read.
+- Releases are now built by GitHub Actions from the public source code.
+- Contributions are licensed under GPL-3.0 only, like the project.
+
 ## [0.3.11] - 2026-12-26
 
 ### Added
