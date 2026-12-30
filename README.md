@@ -4,6 +4,10 @@ Look and colours: one colour scheme for the whole app, see [Colours](docs/design
 
 BlotStudio is an offline desktop app that takes raw gel, blot and microscopy scans to publication-ready figures: you import the instrument files, crop and label them, build a figure grid and export it at 300 dpi, all on your own computer.
 
+[Download BlotStudio for Windows](https://github.com/haydencheung134/blotstudio/releases)
+
+[Code signing policy](docs/code-signing.md)
+
 ![A figure being built in BlotStudio: a cropped band in a grid of labelled cells, with the Finish button at the top](docs/images/figure-builder.png)
 
 ## What it does
@@ -72,7 +76,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for what you need, how to build and run t
 
 ## Status
 
-Version 0.3.7. BlotStudio is early software. It is tested on Windows only. The library format may still change; when a newer BlotStudio opens an older library it upgrades it automatically, and saves a backup copy of the database next to it first when the upgrade changes it. Keep your own backups of your originals and your library folder as well. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 0.3.11, on the [releases page](https://github.com/haydencheung134/blotstudio/releases). BlotStudio is early software. It is tested on Windows only. The library format may still change; when a newer BlotStudio opens an older library it upgrades it automatically, and saves a backup copy of the database next to it first when the upgrade changes it. Keep your own backups of your originals and your library folder as well. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Licence
 

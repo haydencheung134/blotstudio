@@ -9,6 +9,8 @@ BlotStudio is built and tested on Windows 10 and 11. macOS and Linux: not tested
 3. Follow the installer. It lets you choose the folder BlotStudio is installed into, and it adds a shortcut to the desktop.
 4. Start BlotStudio from the Start menu or the shortcut.
 
+Who builds and signs the installer: [Code signing policy](code-signing.md).
+
 The installer also makes BlotStudio the program that opens Typhoon `.gel`, Bio-Rad `.1sc`, `.scn` and `.mscn` files when you double-click them, and BlotStudio's own files: a share (`.blotshare`, see [Sharing an editable copy](guide/sharing.md)) and a review package (`.blotreview`). For other image types (`.tif`, `.png`, `.jpg`, `.svg`, `.img`, `.set`, `.zip`) BlotStudio appears under `Open with` and does not take over the file type.
 
 ## First start and your library

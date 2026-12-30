@@ -10,7 +10,9 @@ BlotStudio is released under the GNU General Public License, version 3 (GPL-3.0)
 
 Contributions are welcome. Please open an issue first and describe the change, so it can be agreed before you write the code; then send a pull request that refers to the issue.
 
-By contributing, you agree that your contribution is licensed under GPL-3.0, and you also grant the maintainer the right to license your contribution under other terms (for example in a commercial edition of BlotStudio).
+By contributing, you agree that your contribution is licensed under GPL-3.0-only, the same licence as the project.
+
+Pull requests from people who are not committers are reviewed by a maintainer before they are merged.
 
 ## What you need
 
@@ -51,6 +53,16 @@ Before you send a change, run at least `npm run typecheck`, `npm run lint` and t
 - Lines up to about 200 columns.
 - Keep stored view ids and setting keys when a label changes.
 - Text that people read in the app is plain and short; no new colour for "temporary" states.
+
+## Releasing
+
+1. Set the new version in `package.json` and `package-lock.json`, and add its section to [CHANGELOG.md](CHANGELOG.md).
+2. Push the commit, then push the tag `v<version>`. The tag must match `package.json`; a test tag may add a suffix, such as `v<version>-rc.1`, and becomes a prerelease.
+3. The `Release` workflow builds the installer on GitHub and checks that the built app starts.
+4. Approve the signing request in SignPath within about 6 hours (see the [Code signing policy](docs/code-signing.md)). While signing is not set up, this step is skipped and the installer is unsigned.
+5. The workflow makes a draft release with the installer. Check the text and the installer, then publish the draft.
+
+To test the build without a release, run the `Release` workflow by hand; the installer is then an artifact of the run.
 
 ## Reporting a bug
 

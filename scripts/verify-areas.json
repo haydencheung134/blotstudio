@@ -338,7 +338,8 @@
     ],
     "docs": [
       "docs-shots",
-      "no-trailing-dots"
+      "no-trailing-dots",
+      "release-workflow"
     ]
   },
   "alsoRun": {
