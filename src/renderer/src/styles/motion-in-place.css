@@ -160,37 +160,6 @@
   }
 }
 
-/* AS-3 (Prompt 338, state/cropFly.ts): a saved crop on its way to the Crop section */
-.bs-crop-fly {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 140;
-  pointer-events: none;
-  box-shadow: var(--bs-shadow-lift);
-  animation: bs-crop-fly var(--bs-dur-crop) var(--bs-ease-travel) both;
-}
-.bs-crop-fly canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-@keyframes bs-crop-fly {
-  from {
-    transform: var(--bs-fly-from);
-  }
-  20% {
-    transform: var(--bs-fly-lift);
-  }
-  85% {
-    opacity: 1;
-  }
-  to {
-    transform: var(--bs-fly-to);
-    opacity: 0;
-  }
-}
-
 /* AS-6 (Prompt 338): the line round a figure whose file has just been written (FigureGridCanvas.tsx); page only, never in the file */
 .bs-export-outline {
   position: absolute;
@@ -228,12 +197,10 @@
 }
 :root[data-motion='reduced'] .bs-tab-page[data-tab-slide='in'],
 :root[data-motion='reduced'] .bs-tab-page[data-tab-slide='out'],
-:root[data-motion='reduced'] .bs-crop-fly,
 :root[data-motion='reduced'] .bs-export-outline rect,
 :root[data-motion='reduced'] .bs-exported-tick path,
 :root[data-motion='off'] .bs-tab-page[data-tab-slide='in'],
 :root[data-motion='off'] .bs-tab-page[data-tab-slide='out'],
-:root[data-motion='off'] .bs-crop-fly,
 :root[data-motion='off'] .bs-export-outline rect,
 :root[data-motion='off'] .bs-exported-tick path {
   animation: none;

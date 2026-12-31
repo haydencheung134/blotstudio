@@ -18,7 +18,7 @@ import { LADDER_CHOOSER_WIDTH, ladderPanelSpot, type LadderPanelSpot } from './l
 import DeleteCropConfirmModal from './DeleteCropConfirmModal'
 import CropNameBubble from './CropNameBubble'
 import MwValueBubble, { mwLabelText } from './MwValueBubble'
-import { mwUnitHeadings } from './mwUnitHeading'
+import { mwUnitHeading } from './mwUnitHeading'
 import { ladderState, nextOpenSize, type LadderPlacing } from './ladderLayout'
 import { useCropCanvasInteraction } from './useCropCanvasInteraction'
 import type { UseMwMarksResult } from './useMwMarks'
@@ -27,7 +27,6 @@ import { drawMwMarks } from './mwMarkRender'
 import { drawQuantOverlay, type QuantRegionDrawItem } from './quantRegionRender'
 import { LADDERS, type LadderDefinition } from '../../data/ladderDefinitions'
 import { showToast } from '../../state/toast'
-import { flySavedCrop } from '../../state/cropFly'
 import { noteTutorialLadderDone, noteTutorialLadderPick, noteTutorialLadderTool, subscribeTutorialCropTool, subscribeTutorialLadder, takeTutorialCropToolRequest, takeTutorialLadderRequest, tutorialLadderImageId, useTutorialSession } from '../../state/tutorial'
 import type { UseAnnotationsResult } from './useAnnotations'
 import type { UseQuantificationRegionsResult } from './useQuantificationRegions'
@@ -83,6 +82,9 @@ interface ImageCanvasProps {
   // §8.9.13 — the `Use as control` toggle for the OPEN layer; null hides it (combined view, non-set image).
   useAsControl: { on: boolean; label: string; onToggle: () => void } | null
 }
+
+const NO_LADDER = 'Choose a ladder first'
+const NOT_SAVED = 'Not saved, click again'
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -434,6 +436,11 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
   const placing = drawnPlacing.key === ladderKey ? drawnPlacing : { key: ladderKey, sizes: new Map(), chosenAgain: -1 }
   const ladder = ladderState(ladderSizes, placedLadderValues, placing, anno.ladderActiveIndex)
 
+  // FX-3 (Prompt 341, spec Rev 358): with the Ladder tool on and a size next, a click on the image places it; a click that cannot says why in the ladder window (or its list)
+  const placingSize = anno.activeTool === 'mwLadder' && !(activeLadder !== null && ladder.next === -1)
+  const [ladderReason, setLadderReason] = useState('')
+  useEffect(() => setLadderReason(''), [image.id, activeLadder, anno.activeTool])
+
   const selectLadderValue = useCallback((index: number): void => {
     setPlacing({ ...placingNow(), chosenAgain: index })
     anno.setLadderActiveIndex(index)
@@ -511,12 +518,14 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
   }, [activeLadder, anno, ladder.next, placingNow, setPlacing])
 
   const placeLadderMark = useCallback(async (position: Point): Promise<void> => {
-    if (!activeLadder || anno.activeTool !== 'mwLadder') return
+    if (anno.activeTool !== 'mwLadder') return
+    if (!activeLadder) return setLadderReason(NO_LADDER)
+    setLadderReason('')
     const before = placingNow()
     const { placed, next: index } = ladderState(ladderSizes, placedLadderValues, before, ladderIndexRef.current)
     // Once the whole series is placed, the next click drops an EMPTY marker (no value) whose editor opens at once, for a custom value.
     if (index === -1) {
-      await mw.createMark(position, [...anno.selectedIds])
+      if (!(await mw.createMark(position, [...anno.selectedIds]))) setLadderReason(NOT_SAVED)
       return
     }
     const value = ladderSizes[index]
@@ -526,8 +535,9 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
     anno.setLadderActiveIndex(ladderIndexRef.current)
     setPlacing({ key: ladderKey, sizes: new Map([...before.sizes, [value, 'saving'] as const]), chosenAgain: -1 })
     if (!(await mw.createMark(position, [...anno.selectedIds], value, activeLadder.unit))) {
-      // refused or failed (said in a toast): this size is the next one again
+      // refused or failed (the error is in a toast): this size is the next one again
       if (placingRef.current.key !== ladderKey) return
+      setLadderReason(NOT_SAVED)
       setPlacing({ key: ladderKey, sizes: new Map([...placingRef.current.sizes].filter(([size]) => size !== value)), chosenAgain: placed.has(value) ? index : -1 })
       ladderIndexRef.current = index
       anno.setLadderActiveIndex(index)
@@ -550,7 +560,12 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
     image.pixel_width,
     image.pixel_height,
     image,
-    { onPlaceMark: placeLadderMark, moveActiveValue: moveActiveLadderValue }
+    {
+      placing: placingSize,
+      onPlaceMark: placeLadderMark,
+      onClickBesideImage: () => setLadderReason(activeLadder ? 'Click on the image' : NO_LADDER),
+      moveActiveValue: moveActiveLadderValue
+    }
   )
 
   // A mark's paired crop, side, and validity (whether its band-height falls within that crop's
@@ -707,7 +722,6 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
       rotationDeg: 0
     }).then((createdId) => {
       if (!createdId) return
-      flySavedCrop(createdId, 'rectangle', { x: 0, y: 0, width: image.pixel_width, height: image.pixel_height, rotationDeg: 0 }, canvasRef.current, image.pixel_width) // AS-3 (Prompt 338)
       fullImageCropIdRef.current = createdId
       setFullImageCropId(createdId)
     })
@@ -736,8 +750,8 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
     if (anno.activeTool === 'mwLadder') anno.setActiveTool(null)
   }
 
-  // LW-5: the unit above each column of labels, in the pane's own pixels (never under the toolbar)
-  const unitHeadings = mwUnitHeadings(
+  // LW-5, FX-2: the image's unit, once, in the pane's own pixels (never under the toolbar)
+  const unitHeading = mwUnitHeading(
     mw.marks.flatMap((m) => {
       const layout = layoutById.get(m.id)
       if (!layout) return []
@@ -832,7 +846,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
         }}
       >
         {selected && selectedLiveGeometry && (
-          <div style={{ pointerEvents: 'auto' }}>
+          <div style={{ pointerEvents: placingSize ? 'none' : 'auto' }} /* FX-3: a click on the selected crop's name places the size too */>
             <CropNameBubble
               anno={anno}
               annotation={selected}
@@ -842,15 +856,14 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
             />
           </div>
         )}
-        {unitHeadings.map((heading) => (
+        {unitHeading && (
           <div
-            key={heading.key}
             className="bs-mw-unit-heading"
-            style={{ left: heading.x - heading.width / 2 - imageStackViewportPosition.left, top: heading.y - 13 - imageStackViewportPosition.top, width: heading.width, transform: `rotate(${heading.rotationDeg}deg)` }}
+            style={{ left: unitHeading.x - unitHeading.width / 2 - imageStackViewportPosition.left, top: unitHeading.y - 13 - imageStackViewportPosition.top, width: unitHeading.width, transform: `rotate(${unitHeading.rotationDeg}deg)` }}
           >
             <span className="bs-size-unit">{mw.imageUnit}</span>
           </div>
-        ))}
+        )}
         {mw.marks.map((m) => {
           const layout = layoutById.get(m.id)
           return layout ? (
@@ -894,7 +907,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
       {/* First selection of the Ladder tool (no ladder chosen yet): ONLY the options menu. Once a ladder is chosen
           the menu goes away and the ladder window appears. */}
       {anno.ladderPanelOpen && activeLadder === null && anno.activeTool === 'mwLadder' && paneSize.width > 0 && paneSize.height > 0 && (
-        <MwLadderChooser position={ladderDefaultPosition} width={ladderListWidth} imageUnit={mw.imageUnit} onSelect={selectLadder} onClose={closeLadderWindow} />
+        <MwLadderChooser position={ladderDefaultPosition} width={ladderListWidth} imageUnit={mw.imageUnit} reason={ladderReason} onSelect={selectLadder} onClose={closeLadderWindow} />
       )}
       {anno.ladderPanelOpen && activeLadder !== null && paneSize.width > 0 && paneSize.height > 0 && (
         <MwLadderPanel
@@ -907,6 +920,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
           defaultPosition={ladderDefaultPosition}
           listWidth={ladderListWidth}
           imageUnit={mw.imageUnit}
+          reason={anno.activeTool === 'mwLadder' ? ladderReason : 'Choose a size to go on'}
           rememberPosition={!inTutorial}
           onTogglePicker={() => setLadderPickerOpen((open) => !open)}
           onSelectLadder={selectLadder}

@@ -11,7 +11,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { chooseLadder, clickOn, holdFocus, openImage, PANEL, placeAt, rectOf, setTheme, takeLadderTool, tickEveryLadder } from './helpers/ladderKit'
+import { chooseLadder, clickOn, holdFocus, listedLadders, openImage, PANEL, placeAt, rectOf, setTheme, takeLadderTool, tickEveryLadder } from './helpers/ladderKit'
 import { buildProblem, contrastRatio, launchRealApp, parseColour, prepareRealApp, type RealApp } from './helpers/realApp'
 
 const log: string[] = []
@@ -64,22 +64,22 @@ async function themeChecks(a: RealApp, theme: string): Promise<void> {
   check(Math.abs(f.done.w - f.inner) <= 1 && f.done.h >= 34, `${theme}: Done is as wide as the window's inner width (${f.done.w} of ${f.inner}, ${f.done.h} high)`)
   check(f.done.cls.includes('bs-btn--primary') && f.done.bg === f.accent && f.done.fg === f.onAccent, `${theme}: Done is the blue primary button (${f.done.bg}, ${f.done.fg})`)
   await clickOn(a, `${PANEL} .bs-ladder-title-picker`)
-  const l = await a.js<{ top: number; bg: string; border: number; shadow: string; groups: string[]; rows: number; bad: string[]; current: string[]; greyed: number; notes: string[]; first: string } | null>(`(() => {
+  const l = await a.js<{ top: number; bg: string; border: number; shadow: string; types: string[]; greyedTypes: string[]; rows: number; bad: string[]; current: string[]; note: string; first: string } | null>(`(() => {
     const k = document.querySelector('.bs-ladder-picker'); if (!k) return null
     const s = getComputedStyle(k), rows = [...k.querySelectorAll('.bs-ladder-picker-row')]
     return { top: k.getBoundingClientRect().top - document.querySelector('.bs-ladder-title-picker').getBoundingClientRect().bottom, bg: s.backgroundColor, border: parseFloat(s.borderTopWidth), shadow: s.boxShadow,
-      groups: [...k.querySelectorAll('.bs-ladder-picker-category-label')].map((e) => e.textContent), rows: rows.length,
+      types: [...k.querySelectorAll('[data-type]')].map((e) => e.textContent), greyedTypes: [...k.querySelectorAll('[data-type]:disabled')].map((e) => e.textContent + ': ' + e.title), rows: rows.length,
       bad: rows.filter((r) => { const i = r.querySelector('.bs-ladder-lane').getBoundingClientRect(), t = r.children[2].textContent; return i.width !== 14 || i.height !== 36 || !/^[0-9.]+ to [0-9.]+ (kDa|kb|bp|nt)$/.test(t) || r.scrollWidth > r.clientWidth }).map((r) => r.textContent),
-      current: rows.filter((r) => r.getAttribute('aria-current')).map((r) => r.textContent), greyed: rows.filter((r) => r.disabled).length, notes: [...k.querySelectorAll('.bs-ladder-picker-note')].map((e) => e.textContent), first: rows[0].textContent }
+      current: rows.filter((r) => r.getAttribute('aria-current')).map((r) => r.textContent), note: k.querySelector('.bs-ladder-picker-note').textContent, first: rows[0].textContent }
   })()`)
   check(l !== null, `${theme}: the title bar opens the list`)
   if (l) {
     check(parseColour(l.bg)[3] === 1 && l.border >= 1 && l.shadow !== 'none' && l.top >= 0, `${theme}: the list is a solid card with border and shadow under the title bar (${l.bg}, ${l.top} px under it)`)
-    check(l.groups.join() === 'Protein,DNA,RNA', `${theme}: the groups are Protein, DNA, RNA (${l.groups.join()})`)
-    check(l.rows >= 34 && l.bad.length === 0, `${theme}: every one of the ${l.rows} rows has its lane picture and its sizes, nothing cut off (${l.bad.join('; ') || 'none bad'})`)
-    check(l.first === 'Precision Plus All BlueBio-Rad10 to 250 kDa', `${theme}: a row is name, maker, sizes (${l.first})`)
+    check(l.types.join() === 'Protein,DNA,RNA', `${theme}: the types are Protein, DNA, RNA (${l.types.join()})`)
+    check(l.rows >= 16 && l.bad.length === 0, `${theme}: every one of the ${l.rows} DNA rows has its lane picture and its sizes, nothing cut off (${l.bad.join('; ') || 'none bad'})`)
+    check(/^[^|]+(Bio-Rad|NEB|Thermo Fisher)[0-9.]+ to [0-9.]+ (kb|bp)$/.test(l.first), `${theme}: a row is name, maker, sizes (${l.first})`)
     check(l.current.length === 1 && l.current[0].startsWith('GeneRuler 100 bp Plus'), `${theme}: the ladder in use is marked (${l.current.join()})`)
-    check(l.greyed > 0 && l.notes.length === 2 && l.notes.every((n) => n === 'This image has bp marks'), `${theme}: the protein and RNA ladders are greyed with the reason (${l.greyed} rows, ${l.notes.join('; ')})`)
+    check(l.greyedTypes.join() === 'Protein: This image has bp marks,RNA: This image has bp marks' && l.note === 'This image has bp marks', `${theme}: Protein and RNA are greyed with the reason (${l.greyedTypes.join('; ')}; ${l.note})`)
   }
   if (SHOTS) await a.shot(path.join(SHOTS, `list-${theme}.png`))
   await clickOn(a, `${PANEL} .bs-ladder-title-picker`)
@@ -114,7 +114,7 @@ async function run(): Promise<void> {
   check((await rectOf(a, '.bs-ladder-chooser')) !== null && (await rectOf(a, PANEL)) === null, 'with no ladder chosen yet, only the list opens')
 
   // every ladder of the list, on an image without marks
-  const names = await a.js<string[]>(`[...document.querySelectorAll('.bs-ladder-picker-row__name')].map((e) => e.firstChild.textContent)`)
+  const names = await listedLadders(a)
   check(names.length >= 34, `the list has ${names.length} ladders`)
   const precise = new Set(['Precision Plus All Blue', '1 kb Plus DNA Ladder', 'RiboRuler High Range'])
   for (const name of names) {

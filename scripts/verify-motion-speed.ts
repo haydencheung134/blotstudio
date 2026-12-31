@@ -1,9 +1,8 @@
-// Prompt 338 (spec Rev 354 AS-2..AS-6) - the four motions that explain a change, at Slow, in the REAL built app on a synthetic library in a temp folder:
+// Prompt 338 (spec Rev 354 AS-2..AS-6) - the motions that explain a change, at Slow, in the REAL built app on a synthetic library in a temp folder:
 //   1. changing tab: the new page comes from the side its tab is on, over the old one (inert); a real click on the moving page works; quick repeats leave nothing behind and go
 //      on from where the pages are;
 //   2. a menu closed at Relaxed and at Slow, open or still opening, leaves no ghost behind, and one closed while opening fades from the opacity it had;
-//   3. a crop drawn and saved flies from the image to the Crop section, while a click works at once; none when the section is closed, for a paste, for Undo / Redo or for a crop
-//      made by a script; the next one replaces it;
+//   3. (the flight of a saved crop: removed with the motion itself, Prompt 341, spec Rev 358 FX-1);
 //   4. Auto contrast: the numbers are set at once, the handles glide; a press on a handle during the glide takes it at its real place;
 //   5. exporting: the line, then the tick and `Exported` for 1.5 s, only when the file is there; nothing after a cancelled or a failed export; the button keeps its width;
 //   6. Reduced and Off: no movement at all, `Exported` still shows; the exported PNG is the same at Slow and at Off.
@@ -34,7 +33,7 @@ const shot = async (a: RealApp, name: string): Promise<void> => {
   fs.writeFileSync(path.join(SHOTS, `${name}.png`), (await a.win.webContents.capturePage()).toPNG())
 }
 
-const LEFTOVER = `[...document.querySelectorAll('.bs-motion-ghost, .bs-crop-fly, .bs-export-outline, [data-tab-slide], [inert]')].map((e) => String(e.className.baseVal ?? e.className))`
+const LEFTOVER = `[...document.querySelectorAll('.bs-motion-ghost, .bs-export-outline, [data-tab-slide], [inert]')].map((e) => String(e.className.baseVal ?? e.className))`
 const leftover = (a: RealApp): Promise<string[]> => a.js<string[]>(LEFTOVER)
 const clickTab = (a: RealApp, id: string): Promise<boolean> => a.js<boolean>(`(() => { document.querySelector('.bs-topbar-tab[data-tab="${id}"]').click(); return true })()`)
 function mouse(a: RealApp, type: 'mouseDown' | 'mouseUp' | 'mouseMove', x: number, y: number): void {
@@ -124,81 +123,10 @@ async function ghosts(a: RealApp, speed: string, exitMs: number): Promise<void> 
   check(r.full === 1 && r.ghost && !r.live && r.gone, `${speed}: a closed menu fades out and leaves no ghost behind (${JSON.stringify(r)})`)
 }
 
-const flying = (a: RealApp): Promise<number> => a.js<number>(`document.querySelectorAll('.bs-crop-fly').length`)
-const cropCount = (a: RealApp): Promise<number> => a.js<number>(`window.api.cropBrowser.list(0, 500, [], '').then((r) => r.total)`)
-async function chooseRectangle(a: RealApp): Promise<void> {
-  await a.js(`document.querySelector('[data-tutorial="crop-tool"] .bs-tool-picker__more').click()`)
-  await a.sleep(200)
-  check(await a.clickEl(`(b) => (b.textContent || '').includes('Rectangle')`, '.bs-tool-picker__list button, .bs-tool-picker__list [role^="menuitem"]'), 'Crop > Rectangle chosen')
-}
-async function drawCrop(a: RealApp, from: [number, number], to: [number, number]): Promise<void> {
-  const box = await a.js<{ x: number; y: number; w: number; h: number }>(`(() => { const r = document.querySelector('.bs-image-canvas').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height } })()`)
-  const at = (p: [number, number]): [number, number] => [box.x + p[0] * box.w, box.y + p[1] * box.h]
-  // a frame between the events, as a hand gives them
-  mouse(a, 'mouseMove', ...at(from))
-  await a.sleep(30)
-  mouse(a, 'mouseDown', ...at(from))
-  await a.sleep(30)
-  mouse(a, 'mouseMove', ...at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]))
-  await a.sleep(30)
-  mouse(a, 'mouseMove', ...at(to))
-  await a.sleep(30)
-  mouse(a, 'mouseUp', ...at(to))
-}
-async function crops(a: RealApp): Promise<void> {
-  log.push('3. saving a crop at Slow')
+async function openBlot(a: RealApp): Promise<void> {
   await a.js(`[...document.querySelectorAll('.bs-tree-row')].find((r) => (r.textContent || '').includes('Actin loading')).click()`)
   check(await a.waitFor(`document.querySelector('.bs-image-canvas') && document.querySelector('.bs-image-canvas').width > 100 && document.querySelector('.bs-display-histogram')`, 8000), 'the image is open')
   await a.sleep(800)
-  const before = await cropCount(a)
-  await chooseRectangle(a)
-  await drawCrop(a, [0.1, 0.05], [0.5, 0.2])
-  const flew = await a.waitFor(`document.querySelector('.bs-crop-fly')`, 3000)
-  if (!flew) await shot(a, 'crop-no-flight')
-  check(flew, 'the saved crop flies')
-  check((await cropCount(a)) === before + 1, 'it is in the library while its picture still flies')
-  const path0 = await a.js<{ first: { l: number; t: number; w: number }; target: { l: number; t: number; b: number; r: number }; pe: string; drawn: boolean }>(`(async () => {
-    const f = document.querySelector('.bs-crop-fly'); const r = f.getBoundingClientRect(); const c = f.querySelector('canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
-    const t = document.querySelector('[data-crop-section]').closest('.bs-crop-card-section').getBoundingClientRect()
-    return { first: { l: r.left, t: r.top, w: r.width }, target: { l: t.left, t: t.top, b: t.bottom, r: t.right }, pe: getComputedStyle(f).pointerEvents, drawn: d.some((v, i) => i % 4 === 3 && v === 255) }
-  })()`)
-  check(path0.pe === 'none' && path0.drawn, 'the picture shows the crop and takes no press')
-  // a click during the flight: the Notes field takes the focus and the typing
-  const typed = await a.js<{ flies: boolean; focused: boolean }>(`(() => { const n = document.querySelector('.bs-crop-card-notes'); n.focus(); return { flies: document.querySelector('.bs-crop-fly') !== null, focused: document.activeElement === n } })()`)
-  await a.win.webContents.insertText('typed in flight')
-  const note = await a.js<{ text: string; flies: boolean }>(`({ text: document.querySelector('.bs-crop-card-notes').value, flies: document.querySelector('.bs-crop-fly') !== null })`)
-  check(typed.focused && typed.flies && note.text === 'typed in flight' && note.flies, `the crop's own fields work during the flight (${JSON.stringify(note)})`)
-  await a.sleep(550)
-  await shot(a, 'crop-flying')
-  const end = await a.js<{ l: number; t: number; b: number; r: number } | null>(`(async () => { let last = null; for (;;) { const f = document.querySelector('.bs-crop-fly'); if (!f) return last; const r = f.getBoundingClientRect(); last = { l: r.left, t: r.top, b: r.bottom, r: r.right }; await new Promise((q) => requestAnimationFrame(q)) } })()`)
-  check(end !== null && end.l >= path0.target.l - 4 && end.r <= path0.target.r + 4 && Math.abs(end.t - path0.target.t) < 6, `it lands at the top of the Crop section (${JSON.stringify(end)} in ${JSON.stringify(path0.target)})`)
-  // two in a row: one picture at a time, none left
-  await chooseRectangle(a)
-  await drawCrop(a, [0.05, 0.82], [0.3, 0.95])
-  await a.waitFor(`document.querySelector('.bs-crop-fly')`, 3000)
-  await chooseRectangle(a)
-  await drawCrop(a, [0.35, 0.82], [0.6, 0.95])
-  await a.sleep(400)
-  check((await cropCount(a)) === before + 3 && (await flying(a)) === 1, `a crop drawn during a flight is saved and replaces it (${await cropCount(a)} crops, ${await flying(a)} flying)`)
-  await a.sleep(2200)
-  check((await leftover(a)).length === 0, 'nothing is left behind', (await leftover(a)).join())
-  // not by the user's drawing: Undo / Redo, paste, a script
-  await a.js(`window.__flew = 0; new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.classList.contains('bs-crop-fly')) window.__flew++ }).observe(document.body, { childList: true }); true`)
-  await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Undo'`, '.bs-topbar [aria-label="Undo"]')
-  await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Redo'`, '.bs-topbar [aria-label="Redo"]')
-  await a.js(`window.api.cropBrowser.list(0, 1, [], '').then(async (r) => { const image = await window.api.cropBrowser.locateSourceImage(r.items[0].annotationId); return window.api.annotations.create({ imageId: image, targetImageIds: [image], tool: 'rectangle', geometry: { x: 5, y: 5, width: 60, height: 30, rotationDeg: 0 } }) })`)
-  await a.sleep(1200)
-  check((await a.js<number>(`window.__flew`)) === 0, 'Undo, Redo and a crop made by a script do not fly')
-  // the pane closed: nothing flies
-  await a.js(`document.querySelector('[aria-label="Collapse Inspector"]').click()`)
-  await a.sleep(1000)
-  const n = await cropCount(a)
-  await chooseRectangle(a)
-  await drawCrop(a, [0.65, 0.82], [0.95, 0.95])
-  await a.sleep(1000)
-  check((await cropCount(a)) === n + 1 && (await a.js<number>(`window.__flew`)) === 0, 'with the Inspector closed the crop is saved and nothing flies')
-  await a.js(`document.querySelector('[aria-label="Expand Inspector"]').click()`)
-  await a.sleep(1500)
 }
 
 // a Max typed by hand: the start of each glide (typing itself never glides)
@@ -337,17 +265,11 @@ async function still(a: RealApp, motion: 'Reduced' | 'Off', slowFile: string): P
   const p = await page(a, 'uploadAndLabel')
   check(p.slide === '' && p.left === 0 && (await page(a, 'myFigures')).display === 'none', `${motion}: the page simply changes`)
   await a.sleep(500)
-  await a.js(`window.__flew = 0`)
-  await chooseRectangle(a)
-  const crops0 = await cropCount(a)
-  await drawCrop(a, motion === 'Reduced' ? [0.55, 0.05] : [0.77, 0.05], motion === 'Reduced' ? [0.73, 0.2] : [0.97, 0.2])
-  await a.sleep(500)
-  check((await cropCount(a)) === crops0 + 1, `${motion}: a crop is saved`)
   await a.js(TYPE_MAX)
   await a.sleep(600)
   const typedMax = (await a.js<Handles>(HANDLES)).max
   const g = await a.js<{ a: Handles; b: Handles }>(`(async () => { document.querySelector('.bs-display-auto__main').click(); await new Promise((r) => setTimeout(r, 60)); const a = ${HANDLES}; await new Promise((r) => setTimeout(r, 700)); return { a, b: ${HANDLES} } })()`)
-  check(g.a.max === g.b.max && Math.abs(g.a.max - typedMax) > 8 && (await a.js<number>(`window.__flew`)) === 0, `${motion}: no crop flies and no handle glides`)
+  check(g.a.max === g.b.max && Math.abs(g.a.max - typedMax) > 8, `${motion}: no handle glides`)
   await clickTab(a, 'myFigures')
   await a.sleep(900)
   const file = path.join(root, `${motion}.png`)
@@ -389,7 +311,7 @@ async function run(): Promise<void> {
   await setSetting(a, 'animation-speed', 'Relaxed')
   await ghosts(a, 'Relaxed', 162)
   await setSetting(a, 'animation-speed', 'Slow')
-  await crops(a)
+  await openBlot(a)
   await contrast(a)
   const file = await exporting(a)
   await still(a, 'Reduced', file)

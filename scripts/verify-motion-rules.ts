@@ -41,7 +41,6 @@ const EXPECTED: Record<string, string> = {
   'dur-base': 'calc(160ms * var(--bs-speed-in))',
   'dur-max': 'calc(200ms * var(--bs-speed-in))',
   'dur-fold': 'calc(200ms * var(--bs-speed-out))',
-  'dur-crop': 'calc(260ms * var(--bs-speed-in))',
   'dur-outline': 'calc(320ms * var(--bs-speed-in))',
   // never scaled
   'dur-hover': '90ms',
@@ -57,11 +56,11 @@ const EXPECTED: Record<string, string> = {
 for (const [name, value] of Object.entries(EXPECTED)) check(tokenValue(name) === value, `MOT-1: --bs-${name} is ${value} (found ${tokenValue(name)})`)
 // the only durations above 200 ms, each with its reason (animations only, never a transition)
 const LONG_TOKENS = ['dur-highlight', 'dur-locate', 'dur-spin', 'dur-shimmer', 'dur-caret']
-const SCALED_TOKENS = ['dur-exit', 'dur-fast', 'dur-base', 'dur-max', 'dur-fold', 'dur-crop', 'dur-outline']
+const SCALED_TOKENS = ['dur-exit', 'dur-fast', 'dur-base', 'dur-max', 'dur-fold', 'dur-outline']
 const FIXED_TOKENS = ['dur-hover', 'dur-quick', 'dur-steady']
 const SHORT_TOKENS = [...SCALED_TOKENS, ...FIXED_TOKENS]
-// Prompt 338: the two movements over 200 ms at Standard, each for its one job (AS-3 the saved crop, AS-6 the line round an exported figure)
-const ONE_JOB_TOKENS: Record<string, RegExp> = { 'dur-crop': /^\.bs-crop-fly$/, 'dur-outline': /^\.bs-export-outline rect$/ }
+// Prompt 338: the one movement over 200 ms at Standard, for its one job (AS-6 the line round an exported figure); Prompt 341 removed the crop's flight
+const ONE_JOB_TOKENS: Record<string, RegExp> = { 'dur-outline': /^\.bs-export-outline rect$/ }
 // TB2-5 (Prompt 320, spec Rev 343): decorative illustration / tab-icon motion (DEFAULT 420 ms), allowed ONLY on illustration and tab-icon selectors, never for a UI response
 const ILLUSTRATION_TOKEN = 'dur-illustration'
 const ILLUSTRATION_SELECTOR = /illustration|tab-icon/
@@ -122,7 +121,7 @@ for (const rule of rules) {
       }
       check(SHORT_TOKENS.includes(v) || isLong || v.startsWith('ease-'), `MOT-2: an unknown motion token --bs-${v}: ${where}`)
       const job = ONE_JOB_TOKENS[v]
-      check(job === undefined || rule.selector.split(',').every((s) => job.test(s.trim())), `AS-3, AS-6: --bs-${v} is only for its own movement: ${where}`)
+      check(job === undefined || rule.selector.split(',').every((s) => job.test(s.trim())), `AS-6: --bs-${v} is only for its own movement: ${where}`)
       check(!isLong || prop.startsWith('animation'), `MOT-2: the long token --bs-${v} is for animations (highlights, loading, carets), not transitions: ${where}`)
     }
     // AS-2: a hover or press rule, and any fade of a colour on its own, never waits for the animation speed (a movement beside it may be scaled)

@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { LADDERS, LADDER_UNITS, type LadderDefinition } from '../../data/ladderDefinitions'
+import { LADDERS, LADDER_UNITS, type LadderCategory, type LadderDefinition } from '../../data/ladderDefinitions'
 import { LADDER_GROUPS, ladderMaker, ladderRange, ladderShortName } from '../../data/ladderText'
 import { sameMwFamily, type MwUnit } from '../../../../shared/mwUnits'
 import { openSettingsAt } from '../../state/settingsPage'
@@ -23,6 +23,7 @@ interface MwLadderPanelProps {
   maxHeight: number // of the whole window
   listWidth?: number // Prompt 212 (TU-17 amended): the ladder list's width where it opens (narrowed to fit left of the image); absent = its CSS width
   imageUnit: MwUnit | null // Prompt 333 (LD-7): the unit of the image's marks (null = none yet): ladders of another unit cannot be chosen
+  reason: string // FX-3 (Prompt 341): why a click on the blot places nothing; empty = the count is shown
   rememberPosition?: boolean // Prompt 212: false during a tutorial (the tour's panel always opens left of the image; a moved place is not stored)
   onTogglePicker: () => void
   onSelectLadder: (ladder: LadderDefinition) => void
@@ -40,49 +41,94 @@ export const MW_LADDER_PANEL_MIN_HEIGHT = HEAD_HEIGHT + MIN_COLUMN_VIEW + FOOT_H
 // Prompt 212 (TU-35): `data-tutorial-hole` - the list reaches outside the panel's own box, so the tutorial's dim leaves it clear too (never shaded or greyed)
 // LC-2, LC-3 (Prompt 337): the ladders ticked in Settings > Ladders, the one in use also when it is not ticked, and the way to the others. During a tour the ladder the tour
 // asks for is there too (the user's ticks stay as they are) and the way out of the tour is not.
+// FX-5 (Prompt 341, spec Rev 358): one type at a time, chosen with the Protein / DNA / RNA selector that stays at the top. It opens on the type of the image's marks, else on
+// that of the ladder in use (the last one chosen), in a tour on that of the tour's ladder. A type of another unit family than the image's marks is greyed with the reason (LD-7, UN-3).
 interface LadderPickerProps {
   current?: string
   onSelect: (ladder: LadderDefinition) => void
   onClose: () => void // before Settings opens
   imageUnit: MwUnit | null
+  reason?: string
   width?: number
   maxHeight?: number
 }
-function LadderPicker({ current, onSelect, onClose, imageUnit, width, maxHeight }: LadderPickerProps): JSX.Element {
+function LadderPicker({ current, onSelect, onClose, imageUnit, reason, width, maxHeight }: LadderPickerProps): JSX.Element {
   const shown = useShownLadders()
   const inTour = useTutorialSession() !== null
-  const listed = LADDERS.filter((entry) => shown.has(entry.id) || entry.id === current || (inTour && ladderShortName(entry) === SAMPLE_LADDER_NAME))
+  const isTourLadder = (entry: LadderDefinition): boolean => inTour && ladderShortName(entry) === SAMPLE_LADDER_NAME
+  const listed = LADDERS.filter((entry) => shown.has(entry.id) || entry.id === current || isTourLadder(entry))
+  const [chosen, setChosen] = useState<LadderCategory>(() => LADDERS.find((entry) => isTourLadder(entry) || (!inTour && entry.id === current))?.category ?? 'protein')
+  const fits = (type: LadderCategory): boolean => imageUnit === null || sameMwFamily(LADDER_UNITS[type], imageUnit)
+  const types = LADDER_GROUPS.filter(({ category }) => fits(category)).map(({ category }) => category)
+  const type = fits(chosen) ? chosen : types[0]
+  const at = LADDER_GROUPS.findIndex(({ category }) => category === type)
+  const otherUnit = imageUnit === null ? undefined : `This image has ${imageUnit} marks`
+  const listRef = useRef<HTMLDivElement>(null)
+  const choose = (next: LadderCategory): void => {
+    setChosen(next)
+    listRef.current?.scrollTo(0, 0)
+  }
+  const onTypeKey = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    event.stopPropagation() // the arrow keys also move a selected crop
+    const next = types[(types.indexOf(type) + (event.key === 'ArrowRight' ? 1 : types.length - 1)) % types.length]
+    choose(next)
+    event.currentTarget.querySelector<HTMLButtonElement>(`[data-type="${next}"]`)?.focus()
+  }
   return (
-    <div className="bs-ladder-picker" role="menu" aria-label="Choose a ladder" data-tutorial-hole="true" style={{ width, maxHeight }}>
-      {LADDER_GROUPS.filter(({ category }) => listed.some((entry) => entry.category === category)).map(({ category, label }) => {
-        const otherUnit = imageUnit !== null && !sameMwFamily(LADDER_UNITS[category], imageUnit) // LD-7, UN-3: kDa, nt and the kb / bp family never mix on one image
-        return (
-          <section key={category} aria-label={label}>
-            <div className="bs-ladder-picker-category-label">{label}</div>
-            {otherUnit && <div className="bs-ladder-picker-note">{`This image has ${imageUnit} marks`}</div>}
-            {listed.filter((entry) => entry.category === category).map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                role="menuitem"
-                className="bs-btn-bare bs-ladder-picker-row"
-                aria-current={entry.id === current ? 'true' : undefined}
-                disabled={otherUnit}
-                title={otherUnit ? `This image has ${imageUnit} marks` : undefined}
-                onClick={() => onSelect(entry)}
-              >
-                <LadderLanePicture ladder={entry} />
-                <span className="bs-ladder-picker-row__name">
-                  {ladderShortName(entry)}
-                  <small>{ladderMaker(entry)}</small>
-                </span>
-                <small>{ladderRange(entry)}</small>
-              </button>
-            ))}
-          </section>
-        )
-      })}
-      {shown.size === 0 && <div className="bs-ladder-picker-none">No ladders chosen</div>}
+    <div
+      ref={listRef}
+      className="bs-ladder-picker"
+      role="menu"
+      aria-label="Choose a ladder"
+      data-tutorial-hole="true"
+      style={{ width, maxHeight }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') event.stopPropagation() // Enter presses the button in focus; the canvas would leave the Ladder tool
+      }}
+    >
+      <div className="bs-ladder-types">
+        <div className="bs-switch" role="group" aria-label="Ladder type" style={{ '--bs-ladder-type-at': at } as React.CSSProperties} onKeyDown={onTypeKey}>
+          <span className="bs-switch__thumb" aria-hidden="true" />
+          {LADDER_GROUPS.map(({ category, label }) => (
+            <button
+              key={category}
+              type="button"
+              role="menuitemradio"
+              className="bs-btn-bare bs-switch__option"
+              data-type={category}
+              aria-checked={category === type}
+              tabIndex={category === type ? 0 : -1}
+              disabled={!fits(category)}
+              title={fits(category) ? undefined : otherUnit}
+              onClick={() => choose(category)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {otherUnit && <div className="bs-ladder-picker-note">{otherUnit}</div>}
+        {reason && <div className="bs-ladder-reason" role="status">{reason}</div>}
+      </div>
+      {listed.filter((entry) => entry.category === type).map((entry) => (
+        <button
+          key={entry.id}
+          type="button"
+          role="menuitem"
+          className="bs-btn-bare bs-ladder-picker-row"
+          aria-current={entry.id === current ? 'true' : undefined}
+          onClick={() => onSelect(entry)}
+        >
+          <LadderLanePicture ladder={entry} />
+          <span className="bs-ladder-picker-row__name">
+            {ladderShortName(entry)}
+            <small>{ladderMaker(entry)}</small>
+          </span>
+          <small>{ladderRange(entry)}</small>
+        </button>
+      ))}
+      {!LADDERS.some((entry) => entry.category === type && shown.has(entry.id)) && <div className="bs-ladder-picker-none">{`No ${LADDER_GROUPS[at].label} ladders chosen`}</div>}
       {!inTour && (
         <button
           type="button"
@@ -103,10 +149,10 @@ function LadderPicker({ current, onSelect, onClose, imageUnit, width, maxHeight 
 
 // The ladder OPTIONS MENU on its own (no window): shown first when the Ladder tool is engaged and no ladder has
 // been chosen yet. Once a ladder is chosen the menu goes away and the ladder window appears.
-export function MwLadderChooser({ position, width, imageUnit, onSelect, onClose }: { position: FloatingPanelPoint; width?: number; imageUnit: MwUnit | null; onSelect: (ladder: LadderDefinition) => void; onClose: () => void }): JSX.Element {
+export function MwLadderChooser({ position, width, imageUnit, reason, onSelect, onClose }: { position: FloatingPanelPoint; width?: number; imageUnit: MwUnit | null; reason: string; onSelect: (ladder: LadderDefinition) => void; onClose: () => void }): JSX.Element {
   return (
     <div className="bs-ladder-chooser" style={{ left: position.x, top: position.y }} data-tutorial="ladder-panel">
-      <LadderPicker onSelect={onSelect} onClose={onClose} imageUnit={imageUnit} width={width} />
+      <LadderPicker onSelect={onSelect} onClose={onClose} imageUnit={imageUnit} reason={reason} width={width} />
     </div>
   )
 }
@@ -157,6 +203,7 @@ function MwLadderPanel({
   maxHeight,
   listWidth,
   imageUnit,
+  reason,
   rememberPosition = true,
   onTogglePicker,
   onSelectLadder,
@@ -217,7 +264,7 @@ function MwLadderPanel({
       <div ref={viewRef} className="bs-ladder-view" style={{ maxHeight: viewHeight }}>
         <LadderColumn key={ladder.id} ladder={ladder} height={height} placed={placedValues} fresh={freshValues} next={activeIndex} onPick={onSelectValue} />
       </div>
-      <div className="bs-ladder-count" role="status" aria-live="polite">{placedCount === total ? `All ${total} placed` : `${placedCount} of ${total} placed`}</div>
+      <div className={`bs-ladder-count${reason ? ' bs-ladder-reason' : ''}`} role="status" aria-live="polite">{reason || (placedCount === total ? `All ${total} placed` : `${placedCount} of ${total} placed`)}</div>
       <div className="bs-ladder-footer">
         <button type="button" className="bs-btn bs-btn--primary bs-ladder-done" onClick={onDone}>Done</button>
       </div>

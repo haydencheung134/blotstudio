@@ -5,7 +5,7 @@
 //     animates nothing, Reduced only fades;
 //   - LW-7 the unit menu: its number and unit stand exactly (1 px) under those being typed; mouse and keyboard; units of another family are greyed with the reason;
 //   - bp to kb changes the heading and every label; Escape brings the old number back; Enter stores a typed one; Delete removes a selected mark;
-//   - LW-5 the heading stands once per column and never covers a label: marks at the very top, zoomed in and out, a label dragged away.
+//   - LW-5 the heading stands once (Prompt 341: once per blot, see ladder-clicks) and never covers a label: marks at the very top, zoomed in and out, a label dragged away.
 // BS336_SHOTS=<folder>: also save pictures.  Needs `npm run build` first.   npm run verify -- --only ladder-place-motion
 import { app, ipcMain } from 'electron'
 import fs from 'node:fs'

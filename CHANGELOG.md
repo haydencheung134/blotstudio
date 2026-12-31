@@ -14,7 +14,7 @@ A library opened in 0.3.13 is upgraded (database version 37) and from then on ne
 - `Settings > Ladders`: a table of every ladder with its maker, product code, type and sizes, a search, and a preview. Tick the ones you want in the ladder list.
 - `Size unit` when you right-click a size label in a figure: write the unit beside, above or below the labels, after every number, or not at all.
 - `Animation speed` under `Motion` in `Settings > Appearance`: `Standard`, `Relaxed` or `Slow`.
-- New movements: a saved crop flies to the `Crop` section of the right-hand panel, tabs slide in from their side, the contrast handles glide after `Auto`, and after an export a line runs round the figure and the button reads `Exported`.
+- New movements: tabs slide in from their side, the contrast handles glide after `Auto`, and after an export a line runs round the figure and the button reads `Exported`.
 - The licence is shown in `Settings > General` and in the Cite window.
 - A Code signing policy page (`docs/code-signing.md`).
 
