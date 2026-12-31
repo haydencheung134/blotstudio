@@ -50,6 +50,7 @@ export interface UseMwMarksResult {
   selectMarquee: (ids: string[], additive: boolean) => void
   createMark: (position: Point, annotationIds?: string[], valueKda?: number | null, valueUnit?: MwUnit) => Promise<string | undefined>
   updateValue: (id: string, valueKda: number | null, valueUnit?: MwUnit) => Promise<void>
+  setImageUnit: (unit: MwUnit) => Promise<boolean> // Prompt 335 (UN-4): kb <-> bp for every mark of the image, one undo step; false = refused (said in a toast)
   updatePosition: (id: string, x: number, y: number) => Promise<void>
   updateLabelOffset: (id: string, offsetX: number, offsetY: number) => Promise<void>
   deleteMark: (id: string) => Promise<void>
@@ -230,7 +231,13 @@ export function useMwMarks(
     async (position: Point, annotationIds: string[] = [], valueKda?: number | null, valueUnit?: MwUnit): Promise<string | undefined> => {
       if (!imageId) return undefined
       const input: CreateMwMarkInput = { imageId, position, annotationIds, valueKda, valueUnit }
-      const created = await runMutation(() => window.api.mwMarks.create(input))
+      let created: MwMarkRow
+      try {
+        created = await runMutation(() => window.api.mwMarks.create(input))
+      } catch (error) {
+        showFailure('place the MW marker', error) // UN-3: the image has marks of another unit
+        return undefined
+      }
       notifyDataChanged(TABLE_NAME)
       // Standalone empty marks engage their editor immediately. An atomically-valued ladder mark
       // is ready as-created and must not steal focus/arrow keys from ladder mode.
@@ -241,9 +248,25 @@ export function useMwMarks(
   )
 
   const updateValue = useCallback(async (id: string, valueKda: number | null, valueUnit?: MwUnit) => {
-    await runMutation(() => window.api.mwMarks.updateValue(id, valueKda, valueUnit))
+    try {
+      await runMutation(() => window.api.mwMarks.updateValue(id, valueKda, valueUnit))
+    } catch (error) {
+      showFailure('change the MW value', error)
+    }
     notifyDataChanged(TABLE_NAME)
   }, [])
+
+  const setImageUnit = useCallback(async (unit: MwUnit): Promise<boolean> => {
+    if (!imageId) return false
+    try {
+      await runMutation(() => window.api.mwMarks.setImageUnit(imageId, unit))
+    } catch (error) {
+      showFailure('change the unit', error)
+      return false
+    }
+    notifyDataChanged(TABLE_NAME)
+    return true
+  }, [imageId])
 
   // §8.3.2's optimistic-cache-update discipline, reused here exactly as updateGeometry applies it
   // to crop geometry — write the local cache synchronously, before the await, so the live
@@ -347,6 +370,7 @@ export function useMwMarks(
     selectMarquee,
     createMark,
     updateValue,
+    setImageUnit,
     updatePosition,
     updateLabelOffset,
     deleteMark,

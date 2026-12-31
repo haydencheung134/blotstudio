@@ -48,5 +48,6 @@ export interface FigureHashInput {
 export function figureContentHash(input: FigureHashInput): string {
   const panel: Record<string, unknown> = { ...input.panel }
   for (const key of NON_VISUAL_PANEL_KEYS) delete panel[key]
+  if (panel['mw_unit_position'] === null) delete panel['mw_unit_position'] // Prompt 335 (FU-5): a figure without a unit setting hashes as before schema v37
   return hashString(stableStringify({ panel, rows: input.rows, cells: input.cells, groups: input.groups, shapes: input.shapes, sources: [...input.sources].sort() }))
 }

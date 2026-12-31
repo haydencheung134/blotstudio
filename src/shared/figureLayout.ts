@@ -149,6 +149,13 @@ export function rowGapFor(row: Pick<FigureRowRow, 'spacing_override'>, panel: Pi
   return row.spacing_override ?? panel.row_spacing
 }
 
+// Prompt 335 (FU-4): the free gap between the rows directly above and below a cell, which the unit of its size labels may use (nothing above the first row; the gap after the
+// last row is part of the picture).
+export function mwUnitRoom(cell: Pick<FigureCellRow, 'row_span'>, rowIndex: number, rows: readonly FigureRowRow[], panel: Pick<FigurePanelRow, 'row_spacing'>): { above: number; below: number } {
+  const last = rows[Math.min(rowIndex + cell.row_span - 1, rows.length - 1)]
+  return { above: rowIndex > 0 ? rowGapFor(rows[rowIndex - 1], panel) : 0, below: last ? rowGapFor(last, panel) : 0 }
+}
+
 // `columnSpacing` is either the panel-wide value (every inner gap the same, as before) or FE-3's per-gap list from columnGapsFor.
 export function widthForCell(cell: Pick<FigureCellRow, 'column_start' | 'column_span'>, columnWidths: number[], columnSpacing: number | readonly number[]): number {
   let width = 0

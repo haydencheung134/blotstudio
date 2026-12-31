@@ -9,6 +9,7 @@ import { decodeOrientation } from '../imageOrientation'
 import { disclosureLines, type DisclosureStats } from '../displayModel'
 import type { PixelFormat } from '../floatWindow'
 import { isEmptyAntibody, type AntibodyRecord } from '../antibodyTypes'
+import type { MwUnitPosition } from '../mwUnitLayout'
 import { asMwUnit } from '../mwUnits'
 import { buildLegend } from './legendText'
 import type { DetectorClippingRecord } from '../detectorClipping'
@@ -85,7 +86,8 @@ export interface BuildPassportInput {
   passportId: string
   appVersion: string
   exportedAt: string
-  figure: { id: string; name: string; lockedAt: string | null; sourceChangedSinceLock: boolean; sampleKey?: Array<{ code: string; description: string }> }
+  // mwUnitPosition (Prompt 335, FU-5): the figure's `Size unit` setting; ABSENT when it has none
+  figure: { id: string; name: string; lockedAt: string | null; sourceChangedSinceLock: boolean; mwUnitPosition?: MwUnitPosition; sampleKey?: Array<{ code: string; description: string }> }
   format: PassportFormat | null
   background: 'transparent' | 'white' | null
   failedCropCells: number

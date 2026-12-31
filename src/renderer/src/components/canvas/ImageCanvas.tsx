@@ -8,6 +8,7 @@ import { useExploreQuantVersion } from '../../state/exploreQuant'
 import { buildDisplayLUT, type DisplayLut, type DisplayParams } from '../../../../shared/displayModel'
 import { buildFineLut, downsampleNative, packTable, previewSize, renderDisplay, renderDisplayFine } from '../../../../shared/displayRender'
 import { sourceToLocal } from '../../../../shared/coordinates'
+import { sameMwFamily } from '../../../../shared/mwUnits'
 import { computeMwMarkLayout, resolveOne, type MwMarkCropCandidate } from '../../../../shared/mwMarkGeometry'
 import { useMagnification } from '../magnification/useMagnification'
 import MagnificationControl from '../magnification/MagnificationControl'
@@ -387,7 +388,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
   const completionAnnouncedRef = useRef(new Set<string>())
   // Prompt 333 (LD-7): one unit per image. A ladder chosen on another image whose unit is not this image's counts as not chosen here (the list opens instead).
   const activeLadder = useMemo(
-    () => LADDERS.find((ladder) => ladder.id === anno.selectedLadderId && (mw.imageUnit === null || ladder.unit === mw.imageUnit)) ?? null,
+    () => LADDERS.find((ladder) => ladder.id === anno.selectedLadderId && (mw.imageUnit === null || sameMwFamily(ladder.unit, mw.imageUnit))) ?? null,
     [anno.selectedLadderId, mw.imageUnit]
   )
   const placedLadderValues = useMemo(

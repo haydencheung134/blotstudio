@@ -265,7 +265,7 @@ function cropItem(db: Database.Database, index: LibraryIndex, cropId: string, ke
     tags: tagNames(db, 'SELECT t.name FROM annotation_tags x JOIN tags t ON t.id = x.tag_id WHERE x.annotation_id = ? ORDER BY t.name COLLATE NOCASE', crop.id),
     notes: userText(crop.notes),
     mwValuesKda: mw.map((r) => r.kda),
-    mwUnit: [...new Set(mw.map((r) => r.unit))].join(' / ') || null, // Prompt 333: the unit of those values (kDa, bp or nt)
+    mwUnit: [...new Set(mw.map((r) => r.unit))].join(' / ') || null, // Prompt 333: the unit of those values (kDa, kb, bp or nt; the values of kb marks are in bp)
     expectedMwKda: crop.expectedMwKda,
     loadingControl: crop.loadingControl === 1,
     locked: crop.locked === 1,

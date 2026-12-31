@@ -40,6 +40,8 @@ import type {
   ResolvedBoundAnnotation
 } from '../../shared/figurePanelTypes'
 
+import { asMwUnitPosition, NEW_FIGURE_UNIT_POSITION, type MwUnitPosition } from '../../shared/mwUnitLayout'
+
 export const FIGURE_LOCKED_ERROR = 'This figure is locked.'
 
 export function assertFigurePanelUnlocked(db: Database.Database, panelId: string): void {
@@ -434,10 +436,10 @@ export function createBlankPanel(db: Database.Database, input: CreateBlankPanelI
       updateFn: () =>
         db
           .prepare(
-            `INSERT INTO figure_panels (id, is_template, column_count, column_widths_json, row_spacing, column_spacing, mw_pointer_width, mw_label_spacing, mw_label_font_size, show_gridlines, export_preference, notes)
-             VALUES (?, ?, ?, ?, 0, 0, 10, 0, 9, 0, 'SVG', ?)`
+            `INSERT INTO figure_panels (id, is_template, column_count, column_widths_json, row_spacing, column_spacing, mw_pointer_width, mw_label_spacing, mw_label_font_size, show_gridlines, export_preference, notes, mw_unit_position)
+             VALUES (?, ?, ?, ?, 0, 0, 10, 0, 9, 0, 'SVG', ?, ?)`
           )
-          .run(newPanelId, input.asTemplate ? 1 : 0, columnCount, JSON.stringify(columnWidths), input.notes)
+          .run(newPanelId, input.asTemplate ? 1 : 0, columnCount, JSON.stringify(columnWidths), input.notes, NEW_FIGURE_UNIT_POSITION)
     },
     ...tagChanges(db, newPanelId, input.tagNames),
     ...rowIds.flatMap((rowId, rowOrder) => [
@@ -519,8 +521,8 @@ export function createPanelFromSource(db: Database.Database, input: CreatePanelF
       updateFn: () =>
         db
           .prepare(
-            `INSERT INTO figure_panels (id, is_template, column_count, column_widths_json, row_spacing, column_spacing, mw_pointer_width, mw_label_spacing, mw_label_font_size, show_gridlines, export_preference, notes, column_spacings_json)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            `INSERT INTO figure_panels (id, is_template, column_count, column_widths_json, row_spacing, column_spacing, mw_pointer_width, mw_label_spacing, mw_label_font_size, show_gridlines, export_preference, notes, column_spacings_json, mw_unit_position)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
           )
           .run(
             newPanelId,
@@ -535,7 +537,8 @@ export function createPanelFromSource(db: Database.Database, input: CreatePanelF
             sourcePanel.show_gridlines,
             sourcePanel.export_preference,
             input.notes,
-            sourcePanel.column_spacings_json ?? null
+            sourcePanel.column_spacings_json ?? null,
+            sourcePanel.mw_unit_position ?? null // FU-2: a copy, a template and a figure from a template keep the setting
           )
     }
   ]
@@ -1854,6 +1857,16 @@ export function updateRowHeightOverrides(db: Database.Database, rowIds: string[]
 export function updateRowSpacing(db: Database.Database, panelId: string, rowSpacingPx: number): void {
   assertFigurePanelUnlocked(db, panelId)
   mutate(db, 'figure_panels', panelId, () => db.prepare(`UPDATE figure_panels SET row_spacing = ? WHERE id = ?`).run(rowSpacingPx, panelId), { touchFigureIds: [panelId] })
+}
+
+// Prompt 335 (FU-1, FU-2): `Size unit`, where the figure's size labels show their unit. One setting per figure, one undo step.
+export function updateMwUnitPosition(db: Database.Database, panelId: string, position: MwUnitPosition): void {
+  assertFigurePanelUnlocked(db, panelId)
+  const value = asMwUnitPosition(position)
+  if (value === null) throw new Error('Unknown size unit position.')
+  const row = db.prepare('SELECT mw_unit_position AS v FROM figure_panels WHERE id = ?').get(panelId) as { v: string | null } | undefined
+  if (!row || row.v === value) return
+  mutate(db, 'figure_panels', panelId, () => db.prepare('UPDATE figure_panels SET mw_unit_position = ? WHERE id = ?').run(value, panelId), { touchFigureIds: [panelId] })
 }
 
 // §10.7.2's Column Spacing control — the panel-wide column analogue of updateRowSpacing. The

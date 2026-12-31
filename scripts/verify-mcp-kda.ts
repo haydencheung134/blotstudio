@@ -70,6 +70,9 @@ function run(): void {
   const dna = kdaLadder([{ kda: 2000, unit: 'bp', height: 50 }, { kda: 500, unit: 'bp', height: 150 }])
   check(dna.ok && dna.unit === 'bp' && near(estimateKdaAt(dna, 100).estimatedKda, 1000), 'bp marks: 1000 bp half way between 2000 and 500, unit bp')
   check(lad.unit === 'kDa', 'marks without a unit are kDa')
+  // Prompt 335 (UN-3): kb and bp are one unit with one stored number
+  const kb = kdaLadder([{ kda: 2000, unit: 'kb', height: 50 }, { kda: 500, unit: 'bp', height: 150 }])
+  check(kb.ok && near(estimateKdaAt(kb, 100).estimatedKda, 1000), 'kb and bp marks make one ladder, estimates in bp')
   const mixed = kdaLadder([{ kda: 2000, unit: 'bp', height: 50 }, { kda: 50, height: 150 }])
   check(!mixed.ok && mixed.reason === MSG_KDA_MIXED_UNITS, 'marks of two units: no estimate')
 

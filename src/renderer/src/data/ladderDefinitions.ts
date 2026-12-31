@@ -34,11 +34,12 @@ import type { MwUnit } from '../../../shared/mwUnits'
 
 export type LadderCategory = 'protein' | 'dna' | 'rna'
 
-// LD-5: every ladder has one unit, that of its category; its values are numbers in it (DNA in bp, never kb)
+// LD-5, UN-1 (Prompt 335): every ladder has ONE unit, the one printed on its reference: that of its category, except the DNA ladders marked `unit: 'kb'` below. The values of a kb
+// ladder are numbers in bp, like those of a bp ladder (UN-2: kb only says how a size is shown)
 export const LADDER_UNITS: Record<LadderCategory, MwUnit> = { protein: 'kDa', dna: 'bp', rna: 'nt' }
 
 export interface LadderValueMark {
-  value: number // in the ladder's unit
+  value: number // in the ladder's unit (kb: in bp)
   labelYFrac: number
 }
 
@@ -69,7 +70,7 @@ function values(cropTop: number, cropHeight: number, entries: Array<[number, num
 // (Prompt 333, LD-4), each in the same order. The two EZ Load rulers share the plain rulers' pictures: the user's drawings of each pair are the same file.
 // The crop bounds retain only each gel lane. Authored labels, ticks, headings, and captions are
 // outside the viewport and replaced by the interactive values rendered by MwLadderPanel.
-const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'>> = [
+const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'bio-rad-all-blue',
     name: 'Bio-Rad Precision Plus Protein All Blue',
@@ -201,7 +202,7 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'>> = [
   {
     id: 'bio-rad-1kb-molecular-ruler',
     name: 'Bio-Rad 1 kb Molecular Ruler',
-    category: 'dna',
+    category: 'dna', unit: 'kb',
     referenceImage: bioRad1kbMolecularRulerImage,
     referenceCrop: { sourceWidth: 106, sourceHeight: 738, left: 0, top: 0, width: 106, height: 738 },
     values: values(3, 738, [[15000, 86.38], [10000, 144.5], [7000, 209.13], [5000, 275.5], [4000, 325.13], [3000, 396.13], [2000, 501.75], [1000, 681.13]])
@@ -217,7 +218,7 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'>> = [
   {
     id: 'bio-rad-ez-load-1kb-molecular-ruler',
     name: 'Bio-Rad EZ Load 1 kb Molecular Ruler',
-    category: 'dna',
+    category: 'dna', unit: 'kb',
     referenceImage: bioRad1kbMolecularRulerImage,
     referenceCrop: { sourceWidth: 106, sourceHeight: 738, left: 0, top: 0, width: 106, height: 738 },
     values: values(3, 738, [[15000, 86.38], [10000, 144.5], [7000, 209.13], [5000, 275.5], [4000, 325.13], [3000, 396.13], [2000, 501.75], [1000, 681.13]])
@@ -233,7 +234,7 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'>> = [
   {
     id: 'neb-1kb',
     name: 'NEB 1 kb DNA Ladder',
-    category: 'dna',
+    category: 'dna', unit: 'kb',
     referenceImage: neb1kbImage,
     referenceCrop: { sourceWidth: 110, sourceHeight: 755, left: 0, top: 0, width: 110, height: 755 },
     values: values(46, 755, [[10000, 64.5], [8000, 88], [6000, 124], [5000, 152.88], [4000, 193.25], [3000, 266.63], [2000, 373], [1500, 460.88], [1000, 585.13], [500, 774.38]])
@@ -241,7 +242,7 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'>> = [
   {
     id: 'neb-1kb-plus',
     name: 'NEB 1 kb Plus DNA Ladder',
-    category: 'dna',
+    category: 'dna', unit: 'kb',
     referenceImage: neb1kbPlusImage,
     referenceCrop: { sourceWidth: 120, sourceHeight: 782, left: 0, top: 0, width: 120, height: 782 },
     values: values(42, 782, [[10000, 63.63], [8000, 77.13], [6000, 94.13], [5000, 105.88], [4000, 127.25], [3000, 176.75], [2000, 238.5], [1500, 303.25], [1200, 361.13], [1000, 402.63], [900, 427.13], [800, 452.75], [700, 485.25], [600, 519.13], [500, 562], [400, 606.63], [300, 662.63], [200, 728.25], [100, 807.5]])
@@ -257,7 +258,7 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'>> = [
   {
     id: 'neb-quick-load-1kb-extend',
     name: 'NEB Quick-Load 1 kb Extend DNA Ladder',
-    category: 'dna',
+    category: 'dna', unit: 'kb',
     referenceImage: nebQuickLoad1kbExtendImage,
     referenceCrop: { sourceWidth: 111, sourceHeight: 637, left: 0, top: 0, width: 111, height: 637 },
     values: values(16, 637, [[48500, 103.63], [20000, 120.25], [15000, 139.63], [10000, 179.5], [8000, 207.13], [6000, 242.63], [5000, 266.63], [4000, 299], [3000, 345.75], [2000, 412.88], [1500, 463.13], [1000, 529.25], [500, 618]])
@@ -344,4 +345,4 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'>> = [
   }
 ]
 
-export const LADDERS: LadderDefinition[] = DEFINITIONS.map((ladder) => ({ ...ladder, unit: LADDER_UNITS[ladder.category] }))
+export const LADDERS: LadderDefinition[] = DEFINITIONS.map((ladder) => ({ ...ladder, unit: ladder.unit ?? LADDER_UNITS[ladder.category] }))

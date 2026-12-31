@@ -279,13 +279,14 @@
               "properties": {
                 "kda": {
                   "title": "kDa",
-                  "description": "The marker size: in kilodaltons, or in the unit given by unit.",
+                  "description": "The marker size: in kilodaltons, or in the unit given by unit (for kb the number is in bp).",
                   "type": "number"
                 },
                 "unit": {
                   "title": "Unit",
-                  "description": "The unit of the size when it is not kDa: bp (DNA base pairs) or nt (RNA nucleotides). Absent = kDa.",
+                  "description": "The unit of the size when it is not kDa: bp (DNA base pairs), kb (DNA, shown in kilobases; the number is still in bp, so 1500 is 1.5 kb) or nt (RNA nucleotides). Absent = kDa.",
                   "enum": [
+                    "kb",
                     "bp",
                     "nt"
                   ]

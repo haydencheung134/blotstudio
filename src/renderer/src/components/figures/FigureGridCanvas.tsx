@@ -38,6 +38,7 @@ import {
   isCellShapeType,
   isLayoutVisible,
   mergeHardValidationError,
+  mwUnitRoom,
   columnGapAfter,
   columnGapsFor,
   nearestColumnBoundary,
@@ -94,7 +95,7 @@ import {
   type PanelShapeType
 } from '../../../../shared/panelShapeTypes'
 import { cropCellHeightPx, frameToRectangleGeometry, type CropFrame } from '../../../../shared/figureCellFrame'
-import { formatMwValue } from '../../../../shared/mwUnits'
+import { asMwUnitPosition, layoutMwLabels, MW_UNIT_POSITIONS, type MwLabelLayoutInput } from '../../../../shared/mwUnitLayout'
 import { marksForCropSide, type MwMarkCropCandidate, type MwMarkWithValue } from '../../../../shared/mwMarkGeometry'
 import {
   DEFAULT_CELL_STYLE,
@@ -1384,29 +1385,29 @@ function drawCellText(ctx: CanvasRenderingContext2D, displayText: string, rect: 
 // font-size/colour controls already wrote to this cell's own style_json unconditionally, they
 // simply had no visible effect until now. Applied to BOTH the pointer line (strokeStyle) and the
 // number text (fillStyle/font) — a colour change affects the whole visual unit, not just the digits.
-function drawMwLabels(ctx: CanvasRenderingContext2D, cell: FigureCellRow, labels: ResolvedBoundAnnotation['markLabels'], rect: CellPixelRect, rowTop: number, rowHeight: number, panel: FigurePanelRow, labelSide: SideRelativeToImage): void {
+function drawMwLabels(ctx: CanvasRenderingContext2D, cell: FigureCellRow, labels: ResolvedBoundAnnotation['markLabels'], rect: CellPixelRect, room: MwLabelLayoutInput['room'], panel: FigurePanelRow, labelSide: SideRelativeToImage): void {
   const mwStyle = resolveMwLabelStyle(cell, panel)
   ctx.save()
   ctx.fillStyle = mwStyle.color
   ctx.strokeStyle = mwStyle.color
   ctx.lineWidth = 1
   ctx.setLineDash([])
-  const mirrored = labelSide === 'left'
-  ctx.textAlign = mirrored ? 'right' : 'left'
   ctx.textBaseline = 'alphabetic'
   ctx.font = `${mwStyle.fontStyle === 'italic' ? 'italic ' : ''}${mwStyle.fontWeight === 'bold' ? 'bold ' : ''}${mwStyle.fontSize}px ${mwStyle.fontFamily}`
-  for (const { valueKda, unit, frac } of labels) {
-    const yPos = rowTop + frac * rowHeight
-    const pointerStartX = mirrored ? rect.x + rect.width : rect.x
-    const pointerEndX = mirrored ? pointerStartX - panel.mw_pointer_width : pointerStartX + panel.mw_pointer_width
+  // Prompt 335 (FU-5): texts and places come from the one shared layout, the same on screen, in the PNG and in the SVG
+  const layout = layoutMwLabels({
+    labels, position: asMwUnitPosition(panel.mw_unit_position), rect, labelSide, room, fontSize: mwStyle.fontSize,
+    pointerWidth: panel.mw_pointer_width, labelSpacing: panel.mw_label_spacing, measure: (t) => ctx.measureText(t).width
+  })
+  ctx.textAlign = layout.align
+  for (const label of layout.labels) {
     ctx.beginPath()
-    ctx.moveTo(pointerStartX, yPos)
-    ctx.lineTo(pointerEndX, yPos)
+    ctx.moveTo(label.tickX1, label.y)
+    ctx.lineTo(label.tickX2, label.y)
     ctx.stroke()
-    const labelX = mirrored ? pointerEndX - panel.mw_label_spacing : pointerEndX + panel.mw_label_spacing
-    const text = valueKda !== null ? formatMwValue(valueKda, unit, { bareKda: true }) : ''
-    ctx.fillText(text, labelX, inkCenteredBaselineY(ctx, text, yPos))
+    ctx.fillText(label.text, layout.labelX, inkCenteredBaselineY(ctx, label.text, label.y))
   }
+  if (layout.unit) ctx.fillText(layout.unit.text, layout.unit.x, inkCenteredBaselineY(ctx, layout.unit.text, layout.unit.y))
   ctx.restore()
 }
 
@@ -1586,6 +1587,7 @@ interface AlignmentDragLabelTarget {
   rect: CellPixelRect
   markSide: SideRelativeToImage
   labelSide: SideRelativeToImage
+  room: MwLabelLayoutInput['room'] // Prompt 335: the gap the unit above or below the labels may use
 }
 
 interface AlignmentDragState {
@@ -4851,7 +4853,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
       const labelSide = boundRef.labelSide ?? boundRef.markSide ?? 'right'
       const governingCrop = findGoverningCropCell(neighbor, rowCells, boundRef.annotationId, labelSide)
       if (!governingCrop || governingCrop.id !== cell.id) continue
-      labelTargets.push({ cell: neighbor, rect: cellPixelRect(neighbor, layout, rowIndex), markSide: boundRef.markSide ?? 'right', labelSide })
+      labelTargets.push({ cell: neighbor, rect: cellPixelRect(neighbor, layout, rowIndex), markSide: boundRef.markSide ?? 'right', labelSide, room: contents ? mwUnitRoom(neighbor, rowIndex, rows, contents.panel) : { above: 0, below: 0 } })
     }
 
     alignmentDragRef.current = {
@@ -4936,17 +4938,19 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
       const cropCandidate: MwMarkCropCandidate[] = [{ id: drag.cell.crop_annotation_id ?? drag.cell.id, tool: 'rectangle', geometry }]
       for (const target of drag.labelTargets) {
         const matches = marksForCropSide(drag.mwMarks, cropCandidate, cropCandidate[0].id, target.markSide)
-        ctx.clearRect(target.rect.x, drag.rowTop, target.rect.width, drag.rowHeight)
+        // the unit above or below the labels may stand in the gap between the rows (FU-4): cleared too, less the border pixel of the neighbouring row
+        const clearTop = drag.rowTop - Math.max(0, target.room.above - 1)
+        const clearHeight = drag.rowTop + drag.rowHeight + Math.max(0, target.room.below - 1) - clearTop
+        ctx.clearRect(target.rect.x, clearTop, target.rect.width, clearHeight)
         ctx.fillStyle = FIGURE_PAGE_FILL
-        ctx.fillRect(target.rect.x, drag.rowTop, target.rect.width, drag.rowHeight)
+        ctx.fillRect(target.rect.x, clearTop, target.rect.width, clearHeight)
         if (!hideGridlines) drawCellBordersPlain(ctx, target.rect, drag.rowTop, drag.rowHeight)
         drawMwLabels(
           ctx,
           target.cell,
           matches.map((m) => ({ valueKda: m.valueKda, unit: m.unit, frac: m.frac })),
-          target.rect,
-          drag.rowTop,
-          drag.rowHeight,
+          { ...target.rect, y: drag.rowTop, height: drag.rowHeight },
+          target.room,
           contents.panel,
           target.labelSide
         )
@@ -5688,7 +5692,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                 if (boundRef.sideRelativeToImage === 'left') {
                   drawCellText(ctx, substituteGreek(boundRef.nameSource === 'protein' ? resolved.proteinTarget : resolved.proteinName), rect, rect.y, rect.height, { ...style, styleRanges: [] }) // §10.7.11: a bound cell's text is computed, so style ranges (offsets into stored text) do not apply
                 } else {
-                  drawMwLabels(ctx, cell, resolved.markLabels, rect, rect.y, rect.height, contents.panel, boundRef.labelSide ?? boundRef.markSide ?? 'right')
+                  drawMwLabels(ctx, cell, resolved.markLabels, rect, mwUnitRoom(cell, rowIndex, rows, contents.panel), contents.panel, boundRef.labelSide ?? boundRef.markSide ?? 'right')
                 }
               }
             }
@@ -9233,6 +9237,19 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                   if (clickedCell) void runPanelMutation(() => window.api.figurePanels.resetMwLabelFormatting(clickedCell.id))
                 }
               },
+              // Prompt 335 (FU-1): only on a size-label cell; one setting for the whole figure. A figure from before the setting has none ticked.
+              ...(clickedCell && contents && tryParseBoundAnnotationJson(clickedCell.text_value)?.sideRelativeToImage === 'right'
+                ? [
+                    {
+                      icon: <FigureMenuIcon name="insertLabel" />, label: 'Size unit', onClick: () => undefined,
+                      choices: MW_UNIT_POSITIONS.map((choice) => ({
+                        label: choice.label,
+                        checked: asMwUnitPosition(contents.panel.mw_unit_position) === choice.value,
+                        onClick: () => void runPanelMutation(() => window.api.figurePanels.updateMwUnitPosition(contents.panel.id, choice.value))
+                      }))
+                    }
+                  ]
+                : []),
               {
                 // Post-launch addition — on the CROP cell itself (not a label cell): swaps which
                 // neighbor has the MW-label vs. the protein-target, mirroring alignment to match.

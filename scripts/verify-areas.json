@@ -59,7 +59,8 @@
       "bracket-menu-icons",
       "drag-resize",
       "range-spacing-db",
-      "visual-range-spacing"
+      "visual-range-spacing",
+      "figure-unit-position"
     ],
     "crop-browser": [
       "crop-browser-db",

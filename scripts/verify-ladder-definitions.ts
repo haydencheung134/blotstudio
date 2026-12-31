@@ -1,11 +1,12 @@
 // Prompt 332 (spec Rev 348 LD-1/LD-2) - the bundled ladders (plain Node): ids unique, every picture file present and free of c2pa, sizes strictly falling down the lane, positions
 // inside 0..1, the nine Thermo Fisher protein ladders there and the list in vendor order; for each of those nine, the cropped SVG is rendered (1 unit = 1 px) and every size must sit
-// within 2 px of a drawn band. Prompt 333 (LD-3..LD-5): the same for the sixteen DNA and two RNA ladders; every ladder has a category and the unit that goes with it, and the list is
-// protein, DNA, RNA. Run: npm run verify -- --only ladder-definitions
+// within 2 px of a drawn band. Prompt 333 (LD-3..LD-5): the same for the sixteen DNA and two RNA ladders; every ladder has a category and one unit, and the list is
+// protein, DNA, RNA. Prompt 335 (UN-1): the unit printed on the ladder's own reference: kb for five DNA ladders, bp for the others. Run: npm run verify -- --only ladder-definitions
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 import ts from 'typescript'
+import { formatMwValue, parseMwValue, type MwUnit } from '../src/shared/mwUnits'
 
 interface Ladder {
   id: string
@@ -49,6 +50,8 @@ const NUCLEIC_IDS = [
   'thermo-riboruler-low-range'
 ]
 const UNITS: Record<string, string> = { protein: 'kDa', dna: 'bp', rna: 'nt' }
+const KB_IDS = ['bio-rad-1kb-molecular-ruler', 'bio-rad-ez-load-1kb-molecular-ruler', 'neb-1kb', 'neb-1kb-plus', 'neb-quick-load-1kb-extend']
+const unitOf = (l: { id: string; category: string }): string => (KB_IDS.includes(l.id) ? 'kb' : UNITS[l.category])
 const CATEGORIES = Object.keys(UNITS)
 const VENDORS = ['Bio-Rad', 'LI-COR', 'NEB', 'Thermo Fisher']
 const TOLERANCE_PX = 2
@@ -112,7 +115,9 @@ async function main(): Promise<void> {
   check(new Set(ids).size === ids.length, `every ladder has a unique id (${ids.length})`)
   check(NEW_IDS.every((id) => ids.includes(id)), 'the nine Thermo Fisher protein ladders are there')
   check(NUCLEIC_IDS.every((id) => ids.includes(id)), 'the sixteen DNA and two RNA ladders are there')
-  check(ladders.every((l) => CATEGORIES.includes(l.category) && l.unit === UNITS[l.category]), 'every ladder has a category and its unit (protein kDa, DNA bp, RNA nt)')
+  check(ladders.every((l) => CATEGORIES.includes(l.category) && l.unit === unitOf(l)), 'every ladder has a category and its unit (protein kDa, DNA bp or for five ladders kb, RNA nt)')
+  check(KB_IDS.every((id) => ids.includes(id)) && ladders.filter((l) => l.unit === 'kb').length === KB_IDS.length, 'the five kb ladders are the ones of UN-1')
+  check(ladders.every((l) => l.values.every((v) => formatMwValue(v.value, l.unit as MwUnit).endsWith(` ${l.unit}`) && parseMwValue(formatMwValue(v.value, l.unit as MwUnit), 'kDa')?.value === v.value)), 'no ladder shows two units, and every size it shows reads back to its exact number')
   check(ladders.every((l) => (l.category === 'protein') === !NUCLEIC_IDS.includes(l.id)), 'the DNA and RNA ladders are in their categories')
   const order = ladders.map((l) => CATEGORIES.indexOf(l.category) * VENDORS.length + VENDORS.findIndex((v) => l.name.startsWith(v)))
   check(

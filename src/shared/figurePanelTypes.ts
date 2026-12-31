@@ -2,6 +2,7 @@
 // creation-form input/API surface. Shared between main (repository/IPC) and renderer.
 
 import type { ImageRow } from './imageTypes'
+import type { MwUnitPosition } from './mwUnitLayout'
 import type { MwUnit } from './mwUnits'
 import type { SideRelativeToImage } from './boundAnnotationCell'
 import type { CropFrame } from './figureCellFrame'
@@ -38,6 +39,8 @@ export interface FigurePanelRow {
   // schema v35 (Prompt 305 adds the column, Prompt 308 FE-3 builds on it): JSON array of column_count - 1 gaps in column_spacing's unit, an entry null = use column_spacing;
   // NULL (or absent on an older row object) = every gap uses column_spacing
   column_spacings_json?: string | null
+  // schema v37 (Prompt 335, FU-2): where the size labels show their unit; NULL (or absent on an older row object) = drawn as before v37
+  mw_unit_position?: MwUnitPosition | null
 }
 
 export interface FigureCropLockSnapshot {
@@ -336,6 +339,7 @@ export interface FigurePanelApi {
   updateRowHeightOverride(rowId: string, heightOverridePx: number | null): Promise<void>
   // §10.7.2 — same height override on several rows at once, one undo step.
   updateRowHeightOverrides(rowIds: string[], heightOverridePx: number | null): Promise<void>
+  updateMwUnitPosition(panelId: string, position: MwUnitPosition): Promise<void> // Prompt 335 (FU-1): `Size unit`
   updateRowSpacing(panelId: string, rowSpacingPx: number): Promise<void>
   updateColumnSpacing(panelId: string, columnSpacingPx: number): Promise<void>
   updateRowSpacingOverride(rowId: string, spacingOverridePx: number | null): Promise<void>

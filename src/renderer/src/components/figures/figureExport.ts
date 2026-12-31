@@ -57,6 +57,7 @@ import {
   rotationTransformSvg,
   applyRotationToContext,
   verticalOffsetFor,
+  mwUnitRoom,
   type ArrowDirection,
   type CellShapeType,
   type FigureLayout,
@@ -66,7 +67,7 @@ import {
 } from '../../../../shared/figureLayout'
 import { inkCenteredBaselineY, layoutTextLines, measureStyledWidth, parseCellStyle, resolveMwLabelStyle, type CellStyle } from '../../../../shared/figureCellStyle'
 import { cellFillRects } from '../../../../shared/figureFill'
-import { formatMwValue } from '../../../../shared/mwUnits'
+import { asMwUnitPosition, layoutMwLabels, type MwLabelLayoutInput } from '../../../../shared/mwUnitLayout'
 import { panelInkBleed } from '../../../../shared/figureTickBleed'
 import { isOverlapActive } from '../../../../shared/angleAnchor'
 import { substituteGreek } from '../../../../shared/greekSubstitution'
@@ -301,32 +302,35 @@ function drawCellTextSvg(root: SVGElement, displayText: string, rect: ExportRect
 // §8.4.2 — colour/font now come from resolveMwLabelStyle (figureCellStyle.ts), not hardcoded
 // '#000000'/`${panel.mw_label_font_size}px sans-serif` — see drawMwLabels's identical comment in
 // FigureGridCanvas.tsx for the full reasoning; kept in sync so export can never visually diverge.
-function drawMwLabelsSvg(root: SVGElement, cell: FigureCellRow, labels: ResolvedBoundAnnotation['markLabels'], rect: ExportRect, rowTop: number, rowHeight: number, panel: FigurePanelRow, labelSide: SideRelativeToImage): void {
+function drawMwLabelsSvg(root: SVGElement, cell: FigureCellRow, labels: ResolvedBoundAnnotation['markLabels'], rect: ExportRect, room: MwLabelLayoutInput['room'], panel: FigurePanelRow, labelSide: SideRelativeToImage): void {
   const mwStyle = resolveMwLabelStyle(cell, panel)
-  const mirrored = labelSide === 'left'
   const measureCtx = getSvgMeasureCtx()
   measureCtx.font = `${mwStyle.fontStyle === 'italic' ? 'italic ' : ''}${mwStyle.fontWeight === 'bold' ? 'bold ' : ''}${mwStyle.fontSize}px ${mwStyle.fontFamily}`
-  for (const { valueKda, unit, frac } of labels) {
-    const yPos = rowTop + frac * rowHeight
-    const pointerStartX = mirrored ? rect.x + rect.width : rect.x
-    const pointerEndX = mirrored ? pointerStartX - panel.mw_pointer_width : pointerStartX + panel.mw_pointer_width
-    root.append(svgEl('line', { x1: pointerStartX, y1: yPos, x2: pointerEndX, y2: yPos, stroke: mwStyle.color, 'stroke-width': 1 }))
-    const labelX = mirrored ? pointerEndX - panel.mw_label_spacing : pointerEndX + panel.mw_label_spacing
-    const displayValue = valueKda !== null ? formatMwValue(valueKda, unit, { bareKda: true }) : ''
+  // Prompt 335 (FU-5): texts and places come from the one shared layout, the same for the screen, the PNG and here
+  const layout = layoutMwLabels({
+    labels, position: asMwUnitPosition(panel.mw_unit_position), rect, labelSide, room, fontSize: mwStyle.fontSize,
+    pointerWidth: panel.mw_pointer_width, labelSpacing: panel.mw_label_spacing, measure: (t) => measureCtx.measureText(t).width
+  })
+  const drawText = (content: string, x: number, centerY: number): void => {
     const text = svgEl('text', {
-      x: labelX,
-      y: inkCenteredBaselineY(measureCtx, displayValue, yPos),
+      x,
+      y: inkCenteredBaselineY(measureCtx, content, centerY),
       'font-size': mwStyle.fontSize,
       'font-family': mwStyle.fontFamily,
       'font-weight': mwStyle.fontWeight,
       'font-style': mwStyle.fontStyle,
-      'text-anchor': mirrored ? 'end' : 'start',
+      'text-anchor': layout.align === 'right' ? 'end' : 'start',
       'dominant-baseline': 'alphabetic',
       fill: mwStyle.color
     })
-    text.textContent = displayValue
+    text.textContent = content
     root.append(text)
   }
+  for (const label of layout.labels) {
+    root.append(svgEl('line', { x1: label.tickX1, y1: label.y, x2: label.tickX2, y2: label.y, stroke: mwStyle.color, 'stroke-width': 1 }))
+    drawText(label.text, layout.labelX, label.y)
+  }
+  if (layout.unit) drawText(layout.unit.text, layout.unit.x, layout.unit.y)
 }
 
 // §10.6.2 - the y just below the last grid row (a new chart sent to a figure that is not open is placed at the grid's lower-left, under it).
@@ -611,7 +615,7 @@ export async function exportPanelToSvg(
         const resolved = await resolveCellText(cell, cells, layout, rowIndex)
         if (resolved.kind === 'mwLabels' && resolved.mwLabels) {
           recordMwLabels(layoutOut, cell, resolved.mwLabels)
-          drawMwLabelsSvg(root, cell, resolved.mwLabels, rect, rect.y, rect.height, panel, resolved.labelSide ?? 'right')
+          drawMwLabelsSvg(root, cell, resolved.mwLabels, rect, mwUnitRoom(cell, rowIndex, rows, panel), panel, resolved.labelSide ?? 'right')
         } else if (resolved.kind === 'plain' && resolved.displayText !== undefined) {
           drawCellTextSvg(root, resolved.displayText, rect, resolved.ownText ? style : { ...style, styleRanges: [] })
         }
@@ -845,8 +849,7 @@ function drawMwLabelsCanvas(
   cell: FigureCellRow,
   labels: ResolvedBoundAnnotation['markLabels'],
   rect: ExportRect,
-  rowTop: number,
-  rowHeight: number,
+  room: MwLabelLayoutInput['room'],
   panel: FigurePanelRow,
   labelSide: SideRelativeToImage
 ): void {
@@ -856,22 +859,22 @@ function drawMwLabelsCanvas(
   ctx.strokeStyle = mwStyle.color
   ctx.lineWidth = 1
   ctx.setLineDash([])
-  const mirrored = labelSide === 'left'
-  ctx.textAlign = mirrored ? 'right' : 'left'
   ctx.textBaseline = 'alphabetic'
   ctx.font = `${mwStyle.fontStyle === 'italic' ? 'italic ' : ''}${mwStyle.fontWeight === 'bold' ? 'bold ' : ''}${mwStyle.fontSize}px ${mwStyle.fontFamily}`
-  for (const { valueKda, unit, frac } of labels) {
-    const yPos = rowTop + frac * rowHeight
-    const pointerStartX = mirrored ? rect.x + rect.width : rect.x
-    const pointerEndX = mirrored ? pointerStartX - panel.mw_pointer_width : pointerStartX + panel.mw_pointer_width
+  // Prompt 335 (FU-5): texts and places come from the one shared layout, the same on screen, in the PNG and in the SVG
+  const layout = layoutMwLabels({
+    labels, position: asMwUnitPosition(panel.mw_unit_position), rect, labelSide, room, fontSize: mwStyle.fontSize,
+    pointerWidth: panel.mw_pointer_width, labelSpacing: panel.mw_label_spacing, measure: (t) => ctx.measureText(t).width
+  })
+  ctx.textAlign = layout.align
+  for (const label of layout.labels) {
     ctx.beginPath()
-    ctx.moveTo(pointerStartX, yPos)
-    ctx.lineTo(pointerEndX, yPos)
+    ctx.moveTo(label.tickX1, label.y)
+    ctx.lineTo(label.tickX2, label.y)
     ctx.stroke()
-    const labelX = mirrored ? pointerEndX - panel.mw_label_spacing : pointerEndX + panel.mw_label_spacing
-    const text = valueKda !== null ? formatMwValue(valueKda, unit, { bareKda: true }) : ''
-    ctx.fillText(text, labelX, inkCenteredBaselineY(ctx, text, yPos))
+    ctx.fillText(label.text, layout.labelX, inkCenteredBaselineY(ctx, label.text, label.y))
   }
+  if (layout.unit) ctx.fillText(layout.unit.text, layout.unit.x, inkCenteredBaselineY(ctx, layout.unit.text, layout.unit.y))
   ctx.restore()
 }
 
@@ -1047,7 +1050,7 @@ export async function exportPanelToPng(
         const resolved = await resolveCellText(cell, cells, layout, rowIndex)
         if (resolved.kind === 'mwLabels' && resolved.mwLabels) {
           recordMwLabels(layoutOut, cell, resolved.mwLabels)
-          drawMwLabelsCanvas(ctx, cell, resolved.mwLabels, rect, rect.y, rect.height, panel, resolved.labelSide ?? 'right')
+          drawMwLabelsCanvas(ctx, cell, resolved.mwLabels, rect, mwUnitRoom(cell, rowIndex, rows, panel), panel, resolved.labelSide ?? 'right')
         } else if (resolved.kind === 'plain' && resolved.displayText !== undefined) {
           drawCellTextCanvas(ctx, resolved.displayText, rect, resolved.ownText ? style : { ...style, styleRanges: [] })
         }

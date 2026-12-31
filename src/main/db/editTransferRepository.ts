@@ -22,13 +22,13 @@ import type {
   TransferTargetInfo
 } from '../../shared/editTransferTypes'
 import type { AnnotationGeometry, AnnotationTool } from '../../shared/annotationTypes'
-import { asMwUnit } from '../../shared/mwUnits'
+import { asMwUnit, sameMwFamily, type MwUnit } from '../../shared/mwUnits'
 import { planCropPlacements, planTransfer } from '../../shared/editTransferPlan'
 import { planInvalidateQuantResultsForImage } from './quantificationRepository'
 import { ensureImageStats } from '../import/imageStats'
 import { autoDisplay } from '../../shared/displayModel'
 import { planMwMarkAttachments } from './annotationRepository'
-import { mwUnitOfImage } from './mwMarkRepository'
+import { planSameUnit, unitOnImages } from './mwMarkRepository'
 import { getAntibodies, planAntibodyRecord } from './cropAntibodyRepository'
 import { planOrientationTransform } from './imageOrientationRepository'
 import { encodeEntityId, mutateMany, type MutationChange } from './mutate'
@@ -299,11 +299,14 @@ export function planPasteEdits(db: Database.Database, request: PasteEditsRequest
   if (displayLock) return { ok: false, error: `${displayLock}. Unlock the figure, or paste without Adjustments / Orientation / Channel appearance.` }
   const quantLock = items.regions ? lockedTooltip(lockedFiguresChartingImages(db, targetIds)) : null
   if (quantLock) return { ok: false, error: `${quantLock}. Unlock the figure, or paste without the quantification regions.` }
-  // Prompt 333 (LD-7): one unit per image, no conversion
+  // Prompt 333 (LD-7), Prompt 335 (UN-3): one unit per image. Copied kb / bp marks take the unit of the image's marks; another family is refused
+  const markUnits = new Map<string, MwUnit>() // target image id -> the unit its pasted marks get
   for (const pair of items.marks ? pairs : []) {
     const copied = pair.source.marks.find((mark) => mark.valueKda !== null)
-    const unit = copied ? mwUnitOfImage(db, pair.target.id) : null
-    if (copied && unit !== null && unit !== asMwUnit(copied.valueUnit)) return { ok: false, error: `This image has ${unit} marks and the copied ones are in ${asMwUnit(copied.valueUnit)}. Paste without the MW marks.` }
+    if (!copied) continue
+    const fit = unitOnImages(db, [pair.target.id], asMwUnit(copied.valueUnit))
+    if (fit.conflict) return { ok: false, error: `This image has ${fit.conflict} marks and the copied ones are in ${asMwUnit(copied.valueUnit)}. Paste without the MW marks.` }
+    markUnits.set(pair.target.id, [...markUnits.values()].find((unit) => sameMwFamily(unit, fit.unit)) ?? fit.unit) // marks linked across the pasted channels have one unit
   }
   const backgroundChoice = request.backgroundChoice ?? 'keep'
   const targetBySourceImage = new Map(pairs.map((pair) => [pair.source.imageId, pair.target.id]))
@@ -432,6 +435,8 @@ export function planPasteEdits(db: Database.Database, request: PasteEditsRequest
     }
 
     if (items.marks) {
+      const markUnit = markUnits.get(pair.target.id)
+      if (markUnit) changes.push(...planSameUnit(db, pair.target.id, markUnit))
       const placedMarks = placeItems(
         source.marks.map((mark) => ({ x: mark.x, y: mark.y, labelOffsetX: mark.labelOffsetX, labelOffsetY: mark.labelOffsetY })),
         mwMarkAdapter,
@@ -448,7 +453,7 @@ export function planPasteEdits(db: Database.Database, request: PasteEditsRequest
           updateFn: () =>
             db
               .prepare('INSERT INTO mw_marks (id,image_id,position_x,position_y,value_kda,value_unit,label_offset_x,label_offset_y,auto_attach,linked_group_id) VALUES (?,?,?,?,?,?,?,?,?,?)')
-              .run(id, pair.target.id, placed.x, placed.y, mark.valueKda, asMwUnit(mark.valueUnit), placed.labelOffsetX, placed.labelOffsetY, mark.autoAttach, linkedGroupId)
+              .run(id, pair.target.id, placed.x, placed.y, mark.valueKda, mark.valueKda !== null && markUnit && sameMwFamily(markUnit, asMwUnit(mark.valueUnit)) ? markUnit : asMwUnit(mark.valueUnit), placed.labelOffsetX, placed.labelOffsetY, mark.autoAttach, linkedGroupId)
         })
         // Only links whose crop is also in the bundle (and was pasted).
         for (const sourceCropId of mark.cropIds) {

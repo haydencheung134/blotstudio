@@ -237,7 +237,7 @@ async function viewPanel(lib: OpenLibrary, figureId: string, args: Args, withMar
           ...(notDrawn.length ? { mwMarksNotDrawn: notDrawn } : {}),
           ...(kdaScale ? { kdaScale } : {}),
           numbers:
-            'The black frame is the panel’s edge. Numbers ABOVE the panel are the stored quantification lanes (their entry numbers), each with a short tick at the lane’s centre. Numbers at the LEFT are MW marks (a bare number is kDa; bp, kb and nt are written out), each with a tick at the mark’s height. Positions are picture px from the top-left corner.'
+            'The black frame is the panel’s edge. Numbers ABOVE the panel are the stored quantification lanes (their entry numbers), each with a short tick at the lane’s centre. Numbers at the LEFT are MW marks (a bare number is kDa; bp, kb and nt are written out; in this JSON the number of a kb mark is in bp), each with a tick at the mark’s height. Positions are picture px from the top-left corner.'
         }
       : { note: MSG_PANEL_BARE, numbers: 'The black frame is the panel’s edge. No numbers are drawn: ' + MSG_PANEL_BARE })
   }

@@ -12,6 +12,7 @@
 // The legend is built by the SAME shared builder as every export (buildPassport / legendText, layout = none, as `Copy legend text`); a part that is not
 // available reads `not available without opening the figure in BlotStudio` (DEFAULT).
 import type Database from 'better-sqlite3'
+import { asMwUnitPosition, type MwUnitPosition } from '../../shared/mwUnitLayout'
 import { sampleKeyEntries, type SampleKeyEntry } from '../../shared/sampleKey'
 import { deriveCropCells } from '../db/cropCellDerive'
 import { resolveOriginalPathSync } from '../storage/originalFiles'
@@ -32,7 +33,7 @@ import type { PassportReplacement, PassportSource } from '../../shared/passport/
 export const STORED_STATS_ALGO_VERSION = 1
 
 export interface StoredFigureFacts {
-  figure: { id: string; name: string; lockedAt: string | null; sampleKey?: SampleKeyEntry[] }
+  figure: { id: string; name: string; lockedAt: string | null; mwUnitPosition?: MwUnitPosition; sampleKey?: SampleKeyEntry[] }
   cells: PassportCellFacts[] // ordered P1..Pn
   images: Map<string, PassportImageFacts>
   sources: Array<{ imageId: string; originalFileName: string; contentHash: string; present: boolean; svg: boolean }>
@@ -247,7 +248,8 @@ export function collectStoredFacts(db: Database.Database, projectRoot: string, p
     sources.push({ imageId: image.id, originalFileName: baseName(image.original_filename), contentHash: image.content_hash, present, svg: isSvgSourced(image) })
   }
   const sampleKey = sampleKeyEntries(rows, rawCells) // FE-6: ABSENT when the figure has no key
-  return { figure: { id: panel.id, name: figureName(db, panel.id, 'figure'), lockedAt: panel.locked_at, ...(sampleKey.length > 0 ? { sampleKey } : {}) }, cells: ordered, images, sources, missing: [...missingWords] }
+  const mwUnitPosition = asMwUnitPosition(panel.mw_unit_position) // Prompt 335 (FU-5): ABSENT when the figure has no setting
+  return { figure: { id: panel.id, name: figureName(db, panel.id, 'figure'), lockedAt: panel.locked_at, ...(mwUnitPosition ? { mwUnitPosition } : {}), ...(sampleKey.length > 0 ? { sampleKey } : {}) }, cells: ordered, images, sources, missing: [...missingWords] }
 }
 
 export interface StoredFigureText {

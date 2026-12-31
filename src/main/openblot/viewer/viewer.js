@@ -392,10 +392,10 @@
     }
   }
 
-  // the app's own rule for a marker's size (src/shared/mwUnits.ts formatMwValue): no unit = kDa, bp from 1000 up as kb, nt always nt
+  // the app's own rule for a marker's size (src/shared/mwUnits.ts formatMwValue): no unit = kDa; the number of a kb marker is in bp, shown exactly in kb
   function mwText(m) {
-    if (m.unit === 'nt') return m.kda + ' nt'
-    if (m.unit === 'bp') return m.kda >= 1000 ? Math.round(m.kda / 10) / 100 + ' kb' : m.kda + ' bp'
+    if (m.unit === 'nt' || m.unit === 'bp') return m.kda + ' ' + m.unit
+    if (m.unit === 'kb') return Number((m.kda / 1000).toPrecision(12)) + ' kb'
     return fmt(m.kda) + ' kDa'
   }
 
