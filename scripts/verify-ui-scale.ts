@@ -27,7 +27,7 @@ const EXEMPT: Array<[string, string, string, string]> = [
   ['TopBar.css', '.bs-topbar-tab', 'padding', 'Prompt 320 (TB2-1): the 1 px bottom padding gives back the -1px margin-bottom that lays the open folder tab over the page\'s top edge; a border offset, not spacing (exempted by Prompt 322)'],
   // Wave 326 end check: P329.md FR-4 (spec Rev 345 V-4) asks for the cite statement at exactly 14 px (no token that size)
   ['CiteStatement.css', '.bs-cite-statement-text', 'font-size', 'Prompt 329 (FR-4): the cite statement is 14 px, the size the contract names (no token that size)'],
-  ['CiteStatement.css', '.bs-cite-statement-line', 'font-size', 'Prompt 329 (FR-4): the `Created with BlotStudio <version>` line is 14 px like the statement (no token that size)']
+  ['CiteStatement.css', '.bs-cite-statement-line', 'font-size', 'Prompt 329 (FR-4): the `Created in BlotStudio <version>.` line is 14 px like the statement (no token that size)']
   // Prompt 322 (WN-7): the four page headings exempted in 28acffe now use the heading tokens below (no exemption)
 ]
 // WN-7 (Prompt 322, spec Rev 343): the full-page display headings above the chrome scale have their own tokens, each used by its heading

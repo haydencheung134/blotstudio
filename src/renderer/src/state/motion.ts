@@ -1,6 +1,6 @@
 import { normalizeAnimationSpeed, normalizeMotionSetting, type AnimationSpeed, type MotionSetting } from '../../../shared/appSettingsTypes'
 
-// MOT-3 (Prompt 276, spec Rev 328): Settings > Appearance `Motion`. The chosen setting (`follow` / `reduced` / `off`) is resolved to the EFFECTIVE motion and written as
+// MOT-3 (Prompt 276, spec Rev 328), ST-6 (Prompt 344): Settings > Appearance `Speed`. The stored setting (`follow` / `full` / `reduced` / `off`) is resolved to the EFFECTIVE motion and written as
 // `data-motion` on <html> (`full` / `reduced` / `off`); tokens.css turns that into durations (reduced: at most 120 ms, no movement; off: 0). `follow` tracks the Windows
 // "Animation effects" setting (prefers-reduced-motion) live. A localStorage mirror applies it before the first paint, as the theme does. Nothing here touches a project.
 export type EffectiveMotion = 'full' | 'reduced' | 'off'
@@ -15,8 +15,7 @@ function osReduced(): boolean {
 }
 
 export function effectiveMotion(setting: MotionSetting = current): EffectiveMotion {
-  if (setting === 'off') return 'off'
-  if (setting === 'reduced') return 'reduced'
+  if (setting !== 'follow') return setting
   return osReduced() ? 'reduced' : 'full'
 }
 
@@ -25,7 +24,7 @@ export function motionReduced(): boolean {
   return effectiveMotion() !== 'full'
 }
 
-// the Settings page greys `Animation speed` while nothing moves, also when Windows' own setting changes under `Follow Windows`
+// the Settings page says when Windows' own setting takes the movement away, also when it changes while the page is open
 const listeners = new Set<() => void>()
 export function subscribeMotion(listener: () => void): () => void {
   listeners.add(listener)
@@ -37,7 +36,7 @@ function paint(): void {
   for (const listener of listeners) listener()
 }
 
-// AS-1 (Prompt 338, spec Rev 354): Settings > Appearance `Animation speed`, written as `data-animation-speed` on <html>; tokens.css multiplies the movement tokens by it
+// AS-1 (Prompt 338, spec Rev 354): the speed of Settings > Appearance `Speed`, written as `data-animation-speed` on <html>; tokens.css multiplies the movement tokens by it
 // (Reduced and Off set the factors back to 1 there, so they win). Mirrored in localStorage like the Motion setting.
 export function applyAnimationSpeed(raw: unknown): void {
   const speed: AnimationSpeed = normalizeAnimationSpeed(raw)

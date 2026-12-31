@@ -13,7 +13,7 @@ import { listActiveItems } from '../src/main/db/filesystemRepository'
 import { renditionsRoot, resolveOriginalPathSync } from '../src/main/storage/originalFiles'
 import { RESTORE_SAME_FILE_TEXT } from '../src/shared/restoreTypes'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, contrastRatio, launchRealApp, parseColour, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
+import { buildProblem, closeSettings, contrastRatio, launchRealApp, parseColour, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
 
 const log: string[] = []
 let failures = 0
@@ -108,10 +108,9 @@ async function run(): Promise<void> {
 
   // RS-3: Settings > Storage counts it and offers Restore from a folder (counted when the window opens)
   check(await showSettingsPage(a, 'Storage'), 'Settings shows its Storage page')
-  const storage = await a.js<string>(`(document.querySelector('[data-restore-missing]')?.textContent || '').trim()`)
+  const storage = await a.js<string>(`(document.querySelector('[data-settings-row="restore-missing"]')?.textContent || '').trim()`)
   check(storage.includes('Missing stored files: 1') && storage.includes('Restore from a folder'), `RS-3: \`Missing stored files: 1\` and \`Restore from a folder\` (${storage})`)
-  await a.clickEl(`(b) => b.textContent.trim() === 'Close'`, '.bs-settings-footer button')
-  await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 4000)
+  check(await closeSettings(a), 'Settings closes')
 
   // Restore image -> the open dialog (answered with the same original) -> the RS-1 dialog -> Restore
   await a.js(`(() => { const b = document.querySelector('.bs-stored-missing button'); if (b) b.click() })()`)
@@ -133,9 +132,8 @@ async function run(): Promise<void> {
   // RS-3: with nothing missing the Storage page shows neither line
   check(await showSettingsPage(a, 'Storage'), 'Settings shows its Storage page again')
   await a.sleep(500)
-  check(await a.js<boolean>(`document.querySelector('[data-restore-missing]') === null`), 'RS-3: nothing missing -> no `Missing stored files` line')
-  await a.clickEl(`(b) => b.textContent.trim() === 'Close'`, '.bs-settings-footer button')
-  await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 4000)
+  check(await a.js<boolean>(`document.querySelector('[data-settings-row="restore-missing"]') === null`), 'RS-3: nothing missing -> no `Missing stored files` line')
+  check(await closeSettings(a), 'Settings closes')
   // the menu no longer offers Restore image
   if (at) await rightClickAt(a, at.x, at.y)
   const after = await a.js<string[]>(`[...document.querySelectorAll('.bs-context-menu-item')].map((e) => (e.textContent || '').trim())`)

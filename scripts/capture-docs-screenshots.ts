@@ -1,6 +1,9 @@
 // Tutorial website pictures (spec Rev 338 GH-S2): the REAL built app on a synthetic sample library (a temp folder named `Demo library`, made by the same helpers the tutorial uses; no personal paths or names),
 // the light theme, a 1280 x 800 window, one picture per view the tutorial pages show. PNG into docs/images/tutorial/, each at most 400 KB (an interface picture is reduced to a palette PNG when it is larger).
-// Take them again after a change to the screens:   npm run build   then   npx electron out-scripts-capture/capture-docs-screenshots.js   (or `npm run verify -- --only capture-docs-screenshots`, which runs it and writes the pictures)
+// Take them again after a change to the screens:   npm run build   then   npm run verify -- --only capture-docs-screenshots --timeout 400        (about 2 minutes)
+//   BS_DOCS_OUT=<folder>: write them there instead.   BS_DOCS_ONLY=a,b: only these.   BS_ANIMATION_SPEED=standard|relaxed|slow: any speed gives the same pictures; not set = Relaxed, as a new
+//   user has it, so the Settings picture shows the default. Start it through the runner: it deletes its compile folder at the end of every run, and Electron started by hand on the
+//   deleted file waits behind an error window and prints nothing (spec Rev 358 FX-7).
 // A picture whose view cannot be reached is reported and skipped; the others are still written. The run fails when a picture could not be taken or when the window shows a user name or a user-folder path.
 import { app } from 'electron'
 import fs from 'node:fs'
@@ -22,10 +25,11 @@ const OUT = path.resolve(process.env['BS_DOCS_OUT'] ?? 'docs/images/tutorial')
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-docs-site-'))
 const library = path.join(root, 'Demo library')
-const log: string[] = []
+const started = Date.now()
 let failures = 0
 function check(cond: boolean, label: string, detail = ''): void {
-  log.push(`  ${cond ? 'ok  ' : 'FAIL'} ${label}${!cond && detail ? `: ${detail}` : ''}`)
+  // printed at once: a run that is stopped still says how far it got
+  console.log(`${String(Math.round((Date.now() - started) / 1000)).padStart(4)} s  ${cond ? 'ok  ' : 'FAIL'} ${label}${!cond && detail ? `: ${detail}` : ''}`)
   if (!cond) failures++
 }
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
@@ -63,6 +67,10 @@ const openTreeItem = async (a: RealApp, name: string): Promise<void> => {
   await a.js(
     `(() => { const e = document.querySelector('[data-tree-name=${JSON.stringify(name)}] .bs-tree-name'); if (e) e.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })) })()`
   )
+}
+// a page that is not there fails its picture (it used to show the page before it again)
+const settingsPage = async (a: RealApp, title: string): Promise<void> => {
+  if (!(await showSettingsPage(a, title))) throw new Error(`Settings has no page ${title}`)
 }
 const gotoTab = async (a: RealApp, tab: string): Promise<void> => {
   await press(a, byText(tab), '.bs-topbar-tabs button')
@@ -277,7 +285,7 @@ const SHOTS: Shot[] = [
     target: '.bs-settings-modal',
     async prepare(a) {
       await closeAll(a)
-      await showSettingsPage(a, 'Appearance')
+      await settingsPage(a, 'Appearance')
       await a.sleep(600)
     },
     crop: '.bs-settings-modal'
@@ -286,7 +294,7 @@ const SHOTS: Shot[] = [
     name: 'settings-ai-assistants',
     target: '.bs-settings-modal',
     async prepare(a) {
-      await showSettingsPage(a, 'AI assistants')
+      await settingsPage(a, 'AI assistants')
       await a.sleep(600)
     },
     crop: '.bs-settings-modal'
@@ -295,16 +303,16 @@ const SHOTS: Shot[] = [
     name: 'settings-shortcuts',
     target: '.bs-settings-modal',
     async prepare(a) {
-      await showSettingsPage(a, 'Keyboard shortcuts')
+      await settingsPage(a, 'Keyboard shortcuts')
       await a.sleep(600)
     },
     crop: '.bs-settings-modal'
   },
   {
-    name: 'settings-save',
+    name: 'settings-save', // the page `Export` (Prompt 343; the picture keeps its name for the docs that show it)
     target: '.bs-settings-modal',
     async prepare(a) {
-      await showSettingsPage(a, 'Save')
+      await settingsPage(a, 'Export')
       await a.sleep(600)
     },
     crop: '.bs-settings-modal'
@@ -313,7 +321,7 @@ const SHOTS: Shot[] = [
     name: 'settings-import',
     target: '.bs-settings-modal',
     async prepare(a) {
-      await showSettingsPage(a, 'Import')
+      await settingsPage(a, 'Import')
       await a.sleep(600)
     },
     crop: '.bs-settings-modal'
@@ -322,7 +330,7 @@ const SHOTS: Shot[] = [
     name: 'settings-display',
     target: '.bs-settings-modal',
     async prepare(a) {
-      await showSettingsPage(a, 'Display')
+      await settingsPage(a, 'Display')
       await a.sleep(600)
     },
     crop: '.bs-settings-modal'
@@ -491,6 +499,7 @@ async function seed(): Promise<void> {
   }
 }
 
+process.env['BS_ANIMATION_SPEED'] ||= 'relaxed'
 prepareRealApp(path.join(root, 'ud'))
 
 async function main(): Promise<void> {
@@ -522,8 +531,7 @@ async function main(): Promise<void> {
       check(false, 'the run finished', error instanceof Error ? (error.stack ?? error.message) : String(error))
     }
   }
-  console.log(log.join('\n'))
-  console.log(failures === 0 ? 'capture-docs-screenshots: all pictures taken' : `capture-docs-screenshots: ${failures} FAILED`)
+  console.log(failures === 0 ? 'capture-docs-screenshots: all checks passed, all pictures taken' : `capture-docs-screenshots: ${failures} FAILED`)
   try {
     fs.rmSync(root, { recursive: true, force: true })
   } catch {

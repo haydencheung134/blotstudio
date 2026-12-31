@@ -10,7 +10,7 @@
 //   npm run verify -- --lane 276 --only verify-motion-rules
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { ANIMATION_SPEED_LABELS, DEFAULT_SETTINGS, MOTION_SETTING_LABELS, normalizeAnimationSpeed, normalizeMotionSetting } from '../src/shared/appSettingsTypes'
+import { DEFAULT_SETTINGS, normalizeAnimationSpeed, normalizeMotionSetting, SPEED_CHOICE_LABELS, speedChoice, withSpeedChoice } from '../src/shared/appSettingsTypes'
 
 const failures: string[] = []
 function check(cond: unknown, label: string): void {
@@ -202,12 +202,23 @@ check(/motionReduced\(\)/.test(readFileSync(join(ROOT, 'components', 'tutorial',
 
 // ---- MOT-3: the setting
 check(DEFAULT_SETTINGS.motion === 'follow', 'MOT-3: Follow Windows is the default')
-check(normalizeMotionSetting('reduced') === 'reduced' && normalizeMotionSetting('off') === 'off' && normalizeMotionSetting('OFF') === 'follow' && normalizeMotionSetting(undefined) === 'follow' && normalizeMotionSetting(0) === 'follow', 'MOT-3: only exactly reduced / off; anything else follows Windows')
-check(MOTION_SETTING_LABELS.follow === 'Follow Windows' && MOTION_SETTING_LABELS.reduced === 'Reduced' && MOTION_SETTING_LABELS.off === 'Off', 'MOT-3: the labels')
+check(normalizeMotionSetting('reduced') === 'reduced' && normalizeMotionSetting('off') === 'off' && normalizeMotionSetting('OFF') === 'follow' && normalizeMotionSetting(undefined) === 'follow' && normalizeMotionSetting(0) === 'follow', 'MOT-3: only exactly full / reduced / off; anything else follows Windows')
+check(normalizeMotionSetting('full') === 'full' && normalizeMotionSetting('FULL') === 'follow', 'ST-6: `full` is a value of its own')
+// ST-6 (Prompt 344): one choice for both stored values
+check(Object.values(SPEED_CHOICE_LABELS).join('|') === 'Off|Fades only|Standard|Relaxed|Slow', 'ST-6: the labels')
+const pair = (p: { motion: string; animationSpeed: string }): string => `${p.motion} ${p.animationSpeed}`
+for (const motion of ['follow', 'full', 'reduced', 'off'] as const) {
+  const now = { motion, animationSpeed: 'slow' as const }
+  const speed = motion === 'full' ? 'full' : 'follow'
+  check(speedChoice(now) === { follow: 'slow', full: 'slow', reduced: 'fades', off: 'off' }[motion], `ST-6: motion ${motion} is shown as one choice (${speedChoice(now)})`)
+  check(pair(withSpeedChoice(now, 'off')) === 'off slow' && pair(withSpeedChoice(now, 'fades')) === 'reduced slow', `ST-6: Off and Fades only store the motion and keep the speed (from ${motion})`)
+  check(pair(withSpeedChoice(now, 'standard')) === `${speed} standard`, `ST-6: a speed keeps the switch, and turns it on when it comes from Off or Fades only (from ${motion}: ${pair(withSpeedChoice(now, 'standard'))})`)
+}
 const settingsTsx = readFileSync(join(ROOT, 'components', 'settings', 'AppearanceSettings.tsx'), 'utf8')
 const themeAt = settingsTsx.indexOf('aria-label="Theme"')
-const motionAt = settingsTsx.indexOf('<SegmentedChoice label="Motion"')
-check(themeAt > 0 && motionAt > themeAt && motionAt - themeAt < 2000 && /applyMotion\(value\)/.test(settingsTsx) && /void write\(\{ motion: value \}/.test(settingsTsx), 'MOT-3: Settings > Appearance has Motion right under Theme, applied at once and saved as `motion`')
+const speedAt = settingsTsx.indexOf('<SegmentedChoice label="Animation speed"')
+check(themeAt > 0 && speedAt > themeAt && speedAt - themeAt < 2500 && /applyMovement\(next\)/.test(settingsTsx) && /void write\(next, /.test(settingsTsx), 'ST-6: Settings > Appearance has Speed right under Theme, applied at once and saved')
+check(settingsTsx.indexOf('label="Follow Windows"') > speedAt, 'ST-6: Follow Windows is under Speed')
 const main = readFileSync(join('src', 'main', 'settings', 'appSettings.ts'), 'utf8')
 check(/motion: normalizeMotionSetting\(value\.motion\)/.test(main), 'MOT-3: the main process normalises the stored `motion`')
 
@@ -220,9 +231,7 @@ for (const [file, selector] of [['styles/buttons.css', '.bs-btn'], ['components/
 // ---- AS-1: the setting
 check(DEFAULT_SETTINGS.animationSpeed === 'relaxed', 'AS-1: Relaxed is the default')
 check(normalizeAnimationSpeed('standard') === 'standard' && normalizeAnimationSpeed('slow') === 'slow' && [undefined, null, 'SLOW', 6].every((v) => normalizeAnimationSpeed(v) === 'relaxed'), 'AS-1: only exactly standard / slow; anything else is Relaxed')
-check(Object.values(ANIMATION_SPEED_LABELS).join('|') === 'Standard|Relaxed|Slow', 'AS-1: the labels')
 check(/animationSpeed: normalizeAnimationSpeed\(value\.animationSpeed/.test(main), 'AS-1: the main process normalises the stored `animationSpeed`')
-check(settingsTsx.indexOf('<SegmentedChoice label="Animation speed"') > motionAt, 'AS-1: Animation speed is under Motion')
 
 console.log(`scanned ${cssFiles.length} CSS files (${declarations} transition / animation declarations, ${transitioned.length} rules with a transition) and ${codeFiles.length} script files`)
 if (failures.length > 0) {

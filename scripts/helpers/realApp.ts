@@ -152,6 +152,11 @@ export function clickSettingsChoice(a: RealApp, group: string, choice: string): 
   return a.clickEl(`(l) => l.textContent.trim() === ${JSON.stringify(choice)}`, `.bs-settings-body [role="radiogroup"][aria-label="${group}"] label`)
 }
 
+// ST-6 (Prompt 344): `Speed` and `Follow Windows` on Settings > Appearance; false = the page or the choice is not there
+export async function chooseSpeed(a: RealApp, choice: 'Off' | 'Fades only' | 'Standard' | 'Relaxed' | 'Slow'): Promise<boolean> {
+  return (await showSettingsPage(a, 'Appearance')) && (await clickSettingsChoice(a, 'Animation speed', choice))
+}
+
 // colour helpers for the contrast checks: 'rgb(r, g, b)' / 'rgba(r, g, b, a)' -> [r, g, b, a]
 export function parseColour(c: string): [number, number, number, number] {
   // Prompt 278: a color-mix() result computes to `color(srgb r g b / a)` (0..1 channels)

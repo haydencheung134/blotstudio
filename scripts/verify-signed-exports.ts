@@ -15,7 +15,7 @@ import path from 'node:path'
 import zlib from 'node:zlib'
 import type Database from 'better-sqlite3'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, closeSettings, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
 import { libraryPassportFolders } from './helpers/passportLibrary'
 import { writeFigureExport } from '../src/main/passport/exportWithPassport'
 import { signerFromKeyPair } from '../src/main/signing/keyStore'
@@ -129,7 +129,7 @@ async function saveAs(a: RealApp, file: string, format: 'png' | 'svg'): Promise<
 async function verifyInApp(a: RealApp, file: string): Promise<{ status: string; text: string; signer: string }> {
   openAnswer = file
   await a.clickEl(`b => (b.title || '') === 'Settings'`)
-  await showSettingsPage(a, 'Save')
+  await showSettingsPage(a, 'Export')
   await a.clickEl(`b => (b.textContent || '').trim() === 'Verify passport'`)
   await a.waitFor(`!!document.querySelector('.bs-verify .bs-verify-signature') || !!document.querySelector('.bs-verify [role="alert"]')`, 30000)
   return a.js(`(() => { const s = document.querySelector('.bs-verify .bs-verify-signature'); return { status: s ? s.getAttribute('data-signature-status') : '', text: s ? s.querySelector('.bs-verify-signature-text').textContent : '', signer: s && s.querySelector('.bs-verify-signature-signer') ? s.querySelector('.bs-verify-signature-signer').textContent : '' } })()`)
@@ -137,7 +137,7 @@ async function verifyInApp(a: RealApp, file: string): Promise<{ status: string; 
 async function closeVerify(a: RealApp): Promise<void> {
   await a.clickEl(`b => (b.textContent || '').trim() === 'Close'`, '.bs-verify button')
   await a.sleep(400)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'Close'`)
+  await closeSettings(a)
   await a.sleep(400)
 }
 const chunksBut = (png: Uint8Array, skipKeywords: string[]): Buffer[] =>

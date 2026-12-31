@@ -8,7 +8,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, contrastRatio, launchRealApp, parseColour, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, closeSettings, contrastRatio, launchRealApp, parseColour, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
 
 const log: string[] = []
 let failures = 0
@@ -108,7 +108,7 @@ async function run(): Promise<void> {
   await a.sleep(600)
   check(await a.clickEl(`l => (l.textContent || '').trim() === 'Dark Modern'`, 'label'), 'Settings > Appearance > Dark Modern was chosen')
   await a.sleep(800)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'Close'`)
+  await closeSettings(a)
   await a.sleep(600)
   const dark = await a.js<string>(`getComputedStyle(document.body).backgroundColor`)
   const darkBg = parseColour(dark)

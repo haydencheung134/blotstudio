@@ -18,14 +18,14 @@ import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, clickSettingsSwitch, closeSettings, drawnTextProblems, launchRealApp, prepareRealApp, settingsSwitch, showSettingsPage, type RealApp } from './helpers/realApp'
 import { hashTree, startServer, treeDifferences, type ServerSession } from './helpers/mcpHarness'
 import { openOrCreateProjectDatabase } from '../src/main/db/connection'
 import { createBlankPanel, insertCropIntoCell, lockFigurePanel } from '../src/main/db/figurePanelRepository'
 import { libraryKey } from '../src/main/aiFigurePictures/pictureFiles'
 
 const SHOTS = process.env['QA_SHOTS'] ?? ''
-const FIGURES_TICK = 'Figures and charts (a picture is saved each time a figure changes)'
+const FIGURES_TICK = 'Figures and charts'
 const OLDER = "This picture is older than the figure's last change; open the figure in BlotStudio to refresh it."
 const EXTRA_FIGURES = 18
 const TOTAL_FIGURES = EXTRA_FIGURES + 2
@@ -111,15 +111,14 @@ async function compareWithExport(a: RealApp, dir: string, figureId: string, what
 
 const press = (a: RealApp, label: string): Promise<boolean> => a.clickEl(`(b) => b.textContent.trim() === ${JSON.stringify(label)}`, '#bs-settings-ai button')
 const buttonDisabled = (a: RealApp, label: string): Promise<boolean | null> =>
-  a.js(`(() => { const b = [...document.querySelectorAll('#bs-settings-ai button')].find((x) => x.textContent.trim() === ${JSON.stringify(label)}); return b ? b.disabled : null })()`)
+  a.js(`(() => { const b = [...document.querySelectorAll('#bs-settings-ai button')].find((x) => x.textContent.trim() === ${JSON.stringify(label)}); return b ? b.disabled : null })()`) // null = not offered
 const progressText = (a: RealApp): Promise<string> => a.js<string>(`document.querySelector('#bs-settings-ai .bs-ai-prepare-progress')?.innerText ?? ''`)
-const tickFigures = (a: RealApp): Promise<boolean> => a.clickEl(`(l) => l.innerText.trim() === ${JSON.stringify(FIGURES_TICK)}`, '#bs-settings-ai [aria-label="What assistants can use"] label')
-const figuresTicked = (a: RealApp): Promise<boolean> =>
-  a.js<boolean>(`[...document.querySelectorAll('#bs-settings-ai [aria-label="What assistants can use"] label')].find((l) => l.innerText.trim() === ${JSON.stringify(FIGURES_TICK)})?.querySelector('input').checked === true`)
+const tickFigures = (a: RealApp): Promise<boolean> => clickSettingsSwitch(a, FIGURES_TICK)
+const figuresTicked = async (a: RealApp): Promise<boolean> => (await settingsSwitch(a, FIGURES_TICK))?.on === true
 
 async function settingsShot(a: RealApp, name: string): Promise<void> {
   if (!SHOTS) return
-  await a.js(`document.querySelector('#bs-settings-ai [aria-label="What assistants can use"]')?.scrollIntoView({ block: 'center' })`)
+  await a.js(`document.querySelector('[data-settings-row="ai-figures"]')?.scrollIntoView({ block: 'center' })`)
   const box = await a.js<{ x: number; y: number; width: number; height: number }>(`(() => { const b = document.querySelector('.bs-settings-modal').getBoundingClientRect(); return { x: Math.max(0, Math.floor(b.left)), y: Math.max(0, Math.floor(b.top)), width: Math.ceil(Math.min(b.width, window.innerWidth - b.left)), height: Math.ceil(Math.min(b.height, window.innerHeight - b.top)) } })()`)
   await a.shot(path.join(SHOTS, `${name}.png`), box)
 }
@@ -131,14 +130,14 @@ async function setSize(a: RealApp, w: number, h: number): Promise<void> {
 }
 
 async function figureSection(a: RealApp, size: string): Promise<void> {
-  await a.js(`document.querySelector('#bs-settings-ai [aria-label="What assistants can use"]')?.scrollIntoView({ block: 'center' })`)
+  await a.js(`document.querySelector('[data-settings-row="ai-figures"]')?.scrollIntoView({ block: 'center' })`)
   await a.sleep(300)
-  const problems = (await drawnTextProblems(a, '#bs-settings-ai [aria-label="What assistants can use"]')).filter((p) => !p.includes('is not inside the window'))
+  const problems = (await drawnTextProblems(a, '#bs-settings-ai')).filter((p) => !p.includes('is not inside the window'))
   check(problems.length === 0, `${size}: the ticks and Prepare row: text 12 px or larger, 4.5:1, nothing cut off`, problems.slice(0, 3).join(' | '))
-  const inside = await a.js<boolean>(`(() => { const m = document.querySelector('.bs-settings-modal').getBoundingClientRect(); const b = [...document.querySelectorAll('#bs-settings-ai .bs-ai-prepare button')]; return b.length > 0 && b.every((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.left >= m.left && r.right <= m.right }) })()`)
+  const inside = await a.js<boolean>(`(() => { const m = document.querySelector('.bs-settings-modal').getBoundingClientRect(); const b = [...document.querySelectorAll('[data-settings-row="ai-prepare"] button')]; return b.length > 0 && b.every((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.left >= m.left && r.right <= m.right }) })()`)
   check(inside, `${size}: Prepare all figures now is inside the Settings window`)
-  const below = await a.js<boolean>(`(() => { const labels = [...document.querySelectorAll('#bs-settings-ai [aria-label="What assistants can use"] label')]; const last = labels[labels.length - 1].getBoundingClientRect(); const btn = document.querySelector('#bs-settings-ai .bs-ai-prepare button').getBoundingClientRect(); return btn.top >= last.bottom - 1 && btn.top - last.bottom < 30 })()`)
-  check(below, `${size}: Prepare all figures now sits right under the Figures and charts tick`)
+  const below = await a.js<boolean>(`(() => { const last = document.querySelector('[data-settings-row="ai-figures"]').getBoundingClientRect(); const next = document.querySelector('[data-settings-row="ai-prepare"]').getBoundingClientRect(); return Math.abs(next.top - last.bottom) <= 1 })()`)
+  check(below, `${size}: Prepare all figures now is the row right under Figures and charts`)
 }
 
 async function run(): Promise<void> {
@@ -226,7 +225,7 @@ async function run(): Promise<void> {
     check(await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 8000), 'Settings opens')
     check(await showSettingsPage(a, 'AI assistants'), 'Settings shows its AI assistants page')
     check(await figuresTicked(a), `the tick \`${FIGURES_TICK}\` is shown, ticked (settings.json)`)
-    check((await buttonDisabled(a, 'Prepare all figures now')) === false, 'Prepare all figures now is enabled (access and the tick on)')
+    check((await buttonDisabled(a, 'Prepare')) === false, 'Prepare all figures now is enabled (access and the tick on)')
     for (const [w, h] of [[1280, 800], [1100, 750]] as const) {
       await setSize(a, w, h)
       await figureSection(a, `${w} x ${h}`)
@@ -236,7 +235,7 @@ async function run(): Promise<void> {
     await tickFigures(a)
     check(await until(() => readJson(settingsFile)?.aiAllow?.figures === false, 5000), 'unticking writes aiAllow.figures: false')
     check(await until(() => !fs.existsSync(path.join(ud, 'ai-figure-pictures')), 5000), 'unticking deletes the whole ai-figure-pictures folder')
-    check((await buttonDisabled(a, 'Prepare all figures now')) === true, 'with the tick off Prepare all figures now is disabled')
+    check((await buttonDisabled(a, 'Prepare')) === null, 'with the tick off Prepare all figures now is not offered (ST-11)')
     r = await server.callRaw('view_figure', { figureId: chart })
     check(r.isError && (r.content[0]?.text ?? '') === 'Figures and charts are turned off in BlotStudio Settings > AI assistants.', 'the server: Figures and charts are turned off', r.content[0]?.text ?? '')
     await settingsShot(a, '01-settings-rows-unticked-1280x800')
@@ -254,7 +253,7 @@ async function run(): Promise<void> {
     const stoppedAt = Number(/^Stopped: (\d+)/.exec(await progressText(a))?.[1] ?? -1)
     check(stoppedAt >= 2 && stoppedAt < TOTAL_FIGURES && pngCount() === stoppedAt, `pictures saved when stopped: ${pngCount()} (the line says ${stoppedAt}), fewer than ${TOTAL_FIGURES}`)
     await settingsShot(a, '02-progress-stopped')
-    await press(a, 'Prepare all figures now')
+    await press(a, 'Prepare')
     check(await until(async () => (await progressText(a)) === `Figures prepared: ${TOTAL_FIGURES} of ${TOTAL_FIGURES}.`, 90000), `a second run prepares every figure: \`${await progressText(a)}\``)
     check(pngCount() === TOTAL_FIGURES && [chart, fx.figures.review, ...extra].every((id) => metaOf(id) !== null), `every figure of the library has a picture (${pngCount()} of ${TOTAL_FIGURES})`)
     await settingsShot(a, '02-progress-done')
@@ -262,14 +261,14 @@ async function run(): Promise<void> {
     check(diffs.length === 0, 'no file in the library changed while Prepare saved every figure', diffs.join(', '))
 
     log.push('5. a figure in the Recycle Bin loses its files; access off deletes the folder')
-    await a.clickEl(`(b) => b.textContent.trim() === 'Close'`, 'button')
+    await closeSettings(a)
     await a.js(`window.api.filesystem.archive(${JSON.stringify(extra[0])})`)
     await a.js(`window.api.aiAssistants.sweepFigurePictures()`)
     check(metaOf(extra[0]) === null && !fs.existsSync(path.join(dir, `${extra[0]}.png`)) && pngCount() === TOTAL_FIGURES - 1, 'the binned figure\'s picture and note are gone, the others stay')
     await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Settings'`, 'button')
     await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 8000)
     await showSettingsPage(a, 'AI assistants')
-    await a.js(`document.querySelector('#bs-settings-ai input[type=checkbox]').click()`)
+    await a.js(`document.querySelector('#bs-settings-ai [role="switch"]').click()`)
     check(await until(() => readJson(settingsFile)?.aiAccessEnabled === false && !fs.existsSync(path.join(ud, 'ai-figure-pictures')), 5000), 'turning access off deletes the ai-figure-pictures folder')
   } finally {
     if (server) await server.close()

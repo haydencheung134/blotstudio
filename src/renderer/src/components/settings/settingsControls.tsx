@@ -88,16 +88,18 @@ interface RowProps {
   wide?: boolean // the control stands under the text
   words?: string // more words to find it by
   title?: string
+  below?: ReactNode // under the text and the control, over the row's whole width
   children?: ReactNode
 }
 
-export function SettingsRow({ label, note, name, sub, off, wide, words = '', title, children }: RowProps): JSX.Element {
+export function SettingsRow({ label, note, name, sub, off, wide, words = '', title, below, children }: RowProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null)
   const hidden = useHidden(ref, words)
   return (
     <div ref={ref} hidden={hidden} data-find="" data-settings-row={name} title={title} className={rowClass(sub, wide)}>
       <RowText label={label} note={note} off={off} />
       {children !== undefined && <div className="bs-settings-row-control">{children}</div>}
+      {below !== undefined && <div className="bs-settings-row-below">{below}</div>}
     </div>
   )
 }

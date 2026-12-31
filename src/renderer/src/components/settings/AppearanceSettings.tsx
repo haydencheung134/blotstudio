@@ -1,15 +1,14 @@
-import { useSyncExternalStore } from 'react'
-import { ANIMATION_SPEED_LABELS, FIGURE_EDITOR_BACKGROUND_LABELS, MOTION_SETTING_LABELS, type AnimationSpeed, type FigureEditorBackground, type MotionSetting } from '../../../../shared/appSettingsTypes'
+import { useState, useSyncExternalStore } from 'react'
+import { FIGURE_EDITOR_BACKGROUND_LABELS, SPEED_CHOICE_LABELS, speedChoice, withSpeedChoice, type AppSettings, type FigureEditorBackground, type SpeedChoice } from '../../../../shared/appSettingsTypes'
 import { THEME_CHOICES, normalizeThemeId, resolveTheme } from '../../../../shared/themes'
 import { applyFigureEditorBackground } from '../../state/figureEditorBackground'
 import { applyAnimationSpeed, applyMotion, effectiveMotion, subscribeMotion } from '../../state/motion'
 import { applyTheme } from '../../state/theme'
-import { SegmentedChoice, SettingsGroup, SettingsRow } from './settingsControls'
+import { SegmentedChoice, SettingsGroup, SettingsRow, SwitchRow } from './settingsControls'
 import { useSettings } from './useAppSettings'
 
 const choices = <T extends string>(values: readonly T[], labels: Record<T, string>): Array<{ value: T; label: string }> => values.map((value) => ({ value, label: labels[value] }))
-const MOTIONS = choices<MotionSetting>(['follow', 'reduced', 'off'], MOTION_SETTING_LABELS)
-const SPEEDS = choices<AnimationSpeed>(['standard', 'relaxed', 'slow'], ANIMATION_SPEED_LABELS)
+const SPEEDS = choices<SpeedChoice>(['off', 'fades', 'standard', 'relaxed', 'slow'], SPEED_CHOICE_LABELS)
 const BACKGROUNDS = choices<FigureEditorBackground>(['classic', 'themed'], FIGURE_EDITOR_BACKGROUND_LABELS)
 
 // a theme as a small picture of the window; `System` shows its light and its dark half
@@ -28,10 +27,24 @@ function ThemeTile({ id }: { id: string }): JSX.Element {
   )
 }
 
+type Movement = Pick<AppSettings, 'motion' | 'animationSpeed'>
+const applyMovement = ({ motion, animationSpeed }: Movement): void => {
+  applyAnimationSpeed(animationSpeed)
+  applyMotion(motion)
+}
+
 function AppearanceSettings(): JSX.Element {
   const { settings, write } = useSettings()
   const themeId = normalizeThemeId(settings.theme)
+  const speed = speedChoice(settings)
+  const moves = speed !== 'off' && speed !== 'fades'
   const motionNow = useSyncExternalStore(subscribeMotion, effectiveMotion)
+  const [played, setPlayed] = useState(0) // how often a speed was chosen: each choice plays the preview once
+  const setMovement = (next: Movement): void => {
+    const { motion, animationSpeed } = settings
+    applyMovement(next)
+    void write(next, () => applyMovement({ motion, animationSpeed }))
+  }
   return (
     <>
       <SettingsGroup title="Theme">
@@ -47,27 +60,29 @@ function AppearanceSettings(): JSX.Element {
           </div>
         </SettingsRow>
       </SettingsGroup>
-      {/* MOT-3 (Prompt 276) and AS-1 (Prompt 338); one `Speed` choice replaces both in Prompt 344 (ST-6) */}
+      {/* ST-6 (Prompt 344, spec Rev 358): one choice for MOT-3 (Prompt 276) and AS-1 (Prompt 338) */}
       <SettingsGroup title="Animation">
-        <SettingsRow name="motion" label="Motion" note="Reduced keeps short fades and nothing moves.">
-          <SegmentedChoice label="Motion" name="bs-motion" value={settings.motion} options={MOTIONS} onChange={(value) => { applyMotion(value); void write({ motion: value }, () => applyMotion(settings.motion)) }} />
-        </SettingsRow>
         <SettingsRow
-          name="animation-speed"
-          label="Animation speed"
-          off={motionNow !== 'full'}
-          note={
-            <span data-animation-speed-note>
-              {motionNow === 'off'
-                ? 'Motion is off, so the speed has no effect.'
-                : motionNow === 'reduced'
-                  ? 'Motion is reduced, so the speed has no effect.'
-                  : 'How long movements take. Hover colours, dragging and the image itself never wait.'}
+          name="speed"
+          label="Speed"
+          note="Dragging, typing and the image itself never wait."
+          words="motion reduced"
+          below={
+            <span className="bs-speed-preview" aria-hidden="true">
+              <span key={played} className={`bs-speed-preview__way${played > 0 ? ' bs-speed-preview__way--played' : ''}`} />
             </span>
           }
         >
-          <SegmentedChoice label="Animation speed" name="bs-animation-speed" value={settings.animationSpeed} options={SPEEDS} disabled={motionNow !== 'full'} onChange={(value) => { applyAnimationSpeed(value); void write({ animationSpeed: value }, () => applyAnimationSpeed(settings.animationSpeed)) }} />
+          <SegmentedChoice label="Animation speed" name="bs-animation-speed" value={speed} options={SPEEDS} onChange={(value) => { setMovement(withSpeedChoice(settings, value)); setPlayed((n) => n + 1) }} />
         </SettingsRow>
+        <SwitchRow
+          name="follow-windows"
+          label="Follow Windows"
+          note={`Only fades when Animation effects are turned off in Windows.${settings.motion === 'follow' && motionNow === 'reduced' ? ' They are turned off now.' : ''}`}
+          checked={settings.motion !== 'full'}
+          disabled={!moves}
+          onChange={(on) => setMovement({ motion: on ? 'follow' : 'full', animationSpeed: settings.animationSpeed })}
+        />
       </SettingsGroup>
       <SettingsGroup title="Figures">
         <SettingsRow name="figure-editor-background" label="Editor background" note="The area around a figure in Assemble.">

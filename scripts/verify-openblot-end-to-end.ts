@@ -21,7 +21,7 @@ import path from 'node:path'
 import sharp from 'sharp'
 import yauzl from 'yauzl'
 import { ZipFile } from 'yazl'
-import { buildProblem, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
+import { buildProblem, closeSettings, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
 import { buildE2eLibrary, E2E_FIGURE, PLATEAU, openE2eFigure, openFinishMenu, runFinishEntry, setFieldJs } from './helpers/openBlotE2eLibrary'
 import { verifyOpenBlotZip } from '../src/main/openblot/openBlotExport'
 import { viewerListedForm } from '../src/shared/openblot/viewerListedForm'
@@ -197,14 +197,14 @@ async function exportDeposit(a: RealApp, target: string): Promise<boolean> {
 async function verifyInApp(a: RealApp, file: string): Promise<{ status: string; text: string; rows: Array<{ title: string; status: string }>; summary: string }> {
   openAnswer = file
   await a.clickEl(`b => (b.title || '') === 'Settings'`)
-  await showSettingsPage(a, 'Save')
+  await showSettingsPage(a, 'Export')
   await a.clickEl(`b => (b.textContent || '').trim() === 'Verify passport'`)
   await a.waitFor(`!!document.querySelector('.bs-verify .bs-verify-signature') || !!document.querySelector('.bs-verify [role="alert"]')`, 30000)
   const r = await a.js<{ status: string; text: string; rows: Array<{ title: string; status: string }>; summary: string }>(`(() => { const s = document.querySelector('.bs-verify .bs-verify-signature'); return { status: s ? s.getAttribute('data-signature-status') : '', text: s ? s.querySelector('.bs-verify-signature-text').textContent : '',
     rows: [...document.querySelectorAll('.bs-verify .bs-verify-row')].map((li) => ({ title: li.querySelector('.bs-verify-row-title').textContent, status: li.querySelector('.bs-verify-row-status').textContent })), summary: (document.querySelector('.bs-verify-summary') || {}).textContent || '' } })()`)
   await a.clickEl(`b => (b.textContent || '').trim() === 'Close'`, '.bs-verify button')
   await a.sleep(400)
-  await a.clickEl(`b => (b.textContent || '').trim() === 'Close'`)
+  await closeSettings(a)
   await a.sleep(400)
   return r
 }

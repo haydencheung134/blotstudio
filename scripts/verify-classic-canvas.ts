@@ -101,7 +101,7 @@ async function run(): Promise<void> {
   const classicPng = await pixels(await exportPng(a, lib))
 
   log.push('2. Grey, themed')
-  check(await pick(a, 'Figure editor background', 'Grey, themed'), 'Settings > Appearance offers `Grey, themed`')
+  check(await pick(a, 'Editor background', 'Match the theme'), 'Settings > Appearance offers `Match the theme`')
   const themed = await look(a)
   check(themed.setting === 'themed' && themed.surround === 'rgb(244, 245, 247)', `Grey, themed is today's canvas-surround #f4f5f7 (${themed.setting}, ${themed.surround})`)
   check(themed.strip === classic.strip, `the strip itself is the same token (${themed.strip})`)
@@ -111,12 +111,12 @@ async function run(): Promise<void> {
   check(classicPng !== 'none' && classicPng === themedPng, `a PNG export has the same decoded pixels under both settings (${classicPng.slice(0, 30)} / ${themedPng.slice(0, 30)})`)
 
   log.push('3. Dark Modern, White, classic')
-  check(await pick(a, 'Figure editor background', 'White, classic'), 'back to `White, classic`')
+  check(await pick(a, 'Editor background', 'White'), 'back to `White`')
   check(await pick(a, 'Theme', 'Dark Modern'), 'Dark Modern chosen')
   await a.sleep(500)
   const dark = await look(a)
   check(dark.surround === 'rgb(31, 31, 31)', `in Dark Modern the surround is the panel colour #1f1f1f, as before Prompt 277 (${dark.surround})`)
-  check(await pick(a, 'Figure editor background', 'Grey, themed'), 'Grey, themed in Dark Modern')
+  check(await pick(a, 'Editor background', 'Match the theme'), 'Match the theme in Dark Modern')
   const darkThemed = await look(a)
   check(darkThemed.surround === 'rgb(24, 24, 24)', `and Grey, themed is Dark Modern's canvas-surround #181818 (${darkThemed.surround})`)
   await pick(a, 'Theme', 'Light Modern')

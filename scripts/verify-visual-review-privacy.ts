@@ -1,6 +1,6 @@
 // Prompt 237 (spec Rev 310 IR-6, IR-7) - in the REAL built app (a development run) on a synthetic library and packages in a temp folder, at 1280 x 800 and a
 // non-maximised 1100 x 750:
-//   - Settings > Save: the one review-package privacy line `Include names, comments and file paths (open review)` replaces `strip folder paths`; it is OFF by
+//   - Settings > Export: the one review-package privacy line `Include names, comments and file paths` replaces `strip folder paths`; it is OFF by
 //     default; ticking / unticking writes `reviewPackageOpenReview` to settings.json; the section's text is 12 px or larger, 4.5:1, nothing cut off;
 //   - a crafted package (a trigger added; manifest re-hashed) on the recent list: clicking it shows `This review package could not be opened safely: ...`
 //     in the Library window; the open library stays open (no relaunch, no view-only state) and the renderer logs no error.
@@ -15,7 +15,7 @@ import yauzl from 'yauzl'
 import { ZipFile } from 'yazl'
 import Database from 'better-sqlite3'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, clickSettingsSwitch, closeSettings, drawnTextProblems, launchRealApp, prepareRealApp, settingsSwitch, showSettingsPage, type RealApp } from './helpers/realApp'
 import { UNSAFE_PACKAGE_MESSAGE } from '../src/main/reviewPackage/packageDbCheck'
 import type { ReviewManifest } from '../src/shared/reviewPackageTypes'
 
@@ -26,7 +26,8 @@ function check(cond: boolean, label: string, detail = ''): void {
   if (!cond) failures++
 }
 
-const LINE = 'Include names, comments and file paths (open review)'
+const LINE = 'Include names, comments and file paths' // Prompt 343: a row with a description; it was one line ending in `(open review)`
+const LINE_NOTE = 'Leave this off for a blinded review.'
 const PICTURES = process.env['BS237_SHOTS'] ?? path.resolve('qa-shots/237')
 const SIZES: Array<[number, number]> = [[1280, 800], [1100, 750]]
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-237-visual-'))
@@ -93,13 +94,10 @@ async function craftPackage(good: string, out: string): Promise<void> {
 async function openSettings(a: RealApp): Promise<void> {
   await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Settings'`, 'button')
   check(await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 8000), 'Settings opens')
-  await showSettingsPage(a, 'Save')
+  await showSettingsPage(a, 'Export')
   await a.js(`document.getElementById('bs-settings-export')?.scrollIntoView({ block: 'start' })`)
   await a.sleep(400)
 }
-
-const lineBox = (a: RealApp): Promise<{ checked: boolean; text: string } | null> =>
-  a.js(`(() => { const l = [...document.querySelectorAll('#bs-settings-export label')].find((x) => x.innerText.trim() === ${JSON.stringify(LINE)}); return l ? { checked: l.querySelector('input').checked, text: l.innerText.trim() } : null })()`)
 
 async function storedOpenReview(a: RealApp, want: boolean): Promise<boolean> {
   for (let i = 0; i < 30; i++) {
@@ -136,33 +134,31 @@ async function run(): Promise<void> {
   })
   await a.size(1280, 800)
 
-  // ---------------- 1. Settings > Save: the privacy line
+  // ---------------- 1. Settings > Export: the privacy line
   log.push('1. Settings line')
   await openSettings(a)
   const text = await a.js<string>(`document.getElementById('bs-settings-export')?.innerText ?? ''`)
-  const box = await lineBox(a)
-  check(box !== null && box.text === LINE, `the line reads "${LINE}"`, box?.text ?? 'absent')
-  check(box !== null && !box.checked, 'it is OFF by default')
+  const box = await settingsSwitch(a, LINE)
+  check(box !== null && box.note === LINE_NOTE, `the row reads "${LINE}", "${LINE_NOTE}"`, box?.note ?? 'absent')
+  check(box !== null && !box.on, 'it is OFF by default')
   check(!text.includes('strip folder paths'), 'the old `strip folder paths` switch is gone')
-  check(text.includes('leaves out the folders of each file name, the scanner user name, scan comments and raw instrument metadata'), 'the note says what a package leaves out')
   for (const size of SIZES) {
     await setSize(a, size)
     await a.js(`document.getElementById('bs-settings-export')?.scrollIntoView({ block: 'start' })`)
     await a.sleep(300)
     const problems = (await drawnTextProblems(a, '#bs-settings-export')).filter((p) => !p.includes('is not inside the window'))
     check(problems.length === 0, `${size[0]} x ${size[1]}: the section's text is 12 px or larger, 4.5:1, nothing cut off`, problems.slice(0, 3).join(' | '))
-    const inside = await a.js<boolean>(`(() => { const l = [...document.querySelectorAll('#bs-settings-export label')].find((x) => x.innerText.trim() === ${JSON.stringify(LINE)}); const r = l.getBoundingClientRect(); const m = document.querySelector('.bs-settings-modal').getBoundingClientRect(); return r.width > 0 && r.left >= m.left && r.right <= m.right && m.left >= 0 && m.right <= window.innerWidth && m.bottom <= window.innerHeight })()`)
+    const inside = await a.js<boolean>(`(() => { const l = document.querySelector('[data-settings-row="package-open-review"]'); l.scrollIntoView({ block: 'nearest' }); const r = l.getBoundingClientRect(); const m = document.querySelector('.bs-settings-modal').getBoundingClientRect(); return r.width > 0 && r.left >= m.left && r.right <= m.right && m.left >= 0 && m.right <= window.innerWidth && m.bottom <= window.innerHeight })()`)
     check(inside, `${size[0]} x ${size[1]}: the line is inside the Settings window, inside the app window`)
     const m = await a.js<{ x: number; y: number; width: number; height: number }>(`(() => { const b = document.querySelector('.bs-settings-modal').getBoundingClientRect(); return { x: Math.max(0, Math.floor(b.left)), y: Math.max(0, Math.floor(b.top)), width: Math.ceil(b.width), height: Math.ceil(b.height) } })()`)
     await a.shot(path.join(PICTURES, `settings-privacy-line-${size[0]}x${size[1]}.png`), m)
   }
   await setSize(a, SIZES[0])
-  await a.clickEl(`(l) => l.innerText.trim() === ${JSON.stringify(LINE)}`, '#bs-settings-export label')
+  await clickSettingsSwitch(a, LINE)
   check(await storedOpenReview(a, true), 'ticking it writes reviewPackageOpenReview: true')
-  await a.clickEl(`(l) => l.innerText.trim() === ${JSON.stringify(LINE)}`, '#bs-settings-export label')
+  await clickSettingsSwitch(a, LINE)
   check(await storedOpenReview(a, false), 'unticking it writes reviewPackageOpenReview: false')
-  await a.clickEl(`(b) => b.textContent.trim() === 'Close'`, 'button')
-  await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 4000)
+  await closeSettings(a)
 
   // ---------------- 2. a crafted package is refused with the plain sentence
   log.push('2. refusal')

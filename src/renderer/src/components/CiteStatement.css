@@ -2,8 +2,14 @@
 .bs-cite-statement .bs-cite-statement-text { margin: 0 0 var(--bs-space-8); font-size: 14px; line-height: 1.5; color: var(--bs-fg); }
 .bs-cite-statement-row { display: flex; align-items: center; gap: var(--bs-space-12); flex-wrap: wrap; }
 .bs-cite-statement-line { font-size: 14px; color: var(--bs-fg); font-weight: 600; }
+.bs-settings-row-below > .bs-cite-text { margin-top: var(--bs-space-8); }
+.bs-cite-examples { margin: var(--bs-space-8) 0 0; color: var(--bs-fg-muted); }
+.bs-cite-examples > div + div { margin-top: var(--bs-space-8); }
+.bs-cite-examples dt { font-size: var(--bs-font-12); font-weight: 600; }
+.bs-cite-examples dd { margin: 0; font-size: var(--bs-font-13); }
 .bs-about { display: flex; align-items: center; gap: var(--bs-space-16); }
 .bs-about-logo { width: 56px; height: 56px; flex: none; }
 .bs-about-name { margin: 0; font-size: var(--bs-heading-17); font-weight: 600; color: var(--bs-fg); }
 .bs-about-meta { margin: 0; font-size: var(--bs-font-13); color: var(--bs-fg); }
+.bs-about-meta--licence + .bs-about-meta--licence { margin-top: var(--bs-space-4); }
 .bs-about-meta--licence { max-width: 60ch; font-size: var(--bs-font-12); color: var(--bs-fg-muted); }

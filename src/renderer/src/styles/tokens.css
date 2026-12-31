@@ -193,7 +193,7 @@
   --bs-speed-out: 3;
 }
 
-/* MOT-3 (Prompt 276): Settings > Appearance > Motion, written by state/motion.ts as data-motion on <html> (Follow Windows resolves to full or reduced).
+/* MOT-3 (Prompt 276): Settings > Appearance > Speed (`Off`, `Fades only`, `Follow Windows`), written by state/motion.ts as data-motion on <html> (Follow Windows resolves to full or reduced).
    Reduced: colour and opacity feedback at most 120 ms; every movement (translate, scale, rotate) is switched off by the rule beside it (`:root[data-motion='reduced']`). */
 :root[data-motion='reduced'] {
   --bs-speed-in: 1;

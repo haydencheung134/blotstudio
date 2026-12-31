@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, launchRealApp, parseColour, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
+import { buildProblem, chooseSpeed, launchRealApp, parseColour, prepareRealApp, type RealApp } from './helpers/realApp'
 import { THEME_TOKEN_NAMES, completeTokens, resolveTheme } from '../src/shared/themes'
 
 const log: string[] = []
@@ -166,8 +166,7 @@ async function run(): Promise<void> {
   }
 
   log.push('4. Motion Off and Reduced')
-  check(await showSettingsPage(a, 'Appearance'), 'Settings > Appearance opens')
-  check(await a.clickEl(`(l) => (l.textContent || '').trim() === 'Off'`, '[data-settings-row="motion"] label'), 'Motion: Off can be chosen')
+  check(await chooseSpeed(a, 'Off'), 'Settings > Appearance > Speed: Off can be chosen')
   check((await a.js<string>(`document.documentElement.dataset.motion`)) === 'off', 'Off is applied')
   a.win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' })
   a.win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' })
@@ -182,8 +181,7 @@ async function run(): Promise<void> {
     }
   }
   // back to the default, so nothing of this run is left in the temp profile's settings
-  await showSettingsPage(a, 'Appearance')
-  await a.clickEl(`(l) => (l.textContent || '').trim() === 'Follow Windows'`, '[data-settings-row="motion"] label')
+  await chooseSpeed(a, 'Standard')
   a.win.destroy()
 }
 

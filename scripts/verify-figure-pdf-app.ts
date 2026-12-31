@@ -2,7 +2,7 @@
 //   - `Finish ▾`: the Format row offers PDF; with it chosen the entry reads `Save to library · PDF`; pressing it writes `<library>/Exports/<figure>/<figure>.pdf`:
 //     one page, the figure's text as text, one image object per crop cell (the chart stays vector: no picture for it), Creator `BlotStudio <version>`;
 //   - the Gallery: the ticked figures (the fixture's two), `Save to folder ▾` > `As one PDF file` -> one PDF, one page per figure;
-//   - Settings > Save shows `PDF page size` (Figure size / A4 portrait), its words 12 px or larger, 4.5:1, not cut off.
+//   - Settings > Export shows `PDF page size` (Figure size / A4 portrait), its words 12 px or larger, 4.5:1, not cut off.
 // Needs `npm run build` first.   npm run verify -- --lane 269 --only verify-figure-pdf-app --timeout 300
 import { app, dialog } from 'electron'
 import fs from 'node:fs'
@@ -103,13 +103,13 @@ async function run(): Promise<void> {
   // the fixture has two figures (three pages from three figures are checked by verify-figure-pdf through the same writer)
   check(ticked >= 2 && pages === ticked, `every ticked figure is one page (${ticked} ticked, ${pages} pages, ${gpdf?.length ?? 0} bytes)`)
 
-  log.push('3. Settings > Save > PDF page size')
+  log.push('3. Settings > Export > PDF page')
   await a.clickEl(`b => (b.title || '') === 'Settings'`)
-  check(await showSettingsPage(a, 'Save'), 'Settings opened at Save')
+  check(await showSettingsPage(a, 'Export'), 'Settings opened at Export')
   await a.js(`document.querySelector('[data-settings-row="pdf-page-size"]')?.scrollIntoView({ block: 'center' })`)
   await a.sleep(400)
   const labels = await a.js<string[]>(`[...document.querySelectorAll('[data-settings-row="pdf-page-size"] label')].map((l) => (l.textContent || '').trim())`)
-  check(labels.join('|') === 'Figure size|A4 portrait', `PDF page size: Figure size / A4 portrait (${labels.join(', ')})`)
+  check(labels.join('|') === 'Figure size|A4 portrait', `PDF page: Figure size / A4 portrait (${labels.join(', ')})`)
   const checkedNow = await a.js<boolean>(`Boolean(document.querySelectorAll('[data-settings-row="pdf-page-size"] input')[0]?.checked)`)
   check(checkedNow, 'Figure size is chosen by default')
   const sp = await drawnTextProblems(a, '[data-settings-row="pdf-page-size"]')

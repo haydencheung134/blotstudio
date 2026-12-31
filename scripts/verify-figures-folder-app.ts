@@ -9,7 +9,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, settingsSwitch, showSettingsPage } from './helpers/realApp'
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-272-app-'))
 prepareRealApp(path.join(root, 'ud-normal'))
@@ -68,16 +68,15 @@ async function run(): Promise<void> {
   const pdfHead = fs.existsSync(path.join(figDir, 'Figure 2 - Quantification.pdf')) ? fs.readFileSync(path.join(figDir, 'Figure 2 - Quantification.pdf')).subarray(0, 5).toString() : ''
   check(pdfHead === '%PDF-', 'a real PDF')
 
-  log.push('2. Settings > Storage: the setting and Write all figures now')
-  check(await showSettingsPage(a, 'Storage'), 'Settings opened at Storage')
+  log.push('2. Settings > Export: the setting and Write all figures now')
+  check(await showSettingsPage(a, 'Export'), 'Settings opened at Export')
   await a.js(`document.querySelector('[data-settings-row="figures-folder"]')?.scrollIntoView({ block: 'center' })`)
   await a.sleep(400)
-  const ticked = await a.js<boolean | null>(`(() => { const box = document.querySelector('[data-settings-row="figures-folder"] input[type="checkbox"]'); return box ? box.checked : null })()`)
-  const label = await a.js<string>(`(document.querySelector('[data-settings-row="figures-folder"] label')?.textContent || '').trim()`)
-  check(ticked === true && label === 'Keep a Figures folder in the library', `\`Keep a Figures folder in the library\` is on by default (${label}: ${ticked})`)
+  const kept = await settingsSwitch(a, 'Keep a Figures folder in the library')
+  check(kept?.on === true && !kept.disabled, `\`Keep a Figures folder in the library\` is on by default (${JSON.stringify(kept)})`)
   const p1 = await drawnTextProblems(a, '[data-settings-row="figures-folder"]')
   check(p1.length === 0, 'the Figures folder row: 12 px or larger, 4.5:1, nothing cut off', p1.join('; '))
-  check(await a.clickEl(`b => (b.textContent || '').trim() === 'Write all figures now'`, '[data-settings-row="figures-folder"] button'), '`Write all figures now` pressed')
+  check(await a.clickEl(`b => (b.textContent || '').trim() === 'Write all'`, '[data-settings-row="write-all-figures"] button'), '`Write all figures now`: `Write all` pressed')
   check(await a.waitFor(`(document.querySelector('[data-figures-note]')?.textContent || '').startsWith('Wrote ')`, 120000), 'a summary when done')
   const note = await a.js<string>(`(document.querySelector('[data-figures-note]')?.textContent || '').trim()`)
   const pdfs = filesUnder(path.join(lib, 'Figures')).filter((f) => f.endsWith('.pdf'))
@@ -85,10 +84,11 @@ async function run(): Promise<void> {
   check(/^Wrote (\d+) of \1 figures into the Figures folder\.$/.test(note) && pdfs.length >= 2 && pngs.length === pdfs.length, `every figure is in the Figures folder (${note}; ${pdfs.length} PDF, ${pngs.length} PNG)`)
 
   log.push('3. Give stored files readable names')
+  check(await showSettingsPage(a, 'Storage'), 'Settings > Storage')
   await a.js(`document.querySelector('[data-settings-row="readable-names"]')?.scrollIntoView({ block: 'center' })`)
-  check(await a.clickEl(`b => (b.textContent || '').trim() === 'Give stored files readable names'`, '[data-settings-row="readable-names"] button'), 'the button is there')
-  check(await a.waitFor(`Boolean(document.querySelector('[data-settings-row="readable-names"] [role="alertdialog"]'))`, 8000), 'a confirmation opens')
-  const ask = await a.js<string>(`(document.querySelector('[data-settings-row="readable-names"] [role="alertdialog"] p')?.textContent || '').trim()`)
+  check(await a.clickEl(`b => (b.textContent || '').trim() === 'Rename files'`, '[data-settings-row="readable-names"] button'), 'the button is there')
+  check(await a.waitFor(`document.querySelector('[data-settings-row="readable-names"] .bs-settings-row-label').textContent === 'Rename the stored files?'`, 8000), 'a confirmation opens')
+  const ask = await a.js<string>(`(document.querySelector('[data-settings-row="readable-names"] .bs-settings-row-note')?.textContent || '').trim()`)
   check(ask === 'Rename 1 stored files to readable names? OneDrive will sync the renames. The library keeps working during and after.', `the RN-2 confirmation with the count (${ask})`)
   const p2 = await drawnTextProblems(a, '[data-settings-row="readable-names"]')
   check(p2.length === 0, 'the confirmation: 12 px or larger, 4.5:1, nothing cut off', p2.join('; '))
