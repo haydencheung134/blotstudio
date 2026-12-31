@@ -19,7 +19,8 @@ export const MENU_SELECTOR = [
   '.bs-panel-list-newmenu',
   '.bs-import-strip-places-menu',
   '.bs-colour-picker__popover',
-  '.bs-topbar-history-menu'
+  '.bs-topbar-history-menu',
+  '.bs-mw-unit-menu'
 ].join(', ')
 const BACKDROP_SELECTOR = '.bs-modal-overlay, .bs-split-overlay, .bs-paused-overlay'
 const STANDALONE_DIALOG_SELECTOR = '[role="dialog"][aria-modal="true"], [role="alertdialog"]'

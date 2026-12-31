@@ -4,6 +4,7 @@
     "figures": [
       "ladder-definitions",
       "ladder-units-db",
+      "ladder-place-motion",
       "tick-marks-button",
       "bracket-sides",
       "border-toggle",

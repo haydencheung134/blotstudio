@@ -13,11 +13,13 @@ import { computeMwMarkLayout, resolveOne, type MwMarkCropCandidate } from '../..
 import { useMagnification } from '../magnification/useMagnification'
 import MagnificationControl from '../magnification/MagnificationControl'
 import CropToolbar from './CropToolbar'
-import MwLadderPanel, { MwLadderChooser, MW_LADDER_PANEL_CHROME_HEIGHT, MW_LADDER_PANEL_CONTENT_SIZE } from './MwLadderPanel'
-import { LADDER_CHOOSER_WIDTH, LADDER_PANEL_FRAME, ladderPanelSpot, type LadderPanelSpot } from './ladderPanelPlacement'
+import MwLadderPanel, { MwLadderChooser, MW_LADDER_PANEL_HEIGHT, MW_LADDER_PANEL_MIN_HEIGHT } from './MwLadderPanel'
+import { LADDER_CHOOSER_WIDTH, ladderPanelSpot, type LadderPanelSpot } from './ladderPanelPlacement'
 import DeleteCropConfirmModal from './DeleteCropConfirmModal'
 import CropNameBubble from './CropNameBubble'
-import MwValueBubble from './MwValueBubble'
+import MwValueBubble, { mwLabelText } from './MwValueBubble'
+import { mwUnitHeadings } from './mwUnitHeading'
+import { ladderState, nextOpenSize, type LadderPlacing } from './ladderLayout'
 import { useCropCanvasInteraction } from './useCropCanvasInteraction'
 import type { UseMwMarksResult } from './useMwMarks'
 import { drawCropOverlay, type OverlayDrawState } from './cropRender'
@@ -409,10 +411,34 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
     noteTutorialLadderPick() // Prompt 200 (TU-14): the tutorial's `Set the sizes` step
   }, [anno])
 
+  // LW-9 (Prompt 336): a click on the blot makes its size `placed` and the following one `next` in the same frame, before the mark is written: until Prompt 336 the mark was
+  // awaited first, so the size just placed was drawn as neither for a frame, and a quick second click placed the same size again. The refs hold the same values for a second click that comes before the next drawing.
+  const ladderSizes = useMemo(() => activeLadder?.values.map((candidate) => candidate.value) ?? [], [activeLadder])
+  const ladderKey = `${image.id}:${activeLadder?.id ?? ''}`
+  const [drawnPlacing, setDrawnPlacing] = useState<LadderPlacing>({ key: '', sizes: new Map(), chosenAgain: -1 })
+  const placingRef = useRef(drawnPlacing)
+  const ladderIndexRef = useRef(0)
+  useLayoutEffect(() => {
+    ladderIndexRef.current = anno.ladderActiveIndex
+  }, [anno.ladderActiveIndex])
+  const placingNow = useCallback((): LadderPlacing => (placingRef.current.key === ladderKey ? placingRef.current : { key: ladderKey, sizes: new Map(), chosenAgain: -1 }), [ladderKey])
+  const setPlacing = useCallback((next: LadderPlacing): void => {
+    placingRef.current = next
+    setDrawnPlacing(next)
+  }, [])
+  useEffect(() => {
+    const placing = placingRef.current
+    const readBack = [...placing.sizes].filter(([value, state]) => state === 'saving' && placedLadderValues.has(value))
+    if (readBack.length > 0) setPlacing({ ...placing, sizes: new Map([...placing.sizes, ...readBack.map(([value]) => [value, 'saved'] as const)]) })
+  }, [placedLadderValues, setPlacing])
+  const placing = drawnPlacing.key === ladderKey ? drawnPlacing : { key: ladderKey, sizes: new Map(), chosenAgain: -1 }
+  const ladder = ladderState(ladderSizes, placedLadderValues, placing, anno.ladderActiveIndex)
+
   const selectLadderValue = useCallback((index: number): void => {
+    setPlacing({ ...placingNow(), chosenAgain: index })
     anno.setLadderActiveIndex(index)
     anno.setActiveTool('mwLadder')
-  }, [anno])
+  }, [anno, placingNow, setPlacing])
 
   // 8.9.14 - the Signal | Background switch: with exactly ONE region selected it shows that region's kind and flipping it converts
   // that region (one undo step, in the repository); with none or several selected it is the next-draw default, as before.
@@ -478,35 +504,42 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
 
   const moveActiveLadderValue = useCallback((delta: -1 | 1): void => {
     if (!activeLadder) return
-    anno.setLadderActiveIndex(Math.max(0, Math.min(activeLadder.values.length - 1, anno.ladderActiveIndex + delta)))
-  }, [activeLadder, anno])
+    const from = ladder.next
+    const index = Math.max(0, Math.min(activeLadder.values.length - 1, (from === -1 ? anno.ladderActiveIndex : from) + delta))
+    setPlacing({ ...placingNow(), chosenAgain: index })
+    anno.setLadderActiveIndex(index)
+  }, [activeLadder, anno, ladder.next, placingNow, setPlacing])
 
   const placeLadderMark = useCallback(async (position: Point): Promise<void> => {
     if (!activeLadder || anno.activeTool !== 'mwLadder') return
+    const before = placingNow()
+    const { placed, next: index } = ladderState(ladderSizes, placedLadderValues, before, ladderIndexRef.current)
     // Once the whole series is placed, the next click drops an EMPTY marker (no value) whose editor opens at once, for a custom value.
-    if (shouldPlaceEmptyLadderMark(activeLadder.values.map((candidate) => candidate.value), placedLadderValues)) {
+    if (index === -1) {
       await mw.createMark(position, [...anno.selectedIds])
       return
     }
-    const placedIndex = Math.max(0, Math.min(activeLadder.values.length - 1, anno.ladderActiveIndex))
-    const value = activeLadder.values[placedIndex]
-    const markId = await mw.createMark(position, [...anno.selectedIds], value.value, activeLadder.unit)
-    if (!markId) return
-
-    const placedAfter = new Set(placedLadderValues)
-    placedAfter.add(value.value)
-    const nextIndex = activeLadder.values.findIndex((candidate, index) => index > placedIndex && !placedAfter.has(candidate.value))
-    if (nextIndex !== -1) anno.setLadderActiveIndex(nextIndex)
+    const value = ladderSizes[index]
+    const placedAfter = new Set([...placed, value])
+    const following = nextOpenSize(ladderSizes, placedAfter, index)
+    ladderIndexRef.current = following === -1 ? index : following
+    anno.setLadderActiveIndex(ladderIndexRef.current)
+    setPlacing({ key: ladderKey, sizes: new Map([...before.sizes, [value, 'saving'] as const]), chosenAgain: -1 })
+    if (!(await mw.createMark(position, [...anno.selectedIds], value, activeLadder.unit))) {
+      // refused or failed (said in a toast): this size is the next one again
+      if (placingRef.current.key !== ladderKey) return
+      setPlacing({ key: ladderKey, sizes: new Map([...placingRef.current.sizes].filter(([size]) => size !== value)), chosenAgain: placed.has(value) ? index : -1 })
+      ladderIndexRef.current = index
+      anno.setLadderActiveIndex(index)
+      return
+    }
 
     const completionKey = `${image.id}:${activeLadder.id}`
-    if (
-      !completionAnnouncedRef.current.has(completionKey) &&
-      activeLadder.values.every((candidate) => placedAfter.has(candidate.value))
-    ) {
+    if (!completionAnnouncedRef.current.has(completionKey) && shouldPlaceEmptyLadderMark(ladderSizes, placedAfter)) {
       completionAnnouncedRef.current.add(completionKey)
       showToast('All marks placed.')
     }
-  }, [activeLadder, anno, image.id, mw, placedLadderValues])
+  }, [activeLadder, anno, image.id, ladderKey, ladderSizes, mw, placedLadderValues, placingNow, setPlacing])
 
   const interaction = useCropCanvasInteraction(
     anno,
@@ -604,7 +637,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
     } else {
       drawCropOverlay(ctx, destWidth, destHeight, renderScale, items, interaction.drawingPreview, interaction.duplicateGhost, interaction.gridPreview)
     }
-    drawMwMarks(ctx, renderScale, markLayout, mw.selectedIds)
+    drawMwMarks(ctx, renderScale, markLayout)
 
     // Keep the instruction beside the attempted crosshair instead of sending attention to a
     // distant global toast.
@@ -636,7 +669,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
       ctx.strokeRect(topLeft.x, topLeft.y, size.x, size.y)
       ctx.restore()
     }
-  }, [anno.annotations, anno.selectedIds, anno.activeTool, mw.selectedIds, quant.regions, quant.otherLayerRegions, quantLayerView, quant.results, quant.selectedIds, markLayout, interaction, destWidth, destHeight, renderScale, overlayRef])
+  }, [anno.annotations, anno.selectedIds, anno.activeTool, quant.regions, quant.otherLayerRegions, quantLayerView, quant.results, quant.selectedIds, markLayout, interaction, destWidth, destHeight, renderScale, overlayRef])
 
   // §8.3.9: the bubble's position needs the same live-resolved geometry the draw effect above
   // uses for this same crop's entry in `items` — resolved here too (not inside that effect, since
@@ -682,30 +715,41 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
 
   // Prompt 204 (TU-17): the panel opens beside the image; the old place (left edge, vertically centred) is kept when no image is on screen.
   // Prompt 212 (TU-17 AMENDED): LEFT of the image, never over it; the list narrows to fit (down to 280 px), else the panel opens below the image (ladderPanelPlacement.ts)
-  const oldLadderPosition = {
-    x: Math.max(8, paneLeft + 6),
-    y: Math.max(
-      8,
-      paneTop + (
-        paneSize.height
-        - Math.min(MW_LADDER_PANEL_CONTENT_SIZE.height, Math.max(120, paneSize.height - MW_LADDER_PANEL_CHROME_HEIGHT - 12))
-        - MW_LADDER_PANEL_CHROME_HEIGHT
-      ) / 2
-    )
-  }
+  const ladderRoom = Math.max(MW_LADDER_PANEL_MIN_HEIGHT, paneSize.height - 12)
+  const ladderHeight = Math.min(MW_LADDER_PANEL_HEIGHT, ladderRoom)
+  const oldLadderPosition = { x: Math.max(8, paneLeft + 6), y: Math.max(8, paneTop + (paneSize.height - ladderHeight) / 2) }
   const stackBox = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('.bs-image-canvas-pane .bs-image-canvas-stack')?.getBoundingClientRect() ?? null
   const ladderSpot: LadderPanelSpot | null =
     stackBox && stackBox.width > 0 && stackBox.height > 0
       ? ladderPanelSpot({
           image: { left: stackBox.left, top: stackBox.top, width: stackBox.width, height: stackBox.height },
           window: { width: window.innerWidth, height: window.innerHeight },
-          // the wider of the panel and the ladder list (its CSS width is 360 px; it opens from the panel's left edge), so the spot fits both (Prompt 204, TU-17)
-          panel: { width: Math.max(MW_LADDER_PANEL_CONTENT_SIZE.width + LADDER_PANEL_FRAME, LADDER_CHOOSER_WIDTH), height: Math.min(MW_LADDER_PANEL_CONTENT_SIZE.height, Math.max(120, paneSize.height - MW_LADDER_PANEL_CHROME_HEIGHT - 12)) + MW_LADDER_PANEL_CHROME_HEIGHT }
+          panel: { width: LADDER_CHOOSER_WIDTH, height: ladderHeight } // the ladder list is wider than the window and opens from its left edge, so the spot fits both (Prompt 204, TU-17)
         })
       : null
   const ladderDefaultPosition = ladderSpot ? { x: ladderSpot.x, y: ladderSpot.y } : oldLadderPosition
   const ladderListWidth = ladderSpot ? ladderSpot.width : undefined
-  const ladderMaxContent = Math.max(120, Math.min(paneSize.height - MW_LADDER_PANEL_CHROME_HEIGHT - 12, ladderSpot?.maxHeight != null ? ladderSpot.maxHeight - MW_LADDER_PANEL_CHROME_HEIGHT : Infinity))
+  const ladderMaxHeight = Math.max(MW_LADDER_PANEL_MIN_HEIGHT, Math.min(ladderRoom, ladderSpot?.maxHeight ?? Infinity))
+
+  // LW-5: the unit above each column of labels, in the pane's own pixels (never under the toolbar)
+  const unitHeadings = mwUnitHeadings(
+    mw.marks.flatMap((m) => {
+      const layout = layoutById.get(m.id)
+      if (!layout) return []
+      const at = sourceToLocal(layout.bubbleWorld, renderScale)
+      const offset = labelOffsets.get(m.id)
+      return [{
+        layout,
+        x: imageStackViewportPosition.left + at.x,
+        y: imageStackViewportPosition.top + at.y,
+        text: mwLabelText(m, mw.imageUnit),
+        valued: m.value_kda !== null,
+        dragged: !!offset && (offset.x !== 0 || offset.y !== 0)
+      }]
+    }),
+    mw.imageUnit,
+    { width: paneSize.width, height: paneSize.height, top: toolbarEdge.bottom + 2 }
+  )
   const inTutorial = useTutorialSession() !== null // Prompt 212: during a tour the panel always opens at its default place (a moved place is neither used nor stored)
 
   return (
@@ -793,6 +837,15 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
             />
           </div>
         )}
+        {unitHeadings.map((heading) => (
+          <div
+            key={heading.key}
+            className="bs-mw-unit-heading"
+            style={{ left: heading.x - heading.width / 2 - imageStackViewportPosition.left, top: heading.y - 13 - imageStackViewportPosition.top, width: heading.width, transform: `rotate(${heading.rotationDeg}deg)` }}
+          >
+            <span className="bs-size-unit">{mw.imageUnit}</span>
+          </div>
+        ))}
         {mw.marks.map((m) => {
           const layout = layoutById.get(m.id)
           return layout ? (
@@ -804,6 +857,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
                 allLayouts={markLayout}
                 renderScale={renderScale}
                 autoFocus={m.value_kda === null && mw.selectedId === m.id}
+                isNew={mw.isNewMark(m.id)}
               />
             </div>
           ) : null
@@ -841,9 +895,10 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
         <MwLadderPanel
           ladder={activeLadder}
           pickerOpen={ladderPickerOpen}
-          placedValues={placedLadderValues}
-          activeIndex={anno.ladderActiveIndex}
-          maxContentHeight={ladderMaxContent}
+          placedValues={ladder.placed}
+          freshValues={new Set(placing.sizes.keys())}
+          activeIndex={ladder.next}
+          maxHeight={ladderMaxHeight}
           defaultPosition={ladderDefaultPosition}
           listWidth={ladderListWidth}
           imageUnit={mw.imageUnit}

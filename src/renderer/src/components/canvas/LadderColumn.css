@@ -1,0 +1,111 @@
+/* LW-1..LW-4 (Prompt 336, spec Rev 354, mock-up 4): the unit once as a heading, the size labels, their tick lines, the lane */
+.bs-ladder-column {
+  display: grid;
+  grid-template-columns: auto auto;
+  width: max-content;
+}
+.bs-ladder-column__unit {
+  height: 36px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  margin-right: var(--bs-ladder-gap);
+}
+.bs-ladder-column__labels {
+  grid-column: 1;
+  grid-row: 2;
+  position: relative;
+}
+.bs-ladder-column__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.bs-ladder-column .bs-size-label {
+  position: absolute;
+  right: var(--bs-ladder-gap);
+}
+.bs-ladder-column .bs-size-dot {
+  right: 0;
+}
+button.bs-ladder-value {
+  cursor: pointer;
+}
+button.bs-ladder-value:hover {
+  background: var(--bs-row-hover);
+}
+
+/* the next size: one solid marker that slides over the labels and carries its own white numbers, so no number changes colour under it (LW-8, LW-9) */
+.bs-ladder-marker {
+  position: absolute;
+  top: 0;
+  right: var(--bs-ladder-gap);
+  z-index: 1;
+  height: 22px;
+  overflow: hidden;
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-accent-fill);
+  pointer-events: none;
+  transform: translateY(var(--bs-ladder-marker-y));
+  transition: transform var(--bs-dur-base) var(--bs-ease-enter), opacity var(--bs-dur-fast) var(--bs-ease-enter);
+}
+.bs-ladder-marker--none {
+  opacity: 0;
+}
+.bs-ladder-marker__numbers {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(-1 * var(--bs-ladder-marker-y)));
+  transition: transform var(--bs-dur-base) var(--bs-ease-enter);
+}
+.bs-ladder-marker__numbers b {
+  position: absolute;
+  right: 9.5px;
+  height: 22px;
+  color: var(--bs-on-accent);
+  font-size: var(--bs-font-13);
+  font-weight: 600;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root[data-motion='reduced'] .bs-ladder-marker,
+:root[data-motion='off'] .bs-ladder-marker,
+:root[data-motion='reduced'] .bs-ladder-marker__numbers,
+:root[data-motion='off'] .bs-ladder-marker__numbers {
+  transition: none;
+}
+
+/* LW-4: one border for every lane. The picture is a little wider than its box, so the outline drawn in it is cut off. */
+.bs-ladder-lane {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--bs-gray-400);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-black);
+}
+.bs-ladder-column .bs-ladder-lane {
+  grid-column: 2;
+  grid-row: 2;
+}
+.bs-ladder-lane img {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.bs-ladder-lane--small {
+  width: 14px;
+  height: 36px;
+  border-radius: 3px;
+}
+.bs-ladder-lane--small img {
+  top: -2%;
+  height: 104%;
+}

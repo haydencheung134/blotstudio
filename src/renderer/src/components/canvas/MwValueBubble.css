@@ -1,3 +1,5 @@
+/* The size labels on the blot (Prompt 336, LW-2, LW-5..LW-8; spec Rev 354, mock-up 4). The look of a label, its line, its dot and the unit is SizeLabel.css, shared with the
+   ladder window; here is where they go and the states only the blot has. */
 .bs-mw-value-bubble-pivot {
   position: absolute;
   width: 0;
@@ -5,92 +7,217 @@
   transform-origin: 0 0;
   z-index: 12; /* above the crop overlay canvas and its handles, below the magnification control — same layer as the name bubble */
 }
+.bs-mw-value-bubble-pivot--typing {
+  z-index: 13;
+}
 
 .bs-mw-value-bubble-border {
   position: absolute;
-  box-sizing: border-box;
-  background: color-mix(in srgb, var(--bs-white) 50%, transparent);
-  border: 1.5px solid var(--bs-primary); /* filled, unfocused */
-  border-radius: 6px;
-  padding: var(--bs-space-4) var(--bs-space-8);
-  display: flex;
-  align-items: center;
-  gap: var(--bs-space-4);
-  top: 0;
-  cursor: grab; /* the border/padding area is draggable — the text itself keeps the default text cursor */
+  top: -11px;
+  padding: 0 var(--bs-space-4);
+  cursor: grab; /* the border/padding area is draggable — the text itself keeps the text cursor */
 }
-
 .bs-mw-value-bubble-border--right {
   left: 0;
-  transform: translateY(-50%);
 }
-
 .bs-mw-value-bubble-border--left {
   right: 0;
-  transform: translateY(-50%);
 }
 
-.bs-mw-value-bubble-border:focus-within,
-.bs-mw-value-bubble-border--attention {
-  border-color: var(--bs-warning); /* focused, no value entered yet, or engaged (selected) — existing amber token */
+/* LW-6: the orange outlines are approved (typing, and a mark that still has no size) */
+.bs-mw-value-bubble-border--empty {
+  border: 1.5px dashed var(--bs-warning);
+  background: var(--bs-bg-panel);
 }
-
-.bs-mw-value-bubble,
-.bs-mw-value-bubble-measure {
-  box-sizing: border-box;
-  font: inherit;
-  font-family: var(--bs-control-font-family);
-  font-size: var(--bs-control-font-size);
-  white-space: pre;
+.bs-mw-value-bubble-border--selected {
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent-text);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bs-primary) 40%, transparent);
+}
+.bs-mw-value-bubble-border--typing {
+  top: -13px;
+  height: 26px;
+  padding: 0 var(--bs-space-2) 0 var(--bs-space-8);
+  border: 2px solid var(--bs-warning);
+  background: var(--bs-bg-panel);
+  cursor: default;
 }
 
 .bs-mw-value-bubble {
-  border: none;
-  background: transparent;
-  padding: 0;
-  color: var(--bs-fg);
+  box-sizing: border-box;
+  height: 18px;
   min-width: 1px;
-}
-
-.bs-mw-value-bubble-border--left .bs-mw-value-bubble {
-  text-align: right;
-}
-
-.bs-mw-value-bubble:focus {
+  padding: 0 var(--bs-space-4);
+  border: 0;
+  border-radius: 3px;
   outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: var(--bs-font-13);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: text;
 }
-
-.bs-mw-value-bubble::placeholder {
-  color: var(--bs-text-disabled);
+.bs-mw-value-bubble:hover {
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent-text);
 }
-
-/* Prompt 333 (LD-8): the unit after the number (a press on it drags the bubble, like the padding), and the small choice while the image has no other mark */
-.bs-mw-value-bubble-unit,
-.bs-mw-value-bubble-unit-choice {
-  flex: none;
-  font-family: var(--bs-control-font-family);
-  font-size: var(--bs-control-font-size);
+.bs-mw-value-bubble-border--typing .bs-mw-value-bubble {
+  padding: 0;
+  background: transparent;
   color: var(--bs-fg);
+  text-align: left;
 }
-
-.bs-mw-value-bubble-unit {
+.bs-mw-value-bubble::selection {
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent-text);
+}
+.bs-mw-value-bubble::placeholder {
+  color: var(--bs-fg-muted);
+  opacity: 1;
+}
+.bs-mw-value-bubble-own-unit {
+  white-space: pre;
   pointer-events: none;
-  user-select: none;
 }
 
-.bs-mw-value-bubble-unit-choice {
-  height: 20px;
-  padding: 0 var(--bs-space-2);
-  border: 1px solid var(--bs-divider);
+/* LW-7: the unit button in the label being typed, and its menu */
+.bs-mw-unit-button {
+  height: 18px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+  margin-left: var(--bs-space-4);
+  padding: 0 var(--bs-space-4);
+  border: 0;
   border-radius: var(--bs-radius-input);
-  background: var(--bs-bg-panel);
+  background: var(--bs-bg-sunken);
+  color: var(--bs-fg);
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  line-height: 1;
   cursor: pointer;
 }
+.bs-mw-unit-button:hover,
+.bs-mw-unit-button[aria-expanded='true'] {
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent-text);
+}
+.bs-mw-unit-chevron,
+.bs-mw-unit-tick {
+  width: 9px;
+  height: 9px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.bs-mw-unit-button[aria-expanded='true'] .bs-mw-unit-chevron {
+  transform: rotate(180deg);
+}
+.bs-mw-unit-menu {
+  position: fixed;
+  z-index: 95;
+  padding: var(--bs-space-4);
+  border: 1px solid var(--bs-divider);
+  border-radius: 8px;
+  background: var(--bs-bg-panel);
+  box-shadow: var(--bs-shadow-raised);
+}
+.bs-mw-unit-choice {
+  display: grid;
+  grid-template-columns: var(--bs-unit-column, 57px) 39px 14px;
+  align-items: center;
+  padding: var(--bs-space-4) var(--bs-space-8) var(--bs-space-4) var(--bs-space-4);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--bs-fg);
+  font-size: var(--bs-font-13);
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bs-mw-unit-choice b {
+  font-weight: 600;
+}
+.bs-mw-unit-choice:hover:not([aria-disabled='true']),
+.bs-mw-unit-choice:focus-visible {
+  background: var(--bs-row-hover);
+}
+.bs-mw-unit-choice[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+.bs-mw-unit-tick {
+  width: 12px;
+  height: 12px;
+  stroke: var(--bs-primary);
+}
 
-.bs-mw-value-bubble-measure {
+/* the line from the label to the mark's point, and the point */
+.bs-mw-mark-line {
   position: absolute;
-  left: -9999px;
-  top: 0;
-  visibility: hidden;
+  z-index: 11;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
   pointer-events: none;
+}
+.bs-mw-mark-dot {
+  z-index: 11;
+}
+.bs-mw-mark-dot--selected {
+  outline: 1.5px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+.bs-mw-mark--outside {
+  stroke: var(--bs-danger);
+}
+.bs-size-dot.bs-mw-mark--outside {
+  border-color: var(--bs-danger);
+  background: var(--bs-danger);
+}
+
+/* LW-5: the unit above a column of labels; on a filled chip, as it may lie on the picture */
+.bs-mw-unit-heading {
+  position: absolute;
+  z-index: 11;
+  height: 26px;
+  display: flex;
+  justify-content: center;
+  border-radius: 4px 4px 0 0;
+  background: var(--bs-bg-panel);
+  pointer-events: none;
+}
+
+/* LW-8: a label just placed comes in from outside, first; then its line and dot (SizeLabel.css) */
+@keyframes bs-mw-label-in-left {
+  from {
+    opacity: 0;
+    translate: -8px 0;
+  }
+}
+@keyframes bs-mw-label-in-right {
+  from {
+    opacity: 0;
+    translate: 8px 0;
+  }
+}
+.bs-mw-value-bubble-border--new.bs-mw-value-bubble-border--left {
+  animation: bs-mw-label-in-left var(--bs-dur-base) var(--bs-ease-enter);
+}
+.bs-mw-value-bubble-border--new.bs-mw-value-bubble-border--right {
+  animation: bs-mw-label-in-right var(--bs-dur-base) var(--bs-ease-enter);
+}
+:root[data-motion='reduced'] .bs-mw-value-bubble-border--new.bs-mw-value-bubble-border--left,
+:root[data-motion='reduced'] .bs-mw-value-bubble-border--new.bs-mw-value-bubble-border--right {
+  animation-name: bs-fade-in;
+  animation-duration: var(--bs-dur-fast);
+}
+:root[data-motion='off'] .bs-mw-value-bubble-border--new.bs-mw-value-bubble-border--left,
+:root[data-motion='off'] .bs-mw-value-bubble-border--new.bs-mw-value-bubble-border--right {
+  animation: none;
 }

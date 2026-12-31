@@ -32,7 +32,7 @@ export const samplePoint = (fraction: number): number => SAMPLE_MARGIN + SAMPLE_
 export const SAMPLE_VERSION = 2
 export const SAMPLE_LADDER_KDA: readonly number[] = [250, 150, 100, 75, 50, 37, 25]
 export const SAMPLE_LADDER_BAND_FRACTIONS: readonly number[] = [0.1, 0.22, 0.34, 0.46, 0.58, 0.7, 0.82]
-export const SAMPLE_LADDER_NAME = 'Bio-Rad Precision Plus Protein All Blue' // the ladder the tour chooses (its list starts with the same sizes)
+export const SAMPLE_LADDER_NAME = 'Precision Plus All Blue' // the ladder the tour chooses (its list starts with the same sizes)
 // the position of the ladder picture in the sample's imported blots (SAMPLE_IMPORTED: A, B, then E)
 export const SAMPLE_LADDER_INDEX = 2
 // Prompt 206 (spec Rev 298 TU-22): the `Files and folders` tour's additions. Made after the five pictures above, which do not change.

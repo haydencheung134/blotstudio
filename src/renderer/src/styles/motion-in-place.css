@@ -57,6 +57,7 @@
 .bs-panel-list-newmenu,
 .bs-import-strip-places-menu,
 .bs-colour-picker__popover,
+.bs-mw-unit-menu,
 .bs-topbar-history-menu {
   transform-origin: var(--bs-motion-origin, 0 0);
   animation: bs-menu-in var(--bs-dur-fast) var(--bs-ease-enter);
@@ -89,6 +90,7 @@
 :root[data-motion='reduced'] .bs-panel-list-newmenu,
 :root[data-motion='reduced'] .bs-import-strip-places-menu,
 :root[data-motion='reduced'] .bs-colour-picker__popover,
+:root[data-motion='reduced'] .bs-mw-unit-menu,
 :root[data-motion='reduced'] .bs-topbar-history-menu,
 :root[data-motion='reduced'] .bs-modal-overlay > *,
 :root[data-motion='reduced'] .bs-split-overlay > *,
@@ -105,6 +107,7 @@
 :root[data-motion='off'] .bs-panel-list-newmenu,
 :root[data-motion='off'] .bs-import-strip-places-menu,
 :root[data-motion='off'] .bs-colour-picker__popover,
+:root[data-motion='off'] .bs-mw-unit-menu,
 :root[data-motion='off'] .bs-topbar-history-menu,
 :root[data-motion='off'] .bs-modal-overlay > *,
 :root[data-motion='off'] .bs-split-overlay > *,
@@ -253,7 +256,7 @@
 }
 .bs-finish-label::after {
   content: attr(data-widest);
-  padding-left: calc(12px + var(--bs-space-4)); /* the tick and its gap */
+  padding-left: calc(var(--bs-space-12) + var(--bs-space-4)); /* the tick and its gap */
   visibility: hidden;
 }
 
