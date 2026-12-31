@@ -136,8 +136,8 @@ async function run(): Promise<void> {
       for (const l of Array.isArray(lanes) ? lanes : []) drawn = drawn && (await darkIn(a.images[0], l.xPicturePx - 6, 2, l.xPicturePx + 6, place!.top))
       check(drawn, 'the lane numbers are drawn above the panel at the caption\'s x positions')
       check(!(await darkIn(a.images[0], 0, place!.top + 5, place!.left - 3, place!.top + place!.height - 5)), 'no kDa tick at the left of panel A (it has no MW mark)')
-      // Prompt 333 (LD-10): marks can be bp / nt too, so the sentence says which unit a number has
-      check((cap?.mwTicks ?? []).length === 0 && /Numbers ABOVE the panel are the stored quantification lanes/.test(cap?.numbers ?? '') && /Numbers at the LEFT are MW marks \(a bare number is kDa; bp, kb and nt are written out\)/.test(cap?.numbers ?? ''), 'the caption explains every number')
+      // Prompt 333 (LD-10): marks can be bp / nt too, so the sentence says which unit a number has; Prompt 335 (UN-7): it also says that a kb number in the JSON is in bp
+      check((cap?.mwTicks ?? []).length === 0 && /Numbers ABOVE the panel are the stored quantification lanes/.test(cap?.numbers ?? '') && /Numbers at the LEFT are MW marks \(a bare number is kDa; bp, kb and nt are written out; in this JSON the number of a kb mark is in bp\)/.test(cap?.numbers ?? ''), 'the caption explains every number')
       check(/quantification lanes 1, 2, 3, 4, 5, 6/.test(a.captions[0] ?? '') && /Numbers at its left: none/.test(a.captions[0] ?? ''), 'the caption line names the lanes and says there are no kDa ticks', a.captions[0] ?? '')
       const leaks = stringsOutsideUserText(a.json).filter((t) => /SENTINEL/.test(t) || t.includes(root))
       check(leaks.length === 0 && !/SENTINEL/.test(a.captions[0] ?? ''), 'privacy: no sentinel or path outside userText, none in the caption line', leaks.join(' | '))
