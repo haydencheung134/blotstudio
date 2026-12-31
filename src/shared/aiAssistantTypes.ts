@@ -88,18 +88,18 @@ export function prepareProgressText(p: AiPrepareProgress | null): string | null 
   return p.total === 0 ? 'There are no figures to prepare.' : `Figures prepared: ${p.done} of ${p.total}.`
 }
 
-// Prompt 233 (AI-20) - Settings > AI assistants > What assistants can use: the ticks, in the order they are shown (the keys are settings.json `aiAllow`'s). Prompt 234 adds the fifth.
-export const AI_ALLOW_CHOICES: ReadonlyArray<{ key: 'images' | 'original' | 'overlays' | 'profiles' | 'figures'; label: string }> = [
+// Prompt 233 (AI-20) - Settings > AI assistants > What they can see: the switches, in the order they are shown (the keys are settings.json `aiAllow`'s). Prompt 234 adds the fifth.
+export const AI_ALLOW_CHOICES: ReadonlyArray<{ key: 'images' | 'original' | 'overlays' | 'profiles' | 'figures'; label: string; note?: string }> = [
   { key: 'images', label: 'Images, as you see them' },
-  { key: 'original', label: 'Original image data (without your display settings)' },
-  { key: 'overlays', label: 'Crops, MW marks and regions drawn on images' },
+  { key: 'original', label: 'Original image data', note: 'Without your display settings' },
+  { key: 'overlays', label: 'Crops, size marks and regions' },
   { key: 'profiles', label: 'Quantification profiles' },
-  { key: 'figures', label: 'Figures and charts (a picture is saved each time a figure changes)' }
+  { key: 'figures', label: 'Figures and charts', note: 'A picture is saved each time a figure changes' }
 ]
 
-// Prompt 233 (AI-20) - the three steps of `How to connect` (each at most 10 words), the example question and the Claude Code line
-export const AI_CONNECT_STEPS: readonly string[] = ['Turn on access and tick what it may use.', 'Press Add for the AI app you use.', 'Quit and reopen that app.']
+// Prompt 233 (AI-20), ST-11 (Prompt 343) - the three steps of `Connect`, the example question and the Claude Code line
 export const AI_CONNECT_EXAMPLE = 'Summarise the blots in my latest folder.'
+export const AI_CONNECT_STEPS: readonly string[] = ['Access is on', 'Add BlotStudio to your AI app', `Quit and reopen that app, then ask it: “${AI_CONNECT_EXAMPLE}”`]
 export const AI_CONNECT_CLAUDE_CODE = 'Claude Code: press Copy command and paste it in a terminal.'
 // Codex and the ChatGPT desktop app share Codex's config.toml; ChatGPT on the web cannot start a program on this computer
 export const AI_CONNECT_CODEX = 'Codex CLI: paste the copied command in a terminal.'

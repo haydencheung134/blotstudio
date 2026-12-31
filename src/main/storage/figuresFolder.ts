@@ -1,5 +1,5 @@
 // Prompt 272 (spec Rev 326 FF-1, RN-3) - the library's readable Figures folder: `<library>/Figures/<My Figures folder path>/<figure name>/<figure name>.pdf` and
-// `.png`, written at each Finish save into the library (and by `Write all figures now`) while Settings > Storage `Keep a Figures folder in the library` is on.
+// `.png`, written at each Finish save into the library (and by `Write all figures now`) while Settings > Export `Keep a Figures folder in the library` is on.
 // A hidden `.blotstudio-figure-id` file in each figure folder ties it to its figure: a renamed or moved figure renames / moves its folder at its next write;
 // a figure in the Recycle Bin (or deleted) loses its folder (pruned here and in the Library index cycle; written again when it is restored). Name clashes get
 // ` (2)`. Never written in a review package, while paused, or while another computer holds the library (RN-3). Passports stay in `passports/` (IR-8).

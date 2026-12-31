@@ -704,8 +704,8 @@ const REVIEWING_STEPS: readonly TutorialStep[] = [
   },
   {
     id: 'verify',
-    // Prompt 250 (SP-5): Settings opens at its `Save` page; the step points at that list entry first, then at the button on the page
-    shows: [named('Save', ZONE(settingsTabTarget('save'))), named('Verify passport', ZONE('verify-passport')), named('Exports', null)],
+    // Prompt 250 (SP-5): Settings opens at its `Export` page; the step points at that list entry first, then at the button on the page
+    shows: [named('Export', ZONE(settingsTabTarget('save'))), named('Verify passport', ZONE('verify-passport')), named('Exports', null)],
     title: 'Check a saved figure',
     target: 'verify-passport',
     prepare: 'saveAndOpenSettings',
@@ -720,7 +720,7 @@ const REVIEWING_STEPS: readonly TutorialStep[] = [
       { do: 'click' }
     ],
     text:
-      'Settings is open at its `Save` page. Choose `Verify passport`, pick the PNG you saved in `Exports`: it checks the picture against its passport.'
+      'Settings is open at its `Export` page. Choose `Verify passport`, pick the PNG you saved in `Exports`: it checks the picture against its passport.'
   },
   {
     id: 'package',
@@ -1177,13 +1177,13 @@ const REVIEW_STEPS: readonly TutorialStep[] = [
   },
   {
     id: 'passport',
-    shows: [named('Save', ZONE(settingsTabTarget('save'))), named('Verify passport', ZONE('verify-passport'))],
+    shows: [named('Export', ZONE(settingsTabTarget('save'))), named('Verify passport', ZONE('verify-passport'))],
     title: 'The passport and Verify',
     target: 'verify-passport',
     prepare: 'openSettingsExport',
     allow: ['verify-passport'],
     cardOnly: true,
-    text: 'Each figure carries its passport: where every panel came from. Settings > `Save` > `Verify passport` checks a figure file against it.'
+    text: 'Each figure carries its passport: where every panel came from. Settings > `Export` > `Verify passport` checks a figure file against it.'
   },
   {
     id: 'redraw',

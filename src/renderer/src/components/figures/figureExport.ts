@@ -1022,7 +1022,7 @@ export async function exportPanelToPng(
   )
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Failed to get a 2D context for PNG export')
-  fillFigurePngBackground(ctx, canvas.width, canvas.height, options?.background) // EX-2 / BG-2: white unless the caller asks for transparent (Settings > Save `Figure background`)
+  fillFigurePngBackground(ctx, canvas.width, canvas.height, options?.background) // EX-2 / BG-2: white unless the caller asks for transparent (Settings > Export `Figure background`)
   ctx.scale(exportScale, exportScale)
   ctx.translate(bleed.left, bleed.top)
   const decodeCache: DecodeCache = new Map() // separate instance from SVG export's own — §6.1

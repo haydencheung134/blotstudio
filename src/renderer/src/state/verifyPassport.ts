@@ -1,4 +1,4 @@
-// Prompt 186 (GA-3) - the `Verify passport` window is opened from Settings > Save (it left the Gallery toolbar). Its open state lives here, outside any window that opens
+// Prompt 186 (GA-3) - the `Verify passport` window is opened from Settings > Export (it left the Gallery toolbar). Its open state lives here, outside any window that opens
 // it, and it is rendered once at the top of the app (VerifyPassportHost), so the picker and the result survive Settings closing (UI-28: a window that sat inside another one lost its
 // result when that one remounted).
 import { useSyncExternalStore } from 'react'

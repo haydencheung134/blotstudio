@@ -46,7 +46,7 @@ function selectIn<T>(db: Database.Database, sql: (placeholders: string) => strin
 export class PackageRefusal extends Error {}
 
 export interface ClosureOptions {
-  everyChannel: boolean // Settings > Save `Review packages: include every channel of a used image set` (default on)
+  everyChannel: boolean // Settings > Export `Review packages: include every channel of a used image set` (default on)
   // Prompt 273 (SH-3): a share starts from images too (an image, an image set, an image-browser folder): these are seeds beside the figures' own
   imageIds?: readonly string[]
   // Prompt 273 (SH-10 `Share without them`): images left out (their stored file is missing). They are never packed and raise no problem; their set's other
@@ -170,7 +170,7 @@ export interface LibraryCopyCounts {
 }
 
 export interface CopyOptions {
-  // Prompt 237 (IR-6): Settings > Save `Include names, comments and file paths (open review)` (default OFF). Off = in the PACKAGE copy only, every stored
+  // Prompt 237 (IR-6): Settings > Export `Include names, comments and file paths (open review)` (default OFF). Off = in the PACKAGE copy only, every stored
   // file name is reduced to its bare name (images.original_filename, acquisitions.source_name, image_replacements old / new file names) and the private
   // acquisition fields scan_user, scan_comment, raw_metadata_text are NULL. On = everything as stored (Prompt 169's behaviour).
   openReview: boolean

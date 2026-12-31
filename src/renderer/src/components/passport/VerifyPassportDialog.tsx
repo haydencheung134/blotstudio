@@ -9,7 +9,7 @@ import { userErrorText } from '../../../../shared/userErrorText'
 import type { SignatureCheckResult } from '../../../../shared/openblot/signatureTypes'
 import SignatureResult from './SignatureResult'
 
-// Prompt 165 (spec 10B FP-10) - `Verify passport` (Settings > Save, rendered once at the top of the app by VerifyPassportHost, and the figure's `Export Figure ▾` menu). The picker opens first; the result window shows
+// Prompt 165 (spec 10B FP-10) - `Verify passport` (Settings > Export, rendered once at the top of the app by VerifyPassportHost, and the figure's `Export Figure ▾` menu). The picker opens first; the result window shows
 // one summary line, the file rows, the figure row and one row per panel. Read-only: nothing is written anywhere. The dialog shell is the paste dialog's.
 function Row({ row }: { row: VerifyRow }): JSX.Element {
   return (

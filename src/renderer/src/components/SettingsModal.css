@@ -1,258 +1,580 @@
-/* §3.7 — the Settings window. .bs-modal-overlay (backdrop / centering) is the shared one (DuplicateResolutionModal.css). */
+/* §3.7, ST-1..ST-5 (Prompt 343, settings mock-up 2) - the Settings window. .bs-modal-overlay (backdrop / centering) is the shared one (DuplicateResolutionModal.css). */
 .bs-settings-modal {
+  /* one size on every page: 1088 x 720 px, or what the app window allows (the title bar's height stays free above and below) */
+  width: min(1088px, calc(100vw - 2 * var(--bs-space-24)));
+  height: min(720px, calc(100vh - 2 * var(--bs-header-height)));
+  display: grid;
+  grid-template: minmax(0, 1fr) / 216px minmax(0, 1fr);
+  overflow: hidden;
   background: var(--bs-bg-panel);
+  border: 1px solid var(--bs-border);
   border-radius: var(--bs-modal-radius);
-  box-shadow: var(--bs-panel-shadow);
-  /* Prompt 250 (SP-1): wider, with the list of pages on the left; a fixed height (up to 85 % of the app window) so the list and Close stay put between pages */
-  width: 880px;
-  max-width: 92vw;
-  height: min(720px, 85vh);
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
+  box-shadow: var(--bs-shadow-lift);
+  box-sizing: border-box;
   font-size: var(--bs-control-font-size);
+  line-height: 1.45;
   color: var(--bs-fg);
 }
-
-/* LC-1 (Prompt 337): the Ladders page holds a table with a preview beside it, so the window is wider there */
-.bs-settings-modal--wide {
-  width: 1088px;
+.bs-settings-modal [hidden] {
+  display: none;
 }
 
-.bs-settings-header {
-  padding: var(--bs-space-16) var(--bs-space-16) var(--bs-space-8);
-}
-
-.bs-settings-title {
-  margin: 0;
-  font-weight: 600;
-  font-size: var(--bs-font-15);
-}
-
-/* Prompt 250 (SP-1, SP-2): the list strip (200 px) and the page beside it; only the page scrolls */
-.bs-settings-columns {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  border-top: 1px solid var(--bs-divider);
-}
-
-.bs-settings-nav {
-  flex: 0 0 200px;
+/* the left column: the title on the page title's line, the search, the pages; only the pages scroll */
+.bs-settings-side {
   display: flex;
   flex-direction: column;
-  gap: var(--bs-space-2);
-  padding: var(--bs-space-8);
-  overflow-y: auto;
+  min-height: 0;
+  padding: var(--bs-space-12) var(--bs-space-8) 0;
+  background: var(--bs-bg-subtle);
   border-right: 1px solid var(--bs-divider);
 }
-
-.bs-settings-nav-item {
-  text-align: left;
-  border: 0;
-  border-radius: var(--bs-radius-control);
-  background: transparent;
-  color: var(--bs-fg);
-  font: inherit;
-  font-size: var(--bs-font-13);
-  padding: var(--bs-space-8) var(--bs-space-12);
-  cursor: pointer;
-  box-shadow: inset 3px 0 0 transparent;
+.bs-settings-title {
+  margin: 0 0 var(--bs-space-8);
+  padding: 0 var(--bs-space-12);
+  font-size: var(--bs-heading-17);
+  font-weight: 600;
+  line-height: 32px;
 }
-
-.bs-settings-nav-item:hover {
+.bs-settings-find {
+  flex: none;
+  width: 100%;
+  margin-bottom: var(--bs-space-4);
+}
+.bs-settings-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 calc(-1 * var(--bs-space-8));
+  padding: 0 var(--bs-space-8) var(--bs-space-8);
+}
+.bs-settings-nav-group {
+  padding: var(--bs-space-12) var(--bs-space-12) var(--bs-space-4);
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg-muted);
+}
+.bs-settings-nav-item {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 30px;
+  padding: var(--bs-space-4) var(--bs-space-12);
+  border-radius: var(--bs-radius-control);
+  color: var(--bs-fg);
+  font-size: var(--bs-font-13);
+  text-align: left;
+}
+.bs-settings-nav-item:hover:not(:disabled) {
   background: var(--bs-row-hover);
 }
-
-/* the window's one standout: the selected chip look (accent wash, accent text, accent bar), never orange */
+/* the window's one standout: the selected page (accent wash, accent text), never orange */
 .bs-settings-nav-item--selected,
-.bs-settings-nav-item--selected:hover {
+.bs-settings-nav-item--selected:hover:not(:disabled) {
   background: var(--bs-accent-soft);
   color: var(--bs-accent-text);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--bs-accent);
 }
-
-/* Prompt 260 (W-3): the ring shows only on the selected entry, only while the keyboard is used (a press on another page moves focus there) */
-.bs-settings-nav-item--selected:focus-visible {
+/* Prompt 260 (W-3): the ring shows only while the keyboard is used */
+.bs-settings-nav-item:focus-visible {
   outline: 2px solid var(--bs-focus);
   outline-offset: -2px;
 }
+/* ST-5: a page without a result */
+.bs-settings-nav-item:disabled {
+  opacity: 0.45;
+}
 
-.bs-settings-body {
-  flex: 1;
+/* the page: its title and the X stay, the body scrolls */
+.bs-settings-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
+}
+.bs-settings-page-title {
+  flex: none;
+  margin: 0;
+  padding: var(--bs-space-12) calc(var(--bs-space-24) + var(--bs-space-24)) var(--bs-space-12) calc(var(--bs-space-16) + var(--bs-space-16));
+  overflow-wrap: anywhere;
+  font-size: var(--bs-heading-17);
+  font-weight: 600;
+  line-height: 32px;
+}
+.bs-settings-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.bs-settings-body {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: var(--bs-space-4) var(--bs-space-16) var(--bs-space-12);
+  scrollbar-gutter: stable;
+  padding: 0 var(--bs-space-16) var(--bs-space-24) calc(var(--bs-space-16) + var(--bs-space-16));
+  container-type: inline-size;
+}
+.bs-settings-none {
+  margin: var(--bs-space-24) 0;
+  color: var(--bs-fg-muted);
 }
 
-/* A titled section: the window takes further sections later by adding more of these. */
-.bs-settings-section {
-  padding: var(--bs-space-8) 0;
+/* a page's titled groups, at most 720 px wide (Ladders and Keyboard shortcuts fill the window) */
+.bs-settings-group {
+  max-width: 720px;
+}
+#bs-settings-shortcuts .bs-settings-group {
+  max-width: none;
+}
+.bs-settings-group + .bs-settings-group,
+.bs-settings-section:not([hidden]) ~ .bs-settings-section {
+  margin-top: calc(var(--bs-space-16) + var(--bs-space-16));
+}
+.bs-settings-group-title {
+  margin: 0 0 var(--bs-space-4);
+  font-size: var(--bs-font-13);
+  font-weight: 600;
+}
+.bs-settings-lead {
+  padding-bottom: var(--bs-space-12);
+}
+.bs-settings-link {
+  color: var(--bs-accent);
+}
+.bs-settings-link:hover {
+  text-decoration: underline;
+}
+
+/* results: a group without a found row goes, the link to the page stands above what was found */
+.bs-settings-body--results .bs-settings-group:not(:has([data-find]:not([hidden]))) {
+  display: none;
+}
+.bs-settings-crumb {
+  margin-bottom: var(--bs-space-8);
+  font-size: var(--bs-font-12);
+}
+
+/* one setting: label and description, the control at the right */
+.bs-settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--bs-space-4) var(--bs-space-24);
+  align-items: center;
+  padding: var(--bs-space-12) 0;
+}
+.bs-settings-row:not([hidden]) ~ .bs-settings-row,
+.bs-settings-lead:not([hidden]) ~ .bs-settings-row {
   border-top: 1px solid var(--bs-divider);
 }
-
-.bs-settings-section:first-child {
-  border-top: 0;
+.bs-settings-row--sub {
+  padding-left: var(--bs-space-24);
 }
-
-/* Prompt 250 (SP-1): the section's title is its page's heading */
-.bs-settings-section-title {
-  margin: 0 0 var(--bs-space-8);
-  font-size: var(--bs-font-15);
-  font-weight: 600;
-  color: var(--bs-fg);
-}
-
-.bs-settings-check {
-  display: flex;
-  align-items: center;
-  gap: var(--bs-space-8);
-  padding: var(--bs-space-4) 0;
+.bs-settings-row--switch {
   cursor: pointer;
 }
+.bs-settings-row--disabled {
+  cursor: default;
+}
+.bs-settings-row-label,
+.bs-settings-row-note,
+.bs-settings-row-more {
+  display: block;
+}
+.bs-settings-row-label--off {
+  color: var(--bs-text-disabled);
+}
+.bs-settings-row-note {
+  max-width: 60ch;
+  margin-top: var(--bs-space-2);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  overflow-wrap: anywhere;
+}
+.bs-settings-row-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bs-space-8);
+}
+.bs-settings-row--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.bs-settings-row--wide .bs-settings-row-control {
+  justify-content: flex-start;
+  margin-top: var(--bs-space-4);
+}
+.bs-settings-value {
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+.bs-settings-note {
+  max-width: 90ch;
+  margin: var(--bs-space-4) 0 var(--bs-space-8);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+  overflow-wrap: anywhere;
+}
+/* a question asked in place (a password, a confirmation with a long text) */
+.bs-settings-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bs-space-8);
+  margin: var(--bs-space-12) 0;
+  padding: var(--bs-space-12) var(--bs-space-16);
+  border: 1px solid var(--bs-border-strong);
+  border-radius: var(--bs-radius-control);
+}
+.bs-settings-question-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bs-settings-question-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--bs-space-8);
+}
 
-.bs-settings-check--master {
+/* the controls */
+.bs-settings-input,
+.bs-settings-body select {
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 var(--bs-space-8);
+  border: 1px solid var(--bs-border-strong);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-bg-input);
+  color: var(--bs-fg);
+}
+.bs-settings-input::placeholder {
+  color: var(--bs-fg-muted);
+}
+.bs-settings-input:focus-visible,
+.bs-settings-body select:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: -1px;
+}
+.bs-settings-input[aria-invalid='true'] {
+  border-color: var(--bs-danger);
+}
+.bs-settings-input--short {
+  width: 64px;
+}
+.bs-settings-body select {
+  max-width: 240px;
+}
+.bs-settings-body select:disabled {
+  color: var(--bs-text-disabled);
+}
+.bs-settings-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--bs-fg-muted);
+  border-radius: 10px;
+  background: var(--bs-bg-sunken);
+  cursor: pointer;
+  transition: background-color var(--bs-dur-quick);
+}
+.bs-settings-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bs-fg-muted);
+  transition: transform var(--bs-dur-quick) var(--bs-ease-move);
+}
+.bs-settings-switch:checked {
+  border-color: var(--bs-accent-fill);
+  background: var(--bs-accent-fill);
+}
+.bs-settings-switch:checked::after {
+  background: var(--bs-on-accent);
+  transform: translateX(16px);
+}
+.bs-settings-switch:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: 2px;
+}
+.bs-settings-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:root[data-motion='reduced'] .bs-settings-switch::after,
+:root[data-motion='off'] .bs-settings-switch::after {
+  transition: none;
+}
+.bs-settings-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: var(--bs-space-2);
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-bg-sunken);
+}
+.bs-settings-segments label {
+  position: relative;
+  cursor: pointer;
+}
+.bs-settings-segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.bs-settings-segments label > span {
+  display: block;
+  padding: var(--bs-space-2) var(--bs-space-12);
+  border: 1px solid transparent;
+  border-radius: var(--bs-radius-input);
+}
+.bs-settings-segments label:hover > span {
+  background: var(--bs-row-hover);
+}
+.bs-settings-segments input:checked + span {
+  border-color: var(--bs-border-strong);
+  background: var(--bs-bg-panel);
   font-weight: 600;
 }
-
-/* The per-kind checkboxes are indented under the master and greyed (their states kept) while it is off. */
-.bs-settings-kinds {
-  margin-left: var(--bs-space-24);
+.bs-settings-segments input:focus-visible + span {
+  outline: 2px solid var(--bs-focus);
 }
-
-.bs-settings-kinds--off {
-  opacity: 0.5;
+.bs-settings-segments[aria-disabled='true'] {
+  opacity: 0.45;
 }
-
-.bs-settings-kinds--off .bs-settings-check {
+.bs-settings-segments[aria-disabled='true'] label {
   cursor: default;
 }
 
-.bs-settings-footer {
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--bs-space-8) var(--bs-space-16) var(--bs-space-16);
-  border-top: 1px solid var(--bs-divider);
+/* Appearance: the themes as pictures */
+.bs-theme-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--bs-space-12);
+  width: 100%;
+  text-align: center;
 }
-
-.bs-settings-close {
+.bs-theme-tiles label {
+  position: relative;
   cursor: pointer;
 }
-
-.bs-settings-note { margin: var(--bs-space-4) 0 0 var(--bs-space-24); font-size: var(--bs-font-12); line-height: 1.4; color: var(--bs-fg-muted); }
-
-/* Prompt 148 - Settings > Storage */
-.bs-settings-storage {
-  border-collapse: collapse;
-  font-size: var(--bs-font-13);
-  margin: var(--bs-space-4) 0 var(--bs-space-8);
-}
-.bs-settings-storage td {
-  padding: var(--bs-space-2) var(--bs-space-12) var(--bs-space-2) 0;
-}
-.bs-settings-storage td:nth-child(2) {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.bs-settings-storage-note {
-  color: var(--bs-fg-muted);
-  font-size: var(--bs-font-12);
-}
-.bs-settings-storage-sub td:first-child {
-  padding-left: var(--bs-space-8);
-  color: var(--bs-text-3);
-}
-.bs-settings-confirm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bs-space-4);
-}
-
-/* Prompt 181 (TU-3): the tutorial's start row */
-.bs-settings-tutorial {
-  display: flex;
-  align-items: center;
-  gap: var(--bs-space-8);
-  flex-wrap: wrap;
-}
-
-/* KB-4 (Prompt 203): the keyboard shortcut list - one group per place, a key and what it does on each row (read only) */
-.bs-shortcut-group {
-  margin-top: var(--bs-space-8);
-}
-
-.bs-shortcut-group-title {
-  margin: 0 0 var(--bs-space-4);
-  font-size: var(--bs-font-12);
-  font-weight: 700;
-}
-
-.bs-shortcut-list {
+.bs-theme-tiles input {
+  position: absolute;
   margin: 0;
+  opacity: 0;
+}
+.bs-theme-tile {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr);
+  height: 72px;
+  margin-bottom: var(--bs-space-8);
+  overflow: hidden;
+  border: 1px solid;
+  border-radius: var(--bs-modal-radius);
+}
+.bs-theme-tile > span:first-child {
+  border-right: 1px solid;
+}
+.bs-theme-tile > span:last-child {
+  display: grid;
+  align-content: center;
+  gap: var(--bs-space-8);
+  padding: 0 var(--bs-space-8);
+}
+.bs-theme-tile > span:last-child > span {
+  height: 5px;
+  border-radius: 3px;
+}
+.bs-theme-tile > span:last-child > span:first-child {
+  width: 50%;
+}
+.bs-theme-tiles input:checked + .bs-theme-tile {
+  outline: 2px solid var(--bs-accent);
+  outline-offset: 2px;
+}
+.bs-theme-tiles input:focus-visible + .bs-theme-tile {
+  outline: 3px solid var(--bs-focus);
+  outline-offset: 2px;
+}
+.bs-theme-tiles input:checked ~ span:last-child {
+  font-weight: 600;
 }
 
+/* KB-4 (Prompt 203): the keyboard shortcuts, in two columns */
+.bs-shortcut-list {
+  columns: 2;
+  column-gap: calc(var(--bs-space-24) + var(--bs-space-16));
+}
 .bs-shortcut-row {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: var(--bs-space-8);
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: var(--bs-space-12);
   align-items: baseline;
   padding: var(--bs-space-4) 0;
-  border-bottom: 1px solid var(--bs-divider);
+  break-inside: avoid;
 }
-
-.bs-shortcut-row dt,
-.bs-shortcut-row dd {
-  margin: 0;
+.bs-shortcut-row kbd {
+  justify-self: start;
+  padding: 0 var(--bs-space-4);
+  border: 1px solid var(--bs-border-strong);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-bg-subtle);
+  font-family: inherit;
   font-size: var(--bs-font-12);
 }
 
-.bs-shortcut-row kbd {
-  font-family: inherit;
-  padding: 0 var(--bs-space-4);
-  border: 1px solid var(--bs-divider);
+/* Storage: what fills the library */
+.bs-settings-sizes-bar {
+  display: flex;
+  gap: var(--bs-space-2);
+  height: 12px;
+  margin: var(--bs-space-8) 0 var(--bs-space-12);
+  overflow: hidden;
   border-radius: var(--bs-radius-control);
-  background: var(--bs-bg-panel);
-  color: var(--bs-fg);
-  white-space: nowrap;
+}
+.bs-settings-sizes-bar > span {
+  flex: 0 1 0;
+  min-width: 2px;
+}
+.bs-settings-sizes-bar [data-size],
+.bs-settings-sizes-swatch {
+  background: var(--bs-fg-muted);
+}
+.bs-settings-modal [data-size='originals'] {
+  background: var(--bs-accent);
+}
+.bs-settings-modal [data-size='caches'] {
+  background: color-mix(in srgb, var(--bs-accent) 45%, var(--bs-bg-panel));
+}
+.bs-settings-sizes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bs-settings-sizes li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: var(--bs-space-12);
+  align-items: baseline;
+  padding: var(--bs-space-2) 0;
+}
+.bs-settings-sizes-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.bs-settings-sizes-bytes {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Prompt 231 (AI-12): Settings > AI assistants - the call log list and the Connect area */
-.bs-settings-ai-row { margin-top: var(--bs-space-4); }
-.bs-ai-connect-title { margin: var(--bs-space-12) 0 var(--bs-space-4) var(--bs-space-24); }
-.bs-ai-log { margin: var(--bs-space-4) 0 0 var(--bs-space-24); padding: var(--bs-space-4) var(--bs-space-8); max-height: 160px; overflow-y: auto; list-style: none; border: 1px solid var(--bs-divider); border-radius: var(--bs-radius-control); font-size: var(--bs-font-12); line-height: 1.4; }
-.bs-ai-log-row { padding: var(--bs-space-2) 0; overflow-wrap: anywhere; }
-.bs-ai-log-time { font-variant-numeric: tabular-nums; color: var(--bs-fg-muted); }
-.bs-ai-log-tool { font-weight: 600; }
-.bs-ai-path { overflow-wrap: anywhere; font-weight: 600; }
-#bs-settings-ai .bs-settings-tutorial { margin-left: var(--bs-space-24); }
-/* Prompt 233 (AI-20): the ticks, the three steps (their buttons beside step 2), the Claude Code line and the last-used line */
-#bs-settings-ai .bs-settings-kinds .bs-settings-note { margin-left: 0; }
-.bs-ai-steps { margin: var(--bs-space-4) 0 0; padding: 0 0 0 calc(var(--bs-space-24) + var(--bs-space-16)); font-size: var(--bs-font-13); line-height: 1.4; }
-.bs-ai-step { padding: var(--bs-space-2) 0; }
-.bs-ai-step-buttons { display: inline-flex; flex-wrap: wrap; gap: var(--bs-space-8); margin-left: var(--bs-space-8); vertical-align: middle; }
-.bs-ai-code .bs-settings-close { margin-left: var(--bs-space-4); }
-.bs-ai-last-used { margin-top: var(--bs-space-12); }
-#bs-settings-ai .bs-settings-confirm .bs-settings-tutorial { margin-left: 0 }
-#bs-settings-ai .bs-settings-confirm { margin-left: var(--bs-space-24); }
-/* Prompt 234 (AI-21): `Prepare all figures now` (and `Stop`) under the `Figures and charts` tick, with its progress line, indented to the tick's text */
-#bs-settings-ai .bs-settings-kinds .bs-ai-prepare { margin: var(--bs-space-2) 0 var(--bs-space-4) var(--bs-space-24); }
-#bs-settings-ai .bs-settings-kinds .bs-ai-prepare-progress { margin-left: var(--bs-space-24); font-variant-numeric: tabular-nums; }
-
-/* Prompt 286 (K-19): Settings > Import `Watch a folder` */
-.bs-settings-watch-row {
+/* AI assistants: the steps, the call log */
+.bs-ai-convert-help {
+  margin-top: var(--bs-space-4);
+}
+.bs-ai-steps {
+  margin: 0;
+  padding: var(--bs-space-8) 0 0;
+  list-style: none;
+  counter-reset: step;
+}
+.bs-ai-step {
+  position: relative;
+  padding: 0 0 var(--bs-space-16) calc(var(--bs-space-24) + var(--bs-space-12));
+  counter-increment: step;
+}
+.bs-ai-step::before {
+  content: counter(step);
+  position: absolute;
+  top: -2px;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--bs-border-strong);
+  border-radius: 50%;
+  background: var(--bs-bg-panel);
+  font-size: var(--bs-font-12);
+}
+.bs-ai-step--done::before {
+  content: '✓';
+  border-color: transparent;
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent-text);
+}
+.bs-ai-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: 2px;
+  left: 12px;
+  border-left: 1px solid var(--bs-border-strong);
+}
+.bs-ai-step-buttons {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
   gap: var(--bs-space-8);
-  margin: var(--bs-space-4) 0;
+  margin-top: var(--bs-space-8);
+}
+.bs-ai-code,
+.bs-ai-message {
+  margin: var(--bs-space-8) 0 0;
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+.bs-ai-path {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.bs-ai-prepare-progress {
+  font-variant-numeric: tabular-nums;
+}
+.bs-ai-log {
+  max-height: 160px;
+  margin: 0 0 var(--bs-space-8);
+  padding: var(--bs-space-4) var(--bs-space-8);
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+  font-size: var(--bs-font-12);
+}
+.bs-ai-log-row {
+  padding: var(--bs-space-2) 0;
+  overflow-wrap: anywhere;
+}
+.bs-ai-log-time {
+  color: var(--bs-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bs-ai-log-tool {
+  font-weight: 600;
 }
 
-.bs-settings-watch-path {
-  font-size: var(--bs-font-12);
-  color: var(--bs-fg-muted);
-  overflow-wrap: anywhere;
-  min-width: 0;
-  flex: 1 1 200px;
+/* a small app window: the control goes under its text, nothing is cut off */
+@container (max-width: 560px) {
+  .bs-settings-row:not(.bs-settings-row--switch) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bs-settings-row:not(.bs-settings-row--switch) .bs-settings-row-control {
+    justify-content: flex-start;
+    margin-top: var(--bs-space-4);
+  }
+  .bs-theme-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bs-shortcut-list {
+    columns: 1;
+  }
 }

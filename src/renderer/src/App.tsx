@@ -338,7 +338,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
       subscribeTutorialShell((request) => {
         if (request.kind === 'tab') setActiveTab(request.tab)
         else if (request.kind === 'settings') {
-          // Prompt 186: the Verify step lives in Settings > Save; Prompt 250 (SP-3): a request that names a page opens Settings at it
+          // Prompt 186: the Verify step lives in Settings > Export; Prompt 250 (SP-3): a request that names a page opens Settings at it
           if (request.open && request.page) showSettingsPage(request.page)
           setIsSettingsOpen(request.open)
         }

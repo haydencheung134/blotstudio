@@ -489,7 +489,7 @@ function GalleryView({ active }: { active: boolean }): JSX.Element {
     if (filters.date) setFilters({ ...filters, date: { ...filters.date, field } })
   }
   const criteria = hasAnyCriteria(text, filters)
-  // GA-3 (Prompt 186): the passport check left the Gallery toolbar for Settings > Save; its window is rendered once at the top of the app (VerifyPassportHost), so no result is
+  // GA-3 (Prompt 186): the passport check left the Gallery toolbar for Settings > Export; its window is rendered once at the top of the app (VerifyPassportHost), so no result is
   // lost to a Gallery remount (UI-28) and it is never inside the Gallery's `visibility: hidden`.
 
   if (figures !== null && figures.length === 0) {

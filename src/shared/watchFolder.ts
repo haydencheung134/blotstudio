@@ -122,8 +122,10 @@ export const WATCH_GO_LABEL = 'Go to new import'
 export const WATCH_DONE_LABEL = 'Done'
 export const WATCH_CHOOSE_LABEL = 'Choose folder'
 export const WATCH_ROW_LABEL = 'Watch a folder'
+export const WATCH_SWITCH_LABEL = 'Import new files automatically'
+export const WATCH_SWITCH_NOTE = 'Files that appear in the folder are imported by themselves.'
 export const WATCH_NOTE =
-  'New scans saved into this folder are imported by themselves, once each file is complete, and a card says how many. Files already in the folder when you choose it are left alone; only the folder itself is watched, not its subfolders. Stored for this library only.'
+  'A file is imported once it is complete, and a card says how many came in. Files already in the folder when you choose it are left alone, and its subfolders are not watched. Stored for this library only.'
 
 // two cards of the same session add up (the card is updated, not stacked); the newest image wins
 export function addNotices(a: WatchFolderNotice | null, b: WatchFolderNotice): WatchFolderNotice {

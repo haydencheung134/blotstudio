@@ -70,7 +70,7 @@ export const PICTURE_TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'view_image',
     description: describeTool(
-      `BlotStudio (read only): a PICTURE of one image. mode "display" (default) shows it as the user sees it in BlotStudio: its display settings (Min, Max, Gamma, Invert), orientation and tint; an image that is a channel of an image set is shown as the set's combined picture. mode "original" shows the stored data without the user's settings: linear, stretched from the 0.1 to the 99.9 percentile; the caption gives the stretch and the % of saturated pixels. Optional region {x, y, w, h} in image pixels zooms in (never enlarged more than 2 x). Optional overlays ["crops", "mw", "quant"] outline the crops (cyan, C1..), MW marks (white ticks, M1..) and regions (Signal yellow Q<entry>, Background magenta BG); the caption maps every label. ${FORMAT} ${NEEDS('Images, as you see them')} (mode display), ${NEEDS('Original image data')} (mode original); overlays also need "Crops, MW marks and regions drawn on images".`
+      `BlotStudio (read only): a PICTURE of one image. mode "display" (default) shows it as the user sees it in BlotStudio: its display settings (Min, Max, Gamma, Invert), orientation and tint; an image that is a channel of an image set is shown as the set's combined picture. mode "original" shows the stored data without the user's settings: linear, stretched from the 0.1 to the 99.9 percentile; the caption gives the stretch and the % of saturated pixels. Optional region {x, y, w, h} in image pixels zooms in (never enlarged more than 2 x). Optional overlays ["crops", "mw", "quant"] outline the crops (cyan, C1..), MW marks (white ticks, M1..) and regions (Signal yellow Q<entry>, Background magenta BG); the caption maps every label. ${FORMAT} ${NEEDS('Images, as you see them')} (mode display), ${NEEDS('Original image data')} (mode original); overlays also need "Crops, size marks and regions".`
     ),
     inputSchema: {
       type: 'object',
@@ -111,7 +111,7 @@ export const PICTURE_TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'view_quantification',
     description: describeTool(
-      `BlotStudio (read only): a PICTURE of one image as the user sees it with its regions outlined: every Signal area in yellow, numbered by its entry (1, 2, ...), the Background area in magenta (BG); with the saved Quantify results table exactly as get_quantification_table returns it (never measured here). ${FORMAT} ${NEEDS('Images, as you see them')} and "Crops, MW marks and regions drawn on images".`
+      `BlotStudio (read only): a PICTURE of one image as the user sees it with its regions outlined: every Signal area in yellow, numbered by its entry (1, 2, ...), the Background area in magenta (BG); with the saved Quantify results table exactly as get_quantification_table returns it (never measured here). ${FORMAT} ${NEEDS('Images, as you see them')} and "Crops, size marks and regions".`
     ),
     inputSchema: {
       type: 'object',

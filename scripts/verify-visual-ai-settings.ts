@@ -13,15 +13,17 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, clickSettingsSwitch, closeSettings, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
 import { MSG, startServer } from './helpers/mcpHarness'
 import { BACKUP_SUFFIX, CODEX_MSG_RESTART, MSG_RESTART, MSG_UNREADABLE } from '../src/main/aiAssistants/clientConfig'
 
 const phase = process.env['BS_AI_PHASE'] ?? ''
 const SHOTS = process.env['QA_SHOTS'] ?? ''
 // Prompt 234 (AI-21) adds the fifth tick (old behaviour deliberately changed: the list had four)
-const TICKS = ['Images, as you see them', 'Original image data (without your display settings)', 'Crops, MW marks and regions drawn on images', 'Quantification profiles', 'Figures and charts (a picture is saved each time a figure changes)']
-const STEPS = ['Turn on access and tick what it may use.', 'Press Add for the AI app you use.', 'Quit and reopen that app.']
+// Prompt 343 (ST-11, mock-up 2): the ticks are switches named by their label alone; the page shows them, and `Connect`, only while access is on
+const ACCESS = 'Let AI assistants read my libraries'
+const TICKS = ['Images, as you see them', 'Original image data', 'Crops, size marks and regions', 'Quantification profiles', 'Figures and charts']
+const STEPS = ['Access is on', 'Add BlotStudio to your AI app', 'Quit and reopen that app, then ask it: “Summarise the blots in my latest folder.”']
 const SIZES: Array<[number, number]> = [[1280, 800], [1100, 750]]
 
 const lines: string[] = []
@@ -48,26 +50,23 @@ async function openSettings(a: RealApp): Promise<void> {
   await a.sleep(400)
 }
 
-async function closeSettings(a: RealApp): Promise<void> {
-  await a.clickEl(`(b) => b.textContent.trim() === 'Close'`, 'button')
-  await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 4000)
-}
-
-const press = (a: RealApp, label: string): Promise<boolean> => a.clickEl(`(b) => b.textContent.trim() === ${JSON.stringify(label)}`, '#bs-settings-ai button')
+// a button's name: its label for a screen reader (`Add to <app>`), else its text
+const NAME = `((b) => b.getAttribute('aria-label') ?? b.textContent.trim())`
+const press = (a: RealApp, label: string): Promise<boolean> => a.clickEl(`(b) => ${NAME}(b) === ${JSON.stringify(label)}`, '#bs-settings-ai button')
 // picks an app in `AI app` the way a user does (React sees the change event); returns the label of the Add button after it
 async function chooseApp(a: RealApp, id: string): Promise<string> {
   await a.js(`(() => { const s = document.querySelector('#bs-settings-ai select.bs-ai-target'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, ${JSON.stringify(id)}); s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
   await a.sleep(150)
-  return a.js<string>(`[...document.querySelectorAll('#bs-settings-ai .bs-ai-step button')].map((b) => b.textContent.trim()).find((t) => t.startsWith('Add to')) ?? ''`)
+  return a.js<string>(`[...document.querySelectorAll('#bs-settings-ai .bs-ai-step button')].map(${NAME}).find((t) => t.startsWith('Add to')) ?? ''`)
 }
 const sectionText = (a: RealApp): Promise<string> => a.js<string>(`document.getElementById('bs-settings-ai')?.innerText ?? ''`)
-const switchOn = (a: RealApp): Promise<boolean> => a.js<boolean>(`document.querySelector('#bs-settings-ai input[type=checkbox]').checked`)
-const disabled = (a: RealApp, label: string): Promise<boolean> => a.js<boolean>(`(() => { const b = [...document.querySelectorAll('#bs-settings-ai button')].find((x) => x.textContent.trim() === ${JSON.stringify(label)}); return b ? b.disabled : null })()`)
+const switchOn = (a: RealApp): Promise<boolean> => a.js<boolean>(`document.querySelector('#bs-settings-ai [data-settings-row="ai-access"] input').checked`)
+const disabled = (a: RealApp, label: string): Promise<boolean> => a.js<boolean>(`(() => { const b = [...document.querySelectorAll('#bs-settings-ai button')].find((x) => ${NAME}(x) === ${JSON.stringify(label)}); return b ? b.disabled : null })()`)
 
 const tickBoxes = (a: RealApp): Promise<Array<{ label: string; checked: boolean; disabled: boolean }>> =>
-  a.js(`[...document.querySelectorAll('#bs-settings-ai [aria-label="What assistants can use"] label')].map((l) => ({ label: l.innerText.trim(), checked: l.querySelector('input').checked, disabled: l.querySelector('input').disabled }))`)
+  a.js(`[...document.querySelectorAll('#bs-settings-ai [role="switch"]')].slice(1).filter((i) => ${JSON.stringify(TICKS)}.includes(i.getAttribute('aria-label'))).map((i) => ({ label: i.getAttribute('aria-label'), checked: i.checked, disabled: i.disabled }))`)
 const lastUsed = (a: RealApp): Promise<string> => a.js<string>(`document.querySelector('#bs-settings-ai .bs-ai-last-used')?.innerText ?? ''`)
-const tick = (a: RealApp, label: string): Promise<boolean> => a.clickEl(`(l) => l.innerText.trim() === ${JSON.stringify(label)}`, '#bs-settings-ai [aria-label="What assistants can use"] label')
+const tick = (a: RealApp, label: string): Promise<boolean> => clickSettingsSwitch(a, label)
 async function allowStored(a: RealApp, ud: string, want: Record<string, boolean>): Promise<boolean> {
   for (let i = 0; i < 30; i++) {
     const v = readJson(path.join(ud, 'settings.json'))['aiAllow'] as Record<string, unknown> | undefined
@@ -119,25 +118,11 @@ async function phase1(root: string, library: string): Promise<void> {
   const a = await launchRealApp(root)
   await a.size(1280, 800)
   await openSettings(a)
-  check(await a.js<boolean>(`document.querySelector('#bs-settings-ai h3')?.textContent === 'AI assistants'`), 'the section is titled `AI assistants`')
-  const first = await sectionText(a)
-  check(first.includes('Allow AI assistants to read my libraries') && first.includes('Read only. Assistants can never change images, display settings or measurements.'), 'the switch and its read-only line are drawn')
+  check(await a.js<boolean>(`document.querySelector('.bs-settings-page-title').textContent === 'AI assistants'`), 'the section is titled `AI assistants`')
+  const closed = await sectionText(a)
+  check(closed.includes(ACCESS) && closed.includes('Read only. They can never change images, display settings or measurements.'), 'the switch and its read-only line are drawn')
   check(!(await switchOn(a)), 'the switch is OFF by default')
-  // Prompt 233: the ticks (greyed while access is off), the guide and the last-used line
-  check(first.includes('What assistants can use') && first.includes('Always: names, notes, tags and numbers.') && first.includes('Pictures are sent to the AI app you connect.'), 'What assistants can use: the heading, the `Always` line and the muted pictures line are drawn')
-  const ticksOff = await tickBoxes(a)
-  check(ticksOff.map((t) => t.label).join('|') === TICKS.join('|'), 'the five ticks, in order, with the prompt\'s texts (Prompt 234 added Figures and charts)', ticksOff.map((t) => t.label).join('|'))
-  check(ticksOff.every((t) => !t.checked), 'every picture tick is OFF by default')
-  check(ticksOff.every((t) => t.disabled), 'with access off the ticks are disabled (greyed)')
-  const stepTexts = await a.js<string[]>(`[...document.querySelectorAll('#bs-settings-ai .bs-ai-step-text')].map((e) => e.innerText.trim())`)
-  check(stepTexts.join('|') === STEPS.join('|') && stepTexts.every((t) => t.split(/\s+/).length <= 10), 'How to connect: the three steps are present, each at most 10 words', stepTexts.join('|'))
-  check(await a.js<boolean>(`document.querySelector('#bs-settings-ai ol.bs-ai-steps')?.children.length === 3 && getComputedStyle(document.querySelector('#bs-settings-ai ol.bs-ai-steps')).listStyleType === 'decimal'`), 'the steps are a numbered list (1, 2, 3)')
-  // Prompt 240 (Rev 309 AI-20 / AI-22, deliberately changed): ONE line under the steps follows the app picked; Claude Desktop shows the example question and no Codex / ChatGPT / `Another app` lines
-  check(first.includes('How to connect') && first.includes('Then ask the assistant: "Summarise the blots in my latest folder."') && first.includes('Claude Code: press Copy command and paste it in a terminal.') && !first.includes('Codex CLI') && !first.includes('ChatGPT on the web') && !first.includes('Another app'), 'Claude Desktop picked: the example question and the muted Claude Code line only (no Codex, ChatGPT or `Another app` line)')
-  check(await a.js<boolean>(`(() => { const li = document.querySelectorAll('#bs-settings-ai .bs-ai-step')[1]; const names = [...li.querySelectorAll('button')].map((b) => b.textContent.trim()); return names.join('|') === 'Add to Claude Desktop|Copy configuration' && [...li.querySelectorAll('select.bs-ai-target option')].map((o) => o.textContent.trim()).join('|') === 'Claude Desktop|Codex and ChatGPT|GitHub Copilot|Cursor|Gemini CLI' && [...document.querySelectorAll('#bs-settings-ai .bs-ai-code button')].map((b) => b.textContent.trim()).join('|') === 'Copy command' })()`), 'the AI app list (five apps), Add to Claude Desktop and Copy configuration sit with step 2, Copy command and Copy Codex command with its line')
-  check((await lastUsed(a)) === 'Not used yet', 'Last used: `Not used yet` before any call', await lastUsed(a))
-  await guideShot(a, '09-how-to-connect-claude-desktop')
-  check(first.includes('Show log') && first.includes('Add to Claude Desktop') && first.includes('Copy configuration') && first.includes('Copy command'), 'Show log and the three Connect buttons are drawn')
+  check((await tickBoxes(a)).length === 0 && !closed.includes('Connect') && (await a.js<number>(`document.querySelectorAll('#bs-settings-ai button').length`)) === 0, 'ST-11: with access off nothing else is on the page')
   for (const size of SIZES) {
     await setSize(a, size)
     await layoutChecks(a, size)
@@ -145,7 +130,7 @@ async function phase1(root: string, library: string): Promise<void> {
   }
   // the switch is written at once (and nothing else in settings.json is lost)
   await setSize(a, SIZES[0])
-  await a.js(`document.querySelector('#bs-settings-ai input[type=checkbox]').click()`)
+  await clickSettingsSwitch(a, ACCESS)
   check(await a.waitFor(`true`) && (await (async () => { for (let i = 0; i < 30; i++) { if (readJson(path.join(ud, 'settings.json'))['aiAccessEnabled'] === true) return true; await a.sleep(100) } return false })()), 'ticking the switch writes aiAccessEnabled: true to settings.json')
   const stored = readJson(path.join(ud, 'settings.json'))
   check(stored['lastOpenedLibraryPath'] === library && stored['theme'] === 'lightModern', 'the other settings are kept')
@@ -154,8 +139,23 @@ async function phase1(root: string, library: string): Promise<void> {
     await layoutChecks(a, size)
     await shot(a, '02-on-no-ticks', size)
   }
+  // Prompt 233: the ticks, the guide and the last-used line
+  const first = await sectionText(a)
+  check(first.includes('What they can see') && /Names, notes, tags and numbers\s+Always/.test(first) && first.includes('What you turn on is sent to the AI app you connect.') && first.includes('Without your display settings') && first.includes('A picture is saved each time a figure changes'), 'What they can see: the heading, the `Always` row, the two descriptions and the muted line are drawn')
+  const ticksOff = await tickBoxes(a)
+  check(ticksOff.map((t) => t.label).join('|') === TICKS.join('|'), 'the five ticks, in order, with the prompt\'s texts (Prompt 234 added Figures and charts)', ticksOff.map((t) => t.label).join('|'))
+  check(ticksOff.every((t) => !t.checked), 'every picture tick is OFF by default')
+  const stepTexts = await a.js<string[]>(`[...document.querySelectorAll('#bs-settings-ai .bs-ai-step-text')].map((e) => e.innerText.trim())`)
+  check(stepTexts.join('|') === STEPS.join('|') , 'Connect: the three steps, the example question in the last', stepTexts.join('|'))
+  check(await a.js<boolean>(`document.querySelector('#bs-settings-ai ol.bs-ai-steps')?.children.length === 3`), 'the steps are an ordered list of three')
+  // Prompt 240 (Rev 309 AI-20 / AI-22, deliberately changed): ONE line under the steps follows the app picked; Claude Desktop shows the example question and no Codex / ChatGPT / `Another app` lines
+  check(first.includes('Connect') && first.includes('Claude Code: press Copy command and paste it in a terminal.') && !first.includes('Codex CLI') && !first.includes('ChatGPT on the web') && !first.includes('Another app'), 'Claude Desktop picked: the muted Claude Code line only (no Codex, ChatGPT or `Another app` line)')
+  check(await a.js<boolean>(`(() => { const li = document.querySelectorAll('#bs-settings-ai .bs-ai-step')[1]; const names = [...li.querySelectorAll('.bs-ai-step-buttons button')].map(${NAME}); return names.join('|') === 'Add to Claude Desktop|Copy configuration' && [...li.querySelectorAll('select.bs-ai-target option')].map((o) => o.textContent.trim()).join('|') === 'Claude Desktop|Codex and ChatGPT|GitHub Copilot|Cursor|Gemini CLI' && [...document.querySelectorAll('#bs-settings-ai .bs-ai-code button')].map((b) => b.textContent.trim()).join('|') === 'Copy command' })()`), 'the AI app list (five apps), Add to Claude Desktop and Copy configuration sit with step 2, Copy command and Copy Codex command with its line')
+  check((await lastUsed(a)) === 'Not used yet', 'Last used: `Not used yet` before any call', await lastUsed(a))
+  await guideShot(a, '09-how-to-connect-claude-desktop')
+  check(first.includes('Show log') && (await disabled(a, 'Add to Claude Desktop')) !== null && first.includes('Copy configuration') && first.includes('Copy command'), 'Show log and the three Connect buttons are drawn')
   const ticksOn = await tickBoxes(a)
-  check(ticksOn.every((t) => !t.disabled && !t.checked), 'access on: the ticks are enabled and still all OFF')
+  check(ticksOn.every((t) => !t.disabled && !t.checked), 'access on: the switches are enabled and still all OFF')
   for (const t of TICKS) await tick(a, t)
   check(await allowStored(a, ud, { images: true, original: true, overlays: true, profiles: true, figures: true }), 'ticking all five writes aiAllow to settings.json')
   // Prompt 240 (Rev 309 AI-21): ticking `Figures and charts` with access on starts Prepare by itself: its progress line shows without pressing the button
@@ -200,7 +200,7 @@ async function phase1(root: string, library: string): Promise<void> {
   }
   // Connect, in a development run
   check((await disabled(a, 'Add to Claude Desktop')) === true, 'a development run: `Add to Claude Desktop` is disabled')
-  check(await a.js<boolean>(`[...document.querySelectorAll('#bs-settings-ai .bs-ai-step button')].some((b) => b.textContent.trim() === 'Add to Claude Desktop' && b.title === 'Available in the installed app.')`), 'and the button\'s tooltip says `Available in the installed app.` (Prompt 240: no separate line)')
+  check(await a.js<boolean>(`[...document.querySelectorAll('#bs-settings-ai .bs-ai-step button')].some((b) => ${NAME}(b) === 'Add to Claude Desktop' && b.title === 'Available in the installed app.')`), 'and the button\'s tooltip says `Available in the installed app.` (Prompt 240: no separate line)')
   check((await disabled(a, 'Copy configuration')) === false && (await disabled(a, 'Copy command')) === false, 'both Copy buttons are enabled in a development run')
   await press(a, 'Copy configuration')
   const copiedCfg = await a.js<string>(`window.api.aiAssistants.copy('configuration')`) // the text the button put on the clipboard
@@ -222,12 +222,12 @@ async function phase1(root: string, library: string): Promise<void> {
   // Prompt 240: Codex picked: ONE line with `Copy Codex command` and the ChatGPT-on-the-web note; the example question is gone
   await chooseApp(a, 'codex')
   const codexText = await sectionText(a)
-  check(codexText.includes('Codex CLI: paste the copied command in a terminal.') && codexText.includes('ChatGPT on the web cannot use BlotStudio') && !codexText.includes('Then ask the assistant'), 'Codex and ChatGPT picked: the Codex line with its button and the ChatGPT-on-the-web note')
+  check(codexText.includes('Codex CLI: paste the copied command in a terminal.') && codexText.includes('ChatGPT on the web cannot use BlotStudio') && !codexText.includes('Claude Code'), 'Codex and ChatGPT picked: the Codex line with its button and the ChatGPT-on-the-web note')
   await guideShot(a, '09-how-to-connect-codex')
   for (const id of ['copilot', 'cursor', 'gemini']) {
     await chooseApp(a, id)
     const t = await sectionText(a)
-    check(!t.includes('Then ask the assistant') && !t.includes('Codex CLI') && !t.includes('ChatGPT on the web'), `${id} picked: nothing extra under the steps`)
+    check(!t.includes('Claude Code') && !t.includes('Codex CLI') && !t.includes('ChatGPT on the web'), `${id} picked: nothing extra under the steps`)
   }
   await chooseApp(a, 'codex')
   await press(a, 'Copy Codex command')
@@ -319,20 +319,22 @@ async function phase2(root: string, library: string): Promise<void> {
   check(fs.readFileSync(cfgFile, 'utf8') === '{ "mcpServers": { "x": ' && !fs.existsSync(cfgFile + BACKUP_SUFFIX), 'the malformed file is untouched, no backup')
   await shot(a, '08-malformed', SIZES[0])
   // switch off: the next call says so
-  await a.js(`document.querySelector('#bs-settings-ai input[type=checkbox]').click()`)
+  await clickSettingsSwitch(a, ACCESS)
   let off = false
   for (let i = 0; i < 30 && !off; i++) {
     off = readJson(path.join(ud, 'settings.json'))['aiAccessEnabled'] === false
     if (!off) await a.sleep(100)
   }
   check(off, 'unticking the switch writes aiAccessEnabled: false')
-  const greyed = await tickBoxes(a)
-  check(greyed.every((t) => t.disabled) && greyed.map((t) => t.checked).join() === 'true,false,false,true,false', 'with access off the ticks are disabled again and keep their states')
+  const kept = readJson(path.join(ud, 'settings.json'))['aiAllow'] as Record<string, boolean>
+  check((await tickBoxes(a)).length === 0 && [kept.images, kept.original, kept.overlays, kept.profiles, kept.figures].join() === 'true,false,false,true,false', 'with access off the choices are gone from the page and kept in settings.json')
   const s = await startServer({ userData: ud })
   const r = await s.call('library_info')
   await s.close()
   check(r.isError && r.text === MSG.off, 'the next call says `AI access is turned off in BlotStudio Settings.`', r.text.slice(0, 100))
+  await clickSettingsSwitch(a, ACCESS) // the log is on the page while access is on
   await press(a, 'Show log')
+  await a.waitFor(`document.querySelectorAll('#bs-settings-ai .bs-ai-log-row').length > 0`, 4000)
   const rows = await a.js<string[]>(`[...document.querySelectorAll('#bs-settings-ai .bs-ai-log-row')].map((r) => r.innerText)`)
   check(rows.length === 5 && rows[0].includes('library_info') && rows[0].includes('error'), 'Show log: the refused call is the newest row, marked as an error', rows[0])
   await closeSettings(a)

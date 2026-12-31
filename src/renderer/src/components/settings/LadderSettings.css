@@ -1,5 +1,5 @@
 /* LC-1 (Prompt 337, spec Rev 354, mock-up 4): Settings > Ladders. The page fills the window's height and only the table (and a long preview) scrolls. */
-#bs-settings-ladders {
+#bs-settings-ladders:not(:has(.bs-settings-group)) {
   box-sizing: border-box;
   height: 100%;
   min-height: 300px;
@@ -16,7 +16,7 @@
 .bs-ladder-settings__count {
   margin: 0 0 var(--bs-space-12);
   color: var(--bs-fg-muted);
-  font-size: var(--bs-font-13);
+  font-size: var(--bs-font-12);
 }
 .bs-ladder-settings__bar {
   display: flex;
@@ -26,19 +26,8 @@
   margin-bottom: var(--bs-space-12);
 }
 .bs-ladder-settings__search {
-  flex: 1 1 200px;
+  flex: 0 1 200px;
   min-width: 0;
-  height: 28px;
-  box-sizing: border-box;
-  padding: 0 var(--bs-space-8);
-  border: 1px solid var(--bs-border-strong);
-  border-radius: var(--bs-radius-input);
-  background: var(--bs-bg-input);
-  color: var(--bs-fg);
-}
-.bs-ladder-settings__search:focus-visible {
-  outline: 2px solid var(--bs-focus);
-  outline-offset: -1px;
 }
 .bs-ladder-settings__main {
   flex: 1;
@@ -170,14 +159,29 @@
 }
 
 /* the preview goes before the table has to be cut off */
-@container (max-width: 779px) {
+@container (max-width: 739px) {
   .bs-ladder-settings__main {
     grid-template-columns: minmax(0, 1fr);
   }
   .bs-ladder-preview {
     display: none;
   }
+}
+@container (max-width: 779px) {
   .bs-ladder-table__sizes {
+    white-space: normal;
+  }
+}
+/* a small app window: closer columns, so the sizes stay in view */
+@container (max-width: 520px) {
+  .bs-ladder-table td,
+  .bs-ladder-table__sort {
+    padding-inline: var(--bs-space-4);
+  }
+  .bs-ladder-table__sort {
+    gap: 0;
+  }
+  .bs-ladder-table__code {
     white-space: normal;
   }
 }

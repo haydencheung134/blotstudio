@@ -30,7 +30,7 @@ export class Refusal extends Error {
 export const MSG_PERMISSION_OFF = {
   images: 'Images are turned off in BlotStudio Settings > AI assistants.',
   original: 'Original image data is turned off in BlotStudio Settings > AI assistants.',
-  overlays: 'Crops, MW marks and regions on images are turned off in BlotStudio Settings > AI assistants.',
+  overlays: 'Crops, size marks and regions are turned off in BlotStudio Settings > AI assistants.',
   profiles: 'Quantification profiles are turned off in BlotStudio Settings > AI assistants.',
   figures: 'Figures and charts are turned off in BlotStudio Settings > AI assistants.'
 } as const

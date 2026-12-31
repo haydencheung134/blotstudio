@@ -50,7 +50,7 @@ for (const shortcut of KEYBOARD_SHORTCUTS) {
 console.log(`ok: every Ctrl or Alt key in the table has a handler (${checked.length} checked)`)
 
 // (3) Settings draws the table
-const settings = readFileSync('src/renderer/src/components/SettingsModal.tsx', 'utf8')
+const settings = ['SettingsModal.tsx', 'settings/ShortcutSettings.tsx'].map((f) => readFileSync(`src/renderer/src/components/${f}`, 'utf8')).join('\n') // Prompt 343: each page has its own file
 // Prompt 250 (SP-1): the section is a page, its title in the one page table
 assert(settings.includes('<SettingsSection page="shortcuts">') && readFileSync('src/shared/settingsPages.ts', 'utf8').includes("title: 'Keyboard shortcuts'") && settings.includes('KEYBOARD_SHORTCUTS') && settings.includes('SHORTCUT_PLACES'), 'Settings has the Keyboard shortcuts section drawn from the shared table')
 assert(/Alt\+1/.test(KEYBOARD_SHORTCUTS.map((s) => s.keys).join(' ')), 'the table names Alt+1')

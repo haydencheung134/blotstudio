@@ -4,7 +4,7 @@
 //    one 8-bit RGB PNG, no alpha, at most 1568 px; the panel placed where the caption says; lane numbers 1..6 drawn above (only the stored lanes) at the caption's x;
 //    kDa ticks 75 / 50 drawn at the left at the caption's y; the Lamin panel has no lanes (`not stored`, nothing drawn above); the caption line explains the numbers;
 //  - permissions: panel needs `Images, as you see them` (off -> its turned-off text; `Figures and charts` alone is not enough); with Images only, the BARE panel
-//    (Prompt 271, B-1: no lane numbers, no kDa ticks, 12 px margins) and the text `Lane numbers and kDa ticks need the "Crops, MW marks and regions" permission.`;
+//    (Prompt 271, B-1: no lane numbers, no kDa ticks, 12 px margins) and the text `Lane numbers and kDa ticks need the "Crops, size marks and regions" permission.`;
 //  - region: from the LARGE saved picture (4000 x 2000, written as the app writes it): the right half is all blue, at 1568 px; a saved picture without a large one ->
 //    cut from the standard picture (said in the caption); an edited figure -> `older` and the older text; Figures and charts off -> refused; panel + region refused;
 //  - the library folder byte-identical and total_changes() 0 after every call; nothing written in the library.
@@ -34,10 +34,10 @@ function check(ok: boolean, what: string, detail = ''): void {
 type J = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 const OFF = {
   images: 'Images are turned off in BlotStudio Settings > AI assistants.',
-  overlays: 'Crops, MW marks and regions on images are turned off in BlotStudio Settings > AI assistants.',
+  overlays: 'Crops, size marks and regions are turned off in BlotStudio Settings > AI assistants.',
   figures: 'Figures and charts are turned off in BlotStudio Settings > AI assistants.'
 }
-const BARE = 'Lane numbers and kDa ticks need the "Crops, MW marks and regions" permission.'
+const BARE = 'Lane numbers and kDa ticks need the "Crops, size marks and regions" permission.'
 const OLDER ="This picture is older than the figure's last change; open the figure in BlotStudio to refresh it."
 
 function fingerprintOf(library: string, figureId: string): string {

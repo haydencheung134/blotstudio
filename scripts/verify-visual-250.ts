@@ -1,10 +1,11 @@
-// Prompt 250 (spec Rev 315 SP-1..SP-5) - Settings as sub-pages, in the REAL built app on a SYNTHETIC library in a temp folder (qaFixture; never a user's). Three phases, each its
+// Prompt 250 (spec Rev 315 SP-1..SP-5) - Settings as sub-pages, in the REAL built app on a SYNTHETIC library in a temp folder (qaFixture; never a user's). Four phases, each its
 // own Electron process on the same temp user-data folder:
 //   1. at 1280 x 800 and 1100 x 750: the list entries in today's order, one page shown at a time (its title as heading), every page scrolled to its end with nothing cut off,
-//      the selected entry marked (one, not orange, text at 4.5:1), the window within 92 % x 85 % of the app window, the list and `Close` in place; Up / Down / Home / End change
+//      the selected entry marked (one, not orange, text at 4.5:1), the window at its one size (Prompt 343: 1088 x 720 or what the app window allows), the list and the X in place; Up / Down / Home / End change
 //      the page; reopening shows the last page; Esc closes; the theme picked on the Appearance page applies at once and is stored;
 //   2. the app started again: the theme is still applied, and the first open of the new session shows Appearance;
-//   3. the Reviewing tour walked to its `Check a saved figure` step: Settings opens at Save, the step points at the `Save` list entry first.
+//   3. the Reviewing tour walked to its `Check a saved figure` step: Settings opens at Export, the step points at the `Export` list entry first;
+//   4. (Prompt 343) the same for the Review a figure tour's `The passport and Verify` step.
 // Also (plain): every `Settings > X` text in src/ names an existing list entry. Pictures of every page in qa-shots/250/ with index.md (BS250_SHOTS overrides).
 //   npm run build, then npm run verify -- --lane 250 --only visual-250 --timeout 300
 import { app } from 'electron'
@@ -13,7 +14,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, contrastRatio, drawnTextProblems, launchRealApp, parseColour, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
+import { buildProblem, closeSettings, contrastRatio, drawnTextProblems, launchRealApp, parseColour, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
 import { SETTINGS_PAGES, nextSettingsPage, settingsTabTarget } from '../src/shared/settingsPages'
 import { TUTORIAL_FLOWS } from '../src/shared/tutorialSteps'
 import { RELEASE_IDLE_LABEL, RELEASE_IDLE_NOTE } from '../src/shared/autoRelease'
@@ -32,8 +33,8 @@ const SIZES = [[1280, 800], [1100, 750]] as const
 
 // ---- plain: the texts --------------------------------------------------------------------------------------------------------------------------------------------------------
 function textsPart(): void {
-  check(TITLES.join('|') === 'General|Appearance|Save|Signing|Display|Storage|Import|Instrument file formats|Antibody catalogue|Ladders|AI assistants|Tutorial|Keyboard shortcuts|Text prediction', 'SP-2: the fourteen entries in today\'s order and titles (Prompt 337 added Ladders after Antibody catalogue; Prompt 286 added Import, Prompt 298 Signing, Prompt 317 General first)')
-  check(nextSettingsPage('general', 'ArrowUp') === 'general' && nextSettingsPage('prediction', 'ArrowDown') === 'prediction' && nextSettingsPage('save', 'End') === 'prediction' && nextSettingsPage('ai', 'Home') === 'general' && nextSettingsPage('ai', 'a') === null, 'SP-2: Up / Down stop at the ends, Home / End, other keys untouched')
+  check(TITLES.join('|') === 'General|Appearance|Keyboard shortcuts|Tutorials|Import|Display|Ladders|Antibodies|Export|Signing|Text prediction|Storage|AI assistants', 'ST-3 (Prompt 343): the thirteen entries in their order and titles')
+  check(nextSettingsPage('general', 'ArrowUp') === 'general' && nextSettingsPage('ai', 'ArrowDown') === 'ai' && nextSettingsPage('save', 'End') === 'ai' && nextSettingsPage('ai', 'Home') === 'general' && nextSettingsPage('ai', 'a') === null, 'SP-2: Up / Down stop at the ends, Home / End, other keys untouched')
   const bad: string[] = []
   const walk = (dir: string): void => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -52,8 +53,8 @@ function textsPart(): void {
   check(bad.length === 0, 'SP-5: every `Settings > X` in src/ names an existing list entry', bad.join('; '))
   const verify = TUTORIAL_FLOWS.find((f) => f.id === 'reviewing')?.steps.find((s) => s.id === 'verify')
   const first = verify?.demo?.[0]
-  check(!!first && first.do === 'move' && JSON.stringify(first.to) === JSON.stringify({ zone: settingsTabTarget('save') }) && verify?.demo?.some((x) => x.do === 'click') === true, 'SP-5: the Verify step\'s demo points at the `Save` list entry first, then presses the button on its page')
-  check(!!verify?.shows?.some((s) => s.name === 'Save' && s.at !== null) && /`Save` page/.test(verify?.text ?? ''), 'SP-5: the Verify step names the `Save` entry it points at')
+  check(!!first && first.do === 'move' && JSON.stringify(first.to) === JSON.stringify({ zone: settingsTabTarget('save') }) && verify?.demo?.some((x) => x.do === 'click') === true, 'SP-5: the Verify step\'s demo points at the `Export` list entry first, then presses the button on its page')
+  check(!!verify?.shows?.some((s) => s.name === 'Export' && s.at !== null) && /`Export` page/.test(verify?.text ?? ''), 'SP-5: the Verify step names the `Export` entry it points at')
 }
 
 // ---- phase 1 -----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -84,27 +85,27 @@ async function phase1(): Promise<void> {
   check(await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 8000), 'Settings opens')
   check((await selectedTitle(a)) === 'Appearance', 'SP-3: the first open of the session shows Appearance', await selectedTitle(a))
   const nav = await a.js<{ titles: string[]; roles: boolean; selected: number; focused: string }>(`(() => { const t = [...document.querySelectorAll('.bs-settings-nav [role="tab"]')]; return { titles: t.map((x) => x.textContent.trim()), roles: document.querySelector('.bs-settings-nav').getAttribute('role') === 'tablist' && document.querySelector('.bs-settings-nav').getAttribute('aria-orientation') === 'vertical', selected: t.filter((x) => x.getAttribute('aria-selected') === 'true').length, focused: document.activeElement?.textContent?.trim() ?? '' } })()`)
-  check(nav.titles.join('|') === TITLES.join('|'), 'SP-2: the list shows the ten entries in order', nav.titles.join('|'))
+  check(nav.titles.join('|') === TITLES.join('|'), 'SP-2: the list shows the entries in order', nav.titles.join('|'))
   check(nav.roles && nav.selected === 1, 'SP-2: a vertical tab list with one selected entry')
   check(nav.focused === 'Appearance', 'SP-2: focus starts on the selected entry', nav.focused)
   for (const [w, h] of SIZES) {
     await setSize(a, w, h)
-    const box = await a.js<{ mw: number; mh: number; vw: number; vh: number; navW: number; navLeft: number }>(`(() => { const m = document.querySelector('.bs-settings-modal').getBoundingClientRect(); const n = document.querySelector('.bs-settings-nav').getBoundingClientRect(); return { mw: m.width, mh: m.height, vw: innerWidth, vh: innerHeight, navW: n.width, navLeft: n.left - m.left } })()`)
-    check(box.mw <= Math.min(880, box.vw * 0.92) + 1 && box.mw >= Math.min(880, box.vw * 0.92) - 1 && box.mh <= box.vh * 0.85 + 1, `SP-1 ${w} x ${h}: the window is ${Math.round(box.mw)} x ${Math.round(box.mh)} (880 px or 92 %, at most 85 % high)`)
-    check(Math.abs(box.navW - 200) <= 1, `SP-1 ${w} x ${h}: the list strip is 200 px wide`, String(box.navW))
+    const box = await a.js<{ mw: number; mh: number; vw: number; vh: number; navW: number; navLeft: number }>(`(() => { const m = document.querySelector('.bs-settings-modal').getBoundingClientRect(); const n = document.querySelector('.bs-settings-side').getBoundingClientRect(); return { mw: m.width, mh: m.height, vw: innerWidth, vh: innerHeight, navW: n.width, navLeft: n.left - m.left } })()`)
+    check(Math.abs(box.mw - Math.min(1088, box.vw - 48)) <= 1 && Math.abs(box.mh - Math.min(720, box.vh - 88)) <= 1, `ST-2 ${w} x ${h}: the window is ${Math.round(box.mw)} x ${Math.round(box.mh)} (1088 x 720, or what the app window allows)`)
+    check(Math.abs(box.navW - 216) <= 1, `ST-2 ${w} x ${h}: the left column is 216 px wide`, String(box.navW))
     const navProblems = await drawnTextProblems(a, '.bs-settings-nav')
     check(navProblems.length === 0, `${w} x ${h}: the list's text is 12 px or larger, reads at 4.5:1 and is not cut off`, navProblems.join('; '))
     for (const p of SETTINGS_PAGES) {
       check(await showSettingsPage(a, p.title), `${w} x ${h}: ${p.title}: the entry shows its page`)
-      const st = await a.js<{ panels: number; id: string; heading: string; hidden: number }>(`(() => { const s = [...document.querySelectorAll('.bs-settings-body .bs-settings-section')]; return { panels: s.length, id: s[0]?.id ?? '', heading: s[0]?.querySelector('h3')?.textContent ?? '', hidden: [...document.querySelectorAll('.bs-settings-body [id^="bs-settings-"]')].length } })()`)
+      const st = await a.js<{ panels: number; id: string; heading: string; hidden: number }>(`(() => { const s = [...document.querySelectorAll('.bs-settings-body .bs-settings-section')]; return { panels: s.length, id: s[0]?.id ?? '', heading: document.querySelector('.bs-settings-page-title')?.textContent ?? '', hidden: [...document.querySelectorAll('.bs-settings-body [id^="bs-settings-"]')].length } })()`)
       check(st.panels === 1 && st.id === p.elementId && st.heading === p.title, `${w} x ${h}: ${p.title}: one page shown, id ${p.elementId}, heading "${p.title}"`, JSON.stringify(st))
       const look = await a.js<{ selBg: string; selFg: string; otherBg: string; scrollEnd: boolean; wide: boolean; closeIn: boolean; navTop: number }>(`(async () => {
         const body = document.querySelector('.bs-settings-body'); body.scrollTop = body.scrollHeight; await new Promise((r) => setTimeout(r, 150))
         const sel = document.querySelector('.bs-settings-nav [aria-selected="true"]'); const other = document.querySelector('.bs-settings-nav [aria-selected="false"]')
-        const close = [...document.querySelectorAll('.bs-settings-footer button')].find((b) => b.textContent.trim() === 'Close').getBoundingClientRect(); const m = document.querySelector('.bs-settings-modal').getBoundingClientRect()
+        const close = document.querySelector('.bs-settings-x').getBoundingClientRect(); const m = document.querySelector('.bs-settings-modal').getBoundingClientRect()
         return { selBg: getComputedStyle(sel).backgroundColor, selFg: getComputedStyle(sel).color, otherBg: getComputedStyle(other).backgroundColor, scrollEnd: Math.abs(body.scrollTop + body.clientHeight - body.scrollHeight) <= 1, wide: body.scrollWidth <= body.clientWidth + 1, closeIn: close.top >= m.top && close.bottom <= m.bottom && close.bottom <= innerHeight, navTop: document.querySelector('.bs-settings-nav').getBoundingClientRect().top }
       })()`)
-      check(look.scrollEnd && look.wide && look.closeIn, `${w} x ${h}: ${p.title}: scrolled to its end, nothing wider than the page, Close in place`, JSON.stringify(look))
+      check(look.scrollEnd && look.wide && look.closeIn, `${w} x ${h}: ${p.title}: scrolled to its end, nothing wider than the page, the X in place`, JSON.stringify(look))
       const [r, g, b] = parseColour(look.selBg)
       const orange = r > 200 && g > 90 && g < 190 && b < 90
       check(look.selBg !== look.otherBg && !orange && contrastRatio(parseColour(look.selFg), parseColour(look.selBg)) >= 4.5, `${w} x ${h}: ${p.title}: the selected entry is marked (${look.selBg}), not orange, text at 4.5:1`)
@@ -127,7 +128,7 @@ async function phase1(): Promise<void> {
   const focusEnd = await a.js<string>(`document.activeElement?.textContent?.trim() ?? ''`)
   await key(a, 'Home')
   const afterHome = await selectedTitle(a)
-  check(afterDown === 'Storage' && afterUp === 'Signing' && /* Prompt 298: `Signing` sits between Save and Display */ afterEnd === 'Text prediction' && focusEnd === 'Text prediction' && afterHome === 'General' /* Prompt 317: General is the first entry */, 'SP-2: Down, Up, End and Home move through the list, show the page and take the focus', [afterDown, afterUp, afterEnd, focusEnd, afterHome].join(', '))
+  check(afterDown === 'Ladders' && afterUp === 'Import' && afterEnd === 'AI assistants' && focusEnd === 'AI assistants' && afterHome === 'General' /* Prompt 317: General is the first entry */, 'SP-2: Down, Up, End and Home move through the list, show the page and take the focus', [afterDown, afterUp, afterEnd, focusEnd, afterHome].join(', '))
   check((await a.js<string>(`document.querySelector('.bs-settings-body .bs-settings-section')?.id ?? ''`)) === 'bs-settings-general', 'SP-2: the page follows the keys (Home: General, Prompt 317)')
   await key(a, 'Tab')
   check(await a.js<boolean>(`!!document.querySelector('.bs-settings-body')?.contains(document.activeElement)`), 'SP-2: Tab moves from the list into the page')
@@ -135,10 +136,10 @@ async function phase1(): Promise<void> {
   await showSettingsPage(a, 'Display')
   const ring = await a.js<{ active: string; appearanceOutline: string; appearanceFocused: boolean }>(`(() => { const t = [...document.querySelectorAll('.bs-settings-nav [role="tab"]')].find((x) => x.textContent.trim() === 'Appearance'); return { active: document.activeElement?.textContent?.trim() ?? '', appearanceOutline: getComputedStyle(t).outlineStyle, appearanceFocused: t.matches(':focus-visible') } })()`)
   check(ring.active === 'Display' && ring.appearanceOutline === 'none' && !ring.appearanceFocused, 'W-3: after another page is chosen with the mouse the focus ring is not on Appearance', JSON.stringify(ring))
-  // Prompt 258 (OC-4): Settings > Storage `Release the library when idle`: the six choices, 5 min by default (no key in settings.json), its note; a choice is stored at once
+  // Prompt 258 (OC-4): Settings > Storage `Release when idle`: the six choices, 5 min by default (no key in settings.json), its note; a choice is stored at once
   check(await showSettingsPage(a, 'Storage'), 'Storage shows its page')
-  const rel = await a.js<{ label: string; options: string[]; value: string; note: boolean } | null>(`(() => { const row = document.querySelector('#bs-settings-storage [data-settings-row="release-idle"]'); const sel = row?.querySelector('select'); if (!row || !sel) return null; return { label: row.querySelector('label').firstChild.textContent.trim(), options: [...sel.options].map((o) => o.textContent.trim()), value: sel.options[sel.selectedIndex].textContent.trim(), note: [...document.querySelectorAll('#bs-settings-storage .bs-settings-note')].some((p) => p.textContent.trim() === ${JSON.stringify(RELEASE_IDLE_NOTE)}) } })()`)
-  check(!!rel && rel.label === RELEASE_IDLE_LABEL && rel.options.join('|') === 'Off|2 min|5 min|10 min|15 min|30 min' && rel.value === '5 min' && rel.note, 'OC-4: Storage has `Release the library when idle` (Off, 2, 5, 10, 15, 30 min; 5 min by default) with its note', JSON.stringify(rel))
+  const rel = await a.js<{ label: string; options: string[]; value: string; note: boolean } | null>(`(() => { const row = document.querySelector('#bs-settings-storage [data-settings-row="release-idle"]'); const sel = row?.querySelector('select'); if (!row || !sel) return null; return { label: row.querySelector('.bs-settings-row-label').textContent.trim(), options: [...sel.options].map((o) => o.textContent.trim()), value: sel.options[sel.selectedIndex].textContent.trim(), note: row.querySelector('.bs-settings-row-note').textContent.trim() === ${JSON.stringify(RELEASE_IDLE_NOTE)} } })()`)
+  check(!!rel && rel.label === RELEASE_IDLE_LABEL && rel.options.join('|') === 'Off|2 min|5 min|10 min|15 min|30 min' && rel.value === '5 min' && rel.note, 'OC-4: Storage has `Release when idle` (Off, 2, 5, 10, 15, 30 min; 5 min by default) with its note', JSON.stringify(rel))
   await a.js(`(() => { const sel = document.querySelector('#bs-settings-storage [data-settings-row="release-idle"] select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(sel, '0'); sel.dispatchEvent(new Event('change', { bubbles: true })) })()`)
   await a.sleep(600)
   const storedRelease = JSON.parse(fs.readFileSync(path.join(root, 'ud-normal', 'settings.json'), 'utf8').replace(/^\uFEFF/, '')) as { releaseWhenIdleMinutes?: number }
@@ -150,16 +151,15 @@ async function phase1(): Promise<void> {
   const copy = path.join(libPath, 'project-Z1-PC.sqlite')
   fs.copyFileSync(path.join(libPath, 'project.sqlite'), copy)
   const reopenStorage = async (): Promise<void> => {
-    await a.clickEl(`(b) => (b.textContent || '').trim() === 'Close'`, '.bs-settings-footer button')
-    await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 4000)
+    await closeSettings(a)
     await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Settings'`, 'button')
     await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 8000)
     await showSettingsPage(a, 'Storage')
     await a.sleep(500)
   }
   await reopenStorage()
-  const z1 = await a.js<{ after: string; colour: string; noteColour: string; size: string } | null>(`(() => { const p = ${paused}; if (!p) return null; const prev = p.previousElementSibling; const other = document.querySelector('#bs-settings-storage .bs-settings-cache-limit .bs-settings-note'); return { after: prev?.className ?? '', colour: getComputedStyle(p).color, noteColour: other ? getComputedStyle(other).color : '', size: getComputedStyle(p).fontSize } })()`)
-  check(!!z1 && z1.after.includes('bs-settings-cache-limit') && z1.colour === z1.noteColour, 'Z-1: with a project*.sqlite copy in the folder the line shows under the cache limit block, in the secondary text style', JSON.stringify(z1))
+  const z1 = await a.js<{ after: string; colour: string; noteColour: string; size: string } | null>(`(() => { const p = ${paused}; if (!p) return null; const other = document.querySelector('#bs-settings-storage [data-settings-row="cache-limit"] .bs-settings-row-note'); return { after: p.closest('.bs-settings-group')?.querySelector('.bs-settings-group-title')?.textContent ?? '', colour: getComputedStyle(p).color, noteColour: other ? getComputedStyle(other).color : '', size: getComputedStyle(p).fontSize } })()`)
+  check(!!z1 && z1.after === 'Caches' && z1.colour === z1.noteColour, 'Z-1: with a project*.sqlite copy in the folder the line shows in the Caches group, in the secondary text style', JSON.stringify(z1))
   const [zr, zg, zb] = parseColour(z1?.colour ?? 'rgb(0, 0, 0)')
   check(!(zr > 200 && zg > 90 && zg < 190 && zb < 90), 'Z-1: the line is not orange', z1?.colour ?? '')
   const zProblems = (await drawnTextProblems(a, '#bs-settings-storage [data-cleanup-paused]')).filter((x) => !x.includes('is not inside the window'))
@@ -177,7 +177,7 @@ async function phase1(): Promise<void> {
   check((await selectedTitle(a)) === 'Storage', 'SP-3: reopening shows the page shown last (Storage)', await selectedTitle(a))
   // the AI assistants page (the only AI entry point in the app is Settings itself)
   check(await showSettingsPage(a, 'AI assistants'), 'the AI assistants entry shows its page')
-  check(await a.js<boolean>(`!!document.querySelector('#bs-settings-ai input[type=checkbox]') && [...document.querySelectorAll('#bs-settings-ai button')].some((b) => b.textContent.trim() === 'Copy configuration')`), 'SP-4: the AI assistants page holds its controls (access switch, Copy configuration)')
+  check(await a.js<boolean>(`!!document.querySelector('#bs-settings-ai input[type=checkbox]')`), 'SP-4: the AI assistants page holds its access switch (the rest shows while it is on: settings-window)')
   // the theme applies live and is stored
   await showSettingsPage(a, 'Appearance')
   const bgBefore = await a.js<string>(`getComputedStyle(document.documentElement).getPropertyValue('--bs-bg-panel').trim()`)
@@ -189,7 +189,7 @@ async function phase1(): Promise<void> {
   check(stored.theme === 'darkModern', 'SP-4: the theme is stored (settings.json theme = darkModern)', String(stored.theme))
   await shotModal(a, 'dark-appearance.png', 'Appearance after picking Dark Modern (applied at once)')
   fs.writeFileSync(path.join(root, 'bg.txt'), bgAfter)
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Close'`, '.bs-settings-footer button')
+  await closeSettings(a)
 }
 
 // ---- phase 2: after a restart ------------------------------------------------------------------------------------------------------------------------------------------------
@@ -205,12 +205,12 @@ async function phase2(): Promise<void> {
   await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 8000)
   check((await selectedTitle(a)) === 'Appearance', 'SP-3: the first open of the new session shows Appearance', await selectedTitle(a))
   check(await a.js<boolean>(`[...document.querySelectorAll('#bs-settings-appearance label')].find((l) => l.textContent.trim() === 'Dark Modern')?.querySelector('input').checked === true`), 'Dark Modern is the ticked theme')
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Close'`, '.bs-settings-footer button')
+  await closeSettings(a)
 }
 
 // ---- phase 3: the tour step that opens Settings ------------------------------------------------------------------------------------------------------------------------------
 class Stop extends Error {}
-async function phase3(): Promise<void> {
+async function phase3(flowId: string, stepId: string): Promise<void> {
   const root = process.env['BS250_ROOT'] ?? ''
   const userData = path.join(root, 'ud-normal')
   prepareRealApp(userData)
@@ -218,38 +218,40 @@ async function phase3(): Promise<void> {
   const { TourDriver, walkTour } = await import('./helpers/tourDriver')
   const a = await launchRealApp(root)
   await setSize(a, 1280, 800)
-  const flow = TUTORIAL_FLOWS.find((f) => f.id === 'reviewing')!
+  const flow = TUTORIAL_FLOWS.find((f) => f.id === flowId)!
   check(await a.clickEl(`(b) => b.getAttribute('title') === 'A guided tour on a sample library of made-up blots'`, 'button'), 'the tour picker opens')
   const row = await a.js<{ x: number; y: number } | null>(`(() => { const b = [...document.querySelectorAll('.bs-tutorial-flow-list button')].find((x) => x.querySelector('strong')?.textContent === ${JSON.stringify(flow.title)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } })()`)
   if (row) {
     a.win.webContents.sendInputEvent({ type: 'mouseDown', x: Math.round(row.x), y: Math.round(row.y), button: 'left', clickCount: 1 })
     a.win.webContents.sendInputEvent({ type: 'mouseUp', x: Math.round(row.x), y: Math.round(row.y), button: 'left', clickCount: 1 })
   }
-  check(await a.waitFor(`(document.querySelector('.bs-tutorial-card-kicker')?.textContent ?? '') === 'Step 1 of ${flow.steps.length}'`, 30000), 'the Reviewing tour starts')
-  const d = new TourDriver(a, (ok, label) => check(ok !== false, `tour: ${label}`), { userData, shots: null, tag: '250' })
+  check(await a.waitFor(`(document.querySelector('.bs-tutorial-card-kicker')?.textContent ?? '') === 'Step 1 of ${flow.steps.length}'`, 30000), `the ${flow.title} tour starts`)
+  const d = new TourDriver(a, (ok, label) => check(ok !== false, `tour: ${label}`), { userData, shots: null, tag: `250-${flowId}` })
   let reached = false
   try {
-    await walkTour(d, 'reviewing', {
+    await walkTour(d, flowId, {
       chain: false,
       lastShot: false,
       stepTimeoutMs: 30000,
       beforeInput: async (step) => {
-        if (step.id !== 'verify') return
+        if (step.id !== stepId) return
         reached = true
-        check(await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 10000), 'the Verify step opens Settings')
-        check((await selectedTitle(a)) === 'Save', 'SP-3: Settings opens at its Save page from the tour step', await selectedTitle(a))
+        check(await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 10000), `the ${stepId} step opens Settings`)
+        check((await selectedTitle(a)) === 'Export', 'SP-3: Settings opens at its Export page from the tour step', await selectedTitle(a))
         check(await a.js<boolean>(`!!document.querySelector('#bs-settings-export [data-tutorial="verify-passport"]') && !!document.querySelector('[data-tutorial="${settingsTabTarget('save')}"][aria-selected="true"]')`), 'the step\'s list entry and its button are on screen')
-        await shotModal(a, 'tour-verify-step.png', 'the Reviewing tour\'s `Check a saved figure` step: Settings open at its Save page')
-        const shot = path.join(SHOTS, 'tour-verify-step-window.png')
+        const seen = await a.js<boolean>(`(() => { const b = document.querySelector('[data-tutorial="verify-passport"]').getBoundingClientRect(), p = document.querySelector('.bs-settings-body').getBoundingClientRect(); return b.width > 0 && b.top >= p.top && b.bottom <= p.bottom })()`)
+        check(seen, 'the button the step points at is in view without scrolling')
+        await shotModal(a, `tour-${stepId}-step.png`, `the ${flow.title} tour, step ${stepId}: Settings open at its Export page`)
+        const shot = path.join(SHOTS, `tour-${stepId}-step-window.png`)
         await a.shot(shot)
-        shots.push('- `tour-verify-step-window.png`: the same step, the whole window (card, ring, Settings)')
+        shots.push(`- \`tour-${stepId}-step-window.png\`: the same step, the whole window (card, ring, Settings)`)
         throw new Stop('enough')
       }
     })
   } catch (error) {
     if (!(error instanceof Stop)) throw error
   }
-  check(reached, 'the walk reached the Verify step')
+  check(reached, `the walk reached the ${stepId} step`)
 }
 
 // ---- parent ------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -257,7 +259,8 @@ async function child(): Promise<void> {
   try {
     if (phase === '1') await phase1()
     else if (phase === '2') await phase2()
-    else await phase3()
+    else if (phase === '3') await phase3('reviewing', 'verify')
+    else await phase3('review', 'passport')
   } catch (error) {
     check(false, `phase ${phase} failed`, error instanceof Error ? error.stack ?? error.message : String(error))
   }
@@ -274,7 +277,7 @@ async function parent(): Promise<void> {
   try {
     await buildFixture(root)
     fs.mkdirSync(SHOTS, { recursive: true })
-    for (const p of ['1', '2', '3']) {
+    for (const p of ['1', '2', '3', '4']) {
       const out = path.join(root, `phase-${p}.txt`)
       const env: NodeJS.ProcessEnv = { ...process.env, BS250_PHASE: p, BS250_ROOT: root, BS250_OUT: out, BS250_SHOTS: SHOTS }
       delete env['ELECTRON_RUN_AS_NODE']

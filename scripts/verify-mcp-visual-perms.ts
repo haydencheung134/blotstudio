@@ -26,7 +26,7 @@ type J = Record<string, any> // eslint-disable-line @typescript-eslint/no-explic
 const OFF = {
   images: 'Images are turned off in BlotStudio Settings > AI assistants.',
   original: 'Original image data is turned off in BlotStudio Settings > AI assistants.',
-  overlays: 'Crops, MW marks and regions on images are turned off in BlotStudio Settings > AI assistants.',
+  overlays: 'Crops, size marks and regions are turned off in BlotStudio Settings > AI assistants.',
   profiles: 'Quantification profiles are turned off in BlotStudio Settings > AI assistants.'
 }
 type Perm = keyof typeof OFF

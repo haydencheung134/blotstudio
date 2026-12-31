@@ -1,6 +1,6 @@
 // Prompt 186 (spec Rev 287 amendment GA-1..GA-5, UI-39) - Gallery and chrome, on the REAL components in a hidden Chromium window with the app's own CSS:
 //   GA-2  the selection bar has one `Copy ▾` menu (Copy; Copy as one image for several figures; Copy as SVG for one) and no separate copy buttons; `Save to folder ▾` lists PNG, SVG, TIFF
-//   GA-3  `Verify passport` is gone from the Gallery and lives in Settings > Save; its window is mounted at app level and stays (with its result) when Settings closes
+//   GA-3  `Verify passport` is gone from the Gallery and lives in Settings > Export; its window is mounted at app level and stays (with its result) when Settings closes
 //   GA-4  the crop browser slider says Details, List, Grid, Cards; the stored ids are unchanged; the labels sit clear of each other at the narrow default width
 //   GA-5  in `Cards` (id largeCards) the picture fills its card inside the CB-1 6 px inset (Prompt 197): no see-through margin, no checkerboard; the card keeps its column width
 //   UI-39 the four title-bar icons share ONE stroke weight (thinner than before) and one size; the Recycle Bin is an original bin-with-arrows drawing
@@ -31,15 +31,14 @@ const read = (rel: string): string => readFileSync(join(root, rel), 'utf8')
   check(normalizeCropBrowserViewMode('Large cards') === 'list' && normalizeCropBrowserViewMode('grid') === 'list', 'GA-4: a label is not an id (the old and new label texts are not stored values)')
   const galleryFiles = readdirSync(join(root, R, 'components/gallery')).filter((f) => /\.tsx?$/.test(f)).map((f) => read(`${R}/components/gallery/${f}`)).join('\n')
   check(!/Verify passport|verify-passport|VerifyPassportDialog|setVerifying/.test(galleryFiles), 'GA-3: nothing in the Gallery mentions Verify passport (not in either toolbar state)')
-  const settings = read(`${R}/components/SettingsModal.tsx`)
-  const exportSection = settings.slice(settings.indexOf('<SettingsSection page="save">'), settings.indexOf('<SettingsSection page="display">'))
-  // IR-8 (Prompt 239): the passport switch is gone; its note (now about the library's passports folder) still comes right before `Verify passport`
-  check(/passports folder[\s\S]*Get Figure Passport[\s\S]*Verify passport/.test(exportSection) && !/Write a Figure Passport with every/.test(exportSection), 'GA-3: Settings > Save holds `Verify passport` right after the passport note (IR-8: no switch)')
+  const exportSection = read(`${R}/components/settings/ExportSettings.tsx`) // Prompt 343: each Settings page has its own file
+  // IR-8 (Prompt 239): the passport switch is gone; its note (about the library's passports folder) stands under the two rows (Prompt 343, mock-up 2)
+  check(/Verify passport[\s\S]*Save offline verifier[\s\S]*passports folder[\s\S]*Get Figure Passport/.test(exportSection) && !/Write a Figure Passport with every/.test(exportSection), 'GA-3: Settings > Export holds `Verify passport` with the passport note (IR-8: no switch)')
   check(/onClick=\{openVerifyPassport\}/.test(exportSection), 'GA-3: the Settings button opens the app-level window')
   const app = read(`${R}/App.tsx`)
   check((app.match(/<VerifyPassportHost \/>/g) ?? []).length === 1 && app.indexOf('<VerifyPassportHost />') > app.indexOf('<SettingsModal '), 'GA-3: the check window is mounted ONCE at the top of the app, after (above) Settings')
   const users = readdirSync(join(root, R), { recursive: true, withFileTypes: false }).map(String).filter((f) => /\.tsx?$/.test(f) && /import \{[^}]*openVerifyPassport/.test(read(`${R}/${f}`))).map((f) => f.replace(/\\/g, '/'))
-  check(users.sort().join() === 'components/SettingsModal.tsx', `GA-3: only Settings opens it through the app-level state (${users.join(', ')})`)
+  check(users.sort().join() === 'components/settings/ExportSettings.tsx', `GA-3: only Settings opens it through the app-level state (${users.join(', ')})`)
   const menu = read(`${R}/components/gallery/GalleryView.tsx`)
   // Prompt 284 (K-12) changed these checks: `Save as TIFF` and `Copy as SVG` became the one `Save as` / `Copy` in the format chosen in the menu's format row
   const saveAs = menu.match(/label: 'Save as',\s*inPackage: true/)
@@ -167,12 +166,12 @@ w.bs = {
       const host = fresh()
       bs.mountSettings(host as never)
       await settle()
-      // Prompt 250 (SP-1): Settings shows one page at a time; `Verify passport` is on the Save page
+      // Prompt 250 (SP-1): Settings shows one page at a time; `Verify passport` is on the Export page
       document.querySelector<HTMLButtonElement>('[data-settings-page="save"]')?.click()
       await settle()
       const verifyBtn = document.querySelector<HTMLButtonElement>('[data-tutorial="verify-passport"]')
       out.verifyInSettings = !!verifyBtn && !!document.querySelector('.bs-settings-modal')?.contains(verifyBtn)
-      const exportSection = [...document.querySelectorAll('.bs-settings-section')].find((s) => s.querySelector('.bs-settings-section-title')?.textContent === 'Save')
+      const exportSection = document.querySelector('.bs-settings-page-title')?.textContent === 'Export' ? document.querySelector('.bs-settings-section') : null
       out.verifyInExport = !!exportSection && !!verifyBtn && exportSection.contains(verifyBtn)
       verifyBtn?.click()
       await settle()
@@ -304,7 +303,7 @@ async function main(): Promise<void> {
     check(p.callsSave.at(-1) === 'save:tiff', 'GA-1: `As TIFF files` saves as tiff')
     check(p.menusOpen === 1, 'GA-2: only one of the two menus is open at a time')
     // GA-3
-    check(p.verifyInSettings && p.verifyInExport, 'GA-3: the real Settings window has `Verify passport` in its Save section')
+    check(p.verifyInSettings && p.verifyInExport, 'GA-3: the real Settings window has `Verify passport` on its Export page')
     check(p.dialogOpened, 'GA-3: the button opens the check window with its result')
     check(p.settingsGone && p.resultSurvives, 'GA-3: the check window and its result are still there after Settings closes')
     check(p.dialogClosed, 'GA-3: `Close` closes the check window')

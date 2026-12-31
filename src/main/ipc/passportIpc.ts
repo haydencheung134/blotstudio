@@ -218,7 +218,7 @@ export function registerPassportIpc(): void {
   })
 
   // Prompt 269 (PDF-1..PDF-4): `Save · PDF` (My Figures: a chosen file, or the library's Exports folder) and the Gallery's `Save as PDF` (a chosen file): one PDF, one
-  // figure per page in the order given, each figure's passport into the library. Page size and background are Settings > Save, read here at the moment of saving.
+  // figure per page in the order given, each figure's passport into the library. Page size and background are Settings > Export, read here at the moment of saving.
   ipcMain.handle('passport:writeFigurePdf', async (_event, request: FigurePdfRequest): Promise<FigurePdfResultDto> => {
     const root = getProjectRoot()
     let filePath: string

@@ -13,7 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, clickSettingsSwitch, closeSettings, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
 import { openOrCreateProjectDatabase } from '../src/main/db/connection'
 import { commitImport } from '../src/main/import/importPipeline'
 import { sha256Stream } from '../src/main/import/hash'
@@ -56,12 +56,13 @@ async function settingsPart(a: RealApp): Promise<void> {
   await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Settings'`, 'button')
   check(await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 8000), 'Settings opens')
   await showSettingsPage(a, 'AI assistants')
+  await clickSettingsSwitch(a, 'Let AI assistants read my libraries') // Prompt 343 (ST-11): the rest of the page shows only while access is on
   await a.js(`document.getElementById('bs-settings-ai')?.scrollIntoView({ block: 'start' })`)
   await a.sleep(400)
   for (const [id, label] of APPS) {
     await a.js(`(() => { const s = document.querySelector('#bs-settings-ai select.bs-ai-target'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, ${JSON.stringify(id)}); s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
     await a.sleep(400)
-    const state = await a.js<{ line: boolean; button: boolean; others: string[] }>(`(() => { const t = document.getElementById('bs-settings-ai').innerText; const btns = [...document.querySelectorAll('#bs-settings-ai button')].map((b) => b.textContent.trim()); return { line: t.includes('Claude Code: press Copy command and paste it in a terminal.'), button: btns.includes('Copy command'), others: btns.filter((b) => /^(Add to|Copy)/.test(b)) } })()`)
+    const state = await a.js<{ line: boolean; button: boolean; others: string[] }>(`(() => { const t = document.getElementById('bs-settings-ai').innerText; const btns = [...document.querySelectorAll('#bs-settings-ai button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()); return { line: t.includes('Claude Code: press Copy command and paste it in a terminal.'), button: btns.includes('Copy command'), others: btns.filter((b) => /^(Add to|Copy)/.test(b)) } })()`)
     const wantIt = id === 'claude'
     check(state.line === wantIt && state.button === wantIt, `${label}: the Claude Code line ${wantIt ? 'and its Copy command button are shown' : 'and its Copy command button are gone'}`, JSON.stringify(state))
     check(state.others.some((b) => b.startsWith('Add to')) && state.others.includes('Copy configuration'), `${label}: Add to <app> and Copy configuration are still there (${state.others.join(' | ')})`)
@@ -70,8 +71,7 @@ async function settingsPart(a: RealApp): Promise<void> {
       await shotOf(a, `settings-${id}.png`, '#bs-settings-ai', `Settings > AI assistants with ${label} picked: the Claude Code line is ${wantIt ? 'shown' : 'absent'}`, 4)
     }
   }
-  await a.clickEl(`(b) => b.textContent.trim() === 'Close'`, 'button')
-  await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 4000)
+  await closeSettings(a)
 }
 
 // ---- (b) drag-over --------------------------------------------------------------------------------------------------------------------------------------------------------------

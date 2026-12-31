@@ -135,6 +135,23 @@ export async function showSettingsPage(a: RealApp, title: string): Promise<boole
   return a.waitFor(`document.querySelector('.bs-settings-nav [aria-selected="true"]')?.textContent.trim() === ${JSON.stringify(title)}`, 4000)
 }
 
+// ST-2 (Prompt 343): the X at the top right closes Settings (there is no `Close` button at the bottom any more).
+export async function closeSettings(a: RealApp): Promise<boolean> {
+  await a.clickEl('() => true', '.bs-settings-modal:not(.bs-motion-ghost) .bs-settings-x')
+  return a.waitFor(`document.querySelector('.bs-settings-modal:not(.bs-motion-ghost)') === null`, 4000)
+}
+// ST-4 (Prompt 343): an on / off row of the shown page, by its label: its state (null = no such row), and a click on it.
+export function settingsSwitch(a: RealApp, label: string): Promise<{ on: boolean; disabled: boolean; note: string } | null> {
+  return a.js(`(() => { const i = [...document.querySelectorAll('.bs-settings-body [role="switch"]')].find((x) => x.offsetParent && x.getAttribute('aria-label') === ${JSON.stringify(label)}); return i ? { on: i.checked, disabled: i.disabled, note: i.closest('label').querySelector('.bs-settings-row-note')?.textContent ?? '' } : null })()`)
+}
+export function clickSettingsSwitch(a: RealApp, label: string): Promise<boolean> {
+  return a.clickEl(`(i) => i.getAttribute('aria-label') === ${JSON.stringify(label)}`, '.bs-settings-body [role="switch"]')
+}
+// a choice of a segmented control or a theme picture of the shown page: `group` is the control's accessible name
+export function clickSettingsChoice(a: RealApp, group: string, choice: string): Promise<boolean> {
+  return a.clickEl(`(l) => l.textContent.trim() === ${JSON.stringify(choice)}`, `.bs-settings-body [role="radiogroup"][aria-label="${group}"] label`)
+}
+
 // colour helpers for the contrast checks: 'rgb(r, g, b)' / 'rgba(r, g, b, a)' -> [r, g, b, a]
 export function parseColour(c: string): [number, number, number, number] {
   // Prompt 278: a color-mix() result computes to `color(srgb r g b / a)` (0..1 channels)

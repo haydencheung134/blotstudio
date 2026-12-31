@@ -204,10 +204,10 @@ check(/motionReduced\(\)/.test(readFileSync(join(ROOT, 'components', 'tutorial',
 check(DEFAULT_SETTINGS.motion === 'follow', 'MOT-3: Follow Windows is the default')
 check(normalizeMotionSetting('reduced') === 'reduced' && normalizeMotionSetting('off') === 'off' && normalizeMotionSetting('OFF') === 'follow' && normalizeMotionSetting(undefined) === 'follow' && normalizeMotionSetting(0) === 'follow', 'MOT-3: only exactly reduced / off; anything else follows Windows')
 check(MOTION_SETTING_LABELS.follow === 'Follow Windows' && MOTION_SETTING_LABELS.reduced === 'Reduced' && MOTION_SETTING_LABELS.off === 'Off', 'MOT-3: the labels')
-const settingsTsx = readFileSync(join(ROOT, 'components', 'SettingsModal.tsx'), 'utf8')
+const settingsTsx = readFileSync(join(ROOT, 'components', 'settings', 'AppearanceSettings.tsx'), 'utf8')
 const themeAt = settingsTsx.indexOf('aria-label="Theme"')
-const motionAt = settingsTsx.indexOf('aria-label="Motion"')
-check(themeAt > 0 && motionAt > themeAt && motionAt - themeAt < 2000 && /applyMotion\(value\)/.test(settingsTsx) && /writeSettings\(\{ motion: value \}\)/.test(settingsTsx), 'MOT-3: Settings > Appearance has Motion right under Theme, applied at once and saved as `motion`')
+const motionAt = settingsTsx.indexOf('<SegmentedChoice label="Motion"')
+check(themeAt > 0 && motionAt > themeAt && motionAt - themeAt < 2000 && /applyMotion\(value\)/.test(settingsTsx) && /void write\(\{ motion: value \}/.test(settingsTsx), 'MOT-3: Settings > Appearance has Motion right under Theme, applied at once and saved as `motion`')
 const main = readFileSync(join('src', 'main', 'settings', 'appSettings.ts'), 'utf8')
 check(/motion: normalizeMotionSetting\(value\.motion\)/.test(main), 'MOT-3: the main process normalises the stored `motion`')
 
@@ -222,7 +222,7 @@ check(DEFAULT_SETTINGS.animationSpeed === 'relaxed', 'AS-1: Relaxed is the defau
 check(normalizeAnimationSpeed('standard') === 'standard' && normalizeAnimationSpeed('slow') === 'slow' && [undefined, null, 'SLOW', 6].every((v) => normalizeAnimationSpeed(v) === 'relaxed'), 'AS-1: only exactly standard / slow; anything else is Relaxed')
 check(Object.values(ANIMATION_SPEED_LABELS).join('|') === 'Standard|Relaxed|Slow', 'AS-1: the labels')
 check(/animationSpeed: normalizeAnimationSpeed\(value\.animationSpeed/.test(main), 'AS-1: the main process normalises the stored `animationSpeed`')
-check(settingsTsx.indexOf('aria-label="Animation speed"') > motionAt, 'AS-1: Animation speed is under Motion')
+check(settingsTsx.indexOf('<SegmentedChoice label="Animation speed"') > motionAt, 'AS-1: Animation speed is under Motion')
 
 console.log(`scanned ${cssFiles.length} CSS files (${declarations} transition / animation declarations, ${transitioned.length} rules with a transition) and ${codeFiles.length} script files`)
 if (failures.length > 0) {

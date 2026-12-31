@@ -627,7 +627,7 @@ export async function addShare(db: Database.Database, root: string, share: Opene
     if (options.experimentalFormats !== true)
       for (const [nid, stored] of storedOf) {
         const format = identifyInstrumentFormat(stored)
-        if (format && format.confidence === 'SYNTHETIC-ONLY') experimental.push({ imageId: nid, text: shareExperimentalText(format.label, settingsPage('formats').title) })
+        if (format && format.confidence === 'SYNTHETIC-ONLY') experimental.push({ imageId: nid, text: shareExperimentalText(format.label, settingsPage('import').title) })
       }
     return { name, figureIds, imageIds, setIds, rowCount: changes.length, duplicates, message, reused, renamed: [], fonts: [...fonts].sort(), experimental }
   } catch (error) {

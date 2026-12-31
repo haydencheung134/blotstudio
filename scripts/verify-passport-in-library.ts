@@ -1,6 +1,6 @@
 // Prompt 239 (spec Rev 310 IR-8, IR-4) - the passport is written into the library with every export, in the REAL built app, on a SYNTHETIC library in a temp folder
 // (never a user's). The Save / Open dialogs are answered by the test, which also counts them (no prompt may appear for the passport):
-//   - Settings > Save has no `Write a Figure Passport` switch (only its note and `Verify passport`), at 1280 x 800 and a non-maximised 1100 x 750;
+//   - Settings > Export has no `Write a Figure Passport` switch (only its note and `Verify passport`), at 1280 x 800 and a non-maximised 1100 x 750;
 //   - `Finish ▾` lists `Get Figure Passport` (no `Save Figure Passport only`);
 //   - `Save to library`: no dialog at all; a new passport in `<library>/passports/<figure>/` (Q-5, Prompt 242: one folder per figure, replaced) (passport.json / .html / .pdf, no `source/`), the Exports folder
 //      holds only the picture; `Save to another folder`: only the file's own save dialog; only the picture appears in that folder (the "Desktop"); Copy: a new
@@ -95,18 +95,18 @@ async function run(): Promise<void> {
   await a.sleep(2500)
 
   for (const [w, h] of [[1280, 800], [1100, 750]] as const) {
-    log.push(`1. Settings > Save and the Finish list at ${w} x ${h}`)
+    log.push(`1. Settings > Export and the Finish list at ${w} x ${h}`)
     await sizeTo(a, w, h)
     await a.clickEl(`b => (b.title || '') === 'Settings'`)
-    check(await showSettingsPage(a, 'Save'), `${w}: Settings opened at Save`)
+    check(await showSettingsPage(a, 'Export'), `${w}: Settings opened at Export`)
     await a.js(`document.querySelector('#bs-settings-export').scrollIntoView({ block: 'start' })`)
     await a.sleep(400)
     const section = await a.js<{ text: string; boxes: string[] }>(`(() => { const s = document.querySelector('#bs-settings-export'); return { text: s.textContent || '', boxes: [...s.querySelectorAll('label')].map((l) => (l.textContent || '').trim()) } })()`)
-    check(!/Write a Figure Passport/.test(section.text), `${w}: no passport switch in Settings > Save (${section.boxes.join(' | ')})`)
+    check(!/Write a Figure Passport/.test(section.text), `${w}: no passport switch in Settings > Export (${section.boxes.join(' | ')})`)
     check(/passports folder/.test(section.text) && /Verify passport/.test(section.text), `${w}: the note says where the passports go; Verify passport is there`)
-    const sp = await drawnTextProblems(a, '#bs-settings-export')
-    check(sp.length === 0, `${w}: Settings > Save text is 12 px or larger, reads at 4.5:1 and is not cut off`, sp.join('; '))
-    await shotOf(a, `settings-save-${w}.png`, '#bs-settings-export', `Settings > Save at ${w} x ${h}: no passport switch; the note and \`Verify passport\``)
+    const sp = (await drawnTextProblems(a, '#bs-settings-export')).filter((p) => !p.includes('is not inside the window')) // Prompt 343: the page scrolls
+    check(sp.length === 0, `${w}: Settings > Export text is 12 px or larger, reads at 4.5:1 and is not cut off`, sp.join('; '))
+    await shotOf(a, `settings-save-${w}.png`, '#bs-settings-export', `Settings > Export at ${w} x ${h}: no passport switch; the note and \`Verify passport\``)
     await a.clickEl(`b => (b.textContent || '').trim() === 'Close'`)
     await a.sleep(500)
 
@@ -194,7 +194,7 @@ async function run(): Promise<void> {
   for (const [w, h] of [[1280, 800], [1100, 750]] as const) {
     await sizeTo(a, w, h)
     await a.clickEl(`b => (b.title || '') === 'Settings'`)
-    await showSettingsPage(a, 'Save')
+    await showSettingsPage(a, 'Export')
     await a.js(`document.querySelector('#bs-settings-export').scrollIntoView({ block: 'start' })`)
     check(await a.clickEl(`b => (b.textContent || '').trim() === 'Verify passport'`), `${w}: Verify passport was pressed`)
     check(await a.waitFor(`[...document.querySelectorAll('.bs-verify .bs-verify-row-status')].some((e) => (e.textContent || '').startsWith('Decoder updated since export (sharp decoder 0.32.0 -> '))`, 30000), `${w}: a panel says Decoder updated since export (sharp decoder 0.32.0 -> today)`)
