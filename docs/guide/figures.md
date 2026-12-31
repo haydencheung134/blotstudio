@@ -23,6 +23,17 @@ To keep a layout for later, right-click a figure and choose `New template from f
 
 To replace the crop in a cell, select a crop in the pane, right-click the cell and choose `Set image`. Right-click a crop cell and choose `Go to source` to open the image it came from.
 
+## Size unit
+
+The unit of a figure's size labels (kDa, kb, bp or nt) is written by the figure, not by each number. Right-click a size label cell and choose `Size unit`:
+
+- `Beside the labels, centred`: once, on the outer side of the numbers, halfway down them. New figures start with this. With one label only, the unit follows the number (75 kDa).
+- `Above the labels` or `Below the labels`: once above or below them. Where there is no room, that crop uses `Beside the labels, centred`.
+- `After every number`.
+- `No unit`: numbers only.
+
+The choice is for the whole figure, is ticked in the menu, can be undone and is kept in copies of the figure. A locked figure cannot be changed. A figure made before version 0.3.13 has no choice ticked and looks as it did (no unit for kDa, a unit after every number for the others) until you choose one. Labels on both sides of a crop get the unit on each side. The same is drawn on screen, in copies and in every export.
+
 ## Type text in a cell
 
 1. Click a cell and type in the long field above the grid (`Type cell text…`).

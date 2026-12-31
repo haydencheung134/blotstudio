@@ -2,23 +2,36 @@
 
 All notable changes to BlotStudio are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are the day the installer was built; where a version's boundary is unclear the date is marked `(approximate)`.
 
-## [0.3.12] - 2026-12-30
+## [0.3.13] - 2026-12-31
 
-A library opened in 0.3.12 is upgraded (database version 36) and from then on needs 0.3.12 or newer. BlotStudio saves a backup of the database (`project.sqlite.pre-v36.bak`) next to it first.
+A library opened in 0.3.13 is upgraded (database version 37) and from then on needs 0.3.13 or newer. BlotStudio first saves a backup of the database as it was (`project.sqlite.pre-v37.bak`) next to it. A library from 0.3.11 also gets a second copy, `project.sqlite.pre-v36.bak`; keep the `pre-v37` one if you want to go back.
 
 ### Added
-- Nine Thermo Fisher protein ladders (kDa): HiMark Pre-stained, HiMark Unstained, iBright Prestained (LC5615), MagicMark XP Western, PageRuler Plus Prestained (10–250 kDa), PageRuler Unstained (26614), PageRuler Unstained Broad Range (26630), SeeBlue Pre-stained (LC5625) and Spectra Multicolor Broad Range.
 - DNA ladders in bp and kb: 16 ladders from Bio-Rad (100 bp, 1 kb, EZ Load 100 bp, EZ Load 1 kb), NEB (100 bp, 1 kb, 1 kb Plus, Quick-Load 100 bp, Quick-Load 1 kb Extend) and Thermo Fisher GeneRuler (50 bp, 100 bp, 100 bp Plus, 1 kb, 1 kb Plus, Low Range, Ultra Low Range).
 - RNA ladders in nt: Thermo Fisher RiboRuler Low Range and High Range.
-- A mark you type by hand can be in kDa, bp or nt (on an image that has no marks yet). `1.5 kb` is read as 1500 bp.
+- Nine Thermo Fisher protein ladders (kDa): HiMark Pre-stained, HiMark Unstained, iBright Prestained, MagicMark XP Western, PageRuler Plus Prestained, PageRuler Unstained, PageRuler Unstained Broad Range, SeeBlue Pre-stained and Spectra Multicolor Broad Range.
+- Sizes in kDa, kb, bp or nt, also for marks you type by hand. Each ladder uses the unit printed on its reference sheet. On a DNA image you can switch between bp and kb; every mark changes in one undo step.
+- `Settings > Ladders`: a table of every ladder with its maker, product code, type and sizes, a search, and a preview. Tick the ones you want in the ladder list.
+- `Size unit` when you right-click a size label in a figure: write the unit beside, above or below the labels, after every number, or not at all.
+- `Animation speed` under `Motion` in `Settings > Appearance`: `Standard`, `Relaxed` or `Slow`.
+- New movements: a saved crop flies to the `Crop` section of the right-hand panel, tabs slide in from their side, the contrast handles glide after `Auto`, and after an export a line runs round the figure and the button reads `Exported`.
+- The licence is shown in `Settings > General` and in the Cite window.
 - A Code signing policy page (`docs/code-signing.md`).
 
 ### Changed
-- One unit per image: once an image has marks in kDa, bp or nt, the ladders of the other units are greyed out on it. BlotStudio does not mix or convert units.
-- The box for a mark's value shows the unit after the number.
-- Ladder sizes that are close together are spread apart in the ladder window so that they can be read.
+- A new ladder window and new blot labels. The unit stands once above the sizes, placed and waiting sizes are easy to tell apart, and crowded sizes are spread apart. On the blot a label holds only its number.
+- The ladder list shows ten ladders at first. Tick the others in `Settings > Ladders`.
+- Animations are slower by default (`Relaxed`). Choose `Standard` in `Settings > Appearance` for the old speed.
+- One unit family per image: kDa, nt and bp / kb do not mix on one image, and the ladders that do not fit are greyed out.
+- New figures write the unit once beside their size labels. Figures you already have look as before until you choose a `Size unit`.
 - Releases are now built by GitHub Actions from the public source code.
 - Contributions are licensed under GPL-3.0 only, like the project.
+
+### Fixed
+- BlotStudio no longer uses the network by itself: it downloaded a spelling dictionary and looked for a proxy at start. Spelling underlines are gone with the dictionary.
+- Quick clicks on a ladder place one size after the other instead of the same size again.
+- The pictures on the welcome page are turned together with their blot, and the Gallery star has the right colour.
+- The letter O on the `Original` colour swatch is centred.
 
 ## [0.3.11] - 2026-12-26
 
