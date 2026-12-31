@@ -28,6 +28,8 @@ const fixtures: Record<string, string> = {
   upper: "console.log('verify-upper: PASS')"
 }
 for (const [name, body] of Object.entries(fixtures)) fs.writeFileSync(path.join(scriptsDir, `verify-${name}.ts`), `${D}${body}\n`)
+// FX-7 (Prompt 344): the screenshot script is no test, but the runner starts it when it is named
+fs.writeFileSync(path.join(scriptsDir, 'capture-docs-screenshots.ts'), `${D}console.log('capture-docs-screenshots: all checks passed')\n`)
 fs.writeFileSync(path.join(scriptsDir, 'verify-areas.json'), JSON.stringify({ areas: {}, alsoRun: {}, skipUnlessNamed: [] }))
 fs.writeFileSync(
   path.join(temp, 'tsconfig.scripts.json'),
@@ -64,6 +66,10 @@ try {
   const b = run('9246', 'fails,quiet1')
   check(/^fails FAIL /.test(line(b.out, 'fails')) && !/no result/.test(line(b.out, 'fails')), `exit 1 reads FAIL: "${line(b.out, 'fails')}"`)
   check(/^quiet1 FAIL /.test(line(b.out, 'quiet1')), `exit 1 with no output reads FAIL: "${line(b.out, 'quiet1')}"`)
+
+  const s = run('9246', 'capture-docs-screenshots')
+  check(/^capture-docs-screenshots pass /.test(line(s.out, 'capture-docs-screenshots')) && s.code === 0, `the screenshot script runs by name: "${line(s.out, 'capture-docs-screenshots')}"`)
+  check(!spawnSync(process.execPath, [runner, '--list-areas'], { cwd: temp, encoding: 'utf8', env: { ...process.env, BS_VERIFY_ROOT: temp } }).stdout.includes('capture-docs'), 'and is in no list of tests, so nothing starts it by itself')
 
   const c = run('9246', 'skips,passes')
   check(c.code === 0 && /1 SKIP/.test(c.out), `a skip is not a failure of the run (exit ${c.code})`)

@@ -5,7 +5,7 @@
 // Prompt 322 (spec Rev 343 WN-1): the welcome page REPLACES the empty canvas, so App no longer shows the map (nor the review package's plain message): the App checks now say so.
 // The component, its CSS, its actions and the shared model are kept unused and still checked here (an open question for the planner: retire them or reuse them).
 //   npm run verify -- --only workflow-map
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import {
   WORKFLOW_BOXES,
   WORKFLOW_PRIMARY_LABEL,
@@ -44,7 +44,8 @@ function sourceChecks(): void {
   const css = read('src/renderer/src/components/canvas/WorkflowMap.css')
   const actions = read('src/renderer/src/components/canvas/workflowMapActions.ts')
   const app_ = read('src/renderer/src/App.tsx')
-  const settings = read('src/renderer/src/components/SettingsModal.tsx')
+  // Prompt 343: the pages of the Settings window are files of their own
+  const settings = ['SettingsModal.tsx', ...readdirSync('src/renderer/src/components/settings').map((f) => `settings/${f}`)].map((f) => read(`src/renderer/src/components/${f}`)).join('\n')
 
   // no hide anywhere (WM-4)
   for (const [name, text] of [
@@ -52,7 +53,7 @@ function sourceChecks(): void {
     ['WorkflowMap.css', css],
     ['workflowMapActions.ts', actions],
     ['App.tsx', app_],
-    ['SettingsModal.tsx', settings]
+    ['the Settings window', settings]
   ] as const) {
     assert(!/Hide this|onHide|WORKFLOW_HIDE|setShowWorkflowMap|useShowWorkflowMap|state\/workflowMap|showWorkflowMap|bs-workflow-map__hide/.test(text), `${name} has no hide and does not read the setting`)
   }

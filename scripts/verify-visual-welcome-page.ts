@@ -27,7 +27,7 @@ import { THEME_TOKEN_NAMES, completeTokens, resolveTheme } from '../src/shared/t
 import { GREETING_GROUPS, PLAIN_GREETING } from '../src/shared/welcomeGreetings'
 import { FINISH_ENTRIES } from '../src/renderer/src/components/figures/finishMenu'
 import { MOCK_BAND_RATIOS } from '../src/renderer/src/components/welcome/welcomeBands'
-import { LICENCE_LINE } from '../src/shared/citeStatement'
+import { LICENCE_LINE, LICENCE_RIGHTS } from '../src/shared/citeStatement'
 // the entries the Finish card shows (WelcomeIllustrations.tsx WELCOME_FINISH_IDS); their words must be the menu's
 const WELCOME_FINISH_IDS = ['saveLibrary', 'copyImage', 'share', 'createPackage', 'exportInteractive'] as const
 
@@ -325,12 +325,15 @@ async function run(a: RealApp, dialogCalls: string[]): Promise<void> {
   // Prompt 339 SF-2: the licence line, in Settings > General and in the Cite window, and not in the text a user copies
   const licence = (scope: string): Promise<string[]> => a.js<string[]>(`[...document.querySelectorAll(${JSON.stringify(`${scope} [data-licence-line]`)})].map((e) => e.textContent.trim())`)
   check((await licence('.bs-settings-modal')).join('|') === LICENCE_LINE, 'SF-2: Settings > General states the licence once', (await licence('.bs-settings-modal')).join('|'))
+  const rights = (scope: string): Promise<string> => a.js<string>(`[...document.querySelectorAll(${JSON.stringify(`${scope} [data-licence-rights]`)})].map((e) => e.textContent.trim()).join('|')`)
+  check((await rights('.bs-settings-modal')) === LICENCE_RIGHTS, 'CL-3: under it, once, what the licence means', await rights('.bs-settings-modal'))
   check((await drawnTextProblems(a, '.bs-about')).length === 0, 'SF-2: the about block is not cut off')
   await key(a, 'Escape')
   await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 3000)
   await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Cite BlotStudio'`, 'button')
   check(await a.waitFor(`!!document.querySelector('.bs-cite-modal')`, 4000), 'the Cite window opens')
   check((await licence('.bs-cite-modal')).join('|') === LICENCE_LINE, 'SF-2: the Cite window states the licence once', (await licence('.bs-cite-modal')).join('|'))
+  check((await rights('.bs-cite-modal')) === LICENCE_RIGHTS, 'CL-3: and what it means', await rights('.bs-cite-modal'))
   check(await a.js<boolean>(`!/GPL|General Public/.test(document.querySelector('.bs-cite-modal [data-cite-statement]').textContent)`), 'SF-2: the text a user copies is unchanged (no licence in it)')
   await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Close'`, '.bs-cite-modal button')
   await showSettingsPage(a, 'General')

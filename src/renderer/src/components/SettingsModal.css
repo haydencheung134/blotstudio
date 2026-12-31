@@ -196,6 +196,9 @@
   justify-content: flex-end;
   gap: var(--bs-space-8);
 }
+.bs-settings-row-below {
+  grid-column: 1 / -1;
+}
 .bs-settings-row--wide {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -353,6 +356,53 @@
 }
 .bs-settings-segments[aria-disabled='true'] label {
   cursor: default;
+}
+
+/* Appearance: ST-6 (Prompt 344), a dot that crosses its track once at the chosen speed; it rests at the left until a choice is made, then at the right. The moving
+   part is as wide as the dot's way, so 100% of itself is the way at every width. */
+.bs-speed-preview {
+  position: relative;
+  display: block;
+  max-width: 360px;
+  height: 12px;
+  margin-top: var(--bs-space-8);
+  overflow: hidden;
+  border-radius: 6px;
+}
+.bs-speed-preview::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  border-radius: 2px;
+  background: var(--bs-border);
+}
+.bs-speed-preview__way {
+  position: absolute;
+  inset: 0 12px 0 0;
+}
+.bs-speed-preview__way::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bs-accent);
+}
+.bs-speed-preview__way--played {
+  transform: translateX(100%);
+  animation: bs-speed-preview-move var(--bs-dur-base) var(--bs-ease-move);
+}
+:root[data-motion='reduced'] .bs-speed-preview__way--played {
+  animation-name: bs-speed-preview-fade;
+}
+:root[data-motion='off'] .bs-speed-preview__way--played {
+  animation: none;
+}
+@keyframes bs-speed-preview-move {
+  from { transform: none; }
+}
+@keyframes bs-speed-preview-fade {
+  from { opacity: 0; }
 }
 
 /* Appearance: the themes as pictures */

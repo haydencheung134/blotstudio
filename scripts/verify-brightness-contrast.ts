@@ -126,7 +126,7 @@ assert(DEFAULT_SETTINGS.displayShowHistogram === true && DEFAULT_SETTINGS.displa
 {
   const hist = readFileSync('src/renderer/src/components/adjustments/DisplayHistogram.tsx', 'utf8')
   const ctl = readFileSync('src/renderer/src/components/adjustments/DisplayControls.tsx', 'utf8')
-  const settings = readFileSync('src/renderer/src/components/SettingsModal.tsx', 'utf8')
+  const settings = readFileSync('src/renderer/src/components/settings/DisplaySettings.tsx', 'utf8')
   assert(!/readOnly/.test(hist) && !/readOnly/.test(ctl), 'the read-only histogram path is gone (DP-30: in the `both` layout the graph is live)')
   assert(!/Brightness and Contrast are relative sliders/.test(ctl) && !/useBrightnessContrast/.test(ctl), 'the old spring-return section and its explanation are gone')
   assert(/useDisplaySections/.test(ctl) && /sections\.histogram && sections\.brightnessContrast && <div className="bs-display-bcsliders">\{bcSliders\}/.test(ctl), 'both ticked: the Brightness / Contrast sliders under the action row')

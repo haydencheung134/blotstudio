@@ -3,7 +3,7 @@
   background: var(--bs-bg-panel);
   border-radius: var(--bs-modal-radius);
   box-shadow: var(--bs-panel-shadow);
-  width: 480px;
+  width: 600px;
   max-width: 90vw;
   max-height: 80vh;
   overflow-y: auto;

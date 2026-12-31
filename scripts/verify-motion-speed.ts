@@ -5,7 +5,7 @@
 //   3. (the flight of a saved crop: removed with the motion itself, Prompt 341, spec Rev 358 FX-1);
 //   4. Auto contrast: the numbers are set at once, the handles glide; a press on a handle during the glide takes it at its real place;
 //   5. exporting: the line, then the tick and `Exported` for 1.5 s, only when the file is there; nothing after a cancelled or a failed export; the button keeps its width;
-//   6. Reduced and Off: no movement at all, `Exported` still shows; the exported PNG is the same at Slow and at Off.
+//   6. Fades only and Off: no movement at all, `Exported` still shows; the exported PNG is the same at Slow and at Off.
 // Needs `npm run build` first.   npm run verify -- --lane 338 --only motion-speed --timeout 300        BS_SHOTS=<folder> writes screenshots of the setting and the motions
 import { app, dialog } from 'electron'
 import { createHash } from 'node:crypto'
@@ -14,7 +14,7 @@ import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
+import { buildProblem, chooseSpeed, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-338-speed-'))
 process.env['BS_ANIMATION_SPEED'] = 'slow'
@@ -44,9 +44,8 @@ async function press(a: RealApp, x: number, y: number): Promise<void> {
   mouse(a, 'mouseDown', x, y)
   mouse(a, 'mouseUp', x, y)
 }
-async function setSetting(a: RealApp, row: 'motion' | 'animation-speed', label: string): Promise<void> {
-  await showSettingsPage(a, 'Appearance')
-  check(await a.clickEl(`(l) => (l.textContent || '').trim() === ${JSON.stringify(label)}`, `[data-settings-row="${row}"] label`), `${row}: ${label} chosen`)
+async function setSpeed(a: RealApp, label: Parameters<typeof chooseSpeed>[1]): Promise<void> {
+  check(await chooseSpeed(a, label), `Speed: ${label} chosen`)
   await a.js(`document.querySelector('.bs-modal-overlay')?.click()`)
   await a.sleep(500)
 }
@@ -256,9 +255,9 @@ async function exporting(a: RealApp): Promise<string> {
   return file
 }
 
-async function still(a: RealApp, motion: 'Reduced' | 'Off', slowFile: string): Promise<void> {
-  log.push(`6. Motion ${motion}`)
-  await setSetting(a, 'motion', motion)
+async function still(a: RealApp, motion: 'Fades only' | 'Off', slowFile: string): Promise<void> {
+  log.push(`6. Speed ${motion}`)
+  await setSpeed(a, motion)
   await a.js(`document.querySelector('.bs-topbar-tab[data-tab="uploadAndLabel"]').click()`)
   const p = await page(a, 'uploadAndLabel')
   check(p.slide === '' && p.left === 0 && (await page(a, 'myFigures')).display === 'none', `${motion}: the page simply changes`)
@@ -266,7 +265,7 @@ async function still(a: RealApp, motion: 'Reduced' | 'Off', slowFile: string): P
   await a.js(TYPE_MAX)
   await a.sleep(600)
   const typedMax = (await a.js<Handles>(HANDLES)).max
-  const g = await a.js<{ a: Handles; b: Handles }>(`(async () => { document.querySelector('.bs-display-auto__main').click(); await new Promise((r) => setTimeout(r, 60)); const a = ${HANDLES}; await new Promise((r) => setTimeout(r, 700)); return { a, b: ${HANDLES} } })()`)
+  const g = await a.js<{ a: Handles; b: Handles }>(`(async () => { const typed = ${HANDLES}.maxField; document.querySelector('.bs-display-auto__main').click(); const t0 = performance.now(); while (${HANDLES}.maxField === typed && performance.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 4)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const a = ${HANDLES}; await new Promise((r) => setTimeout(r, 700)); return { a, b: ${HANDLES} } })()`)
   check(g.a.max === g.b.max && Math.abs(g.a.max - typedMax) > 8, `${motion}: no handle glides (typed ${typedMax.toFixed(1)}; ${g.a.max.toFixed(1)} = ${g.b.max.toFixed(1)}; Max ${g.a.maxField})`)
   await clickTab(a, 'myFigures')
   await a.sleep(900)
@@ -283,10 +282,10 @@ async function settingShots(a: RealApp): Promise<void> {
   for (const theme of ['Light Modern', 'Dark Modern']) {
     await showSettingsPage(a, 'Appearance')
     await a.clickEl(`(l) => (l.textContent || '').trim() === ${JSON.stringify(theme)}`, '[aria-label="Theme"] label')
-    for (const motion of ['Follow Windows', 'Off']) {
-      await a.clickEl(`(l) => (l.textContent || '').trim() === ${JSON.stringify(motion)}`, '[data-settings-row="motion"] label')
+    for (const speed of ['Slow', 'Off'] as const) {
+      await chooseSpeed(a, speed)
       await a.sleep(1200)
-      await shot(a, `setting-${theme.split(' ')[0]}-${motion === 'Off' ? 'greyed' : 'live'}`)
+      await shot(a, `setting-${theme.split(' ')[0]}-${speed}`)
     }
   }
 }
@@ -306,13 +305,13 @@ async function run(): Promise<void> {
   await tabs(a)
   log.push('2. closing a menu')
   await ghosts(a, 'Slow', 270)
-  await setSetting(a, 'animation-speed', 'Relaxed')
+  await setSpeed(a, 'Relaxed')
   await ghosts(a, 'Relaxed', 162)
-  await setSetting(a, 'animation-speed', 'Slow')
+  await setSpeed(a, 'Slow')
   await openBlot(a)
   await contrast(a)
   const file = await exporting(a)
-  await still(a, 'Reduced', file)
+  await still(a, 'Fades only', file)
   await still(a, 'Off', file)
   await settingShots(a)
 }

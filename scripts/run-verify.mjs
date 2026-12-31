@@ -58,6 +58,10 @@ const outDir = `out-scripts-${opt.lane}`
 
 // ---- the test list and the map ----
 const strip = (n) => n.replace(/^verify-/, '').replace(/\.(ts|js)$/, '')
+// FX-7 (Prompt 344): scripts that are not tests and run only when named. Started here they always exist: the run compiles them first. (Started by hand after a run had deleted the
+// compile folder, Electron waits behind an error window for a file that is not there and prints nothing.)
+const CAPTURES = ['capture-docs-screenshots'].filter((n) => existsSync(join(root, 'scripts', `${n}.ts`)))
+const scriptOf = (name) => (CAPTURES.includes(name) ? name : `verify-${name}`)
 const onDisk = readdirSync(join(root, 'scripts')).filter((f) => /^verify-.+\.ts$/.test(f)).map(strip).sort()
 const data = JSON.parse(readFileSync(join(root, 'scripts', 'verify-areas.json'), 'utf8'))
 const areas = data.areas
@@ -65,8 +69,8 @@ const alsoRun = data.alsoRun ?? {}
 const skipUnlessNamed = new Set(data.skipUnlessNamed ?? [])
 
 function isElectron(name) {
-  const compiled = join(root, outDir, 'scripts', `verify-${name}.js`)
-  const file = existsSync(compiled) ? compiled : join(root, 'scripts', `verify-${name}.ts`)
+  const compiled = join(root, outDir, 'scripts', `${scriptOf(name)}.js`)
+  const file = existsSync(compiled) ? compiled : join(root, 'scripts', `${scriptOf(name)}.ts`)
   return ELECTRON_RE.test(readFileSync(file, 'utf8'))
 }
 
@@ -120,11 +124,11 @@ for (const area of opt.areas) {
 const named = new Set()
 for (const raw of opt.only) {
   const n = strip(raw)
-  if (!onDisk.includes(n)) fail(`unknown test ${raw}`)
+  if (!onDisk.includes(n) && !CAPTURES.includes(n)) fail(`unknown test ${raw}`)
   picked.add(n)
   named.add(n)
 }
-const selected = onDisk.filter((n) => picked.has(n))
+const selected = [...onDisk, ...CAPTURES].filter((n) => picked.has(n))
 
 // ---- compile ----
 const t0 = Date.now()
@@ -156,7 +160,7 @@ function judge(out, code, timedOut) {
 const electronExe = require('electron')
 function runOne(name) {
   return new Promise((resolve) => {
-    const file = join(root, outDir, 'scripts', `verify-${name}.js`)
+    const file = join(root, outDir, 'scripts', `${scriptOf(name)}.js`)
     if (!existsSync(file)) return resolve({ status: 'FAIL', secs: 0, out: `compiled file missing: ${file}` })
     const electron = isElectron(name)
     const env = { ...process.env, BS_LANE: opt.lane, BS_TEMP_PREFIX: `bs-${opt.lane}` }

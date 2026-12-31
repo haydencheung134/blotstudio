@@ -104,9 +104,10 @@ export interface AppSettings {
   keepFiguresFolder: boolean
   // SH-2 (Prompt 273): the `Save to` folder of the last share (the dialog's default; none = the Desktop)
   shareLastFolder: string | null
-  // MOT-3 (Prompt 276, spec Rev 328): Settings > Appearance `Motion`: `Follow Windows` (default) / `Reduced` / `Off`. Only exactly `reduced` or `off` is that; anything else follows Windows.
+  // MOT-3 (Prompt 276, spec Rev 328), ST-6 (Prompt 344, spec Rev 358): how much moves. One half of Settings > Appearance `Speed` (see SpeedChoice below): `follow` (default) =
+  // everything, or only fades while Windows' animation effects are off; `full` = everything, whatever Windows says; `reduced` = only fades; `off` = nothing.
   motion: MotionSetting
-  // AS-1 (Prompt 338, spec Rev 354): Settings > Appearance `Animation speed`: `Standard` / `Relaxed` (default) / `Slow`. Motion Reduced or Off wins.
+  // AS-1 (Prompt 338, spec Rev 354): the other half: `standard` / `relaxed` (default) / `slow`. Motion `reduced` or `off` wins.
   animationSpeed: AnimationSpeed
   // LC-2 (Prompt 337, spec Rev 354): Settings > Ladders, the ids of the ticked ladders. null = never chosen: the default 10, so a ladder added in a later version does not appear
   // by itself. An empty list = none ticked. Ids this version does not know are kept but ignored.
@@ -129,13 +130,20 @@ export interface AppSettings {
 
 export const normalizeShownLadders = (value: unknown): string[] | null => (Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string'))] : null)
 
-export type MotionSetting = 'follow' | 'reduced' | 'off'
-export const normalizeMotionSetting = (value: unknown): MotionSetting => (value === 'reduced' || value === 'off' ? value : 'follow')
-export const MOTION_SETTING_LABELS: Record<MotionSetting, string> = { follow: 'Follow Windows', reduced: 'Reduced', off: 'Off' }
+export type MotionSetting = 'follow' | 'full' | 'reduced' | 'off'
+export const normalizeMotionSetting = (value: unknown): MotionSetting => (value === 'full' || value === 'reduced' || value === 'off' ? value : 'follow')
 
 export type AnimationSpeed = 'standard' | 'relaxed' | 'slow'
 export const normalizeAnimationSpeed = (value: unknown): AnimationSpeed => (value === 'standard' || value === 'slow' ? value : 'relaxed')
-export const ANIMATION_SPEED_LABELS: Record<AnimationSpeed, string> = { standard: 'Standard', relaxed: 'Relaxed', slow: 'Slow' }
+
+// ST-6 (Prompt 344, spec Rev 358): Settings shows the two stored values as one choice, `Speed`, and a switch, `Follow Windows`. `Off` and `Fades only` leave the stored speed alone.
+export type SpeedChoice = 'off' | 'fades' | AnimationSpeed
+export const SPEED_CHOICE_LABELS: Record<SpeedChoice, string> = { off: 'Off', fades: 'Fades only', standard: 'Standard', relaxed: 'Relaxed', slow: 'Slow' }
+type MotionPair = Pick<AppSettings, 'motion' | 'animationSpeed'>
+export const speedChoice = ({ motion, animationSpeed }: MotionPair): SpeedChoice => (motion === 'off' ? 'off' : motion === 'reduced' ? 'fades' : animationSpeed)
+// what a choice stores: a speed chosen from `Off` or `Fades only` follows Windows again, else the switch stays as it is
+export const withSpeedChoice = ({ motion, animationSpeed }: MotionPair, choice: SpeedChoice): MotionPair =>
+  choice === 'off' ? { motion: 'off', animationSpeed } : choice === 'fades' ? { motion: 'reduced', animationSpeed } : { motion: motion === 'full' ? 'full' : 'follow', animationSpeed: choice }
 
 export type FigureEditorBackground = 'classic' | 'themed'
 export const normalizeFigureEditorBackground = (value: unknown): FigureEditorBackground => (value === 'themed' ? 'themed' : 'classic')

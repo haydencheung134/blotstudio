@@ -1,5 +1,5 @@
 // Prompt 243 (spec Rev 312 IR-11) - pictures of the offline verifier page and its Settings row, from the REAL built app on a SYNTHETIC library (qaFixture, temp folder; never a user's):
-//   1. Settings > Save: `Save offline verifier` with its one line of secondary text; the save dialog (answered by the test) proposes `BlotStudio passport verifier.html`; the
+//   1. Settings > Export: `Save offline verifier` with its one line of secondary text; the save dialog (answered by the test) proposes `BlotStudio passport verifier.html`; the
 //      file the app writes equals the page in the source tree byte for byte; the fixture package's README names the page.
 //   2. The page the APP saved, opened from file:// (every non-file request blocked): empty, after the good package, after a damaged copy (one byte flipped), at 1280 x 800 and
 //      800 x 900: nothing wider than the window, text 12 px or larger, the overall line and the result words at least 4.5:1 against their background, green / red with the words.
@@ -89,12 +89,12 @@ async function run(): Promise<void> {
   fs.mkdirSync(PICTURES, { recursive: true })
   const fixture = await buildFixture(root)
   const readme = await readEntryText(fixture.packagePath, 'standard/README.txt')
-  check(readme.includes('To check this package without BlotStudio, use the BlotStudio passport verifier page (BlotStudio: Settings > Save > Save offline verifier).'), "the package README names the verifier page")
+  check(readme.includes('To check this package without BlotStudio, use the BlotStudio passport verifier page (BlotStudio: Settings > Export > Save offline verifier).'), "the package README names the verifier page")
   const entries = await readEntries(fixture.packagePath)
   check(![...entries.keys()].some((n) => /verifier/i.test(n)), 'the page is not inside the package')
 
   // ---------------------------------------------------------------- 1. Settings
-  log.push('1. Settings > Save: `Save offline verifier`')
+  log.push('1. Settings > Export: `Save offline verifier`')
   const a = await launchRealApp(root)
   const saved = path.join(root, 'saved', 'BlotStudio passport verifier.html')
   fs.mkdirSync(path.dirname(saved), { recursive: true })
@@ -109,23 +109,23 @@ async function run(): Promise<void> {
     await a.size(w, h)
     await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Settings'`, 'button')
     check(await a.waitFor(`document.querySelector('.bs-settings-modal') !== null`, 8000), `${w} x ${h}: Settings opens`)
-    await showSettingsPage(a, 'Save')
+    await showSettingsPage(a, 'Export')
     await a.js(`document.querySelector('[data-settings-row="offline-verifier"]')?.scrollIntoView({ block: 'center' })`)
     await sleep(400)
     const row = await a.js<{ button: string; note: string; inside: boolean; font: number } | null>(`(() => {
       const r = document.querySelector('#bs-settings-export [data-settings-row="offline-verifier"]'); if (!r) return null
-      const b = r.querySelector('button'); const n = r.nextElementSibling; const box = b.getBoundingClientRect(); const m = document.querySelector('.bs-settings-modal').getBoundingClientRect()
+      const b = r.querySelector('button'); const n = r.querySelector('.bs-settings-row-note'); const box = b.getBoundingClientRect(); const m = document.querySelector('.bs-settings-modal').getBoundingClientRect()
       return { button: b.textContent.trim(), note: n ? n.textContent.trim() : '', inside: box.left >= m.left && box.right <= m.right && box.top >= 0 && box.bottom <= window.innerHeight, font: Math.min(parseFloat(getComputedStyle(b).fontSize), parseFloat(getComputedStyle(n).fontSize)) }
     })()`)
     check(row?.button === 'Save offline verifier', `${w} x ${h}: the button \`Save offline verifier\` is in the Settings section that holds Verify passport`)
-    check(row?.note === 'A page for editors and reviewers: checks passports and review packages in any browser, without BlotStudio.', `${w} x ${h}: its one line of secondary text`)
+    check(row?.note === 'A page for editors and reviewers that checks passports and review packages in any browser.', `${w} x ${h}: its one line of secondary text`)
     check(!!row?.inside && (row?.font ?? 0) >= 12, `${w} x ${h}: inside the window, 12 px or larger (${row?.font})`)
     const problems = (await drawnTextProblems(a, '#bs-settings-export')).filter((p) => !p.includes('is not inside the window'))
     check(problems.length === 0, `${w} x ${h}: the section's text is drawn readably (${problems.slice(0, 3).join('; ') || 'ok'})`)
     const m = await a.js<{ x: number; y: number; width: number; height: number }>(`(() => { const b = document.querySelector('.bs-settings-modal').getBoundingClientRect(); return { x: Math.max(0, Math.floor(b.left)), y: Math.max(0, Math.floor(b.top)), width: Math.min(window.innerWidth, Math.ceil(b.width)), height: Math.min(window.innerHeight, Math.ceil(b.height)) } })()`)
     const shot = `settings-save-offline-verifier-${w}x${h}.png`
     await a.shot(path.join(PICTURES, shot), m)
-    index.push(`- ${shot}: Settings > Save with \`Save offline verifier\` and its line, ${w} x ${h}.`)
+    index.push(`- ${shot}: Settings > Export with \`Save offline verifier\` and its line, ${w} x ${h}.`)
     if (w === 1280) {
       await a.clickEl(`(b) => b.textContent.trim() === 'Save offline verifier'`)
       check(await a.waitFor(`!!document.querySelector('[data-verifier-saved]')`, 8000), 'the row says where the page was saved')

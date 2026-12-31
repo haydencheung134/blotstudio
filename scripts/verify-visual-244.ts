@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, closeSettings, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
 import { libraryPassportFolders } from './helpers/passportLibrary'
 import { completeTokens, resolveTheme, THEMES, THEME_TOKEN_NAMES } from '../src/shared/themes'
 
@@ -176,7 +176,7 @@ async function verifyPart(a: RealApp, lib: string): Promise<void> {
     log.push(`4. Verify passport window at ${w} x ${h}`)
     await sizeTo(a, w, h)
     await a.clickEl(`b => (b.title || '') === 'Settings'`)
-    await showSettingsPage(a, 'Save')
+    await showSettingsPage(a, 'Export')
     await a.js(`document.querySelector('#bs-settings-export').scrollIntoView({ block: 'start' })`)
     check(await a.clickEl(`b => (b.textContent || '').trim() === 'Verify passport'`), `${w}: Verify passport pressed`)
     check(await a.waitFor(`document.querySelectorAll('.bs-verify .bs-verify-row').length > 0 && !document.querySelector('.bs-verify-summary')?.textContent?.includes('Checking')`, 30000), `${w}: the result is shown`)
@@ -197,7 +197,7 @@ async function verifyPart(a: RealApp, lib: string): Promise<void> {
     await setTheme(a, 'lightModern')
     await a.clickEl(`b => (b.textContent || '').trim() === 'Close'`, '.bs-verify button')
     await a.sleep(400)
-    await a.clickEl(`b => (b.textContent || '').trim() === 'Close'`)
+    await closeSettings(a)
     await a.sleep(400)
   }
 }

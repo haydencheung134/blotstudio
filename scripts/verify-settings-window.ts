@@ -2,6 +2,7 @@
 //   1. the thirteen pages in their order and groups, one window size on all of them, nothing cut off at the default and at a small app window, light and dark; the X, Esc, the
 //      arrow keys; `Find a setting` (hits under their page, pages without one greyed, a control used from the results, Ladders and shortcuts, no hit, Esc twice); a switch, a
 //      segmented choice, the cache limit and a confirmation do what they say; AI assistants shows only its switch while off;
+//      `Speed` and `Follow Windows` with the stored pair of each choice; the texts of General; the Cite window, and what `Copy citation` copies (Prompt 344);
 //   2. a tour started from Tutorials (the confirmation has the tour's name, then its first step);
 //   3. in a review package: the tours are greyed with the reason; what writes into the library is not offered.
 // BS343_SHOTS=<folder>: also save a picture of every page, light and dark.  Needs `npm run build` first.   npm run verify -- --only settings-window
@@ -14,7 +15,7 @@ import { SETTINGS_PAGES } from '../src/shared/settingsPages'
 import { TUTORIAL_FLOWS, TUTORIAL_IN_PACKAGE } from '../src/shared/tutorialSteps'
 import { setTheme } from './helpers/ladderKit'
 import { buildFixture, preparePackageSession } from './helpers/qaFixture'
-import { buildProblem, clickSettingsChoice, clickSettingsSwitch, closeSettings, drawnTextProblems, launchRealApp, prepareRealApp, settingsSwitch, showSettingsPage, type RealApp } from './helpers/realApp'
+import { buildProblem, chooseSpeed, clickSettingsChoice, clickSettingsSwitch, closeSettings, drawnTextProblems, launchRealApp, prepareRealApp, settingsSwitch, showSettingsPage, type RealApp } from './helpers/realApp'
 
 const SHOTS = process.env['BS343_SHOTS'] ?? ''
 const phase = process.env['BS343_PHASE'] ?? ''
@@ -188,6 +189,77 @@ async function rows(a: RealApp): Promise<void> {
   await clickSettingsSwitch(a, 'Let AI assistants read my libraries')
 }
 
+// ST-6 (Prompt 344): the five choices and the switch, each with what settings.json holds
+async function speed(a: RealApp): Promise<void> {
+  const state = async (): Promise<string> => {
+    await a.sleep(300)
+    const now = stored()
+    const chosen = await a.js<string>(`document.querySelector('[data-settings-row="speed"] input:checked')?.closest('label').textContent ?? 'none'`)
+    const follow = await settingsSwitch(a, 'Follow Windows')
+    return `${chosen}: ${String(now.motion)} ${String(now.animationSpeed)}, switch ${follow?.on ? 'on' : 'off'}${follow?.disabled ? ' (greyed)' : ''}`
+  }
+  const steps: Array<[Parameters<typeof chooseSpeed>[1] | 'switch', string]> = [
+    ['Slow', 'Slow: follow slow, switch on'],
+    ['Off', 'Off: off slow, switch on (greyed)'],
+    ['Fades only', 'Fades only: reduced slow, switch on (greyed)'],
+    ['Relaxed', 'Relaxed: follow relaxed, switch on'],
+    ['switch', 'Relaxed: full relaxed, switch off'],
+    ['Slow', 'Slow: full slow, switch off'],
+    ['Fades only', 'Fades only: reduced slow, switch on (greyed)'],
+    ['Standard', 'Standard: follow standard, switch on']
+  ]
+  for (const [step, want] of steps) {
+    if (step === 'switch') await clickSettingsSwitch(a, 'Follow Windows')
+    else await chooseSpeed(a, step)
+    const got = await state()
+    check(got === want, `ST-6: ${step === 'switch' ? 'the switch turned off' : step} -> ${want}`, got)
+  }
+  await shotModal(a, 'speed')
+}
+
+// ST-12, CL-1..CL-3 (Prompt 344): the exact words, written out here and not taken from the source
+async function citing(a: RealApp): Promise<void> {
+  const version = await a.js<string>('window.api.appInfo.version()')
+  const sentence = `Created in BlotStudio ${version}.`
+  const examples = [`In the methods|Figures were cropped, labelled and assembled from the original scans. ${sentence}`, `In a figure caption|Figure 1. Western blot of protein X in treated and untreated cells. ${sentence}`].join('\n')
+  const licence = 'Free software under the GNU General Public License, version 3 only (GPL-3.0-only).'
+  const rights =
+    'You may use, study, share and change BlotStudio for free. If you pass on a copy or a changed version, it must stay under the same licence, with its source code. Your images and figures remain yours.'
+  const shown = (scope: string): Promise<{ line: string; examples: string; licence: string; rights: string }> =>
+    a.js(`(() => { const s = document.querySelector(${JSON.stringify(scope)}); const t = (q) => [...s.querySelectorAll(q)].map((e) => e.textContent.trim()).join('|'); return { line: t('.bs-cite-statement-line'), examples: [...s.querySelectorAll('.bs-cite-examples > div')].map((d) => d.querySelector('dt').textContent + '|' + d.querySelector('dd').textContent).join('\\n'), licence: t('[data-licence-line]'), rights: t('[data-licence-rights]') } })()`)
+  // what the button hands to the clipboard is caught in the page: the computer's own clipboard stays as it is
+  await a.js(`navigator.clipboard.writeText = (text) => { window.__copied = text; return Promise.resolve() }; 0`)
+  const copied = (): Promise<string> => a.js<string>(`window.__copied ?? ''`)
+  const copies = async (scope: string, where: string): Promise<void> => {
+    await a.js(`window.__copied = ''`)
+    check(await a.clickEl(`(b) => b.textContent.trim() === 'Copy citation'`, `${scope} button`), `${where}: \`Copy citation\` pressed`)
+    check((await copied()) === sentence, `${where}: it copies exactly \`${sentence}\``, await copied())
+    check(await a.js<boolean>(`[...document.querySelectorAll('${scope} button')].some((b) => b.textContent.trim() === 'Copied')`), `${where}: and says \`Copied\``)
+  }
+  await showSettingsPage(a, 'General')
+  let s = await shown(MODAL)
+  check(s.line === sentence && s.examples === examples, 'CL-1, CL-2: General shows the sentence and the two examples', s)
+  check(s.licence === licence && s.rights === rights, 'CL-3: General says what the licence means, under the licence line', s)
+  const row = await a.js<string>(`['label', 'note'].map((c) => document.querySelector('[data-settings-row="cite"] .bs-settings-row-' + c).textContent).join('|')`)
+  check(row === 'Cite BlotStudio|Used it in a paper, poster, thesis or talk? A citation helps others find it.', 'ST-12: the row `Cite BlotStudio`', row)
+  const about = await a.js<string>(`document.querySelector('.bs-about').innerText`)
+  check(about.includes(`Version ${version} · Created by haydencheung134`) && about.includes('GitHub'), 'ST-12: name, version, author login and the GitHub link', about)
+  check((await settingsSwitch(a, 'Playful greetings'))?.note === 'A different line on the welcome page at each start.', 'ST-12: the switch `Playful greetings`')
+  await copies(MODAL, 'General')
+  await closeSettings(a)
+  await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Cite BlotStudio'`, 'button')
+  check(await a.waitFor(`document.querySelector('.bs-cite-modal') !== null`, 4000), 'the Cite window opens')
+  s = await shown('.bs-cite-modal')
+  check(s.line === sentence && s.examples === examples && s.licence === licence && s.rights === rights, 'CL-1..CL-3: the Cite window shows the same sentence, examples and licence texts', s)
+  const order = await a.js<string>(`[...document.querySelectorAll('.bs-cite-modal .bs-cite-statement-text, .bs-cite-modal .bs-cite-statement-line, .bs-cite-modal .bs-cite-statement-row button, .bs-cite-modal dl, .bs-cite-modal [data-licence-line], .bs-cite-modal [data-licence-rights]')].map((e) => e.tagName.toLowerCase()).join()`)
+  check(order === 'p,span,button,dl,p,p', 'ST-12: the statement, the sentence, the button, the examples, the licence, what it means, in this order', order)
+  const problems = await drawnTextProblems(a, '.bs-cite-modal')
+  check(problems.length === 0, 'the Cite window: text 12 px or larger, 4.5:1, nothing cut off', problems.join('; '))
+  await copies('.bs-cite-modal', 'the Cite window')
+  if (SHOTS) await a.shot(path.join(SHOTS, 'cite.png'))
+  await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Close'`, '.bs-cite-modal button')
+}
+
 async function phase1(): Promise<void> {
   prepareRealApp(path.join(root, 'ud-normal'))
   await app.whenReady()
@@ -200,6 +272,8 @@ async function phase1(): Promise<void> {
   await finding(a)
   if (!(await isOpen(a))) await showSettingsPage(a, 'Display')
   await rows(a)
+  await speed(a)
+  await citing(a)
 }
 
 async function phase2(): Promise<void> {

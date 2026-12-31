@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { loadWelcomeSettings, setPlayfulGreetings, useWelcomeSettings } from '../../state/welcomeSettings'
-import CiteStatement from '../CiteStatement'
+import { CitationText, CopyCitationButton } from '../CiteStatement'
 import { useAppVersion } from '../useAppVersion'
 import logoUrl from '../../assets/logo.svg'
-import { CITE_GITHUB_URL, createdByLine, LICENCE_LINE } from '../../../../shared/citeStatement'
-import { Findable, SettingsGroup, SwitchRow } from './settingsControls'
+import { CITE_GITHUB_URL, createdByLine, LICENCE_LINE, LICENCE_RIGHTS } from '../../../../shared/citeStatement'
+import { Findable, SettingsGroup, SettingsRow, SwitchRow } from './settingsControls'
 
-// Prompt 317 (spec Rev 341 WP-3): the welcome page's greeting; Wave 326 P329 (FR-9): the about block and the cite statement
+// Prompt 317 (spec Rev 341 WP-3): the welcome page's greeting; Wave 326 P329 (FR-9): the about block; ST-12 (Prompt 344): the row to cite the app, and what the licence means
 function GeneralSettings(): JSX.Element {
   const appVersion = useAppVersion()
   const welcome = useWelcomeSettings()
@@ -25,12 +25,13 @@ function GeneralSettings(): JSX.Element {
                 GitHub
               </button>
             </p>
+            <p className="bs-about-meta bs-about-meta--licence" data-licence-rights>{LICENCE_RIGHTS}</p>
           </div>
         </div>
       </Findable>
-      <Findable words="citation" className="bs-settings-row bs-settings-row--wide">
-        <CiteStatement />
-      </Findable>
+      <SettingsRow name="cite" label="Cite BlotStudio" note="Used it in a paper, poster, thesis or talk? A citation helps others find it." below={<CitationText />}>
+        <CopyCitationButton />
+      </SettingsRow>
       <SwitchRow name="playful-greetings" label="Playful greetings" note="A different line on the welcome page at each start." checked={welcome.playful} onChange={setPlayfulGreetings} />
     </SettingsGroup>
   )

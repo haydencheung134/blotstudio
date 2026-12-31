@@ -1,12 +1,12 @@
-// Prompt 276 (spec Rev 328 MOT-3, MOT-2) - Settings > Appearance > Motion in the REAL built app, on a SYNTHETIC library in a temp folder (never a user's):
-//   - `Motion` sits under `Theme`: `Follow Windows` (chosen by default) / `Reduced` / `Off`; its words 12 px or larger, 4.5:1, nothing cut off;
-//   - each choice is applied at once (data-motion on <html>) and saved as `motion` (follow / reduced / off); the page reloaded keeps it (the mirror) and the saved
-//     setting is read back;
+// Prompt 276 (spec Rev 328 MOT-3, MOT-2), Prompt 338 (Rev 354 AS-1, AS-2), Prompt 344 (Rev 358 ST-6) - Settings > Appearance > `Speed` and `Follow Windows` in the REAL built app, on a
+// SYNTHETIC library in a temp folder (never a user's):
+//   - `Speed` sits under `Theme`: Off / Fades only / Standard / Relaxed (a new profile's) / Slow, the switch under it; words 12 px or larger, 4.5:1, nothing cut off;
+//   - each choice is applied at once (data-motion and data-animation-speed on <html>, the expected token values) and saved as `motion` + `animationSpeed`; the hover, picture and icon
+//     tokens stay; the page reloaded keeps it (the mirror) and the saved setting is read back;
 //   - Off: a right-click menu opens and every element of the page has computed transition and animation durations of 0;
-//   - Reduced: no transition of transform remains anywhere and no duration is over 120 ms (loading indicators and carets excepted);
-//   - Follow Windows with emulated reduced motion: Reduced (no transform transition); with no preference: full motion (the tree triangle turns in 120 ms);
-//   - Prompt 338 (spec Rev 354 AS-1, AS-2): `Animation speed` under Motion: a new profile is Relaxed; Standard / Relaxed / Slow give the expected token values at once and are
-//     saved; the hover, picture and icon tokens stay; Reduced, Off and Windows' reduced motion win and grey the row with a line saying why;
+//   - Fades only: no transition of transform remains anywhere and no duration is over 120 ms (loading indicators and carets excepted);
+//   - the switch: on and greyed at Off and Fades only; on again with a speed chosen from there; off stores `full`, which moves also while Windows asks for less; on follows Windows, live;
+//   - the preview crosses its track at the chosen speed, fades at Fades only, stands still at Off;
 //   - switching the theme turns transitions off for that moment (data-theme-switching, gone by the next frame).
 // Needs `npm run build` first.   npm run verify -- --lane 276 --only verify-motion-setting --timeout 300
 import { app } from 'electron'
@@ -14,7 +14,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, chooseSpeed, clickSettingsSwitch, drawnTextProblems, launchRealApp, prepareRealApp, settingsSwitch, showSettingsPage, type RealApp } from './helpers/realApp'
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-276-motion-'))
 process.env['BS_ANIMATION_SPEED'] = 'default' // Prompt 338: no stored choice and not the tests' Standard: what a new profile gets
@@ -28,10 +28,11 @@ function check(cond: boolean, label: string, detail = ''): void {
 }
 
 const motionAttr = (a: RealApp): Promise<string> => a.js<string>(`document.documentElement.dataset.motion || ''`)
-const savedMotion = (a: RealApp): Promise<string> => a.js<string>(`window.api.fileNav.readSettings().then((s) => s.motion)`)
-async function choose(a: RealApp, label: string): Promise<boolean> {
-  return a.clickEl(`(l) => (l.textContent || '').trim() === ${JSON.stringify(label)}`, '[data-settings-row="motion"] label')
-}
+const savedPair = (a: RealApp, want: string): Promise<boolean> => a.waitFor(`window.api.fileNav.readSettings().then((s) => s.motion + ' ' + s.animationSpeed === ${JSON.stringify(want)})`, 5000)
+const speedNow = (a: RealApp): Promise<string> => a.js<string>(`document.querySelector('[data-settings-row="speed"] input:checked')?.closest('label').textContent.trim() ?? ''`)
+// the preview straight after a choice: which animation plays, for how long
+const preview = (a: RealApp): Promise<{ name: string; ms: number; atEnd: boolean }> =>
+  a.js(`(() => { const e = document.querySelector('.bs-speed-preview__way'); const s = getComputedStyle(e); return { name: s.animationName, ms: Math.round(parseFloat(s.animationDuration) * 1000), atEnd: e.classList.contains('bs-speed-preview__way--played') } })()`)
 async function emulate(a: RealApp, value: 'reduce' | 'no-preference'): Promise<void> {
   const dbg = a.win.webContents.debugger
   if (!dbg.isAttached()) dbg.attach('1.3')
@@ -61,16 +62,13 @@ interface Moving { kind: string; prop: string; ms: number; el: string }
 const LONG_OK = /bs-lsearch-spin|bs-gallery-shimmer|caret-blink|fake-cursor-blink/ // loading indicators and carets (not movement, not capped)
 
 // Prompt 338: the durations a script and the CSS get, in ms (the computed values, so a calc() that is not finished fails here), and the row's look
-const TOKENS = ['exit', 'fast', 'base', 'max', 'fold', 'crop', 'outline', 'hover', 'quick', 'steady', 'illustration', 'highlight']
+const TOKENS = ['exit', 'fast', 'base', 'max', 'fold', 'outline', 'hover', 'quick', 'steady', 'illustration', 'highlight']
 const tokensMs = (a: RealApp): Promise<string> =>
   a.js<string>(`(() => { const s = getComputedStyle(document.documentElement); return ${JSON.stringify(TOKENS)}.map((n) => { const v = s.getPropertyValue('--bs-dur-' + n).trim(); return Math.round(parseFloat(v) * (v.endsWith('ms') ? 1 : 1000)) }).join(' ') })()`)
 const FIXED = '90 120 200 420 600'
-const SPEEDS = { standard: `90 120 160 200 200 260 320 ${FIXED}`, relaxed: `162 360 480 600 360 780 960 ${FIXED}`, slow: `270 720 960 1200 600 1560 1920 ${FIXED}` }
-const REDUCED_MS = '90 120 120 120 120 120 120 90 120 120 120 600'
-const speedRow = (a: RealApp): Promise<{ checked: string; disabled: boolean; note: string }> =>
-  a.js(`(() => { const row = document.querySelector('[data-settings-row="animation-speed"]'); const inputs = [...row.querySelectorAll('input')]; return { checked: inputs.find((i) => i.checked)?.closest('label').textContent.trim() ?? '', disabled: inputs.every((i) => i.disabled), note: document.querySelector('[data-animation-speed-note]').textContent.trim() } })()`)
-const chooseSpeed = (a: RealApp, label: string): Promise<boolean> => a.clickEl(`(l) => (l.textContent || '').trim() === ${JSON.stringify(label)}`, '[data-settings-row="animation-speed"] label')
-const SPEED_NOTE = 'How long movements take. Hover colours, dragging and the image itself never wait.'
+const SPEEDS = { standard: `90 120 160 200 200 320 ${FIXED}`, relaxed: `162 360 480 600 360 960 ${FIXED}`, slow: `270 720 960 1200 600 1920 ${FIXED}` }
+const REDUCED_MS = '90 120 120 120 120 120 90 120 120 120 600'
+const WINDOWS_NOTE = 'Only fades when Animation effects are turned off in Windows.'
 
 async function run(): Promise<void> {
   const problem = buildProblem()
@@ -84,37 +82,35 @@ async function run(): Promise<void> {
   await a.size(1280, 800)
   await emulate(a, 'no-preference')
 
-  log.push('1. Settings > Appearance > Motion')
+  log.push('1. Settings > Appearance > Speed')
   check(await showSettingsPage(a, 'Appearance'), 'Settings opened at Appearance')
-  const order = await a.js<{ theme: number; motion: number }>(`(() => { const all = [...document.querySelectorAll('[role="radiogroup"]')]; return { theme: all.findIndex((g) => g.getAttribute('aria-label') === 'Theme'), motion: all.findIndex((g) => g.getAttribute('aria-label') === 'Motion') } })()`)
-  check(order.theme >= 0 && order.motion === order.theme + 1, `Motion is right under Theme (${JSON.stringify(order)})`)
-  const labels = await a.js<string[]>(`[...document.querySelectorAll('[data-settings-row="motion"] label')].map((l) => (l.textContent || '').trim())`)
-  check(labels.join('|') === 'Follow Windows|Reduced|Off', `the choices: Follow Windows / Reduced / Off (${labels.join(', ')})`)
-  check(await a.js<boolean>(`Boolean(document.querySelectorAll('[data-settings-row="motion"] input')[0]?.checked)`), 'Follow Windows is chosen by default')
-  check((await motionAttr(a)) === 'full', `Follow Windows, no OS preference: full motion (${await motionAttr(a)})`)
-  const tp = await drawnTextProblems(a, '[data-settings-row="motion"]')
-  check(tp.length === 0, 'the row: 12 px or larger, 4.5:1, nothing cut off', tp.join('; '))
-
-  log.push('1b. Animation speed')
   const groups = await a.js<string[]>(`[...document.querySelectorAll('[role="radiogroup"]')].map((g) => g.getAttribute('aria-label'))`)
-  check(groups.indexOf('Animation speed') === groups.indexOf('Motion') + 1, `Animation speed is right under Motion (${groups.join(', ')})`)
-  let row = await speedRow(a)
-  check(row.checked === 'Relaxed' && !row.disabled && row.note === SPEED_NOTE, `a new profile is Relaxed, with its line (${JSON.stringify(row)})`)
-  check((await tokensMs(a)) === SPEEDS.relaxed, `Relaxed: the tokens in ms (${await tokensMs(a)})`)
-  const sp = await drawnTextProblems(a, '[data-settings-row="animation-speed"]')
-  check(sp.length === 0, 'the speed row: 12 px or larger, 4.5:1, nothing cut off', sp.join('; '))
-  for (const [label, id] of [['Slow', 'slow'], ['Standard', 'standard'], ['Relaxed', 'relaxed'], ['Slow', 'slow']] as const) {
+  check(groups.join('|') === 'Theme|Animation speed|Editor background', `Speed is one choice, right under Theme (${groups.join(', ')})`)
+  const labels = await a.js<string[]>(`[...document.querySelectorAll('[data-settings-row="speed"] label')].map((l) => (l.textContent || '').trim())`)
+  check(labels.join('|') === 'Off|Fades only|Standard|Relaxed|Slow', `the choices (${labels.join(', ')})`)
+  check((await speedNow(a)) === 'Relaxed' && (await tokensMs(a)) === SPEEDS.relaxed && (await motionAttr(a)) === 'full', `a new profile is Relaxed, with full motion (${await speedNow(a)}, ${await tokensMs(a)})`)
+  let sw = await settingsSwitch(a, 'Follow Windows')
+  check(sw?.on === true && !sw.disabled && sw.note === WINDOWS_NOTE, `Follow Windows is on by default (${JSON.stringify(sw)})`)
+  check(!(await preview(a)).atEnd, 'the preview rests at its start')
+  for (const row of ['speed', 'follow-windows']) {
+    const tp = await drawnTextProblems(a, `[data-settings-row="${row}"]`)
+    check(tp.length === 0, `the row ${row}: 12 px or larger, 4.5:1, nothing cut off`, tp.join('; '))
+  }
+  for (const [label, id, ms] of [['Slow', 'slow', 960], ['Standard', 'standard', 160], ['Relaxed', 'relaxed', 480], ['Slow', 'slow', 960]] as const) {
     check((await chooseSpeed(a, label)) && (await tokensMs(a)) === SPEEDS[id], `${label} is applied at once (${await tokensMs(a)})`)
-    check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.animationSpeed === '${id}')`, 5000), `${label} is saved as animationSpeed = ${id}`)
+    const p = await preview(a)
+    check(p.name === 'bs-speed-preview-move' && p.ms === ms && p.atEnd, `... and the preview moves for ${ms} ms (${JSON.stringify(p)})`)
+    check(await savedPair(a, `follow ${id}`), `${label} is saved as motion = follow, animationSpeed = ${id}`)
   }
 
   log.push('2. Off')
-  check(await choose(a, 'Off'), 'Off can be chosen')
+  check(await chooseSpeed(a, 'Off'), 'Off can be chosen')
   check((await motionAttr(a)) === 'off', `Off is applied at once (${await motionAttr(a)})`)
-  check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.motion === 'off')`, 5000), `Off is saved as motion = off (${await savedMotion(a)})`)
+  check(await savedPair(a, 'off slow'), 'Off is saved as motion = off; the speed stays stored')
   check((await a.js<string>(`String(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bs-dur-base')))`)) === '0', 'Off: --bs-dur-base is 0')
-  row = await speedRow(a)
-  check(row.disabled && row.checked === 'Slow' && row.note === 'Motion is off, so the speed has no effect.' && /^0( 0)*$/.test(await tokensMs(a)), `Off wins over Slow, and the speed row is greyed and says why (${JSON.stringify(row)}, ${await tokensMs(a)})`)
+  sw = await settingsSwitch(a, 'Follow Windows')
+  check(sw?.on === true && sw.disabled && /^0( 0)*$/.test(await tokensMs(a)), `Off wins over Slow; the switch is shown on and greyed (${JSON.stringify(sw)}, ${await tokensMs(a)})`)
+  check((await preview(a)).name === 'none', 'Off: the preview does not move')
   await a.win.webContents.reload()
   await new Promise<void>((resolve) => a.win.webContents.once('did-finish-load', () => resolve()))
   await a.sleep(2500)
@@ -132,27 +128,28 @@ async function run(): Promise<void> {
   await a.sleep(300)
   if (await a.js<boolean>(`Boolean(document.querySelector('.bs-context-menu'))`)) await a.js(`document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))`)
 
-  log.push('3. Reduced')
+  log.push('3. Fades only')
   check(await showSettingsPage(a, 'Appearance'), 'Settings opened at Appearance again')
-  check(await a.js<boolean>(`Boolean(document.querySelectorAll('[data-settings-row="motion"] input')[2]?.checked)`), 'the reopened Settings shows Off (read back from the saved setting)')
-  check(await choose(a, 'Reduced'), 'Reduced can be chosen')
-  check((await motionAttr(a)) === 'reduced', `Reduced is applied at once (${await motionAttr(a)})`)
-  check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.motion === 'reduced')`, 5000), 'Reduced is saved as motion = reduced')
-  row = await speedRow(a)
-  check(row.disabled && row.checked === 'Slow' && row.note === 'Motion is reduced, so the speed has no effect.', `Reduced greys the speed row and says why (${JSON.stringify(row)})`)
-  check((await tokensMs(a)) === REDUCED_MS, `Reduced wins over Slow: nothing over 120 ms (${await tokensMs(a)})`)
+  check((await speedNow(a)) === 'Off', 'the reopened Settings shows Off (read back from the saved setting)')
+  check(await chooseSpeed(a, 'Fades only'), 'Fades only can be chosen')
+  check((await motionAttr(a)) === 'reduced', `Fades only is applied at once (${await motionAttr(a)})`)
+  const fade = await preview(a)
+  check(fade.name === 'bs-speed-preview-fade' && fade.ms <= 120, `Fades only: the preview fades (${JSON.stringify(fade)})`)
+  check(await savedPair(a, 'reduced slow'), 'Fades only is saved as motion = reduced; the speed stays stored')
+  sw = await settingsSwitch(a, 'Follow Windows')
+  check(sw?.on === true && sw.disabled, `Fades only: the switch is shown on and greyed (${JSON.stringify(sw)})`)
+  check((await tokensMs(a)) === REDUCED_MS, `Fades only wins over Slow: nothing over 120 ms (${await tokensMs(a)})`)
   const reducedMoving = await a.js<Moving[]>(SCAN)
   const moves = reducedMoving.filter((m) => m.kind === 'transition' && /^(transform|all|translate|scale|rotate)$/.test(m.prop))
-  check(moves.length === 0, 'Reduced: no transform transition remains', moves.slice(0, 5).map((m) => `${m.el} ${m.prop}`).join('; '))
+  check(moves.length === 0, 'Fades only: no transform transition remains', moves.slice(0, 5).map((m) => `${m.el} ${m.prop}`).join('; '))
   const long = reducedMoving.filter((m) => m.ms > 120 && !LONG_OK.test(m.prop))
-  check(long.length === 0, 'Reduced: nothing is over 120 ms (loading indicators and carets excepted)', long.slice(0, 5).map((m) => `${m.el} ${m.kind} ${m.prop} ${m.ms}ms`).join('; '))
+  check(long.length === 0, 'Fades only: nothing is over 120 ms (loading indicators and carets excepted)', long.slice(0, 5).map((m) => `${m.el} ${m.kind} ${m.prop} ${m.ms}ms`).join('; '))
 
   log.push('4. Follow Windows')
-  check(await choose(a, 'Follow Windows'), 'Follow Windows can be chosen')
-  check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.motion === 'follow')`, 5000), 'Follow Windows is saved as motion = follow')
-  check((await motionAttr(a)) === 'full', `Follow Windows, no OS preference: full motion (${await motionAttr(a)})`)
-  row = await speedRow(a)
-  check(!row.disabled && row.checked === 'Slow' && row.note === SPEED_NOTE && (await tokensMs(a)) === SPEEDS.slow, `full motion again: the speed row is live and still Slow (${JSON.stringify(row)})`)
+  check(await chooseSpeed(a, 'Slow'), 'a speed chosen from Fades only')
+  check((await savedPair(a, 'follow slow')) && (await motionAttr(a)) === 'full' && (await tokensMs(a)) === SPEEDS.slow, `it follows Windows and moves again (${await motionAttr(a)})`)
+  sw = await settingsSwitch(a, 'Follow Windows')
+  check(sw?.on === true && !sw.disabled, `... and the switch is live and on (${JSON.stringify(sw)})`)
   check(await chooseSpeed(a, 'Standard'), 'Standard for the time limits below')
   const fullMoving = await a.js<Moving[]>(SCAN)
   const fullMoves = fullMoving.filter((m) => m.kind === 'transition' && m.prop === 'transform')
@@ -161,11 +158,21 @@ async function run(): Promise<void> {
   check(fullLong.length === 0, 'full motion: no transition is over 200 ms', fullLong.slice(0, 5).map((m) => `${m.el} ${m.prop} ${m.ms}ms`).join('; '))
   await emulate(a, 'reduce')
   check((await motionAttr(a)) === 'reduced', `Follow Windows with reduced motion emulated: Reduced, live (${await motionAttr(a)})`)
-  row = await speedRow(a)
-  check(row.disabled && row.note === 'Motion is reduced, so the speed has no effect.', `... and the speed row follows, live (${JSON.stringify(row)})`)
+  sw = await settingsSwitch(a, 'Follow Windows')
+  check(sw?.on === true && !sw.disabled && sw.note === `${WINDOWS_NOTE} They are turned off now.`, `... and the switch says why, live (${JSON.stringify(sw)})`)
   const followMoving = await a.js<Moving[]>(SCAN)
   const followMoves = followMoving.filter((m) => m.kind === 'transition' && /^(transform|all|translate|scale|rotate)$/.test(m.prop))
   check(followMoves.length === 0, 'Follow Windows + reduced motion: no transform transition remains', followMoves.slice(0, 5).map((m) => `${m.el} ${m.prop}`).join('; '))
+  check((await clickSettingsSwitch(a, 'Follow Windows')) && (await motionAttr(a)) === 'full' && (await tokensMs(a)) === SPEEDS.standard, `the switch off: everything moves although Windows asks for less (${await motionAttr(a)})`)
+  check(await savedPair(a, 'full standard'), 'the switch off is saved as motion = full')
+  sw = await settingsSwitch(a, 'Follow Windows')
+  check(sw?.on === false && !sw.disabled && sw.note === WINDOWS_NOTE, `the switch shows off (${JSON.stringify(sw)})`)
+  check((await chooseSpeed(a, 'Relaxed')) && (await savedPair(a, 'full relaxed')), 'another speed leaves the switch off')
+  await a.win.webContents.reload()
+  await new Promise<void>((resolve) => a.win.webContents.once('did-finish-load', () => resolve()))
+  await a.sleep(2500)
+  check((await motionAttr(a)) === 'full', `the page reloaded keeps full motion (${await motionAttr(a)})`)
+  check((await chooseSpeed(a, 'Off')) && (await chooseSpeed(a, 'Standard')) && (await savedPair(a, 'follow standard')) && (await motionAttr(a)) === 'reduced', 'Off, then a speed: the switch is on again, so Windows is followed')
   await emulate(a, 'no-preference')
   check((await motionAttr(a)) === 'full', `the emulation lifted: full motion again (${await motionAttr(a)})`)
 

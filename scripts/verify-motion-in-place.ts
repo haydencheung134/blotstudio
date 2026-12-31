@@ -11,7 +11,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
+import { buildProblem, chooseSpeed, launchRealApp, prepareRealApp, type RealApp } from './helpers/realApp'
 
 const log: string[] = []
 let failures = 0
@@ -106,9 +106,8 @@ const TIMING = (kind: 'menu' | 'dialog' | 'toast'): string => `(async () => {
   return out
 })()`
 
-async function chooseMotion(a: RealApp, label: string): Promise<boolean> {
-  const opened = await showSettingsPage(a, 'Appearance')
-  const ok = opened && (await a.clickEl(`(l) => (l.textContent || '').trim() === ${JSON.stringify(label)}`, '[data-settings-row="motion"] label'))
+async function setSpeed(a: RealApp, choice: 'Off' | 'Standard'): Promise<boolean> {
+  const ok = await chooseSpeed(a, choice)
   await a.js(`document.querySelector('.bs-modal-overlay')?.click()`)
   await a.sleep(400)
   return ok
@@ -288,7 +287,7 @@ async function run(): Promise<void> {
   await addRowAndUndo(a, fixture.figures.chart, 'full')
 
   log.push('5. Motion Off: none of it animates')
-  check(await chooseMotion(a, 'Off'), 'Motion Off can be chosen')
+  check(await setSpeed(a, 'Off'), 'Speed Off can be chosen')
   check((await a.js<string>(`document.documentElement.dataset.motion`)) === 'off', 'Off is applied')
   await tab(a, 'Prepare')
   await a.js(`window.__rec = []`)
@@ -302,7 +301,7 @@ async function run(): Promise<void> {
   check(await a.js<boolean>(`!document.querySelector('.bs-motion-ghost')`), 'Off: closing the dialog leaves no ghost')
   check(await openFigure(a, 'Figure 2 - Quantification'), 'the chart figure is open again')
   await addRowAndUndo(a, fixture.figures.chart, 'off')
-  check(await chooseMotion(a, 'Follow Windows'), 'Motion back to Follow Windows')
+  check(await setSpeed(a, 'Standard'), 'Speed back to Standard')
 }
 
 async function main(): Promise<void> {

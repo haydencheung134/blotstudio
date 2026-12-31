@@ -37,6 +37,7 @@ import {
   tutorialBase
 } from '../src/main/tutorial/tutorialSession'
 import { buildSampleLibrary, SAMPLE_CONTENT_WIDTH, SAMPLE_HEIGHT, SAMPLE_IMPORTED, SAMPLE_MARGIN_X, SAMPLE_TO_IMPORT, SAMPLE_WIDTH, sampleBlotPixels, writeSampleBlot } from '../src/main/tutorial/sampleLibrary'
+import { SETTINGS_PAGES } from '../src/shared/settingsPages'
 import { clampTutorialStep, TUTORIAL_FLOWS, TUTORIAL_IMPORT_FILE, TUTORIAL_STEPS, TUTORIAL_TARGET_ATTRIBUTE, tutorialFlowFor } from '../src/shared/tutorialSteps'
 import { readTutorialDbProgress } from '../src/main/tutorial/tutorialProgress'
 import { SAMPLE_CROP_PROTEIN, SAMPLE_DUPLICATE_FILE, SAMPLE_FIGURE_TITLE, SAMPLE_FOLDER_IMAGE, SAMPLE_REFUSED_FILE, SAMPLE_SHAPES_FILE, TUTORIAL_LIBRARY_NAME } from '../src/shared/tutorialSample'
@@ -305,7 +306,7 @@ async function run(): Promise<void> {
     'protein-name': 'CropCard.tsx',
     'crop-browser': 'CropBrowser.tsx',
     'export-figure': 'FigureGridCanvas.tsx',
-    'verify-passport': 'SettingsModal.tsx' // Prompt 186 (GA-3): moved from the Gallery toolbar
+    'verify-passport': 'ExportSettings.tsx' // Prompt 186 (GA-3): moved from the Gallery toolbar
   }
   for (const [target, file] of Object.entries(expected)) {
     const text = [...sources].find(([f]) => path.basename(f) === file)?.[1] ?? ''
@@ -315,7 +316,7 @@ async function run(): Promise<void> {
   check(/className="bs-figure-grid-export-wrap bs-figure-grid-finish-wrap"\s*data-tutorial="export-figure"/.test(grid) && (grid.match(/data-tutorial="export-figure"/g) ?? []).length === 1, 'the export mark is on the `Finish ▾` split button as a whole (both halves stay live in the spotlight), once')
   const gallery = sources.get(path.join('src/renderer/src/components/gallery/GalleryView.tsx')) ?? ''
   check(!gallery.includes('verify-passport') && !gallery.includes('Verify passport'), "GA-3: the Gallery no longer has `Verify passport` (the step's target moved to Settings)")
-  const settingsSrc = sources.get(path.join('src/renderer/src/components/SettingsModal.tsx')) ?? ''
+  const settingsSrc = sources.get(path.join('src/renderer/src/components/settings/ExportSettings.tsx')) ?? ''
   check(/data-tutorial="verify-passport" onClick=\{openVerifyPassport\}/.test(settingsSrc), "GA-3: the Settings `Verify passport` button is the step's target and opens the app-level window")
   // Prompt 200 (TU-13): the Check step is in the reviewing tour, and it saves a picture first when none was saved
   const verifyStep = tutorialFlowFor('reviewing').steps.find((s) => s.id === 'verify')
@@ -327,16 +328,17 @@ async function run(): Promise<void> {
   check(/data-tutorial="verify-dialog"/.test(sources.get(path.join('src/renderer/src/components/passport/VerifyPassportDialog.tsx')) ?? ''), 'GA-3: the check window carries the `verify-dialog` zone')
   // TU-3: opened from the title bar and Settings, never by itself
   const calls = [...sources].flatMap(([f, text]) => [...text.matchAll(/requestTutorialStart\(/g)].map(() => path.basename(f)))
-  check([...new Set(calls.filter((f) => f !== 'tutorial.ts'))].sort().join(',') === 'App.tsx,SettingsModal.tsx', `requestTutorialStart is called only by the title bar and the card's Choose another tour (both App) and Settings (${calls.join(', ')})`)
+  check([...new Set(calls.filter((f) => f !== 'tutorial.ts'))].sort().join(',') === 'App.tsx,TutorialSettings.tsx', `requestTutorialStart is called only by the title bar and the card's Choose another tour (both App) and Settings (${calls.join(', ')})`)
   const appText = sources.get(path.join('src/renderer/src/App.tsx')) ?? ''
   check(/const openTutorial = useCallback\(\(\) => \(tutorial \? revealTutorialCard\(\) : requestTutorialStart\(0\)\)/.test(appText) && appText.includes('onHelp={openTutorial}') && !appText.includes('onTutorial='), 'the title bar `?` (K-3: the one tutorial button) asks before starting')
   check(!/useEffect\([^)]*requestTutorialStart/.test(appText.replace(/\s+/g, ' ')), 'no effect starts the tutorial')
   const topBar = sources.get(path.join('src/renderer/src/components/TopBar.tsx')) ?? ''
   // K-3 (Prompt 282): the text `Tutorial` button is gone; `?` carries its title (the tours and tests find it by it)
   check(!/>\s*Tutorial\s*</.test(topBar) && /onClick=\{onHelp\}[^>]*title="A guided tour on a sample library of made-up blots"/.test(topBar), 'one tutorial button in the title bar: `?`, no `Tutorial` text button')
-  const settingsText = sources.get(path.join('src/renderer/src/components/SettingsModal.tsx')) ?? ''
-  check(settingsText.indexOf('page="tutorial"') > settingsText.indexOf('page="formats"') && settingsText.indexOf('page="tutorial"') < settingsText.indexOf('page="prediction"'), 'Settings: the Tutorial section sits with the rest, before Text prediction (UI-21)')
-  check(settingsText.includes('requestTutorialStart(tutorialStep)') && settingsText.includes('Start tutorial'), 'Settings starts it at any step')
+  const settingsText = sources.get(path.join('src/renderer/src/components/settings/TutorialSettings.tsx')) ?? ''
+  const pageAt = (id: string): number => SETTINGS_PAGES.findIndex((p) => p.id === id)
+  check(pageAt('tutorial') === pageAt('shortcuts') + 1 && pageAt('tutorial') < pageAt('prediction'), 'ST-3: the Tutorials page is right after Keyboard shortcuts, before Text prediction (UI-21)')
+  check(settingsText.includes('requestTutorialStart(basics ? startAt : 0, flow.id)') && settingsText.includes('aria-label="Start at"') && settingsText.includes('TUTORIAL_FLOWS.map('), 'ST-7: Settings starts every tour, and The basics at any step')
   const overlay = sources.get(path.join('src/renderer/src/components/tutorial/TutorialOverlay.tsx')) ?? ''
   // Prompt 198 (TU-6): the card shows one step: `Step x of y`, `‹` `›` (no step list, no Skip), `Exit tutorial`
   check(overlay.includes('Exit tutorial') && overlay.includes('aria-label="Previous step"') && overlay.includes("'Next step'") && overlay.includes('`Step ${index + 1} of ${steps.length}`'), 'TU-6 (Prompt 217 TU-38: the counter is in the bottom row, `Done` on the finished card): the card shows `Step x of y` with the previous / next buttons and Exit tutorial')

@@ -6,7 +6,7 @@
 //      the attribute goes - no jump between two frames, and within one cycle (3 x --bs-dur-illustration = 1.26 s) plus a margin;
 //   3. the pointer LEAVES the card while moving: settling at once, then at rest the same way;
 //   4. the four cards all loop while the pointer moves inside each (Prepare, Assemble, Gallery, Finish);
-//   5. Motion Off and Motion Reduced (Settings > Appearance): moving inside changes no transform and sets no attribute;
+//   5. Speed Off and Fades only (Settings > Appearance): moving inside changes no transform and sets no attribute;
 //   6. the source: one hook shared through an export (for the Assemble landing, Prompt 323), no polling (no setInterval, no animation-frame loop), one timeout armed by a move,
 //      the loops use --bs-dur-illustration and transform / opacity only, and the Reduced / Off / prefers-reduced-motion rules switch them off.
 // Needs `npm run build` first.
@@ -15,7 +15,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
+import { buildProblem, chooseSpeed, launchRealApp, prepareRealApp, type RealApp } from './helpers/realApp'
 
 const lines: string[] = []
 let failures = 0
@@ -98,9 +98,8 @@ async function stopThenRest(a: RealApp, label: string, leave: boolean): Promise<
   check(s.slice(-5).every((x) => x.attr === null && isRest(x.tf)), `${label}: at rest afterwards, nothing animates (no idle loop)`)
 }
 
-async function setMotion(a: RealApp, label: 'Off' | 'Reduced' | 'Follow Windows'): Promise<void> {
-  await showSettingsPage(a, 'Appearance')
-  await a.clickEl(`(l) => (l.textContent || '').trim() === ${JSON.stringify(label)}`, '[data-settings-row="motion"] label')
+async function setSpeed(a: RealApp, label: 'Off' | 'Fades only' | 'Standard'): Promise<void> {
+  check(await chooseSpeed(a, label), `Speed ${label} can be chosen`)
   a.win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' })
   a.win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' })
   await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 3000)
@@ -132,16 +131,16 @@ async function run(): Promise<void> {
     check(s.some((x) => x.attr === 'moving') && new Set(s.map((x) => x.tf)).size >= 4, `the ${card} card loops while the pointer moves inside it (${new Set(s.map((x) => x.tf)).size} transforms)`)
   }
 
-  lines.push(' 5. Motion Off and Reduced')
-  for (const label of ['Off', 'Reduced'] as const) {
+  lines.push(' 5. Speed Off and Fades only')
+  for (const label of ['Off', 'Fades only'] as const) {
     await outside(a)
-    await setMotion(a, label)
+    await setSpeed(a, label)
     await startSampling(a, 'uploadAndLabel', 1300)
     await wiggle(a, 'uploadAndLabel', 1200)
     const s = await samples(a)
-    check(s.length > 10 && s.every((x) => x.attr === null && isRest(x.tf)) && s.every((x) => dist(x.box, s[0].box) < 0.01), `Motion ${label}: moving inside changes no transform and starts no loop`)
+    check(s.length > 10 && s.every((x) => x.attr === null && isRest(x.tf)) && s.every((x) => dist(x.box, s[0].box) < 0.01), `Speed ${label}: moving inside changes no transform and starts no loop`)
   }
-  await setMotion(a, 'Follow Windows')
+  await setSpeed(a, 'Standard')
   a.win.destroy()
 }
 

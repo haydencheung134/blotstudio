@@ -1,6 +1,6 @@
 // Prompt 268 (spec EX-2 amended, BG-1..BG-4) - the figure background setting. The REAL renderer exporter (figureExport.ts, bundled with esbuild) runs in a hidden window on a
 // SYNTHETIC library: Transparent = alpha 0 outside the filled cells, alpha 255 inside the crop and the filled cell; White = every pixel opaque, everything else the same; the default
-// (no option) is white; the Settings > Save control and the setting; the callers read the setting; TIFF is always white; the passport records the background; the clipboard formats
+// (no option) is white; the Settings > Export control and the setting; the callers read the setting; TIFF is always white; the passport records the background; the clipboard formats
 // (test hook BS_TEST_CLIPBOARD_LOG, never the real clipboard); package.json 0.3.3.
 //   npx tsc -p tsconfig.scripts.json && env -u ELECTRON_RUN_AS_NODE npx electron out-scripts/scripts/verify-figure-background.js
 import { app, BrowserWindow, ipcMain } from 'electron'
@@ -211,8 +211,8 @@ contextBridge.exposeInMainWorld('api', {
 
     log.push('5. the setting and its callers')
     check(DEFAULT_SETTINGS.figureBackground === 'transparent' && normalizeFigureBackground(undefined) === 'transparent' && normalizeFigureBackground('white') === 'white' && normalizeFigureBackground('x') === 'transparent', 'the setting: default Transparent; only `white` is white')
-    const settingsSrc = read('renderer/src/components/SettingsModal.tsx')
-    check(/Figure background/.test(settingsSrc) && /For copied figures and saved PNG files\. TIFF is always white\./.test(settingsSrc) && />Transparent|'Transparent'/.test(settingsSrc), 'Settings > Save: `Figure background`, Transparent / White, the help line')
+    const settingsSrc = read('renderer/src/components/settings/ExportSettings.tsx')
+    check(/label="Background" note="For copied figures and PNG files\. TIFF is always white\."/.test(settingsSrc) && /label: 'Transparent'/.test(settingsSrc) && /label: 'White'/.test(settingsSrc) && /write\(\{ figureBackground: value \}\)/.test(settingsSrc), 'Settings > Export: `Background`, Transparent / White, the help line')
     const grid = read('renderer/src/components/figures/FigureGridCanvas.tsx')
     check((grid.match(/readFigureBackground\(\)/g) ?? []).length >= 2 && /format === 'png' \? await readFigureBackground\(\) : 'white'/.test(grid), 'My Figures: Finish copy, Copy as SVG and the PNG save read the setting; TIFF = white')
     const gal = read('renderer/src/components/gallery/galleryActions.ts')

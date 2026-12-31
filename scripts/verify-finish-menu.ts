@@ -67,7 +67,7 @@ function plainChecks(): void {
   log.push('2. the source: the old buttons are gone, the words changed')
   const grid = read('src/renderer/src/components/figures/FigureGridCanvas.tsx')
   check(!/Export figure ▾|Copy figure ▾|'Exporting…'|Exported to/.test(grid.replace(/\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '')), 'FN-1 / FN-2: no `Export figure ▾`, `Copy figure ▾`, `Exporting…` or `Exported to` is shown in My Figures')
-  check(!/Verify passport|VerifyPassportDialog|setVerifyingPassport/.test(grid.replace(/\/\/.*$/gm, '')), 'item 6a: `Verify passport` is not in the Finish menu (or anywhere in My Figures); it lives in Settings > Save only')
+  check(!/Verify passport|VerifyPassportDialog|setVerifyingPassport/.test(grid.replace(/\/\/.*$/gm, '')), 'item 6a: `Verify passport` is not in the Finish menu (or anywhere in My Figures); it lives in Settings > Export only')
   // Prompt 278 (BTN-1/BTN-3) CHANGED THIS CHECK: the halves are the shared primary split (`bs-btn bs-btn--primary bs-btn--split-main|arrow`); the old class stays as a marker
   check((grid.match(/className="bs-btn bs-btn--primary bs-btn--split-(main|arrow) bs-figure-grid-toolbar-btn bs-figure-grid-toolbar-btn--primary/g) ?? []).length === 2 && (grid.match(/toolbar-btn--primary/g) ?? []).length === 2 && (grid.match(/bs-btn--primary/g) ?? []).length === 2, 'FN-1: one split button, both halves primary, the only primary control of the toolbar')
   check(/\{FINISH_LABEL\}/.test(grid) && /\{FINISH_ARROW\}/.test(grid), 'FN-1: the button text comes from the constants')
@@ -80,12 +80,13 @@ function plainChecks(): void {
   // Prompt 278 (BTN-1) CHANGED THIS CHECK: the fill is drawn by the shared `bs-btn--primary` (styles/buttons.css), not the component rule
   const btnCss = read('src/renderer/src/styles/buttons.css')
   check(/\.bs-btn--primary \{[^}]*--bs-btn-bg: var\(--bs-accent-fill\)/.test(btnCss) && !/\.bs-figure-grid-toolbar-btn--primary \{[^}]*background:/.test(css), 'FN-1: the primary style is the accent fill (--bs-accent-fill since Prompt 277, SURF-3)')
-  const settings = read('src/renderer/src/components/SettingsModal.tsx')
+  // Prompt 343: the page `save` is titled Export, its rows are in settings/ExportSettings.tsx
+  const settings = read('src/renderer/src/components/SettingsModal.tsx') + read('src/renderer/src/components/settings/ExportSettings.tsx')
   // IR-8 (Prompt 239): the passport switch is gone (a passport is always written into the library)
-  check(/<SettingsSection page="save">/.test(settings) && /title: 'Save'/.test(read('src/shared/settingsPages.ts')) && !/Write a Figure Passport with every/.test(settings) && !/writeFigurePassport/.test(settings), 'FN-2: Settings says Save; IR-8: no passport switch any more')
+  check(/<SettingsSection page="save">/.test(settings) && /id: 'save', title: 'Export'/.test(read('src/shared/settingsPages.ts')) && !/Write a Figure Passport with every/.test(settings) && !/writeFigurePassport/.test(settings), 'ST-3: the page is titled Export; IR-8: no passport switch any more')
   const tut = read('src/shared/tutorialSteps.ts')
-  // Prompt 250 (SP-5): Settings has pages, so the Verify step says `Settings is open at its `Save` page` instead of `Settings > Save`
-  check(/Press `Finish`/.test(tut) && !/Export figure/.test(tut) && /Settings > Save|Settings is open at its `Save` page/.test(tut), 'FN-2 / item 7: the tutorial step names Finish and Settings > Save')
+  // Prompt 250 (SP-5): Settings has pages, so the Verify step says `Settings is open at its `Export` page` (Prompt 343: was `Save`)
+  check(/Press `Finish`/.test(tut) && !/Export figure/.test(tut) && /Settings is open at its `Export` page/.test(tut), 'FN-2 / item 7: the tutorial step names Finish and Settings > Export')
   check(/id: 'export'[\s\S]{0,200}target: 'export-figure'[\s\S]{0,120}allow: \['export-figure'\]/.test(tut), 'item 7: the step still points at the `export-figure` zone, now on the Finish button (the id is an identifier and stays)')
   // Tutorial.md is a planner file kept out of the repository (.gitignore): a fresh clone skips this one check
   if (fs.existsSync(path.join(process.cwd(), 'Tutorial.md'))) {
@@ -102,7 +103,7 @@ function plainChecks(): void {
   check(/assertOutsideProtected\(root\)/.test(inLib), 'FN-3 / FN-5: it refuses a review package cache copy')
   check(/exportedThisSession\.add\(target\.filePath\)/.test(inLib) && /outcome: withReport\(outcome\)/.test(inLib) && /reportsThisSession\.add\(reportPath\)/.test(ipc), 'FN-4: Show in folder and Open passport accept the new file and report (IR-8: withReport remembers the library copy\'s report)')
   // code only: a comment may name the old setting (it says the setting is ignored)
-  // Prompt 269 CHANGED THIS CHECK: the PDF handler (`passport:writeFigurePdf`) reads Settings > Save `PDF page size` and `Figure background` (not a passport setting); every other handler still reads none
+  // Prompt 269 CHANGED THIS CHECK: the PDF handler (`passport:writeFigurePdf`) reads Settings > Export `PDF page size` and `Figure background` (not a passport setting); every other handler still reads none
   const pdfAt = ipc.indexOf("'passport:writeFigurePdf'")
   const pdfEnd = ipc.indexOf('ipcMain.handle(', pdfAt)
   const pdfHandler = pdfAt >= 0 ? ipc.slice(pdfAt, pdfEnd) : ''
