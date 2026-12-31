@@ -1,6 +1,6 @@
 // Prompt 250 (spec Rev 315 SP-1..SP-5) - the Settings window's pages: one list entry per section, in today's order and titles. `id` is the page's key (kept when a title
 // changes); `elementId` is the section element's id (the three older ids kept as they were: bs-settings-export, bs-settings-ai, bs-settings-shortcuts). Pure data.
-export type SettingsPageId = 'general' | 'appearance' | 'save' | 'signing' | 'display' | 'storage' | 'import' | 'formats' | 'antibodies' | 'ai' | 'tutorial' | 'shortcuts' | 'prediction'
+export type SettingsPageId = 'general' | 'appearance' | 'save' | 'signing' | 'display' | 'storage' | 'import' | 'formats' | 'antibodies' | 'ladders' | 'ai' | 'tutorial' | 'shortcuts' | 'prediction'
 
 export interface SettingsPage {
   id: SettingsPageId
@@ -18,6 +18,7 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
   { id: 'import', title: 'Import', elementId: 'bs-settings-import' }, // Prompt 286 (K-19): `Watch a folder`
   { id: 'formats', title: 'Instrument file formats', elementId: 'bs-settings-formats' },
   { id: 'antibodies', title: 'Antibody catalogue', elementId: 'bs-settings-antibodies' },
+  { id: 'ladders', title: 'Ladders', elementId: 'bs-settings-ladders' }, // LC-1 (Prompt 337)
   { id: 'ai', title: 'AI assistants', elementId: 'bs-settings-ai' },
   { id: 'tutorial', title: 'Tutorial', elementId: 'bs-settings-tutorial-section' },
   { id: 'shortcuts', title: 'Keyboard shortcuts', elementId: 'bs-settings-shortcuts' },

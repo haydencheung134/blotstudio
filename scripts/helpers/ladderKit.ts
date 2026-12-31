@@ -1,4 +1,6 @@
 // Prompt 336 - the ladder window in the REAL built app, for the tests that look at it: open a fixture image, take the Ladder tool, choose a ladder, place marks with real clicks.
+import fs from 'node:fs'
+import path from 'node:path'
 import { completeTokens, resolveTheme, THEME_TOKEN_NAMES } from '../../src/shared/themes'
 import type { RealApp } from './realApp'
 
@@ -10,6 +12,14 @@ export interface Rect {
 }
 export const STACK = '.bs-image-canvas-pane .bs-image-canvas-stack'
 export const PANEL = '.bs-mw-ladder-panel'
+
+// Prompt 337 (LC-2): the ladder list shows the ladders ticked in Settings > Ladders. For a test that wants every ladder: call it before the app is launched, with its user-data folder.
+export function tickEveryLadder(userData: string): void {
+  const source = fs.readFileSync(path.resolve('src/renderer/src/data/ladderDefinitions.ts'), 'utf8')
+  const ids = [...source.matchAll(/^ {4}id: '([^']+)'/gm)].map((m) => m[1])
+  const file = path.join(userData, 'settings.json')
+  fs.writeFileSync(file, JSON.stringify({ ...(JSON.parse(fs.readFileSync(file, 'utf8')) as object), shownLadders: ids }))
+}
 
 export async function setTheme(a: RealApp, id: string): Promise<void> {
   const theme = resolveTheme(id, false)

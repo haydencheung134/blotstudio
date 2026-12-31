@@ -6,7 +6,8 @@ import UploadAndLabelNavigator, { type UploadAndLabelNavigatorHandle } from './c
 import TrashModal from './components/filesystem/TrashModal'
 import CiteModal from './components/CiteModal'
 import SettingsModal from './components/SettingsModal'
-import { showSettingsPage } from './state/settingsPage'
+import { showSettingsPage, subscribeOpenSettings } from './state/settingsPage'
+import { loadShownLadders } from './state/shownLadders'
 import { seedLastSave } from './state/saveStatus'
 import { slideTabs } from './state/tabSlide'
 import { TAB_ORDER } from '../../shared/tabLabels'
@@ -344,6 +345,8 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
       }),
     [setActiveTab]
   )
+  useEffect(() => subscribeOpenSettings(() => setIsSettingsOpen(true)), []) // LC-3 (Prompt 337): `Choose ladders in Settings`
+  useEffect(() => loadShownLadders(), []) // LC-2 (Prompt 337)
   const [isClipboardOpen, setIsClipboardOpen] = useState(false)
   // §3.7 — the saved text-prediction choices are read once at start-up, so every field starts with the right switches.
   useEffect(() => loadPredictionSettings(), [])

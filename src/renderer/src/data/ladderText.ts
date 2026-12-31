@@ -9,13 +9,16 @@ export const LADDER_GROUPS: ReadonlyArray<{ category: LadderCategory; label: str
   { category: 'rna', label: 'RNA' }
 ]
 
-export function ladderMaker(ladder: Pick<LadderDefinition, 'name'>): string {
-  return LADDER_MAKERS.find((maker) => ladder.name.startsWith(maker)) ?? ''
+const makerInName = (ladder: Pick<LadderDefinition, 'name'>): string => LADDER_MAKERS.find((maker) => ladder.name.startsWith(maker)) ?? ''
+
+// LC-5 (Prompt 337): `Thermo Fisher (Invitrogen)` for the ladders also sold as Invitrogen
+export function ladderMaker(ladder: Pick<LadderDefinition, 'name' | 'maker'>): string {
+  return ladder.maker ?? makerInName(ladder)
 }
 
 // `Bio-Rad Precision Plus Protein All Blue` -> `Precision Plus All Blue`; a size range or product code in brackets at the end is left out
 export function ladderShortName(ladder: Pick<LadderDefinition, 'name'>): string {
-  return ladder.name.slice(ladderMaker(ladder).length).trim().replace(/ \([^)]*\)$/, '').replace('Precision Plus Protein ', 'Precision Plus ')
+  return ladder.name.slice(makerInName(ladder).length).trim().replace(/ \([^)]*\)$/, '').replace('Precision Plus Protein ', 'Precision Plus ')
 }
 
 // `10 to 250 kDa`
