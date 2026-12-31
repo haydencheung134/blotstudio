@@ -46,23 +46,29 @@ interface ListLook {
   shaded: number
   minContrast: number
 }
+// Wave 331 (Prompt 333): the list has 37 rows and scrolls, so a row out of view is scrolled into the list first (as a user would) and judged there; every row is still judged
 async function listLook(a: RealApp): Promise<ListLook> {
-  const raw = await a.js<{ box: Box | null; portal: boolean; z: number; layerZ: number; rows: Array<{ hit: boolean; hole: boolean; fg: string; bg: string }> }>(`(() => {
+  const raw = await a.js<{ box: Box | null; portal: boolean; z: number; layerZ: number; rows: Array<{ hit: boolean; hole: boolean; fg: string; bg: string }> }>(`(async () => {
     const list = [...document.querySelectorAll('.bs-ladder-picker')].find((e) => e.getBoundingClientRect().width > 0)
     const layer = document.querySelector('.bs-tutorial-layer')
     const layerZ = layer ? Number(getComputedStyle(layer).zIndex) : 0
     if (!list) return { box: null, portal: false, z: 0, layerZ, rows: [] }
     const top = list.closest('.bs-ladder-picker-layer')
     const lb = list.getBoundingClientRect()
-    const rects = [...document.querySelectorAll('#bs-tutorial-dim-mask rect')].slice(1)
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !c.endsWith(', 0)') && c !== 'transparent') return c } return 'rgb(255, 255, 255)' }
-    const rows = [...list.querySelectorAll('.bs-ladder-picker-row, .bs-ladder-picker-category-label')].map((r) => {
+    const start = list.scrollTop
+    const rows = []
+    for (const r of list.querySelectorAll('.bs-ladder-picker-row, .bs-ladder-picker-category-label')) {
+      const rb = r.getBoundingClientRect(), vb = list.getBoundingClientRect()
+      if (rb.top < vb.top || rb.bottom > vb.bottom) { list.scrollTop += rb.top - vb.top - 40; await new Promise((done) => setTimeout(done, 80)) }
+      const rects = [...document.querySelectorAll('#bs-tutorial-dim-mask rect')].slice(1)
       const b = r.getBoundingClientRect(); const cx = b.left + Math.min(30, b.width / 2), cy = b.top + b.height / 2
       let hole = rects.length === 0
       for (const h of rects) { const x = Number(h.getAttribute('x')), y = Number(h.getAttribute('y')); if (cx >= x && cx <= x + Number(h.getAttribute('width')) && cy >= y && cy <= y + Number(h.getAttribute('height'))) hole = h.getAttribute('fill') === 'black' }
       const at = document.elementFromPoint(cx, cy)
-      return { hit: !!at && list.contains(at), hole, fg: getComputedStyle(r).color, bg: bgOf(r) }
-    })
+      rows.push({ hit: !!at && list.contains(at), hole, fg: getComputedStyle(r).color, bg: bgOf(r) })
+    }
+    list.scrollTop = start
     return { box: { l: lb.left, t: lb.top, r: lb.right, b: lb.bottom }, portal: !!top && top.parentElement === document.body, z: top ? Number(getComputedStyle(top).zIndex) : 0, layerZ, rows }
   })()`)
   let minContrast = Infinity
@@ -80,6 +86,23 @@ async function judgeList(a: RealApp, tag: string, what: string, topLayer: boolea
   check(look.minContrast >= 4.5, `${tag}: ${what}: the list's text reads at 4.5:1 or more (lowest ${look.minContrast.toFixed(2)}:1)`)
   // Prompt 227 (TU-67): the list sits just below the tutorial layer (as the suggestion list does), so the tour's circle is drawn over it; it stays a portal, unshaded and pressable
   if (topLayer) check(look.portal && look.z > 0 && look.z < look.layerZ, `${tag}: ${what}: the list is a layer of its own (a portal under <body>: ${look.portal}; z ${look.z} just below the tutorial layer's ${look.layerZ}, so the circle is on top)`)
+  // Wave 331: the rows below the fold are reached with the real wheel while the tutorial is up
+  if (look.box) {
+    const listTop = `[...document.querySelectorAll('.bs-ladder-picker')].find((e) => e.getBoundingClientRect().width > 0)`
+    const x = Math.round((look.box.l + look.box.r) / 2)
+    const y = Math.round((look.box.t + look.box.b) / 2)
+    // up to three notches: the page gets every one, but Chromium does not always apply the first synthetic notch of a gesture
+    let scrolled = false
+    a.win.webContents.sendInputEvent({ type: 'mouseMove', x, y })
+    for (let notch = 0; notch < 3 && !scrolled; notch++) {
+      await sleep(200)
+      a.win.webContents.sendInputEvent({ type: 'mouseWheel', x, y, deltaX: 0, deltaY: -240, canScroll: true })
+      scrolled = await a.waitFor(`${listTop}?.scrollTop > 0`, 1000)
+    }
+    check(scrolled, `${tag}: ${what}: the wheel scrolls the list to its lower rows`)
+    await a.js(`(() => { const l = ${listTop}; if (l) l.scrollTop = 0 })()`)
+    await sleep(300)
+  }
   return look
 }
 

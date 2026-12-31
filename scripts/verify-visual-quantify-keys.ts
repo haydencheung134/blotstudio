@@ -1,7 +1,7 @@
 // Prompt 195 (KB-2, KB-3, UI-42) - the REAL built app on a synthetic library in a temp folder: Alt+1 with no image shows its toast; with an image it turns Quantify on
 // (the button's state, its tooltip ends `(Alt+1)`), a second Alt+1 keeps it on, and a drawn region is selected. Alt+2 copies the one selected region to the next lane
-// (a new row whose x is the old x plus its width, the same y, width and height; one Undo removes the last copy); with several selected it toasts. The save indicator is empty
-// before the first save, then `Saved just now` after the draw, then `Saved N s ago` (10 s steps) once time has passed (UI-42, live).
+// (a new row whose x is the old x plus its width, the same y, width and height; one Undo removes the last copy); with several selected it toasts. At open the save indicator
+// says when the library was last changed (Prompt 327, FR-11), then `Saved just now` after the draw, then `Saved N s ago` (10 s steps) once time has passed (UI-42, live).
 // BS195_SHOTS=<folder>: also save the pictures the report judges (not part of the checks). Synthetic key events (dispatched in the page): the real key chord is not sent.
 // Needs `npm run build` first.
 //   npx tsc -p tsconfig.scripts.json && env -u ELECTRON_RUN_AS_NODE npx electron out-scripts/scripts/verify-visual-quantify-keys.js
@@ -82,6 +82,7 @@ async function run(): Promise<void> {
     check(false, `the real app can be started: ${problem}`)
     return
   }
+  const buildStart = Date.now()
   const fixture = await buildFixture(root)
   const ro = new Database(projectDbPath(fixture.library), { readonly: true, fileMustExist: true })
   const imageId = (ro.prepare('SELECT DISTINCT image_id AS id FROM quantification_regions').get() as { id: string }).id
@@ -99,7 +100,14 @@ async function run(): Promise<void> {
   const a = await launchRealApp(root)
   await a.size(1280, 800)
   check(await a.waitFor(`document.querySelector('.bs-tree-row')`), 'the navigator lists the library')
-  check((await a.js<string | null>(INDICATOR)) === '', 'before the first save of the session the save indicator shows nothing')
+  // Prompt 327 (FR-11): right at open the indicator says when the library was last changed (the time of its database files, here written by the fixture a moment ago);
+  // before Prompt 327 it was empty until the session's first save
+  const atOpen = await a.js<string | null>(INDICATOR)
+  const lastChange = await a.js<number | null>('window.api.library.getStatus().then((s) => s.lastSavedAt ?? null)')
+  check(lastChange !== null && lastChange >= buildStart - 2000 && lastChange <= Date.now() + 2000, `the library's status gives its last change, after the fixture was begun (${lastChange === null ? 'none' : new Date(lastChange).toISOString()})`)
+  check(/^Saved (just now|[1-5]0 s ago|\d+ min ago)$/.test(atOpen ?? ''), `before the first save of the session the save indicator says when the library was last changed (${atOpen})`)
+  // the words must come from the write below, not from the open: the time at open is over 10 s old by then, so it no longer reads `just now`
+  check(await a.waitFor(`${INDICATOR} !== 'Saved just now' && ${INDICATOR} !== ''`, 15000), 'without a save the time at open goes on ageing (no longer "just now")')
 
   // no image open: Alt+1 says so
   await a.js(altKey('1'))

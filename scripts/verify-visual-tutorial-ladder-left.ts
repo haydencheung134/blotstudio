@@ -31,19 +31,26 @@ const progress = (a: RealApp): Promise<Record<string, number>> => a.js<Record<st
 const wrong = (a: RealApp): Promise<boolean> => a.js<boolean>(`document.querySelector('.bs-tutorial-card')?.getAttribute('data-wrong') === 'true'`)
 
 // the list rows: each row's centre is in a HOLE of the tutorial's dim (the last mask rect over it is black), and its text contrast on the list's background
+// Wave 331 (Prompt 333): the list has 37 rows and scrolls, so a row out of view is scrolled into the list first (as a user would) and judged there; every row is still judged
 async function listLook(a: RealApp): Promise<{ rows: number; shaded: number; minContrast: number; box: Box | null; colours: string[] }> {
-  const raw = await a.js<{ rows: Array<{ hole: boolean; fg: string; bg: string }>; box: Box | null }>(`(() => {
+  const raw = await a.js<{ rows: Array<{ hole: boolean; fg: string; bg: string }>; box: Box | null }>(`(async () => {
     const list = [...document.querySelectorAll('.bs-ladder-picker')].find((e) => e.getBoundingClientRect().width > 0)
     if (!list) return { rows: [], box: null }
     const lb = list.getBoundingClientRect()
-    const rects = [...document.querySelectorAll('#bs-tutorial-dim-mask rect')].slice(1)
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !c.endsWith(', 0)') && c !== 'transparent') return c } return 'rgb(255, 255, 255)' }
-    const rows = [...list.querySelectorAll('.bs-ladder-picker-row, .bs-ladder-picker-category-label')].map((r) => {
+    const start = list.scrollTop
+    const rows = []
+    for (const r of list.querySelectorAll('.bs-ladder-picker-row, .bs-ladder-picker-category-label')) {
+      const rb = r.getBoundingClientRect(), vb = list.getBoundingClientRect()
+      if (rb.top < vb.top || rb.bottom > vb.bottom) { list.scrollTop += rb.top - vb.top - 40; await new Promise((done) => setTimeout(done, 80)) }
+      const rects = [...document.querySelectorAll('#bs-tutorial-dim-mask rect')].slice(1)
       const b = r.getBoundingClientRect(); const cx = b.left + Math.min(30, b.width / 2), cy = b.top + b.height / 2
       let hole = rects.length === 0
       for (const h of rects) { const x = Number(h.getAttribute('x')), y = Number(h.getAttribute('y')); if (cx >= x && cx <= x + Number(h.getAttribute('width')) && cy >= y && cy <= y + Number(h.getAttribute('height'))) hole = h.getAttribute('fill') === 'black' }
-      return { hole, fg: getComputedStyle(r).color, bg: bgOf(r) }
-    })
+      if (cy < lb.top || cy > lb.bottom) hole = false // not reachable by scrolling: not visible in the list
+      rows.push({ hole, fg: getComputedStyle(r).color, bg: bgOf(r) })
+    }
+    list.scrollTop = start
     return { rows, box: { l: lb.left, t: lb.top, r: lb.right, b: lb.bottom } }
   })()`)
   let minContrast = Infinity

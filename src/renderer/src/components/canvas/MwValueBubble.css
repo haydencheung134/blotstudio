@@ -15,7 +15,7 @@
   padding: var(--bs-space-4) var(--bs-space-8);
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--bs-space-4);
   top: 0;
   cursor: grab; /* the border/padding area is draggable — the text itself keeps the default text cursor */
 }
@@ -80,7 +80,7 @@
 
 .bs-mw-value-bubble-unit-choice {
   height: 20px;
-  padding: 0 2px;
+  padding: 0 var(--bs-space-2);
   border: 1px solid var(--bs-divider);
   border-radius: var(--bs-radius-input);
   background: var(--bs-bg-panel);

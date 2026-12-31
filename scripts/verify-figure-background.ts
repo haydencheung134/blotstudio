@@ -224,7 +224,10 @@ contextBridge.exposeInMainWorld('api', {
     log.push('6. the version (0.3.3 when written)')
     const pkg = JSON.parse(fs.readFileSync(path.join(SRC, '../package.json'), 'utf8')) as { version: string; license?: string }
     const lock = JSON.parse(fs.readFileSync(path.join(SRC, '../package-lock.json'), 'utf8')) as { version: string; packages: Record<string, { version?: string }> }
-    check(/^\d+\.\d+\.\d+$/.test(pkg.version) && pkg.version >= '0.3.3' && lock.version === pkg.version, `package.json ${pkg.version}, package-lock.json ${lock.version}`)
+    // Wave 331: compared number by number (as text, '0.3.12' sorts before '0.3.3')
+    const [major, minor, patch] = pkg.version.split('.').map(Number)
+    const atLeast033 = major > 0 || minor > 3 || (minor === 3 && patch >= 3)
+    check(/^\d+\.\d+\.\d+$/.test(pkg.version) && atLeast033 && lock.version === pkg.version, `package.json ${pkg.version}, package-lock.json ${lock.version}`)
     check(fs.readFileSync(path.join(SRC, '../CHANGELOG.md'), 'utf8').includes(`## [${pkg.version}] - `), `CHANGELOG.md has a ${pkg.version} section`)
   } finally {
     db.close()
