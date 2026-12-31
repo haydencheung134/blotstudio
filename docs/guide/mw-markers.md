@@ -24,7 +24,7 @@ A ladder that is not in the list can be marked by hand.
 The ladder list shows the ladders you have ticked, and the one in use. To begin with, ten are ticked: the seven Bio-Rad, LI-COR and NEB protein ladders and the NEB 100 bp, 1 kb and 1 kb Plus DNA ladders.
 
 1. In the ladder list, press `Choose ladders in Settings` at the end (it also says how many of the ladders are shown). Or open `Settings > Ladders`.
-2. Type in the search box (name, maker, product code or size, such as 100bp), or press `All`, `Protein`, `DNA` or `RNA`.
+2. Type in the search box (name, maker, product code or type), or press `All`, `Protein`, `DNA` or `RNA`.
 3. Tick a ladder to put it in the list, or untick it to take it out. Click a row to see the ladder beside the table. Click a column heading to sort.
 4. "Use the default 10" goes back to the first ten.
 

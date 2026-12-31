@@ -28,7 +28,7 @@ A library opened in 0.3.13 is upgraded (database version 37) and from then on ne
 - Contributions are licensed under GPL-3.0 only, like the project.
 
 ### Fixed
-- BlotStudio no longer uses the network by itself: it downloaded a spelling dictionary and looked for a proxy at start. Spelling underlines are gone with the dictionary.
+- BlotStudio no longer uses the network by itself: it could download a spelling dictionary, and it looked for a proxy at start. Spelling underlines are gone with the dictionary.
 - Quick clicks on a ladder place one size after the other instead of the same size again.
 - The pictures on the welcome page are turned together with their blot, and the Gallery star has the right colour.
 - The letter O on the `Original` colour swatch is centred.
