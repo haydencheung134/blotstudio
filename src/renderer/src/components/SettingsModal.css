@@ -14,6 +14,11 @@
   color: var(--bs-fg);
 }
 
+/* LC-1 (Prompt 337): the Ladders page holds a table with a preview beside it, so the window is wider there */
+.bs-settings-modal--wide {
+  width: 1088px;
+}
+
 .bs-settings-header {
   padding: var(--bs-space-16) var(--bs-space-16) var(--bs-space-8);
 }

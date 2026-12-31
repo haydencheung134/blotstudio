@@ -108,6 +108,9 @@ export interface AppSettings {
   motion: MotionSetting
   // AS-1 (Prompt 338, spec Rev 354): Settings > Appearance `Animation speed`: `Standard` / `Relaxed` (default) / `Slow`. Motion Reduced or Off wins.
   animationSpeed: AnimationSpeed
+  // LC-2 (Prompt 337, spec Rev 354): Settings > Ladders, the ids of the ticked ladders. null = never chosen: the default 10, so a ladder added in a later version does not appear
+  // by itself. An empty list = none ticked. Ids this version does not know are kept but ignored.
+  shownLadders: string[] | null
   // K-4 (Prompt 285, spec Rev 330): Settings > Appearance `Figure editor background`: `White, classic` (default: the editor's surround as before Prompt 277) or
   // `Grey, themed` (the theme's page grey, Prompt 277). Only exactly `themed` is grey. The editor only: figures and exports never change.
   figureEditorBackground: FigureEditorBackground
@@ -123,6 +126,8 @@ export interface AppSettings {
   // WP-3 (Prompt 317): what the greeting rotation remembers (lines shown, the counts seen at the last start, packages sent). App-wide, never in a library. Absent = nothing yet.
   welcomeGreetings?: GreetingMemory
 }
+
+export const normalizeShownLadders = (value: unknown): string[] | null => (Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string'))] : null)
 
 export type MotionSetting = 'follow' | 'reduced' | 'off'
 export const normalizeMotionSetting = (value: unknown): MotionSetting => (value === 'reduced' || value === 'off' ? value : 'follow')
@@ -194,6 +199,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   shareLastFolder: null,
   motion: 'follow',
   animationSpeed: 'relaxed',
+  shownLadders: null,
   figureEditorBackground: 'classic',
   watchFolders: {},
   signExports: true,

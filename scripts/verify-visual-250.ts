@@ -32,7 +32,7 @@ const SIZES = [[1280, 800], [1100, 750]] as const
 
 // ---- plain: the texts --------------------------------------------------------------------------------------------------------------------------------------------------------
 function textsPart(): void {
-  check(TITLES.join('|') === 'General|Appearance|Save|Signing|Display|Storage|Import|Instrument file formats|Antibody catalogue|AI assistants|Tutorial|Keyboard shortcuts|Text prediction', 'SP-2: the thirteen entries in today\'s order and titles (Prompt 286 added Import, Prompt 298 Signing, Prompt 317 General first)')
+  check(TITLES.join('|') === 'General|Appearance|Save|Signing|Display|Storage|Import|Instrument file formats|Antibody catalogue|Ladders|AI assistants|Tutorial|Keyboard shortcuts|Text prediction', 'SP-2: the fourteen entries in today\'s order and titles (Prompt 337 added Ladders after Antibody catalogue; Prompt 286 added Import, Prompt 298 Signing, Prompt 317 General first)')
   check(nextSettingsPage('general', 'ArrowUp') === 'general' && nextSettingsPage('prediction', 'ArrowDown') === 'prediction' && nextSettingsPage('save', 'End') === 'prediction' && nextSettingsPage('ai', 'Home') === 'general' && nextSettingsPage('ai', 'a') === null, 'SP-2: Up / Down stop at the ends, Home / End, other keys untouched')
   const bad: string[] = []
   const walk = (dir: string): void => {

@@ -1,0 +1,183 @@
+/* LC-1 (Prompt 337, spec Rev 354, mock-up 4): Settings > Ladders. The page fills the window's height and only the table (and a long preview) scrolls. */
+#bs-settings-ladders {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+}
+.bs-ladder-settings {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.bs-ladder-settings__count {
+  margin: 0 0 var(--bs-space-12);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-13);
+}
+.bs-ladder-settings__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bs-space-8) var(--bs-space-12);
+  margin-bottom: var(--bs-space-12);
+}
+.bs-ladder-settings__search {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 var(--bs-space-8);
+  border: 1px solid var(--bs-border-strong);
+  border-radius: var(--bs-radius-input);
+  background: var(--bs-bg-input);
+  color: var(--bs-fg);
+}
+.bs-ladder-settings__search:focus-visible {
+  outline: 2px solid var(--bs-focus);
+  outline-offset: -1px;
+}
+.bs-ladder-settings__main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 196px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--bs-space-16);
+}
+
+.bs-ladder-table {
+  overflow: auto;
+  border: 1px solid var(--bs-divider);
+  border-radius: var(--bs-radius-control);
+}
+.bs-ladder-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--bs-font-13);
+  line-height: 1.3;
+}
+.bs-ladder-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  border-bottom: 1px solid var(--bs-divider);
+  background: var(--bs-bg-sunken);
+  text-align: left;
+}
+.bs-ladder-table__sort {
+  display: flex;
+  gap: var(--bs-space-4);
+  width: 100%;
+  padding: var(--bs-space-8);
+  color: var(--bs-text-3);
+  font-size: var(--bs-font-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bs-ladder-table__sort > span {
+  width: 9px; /* kept free, so the columns stay in place when the arrow moves */
+}
+.bs-ladder-table__sort:hover,
+.bs-ladder-table th[aria-sort] .bs-ladder-table__sort {
+  color: var(--bs-fg);
+}
+.bs-ladder-table__sort:focus-visible {
+  outline-offset: -2px;
+}
+.bs-ladder-table td {
+  height: 44px;
+  padding: var(--bs-space-4) var(--bs-space-8);
+  box-sizing: border-box;
+}
+.bs-ladder-table tbody tr {
+  cursor: pointer;
+}
+.bs-ladder-table tbody tr:nth-child(even) {
+  background: var(--bs-bg-subtle);
+}
+.bs-ladder-table tbody tr:hover {
+  background: var(--bs-row-hover);
+}
+.bs-ladder-table tbody tr.bs-ladder-table__row--selected {
+  background: var(--bs-accent-soft);
+  color: var(--bs-accent-text);
+}
+.bs-ladder-table td.bs-ladder-table__show {
+  height: 1px; /* a table cell grows to its row; this gives the label's 100 % something to measure */
+  padding: 0;
+}
+.bs-ladder-table__show label {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-height: 44px;
+  padding-left: var(--bs-space-12);
+  cursor: pointer;
+}
+.bs-ladder-table__show input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+.bs-ladder-table .bs-ladder-lane {
+  display: block;
+}
+.bs-ladder-table__row--on .bs-ladder-table__name {
+  font-weight: 600;
+}
+.bs-ladder-table__sizes {
+  font-variant-numeric: tabular-nums;
+}
+.bs-ladder-table__code,
+.bs-ladder-table__sizes {
+  white-space: nowrap;
+}
+.bs-ladder-table__none {
+  margin: 0;
+  padding: var(--bs-space-24);
+  color: var(--bs-fg-muted);
+  text-align: center;
+}
+
+.bs-ladder-preview {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--bs-space-16);
+  border-left: 1px solid var(--bs-divider);
+  font-size: var(--bs-font-13);
+  line-height: 1.3;
+}
+.bs-ladder-preview__name {
+  font-weight: 600;
+}
+.bs-ladder-preview__about {
+  margin: var(--bs-space-2) 0 var(--bs-space-12);
+  color: var(--bs-fg-muted);
+  font-size: var(--bs-font-12);
+}
+.bs-ladder-preview__column {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+/* the preview goes before the table has to be cut off */
+@container (max-width: 779px) {
+  .bs-ladder-settings__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bs-ladder-preview {
+    display: none;
+  }
+  .bs-ladder-table__sizes {
+    white-space: normal;
+  }
+}

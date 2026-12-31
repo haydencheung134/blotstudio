@@ -15,6 +15,24 @@ export function showSettingsPage(id: SettingsPageId): void {
   page = id
   listeners.forEach((l) => l())
 }
+// LC-3 (Prompt 337): open the Settings window at a page from anywhere (App.tsx listens). `focus`: the control that gets the cursor instead of the page's list entry.
+const openListeners = new Set<() => void>()
+let focusSelector: string | null = null
+export function openSettingsAt(id: SettingsPageId, focus: string | null = null): void {
+  showSettingsPage(id)
+  focusSelector = focus
+  openListeners.forEach((l) => l())
+}
+export function subscribeOpenSettings(listener: () => void): () => void {
+  openListeners.add(listener)
+  return () => openListeners.delete(listener)
+}
+// taken once, by the window as it opens
+export function takeSettingsFocus(): string | null {
+  const selector = focusSelector
+  focusSelector = null
+  return selector
+}
 export function currentSettingsPage(): SettingsPageId {
   return page
 }

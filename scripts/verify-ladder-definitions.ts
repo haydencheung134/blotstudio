@@ -13,11 +13,51 @@ interface Ladder {
   category: string
   unit: string
   name: string
+  maker?: string
+  code: string
+  type: string
   referenceImage: string
   referenceCrop: { left: number; top: number; width: number; height: number }
   values: Array<{ value: number; labelYFrac: number }>
 }
 
+// Prompt 337 (LC-4): product code and type, looked up at the makers for the approved mock-up (wave-331/mockup-src/codes.json, copied here)
+const CODES: Record<string, [string, string]> = {
+  'bio-rad-all-blue': ['1610373', 'Protein, prestained'],
+  'bio-rad-dual-color': ['1610374', 'Protein, prestained'],
+  'bio-rad-kaleidoscope': ['1610375', 'Protein, prestained'],
+  'licor-chameleon-duo': ['928-60000', 'Protein, fluorescent'],
+  'neb-blue-broad-range': ['P7718', 'Protein, prestained'],
+  'neb-color-broad-range': ['P7719', 'Protein, prestained'],
+  'neb-unstained-broad-range': ['P7717', 'Protein, unstained'],
+  'thermo-himark-prestained': ['LC5699', 'Protein, prestained'],
+  'thermo-himark-unstained': ['LC5688', 'Protein, unstained'],
+  'thermo-ibright-prestained': ['LC5615', 'Protein, prestained'],
+  'thermo-magicmark-xp-western': ['LC5602', 'Protein, western'],
+  'thermo-pageruler-plus-prestained': ['26619', 'Protein, prestained'],
+  'thermo-pageruler-unstained': ['26614', 'Protein, unstained'],
+  'thermo-pageruler-unstained-broad-range': ['26630', 'Protein, unstained'],
+  'thermo-seeblue-prestained': ['LC5625', 'Protein, prestained'],
+  'thermo-spectra-multicolor-broad-range': ['26634', 'Protein, prestained'],
+  'bio-rad-1kb-molecular-ruler': ['1708204', 'DNA'],
+  'bio-rad-100bp-molecular-ruler': ['1708202', 'DNA'],
+  'bio-rad-ez-load-1kb-molecular-ruler': ['1708355', 'DNA'],
+  'bio-rad-ez-load-100bp-molecular-ruler': ['1708352', 'DNA'],
+  'neb-1kb': ['N3232', 'DNA'],
+  'neb-1kb-plus': ['N3200', 'DNA'],
+  'neb-100bp': ['N3231', 'DNA'],
+  'neb-quick-load-1kb-extend': ['N3239', 'DNA'],
+  'neb-quick-load-100bp': ['N0467', 'DNA'],
+  'thermo-generuler-1kb': ['SM0313', 'DNA'],
+  'thermo-generuler-1kb-plus': ['SM1333', 'DNA'],
+  'thermo-generuler-100bp': ['SM0243', 'DNA'],
+  'thermo-generuler-100bp-plus': ['SM0323', 'DNA'],
+  'thermo-generuler-50bp': ['SM0373', 'DNA'],
+  'thermo-generuler-low-range': ['SM1193', 'DNA'],
+  'thermo-generuler-ultra-low-range': ['SM1213', 'DNA'],
+  'thermo-riboruler-high-range': ['SM1821', 'RNA'],
+  'thermo-riboruler-low-range': ['SM1831', 'RNA']
+}
 const NEW_IDS = [
   'thermo-himark-prestained',
   'thermo-himark-unstained',
@@ -119,6 +159,12 @@ async function main(): Promise<void> {
   check(KB_IDS.every((id) => ids.includes(id)) && ladders.filter((l) => l.unit === 'kb').length === KB_IDS.length, 'the five kb ladders are the ones of UN-1')
   check(ladders.every((l) => l.values.every((v) => formatMwValue(v.value, l.unit as MwUnit).endsWith(` ${l.unit}`) && parseMwValue(formatMwValue(v.value, l.unit as MwUnit), 'kDa')?.value === v.value)), 'no ladder shows two units, and every size it shows reads back to its exact number')
   check(ladders.every((l) => (l.category === 'protein') === !NUCLEIC_IDS.includes(l.id)), 'the DNA and RNA ladders are in their categories')
+  check(
+    ladders.length === Object.keys(CODES).length && ladders.every((l) => CODES[l.id]?.[0] === l.code && CODES[l.id][1] === l.type),
+    `LC-4: every ladder has the code and type that were looked up (${ladders.filter((l) => CODES[l.id]?.[0] !== l.code || CODES[l.id][1] !== l.type).map((l) => l.id).join() || 'all 34'})`
+  )
+  check(ladders.every((l) => l.type.toLowerCase().startsWith(l.category)), 'LC-4: the type agrees with the category')
+  check(ladders.filter((l) => l.maker === 'Thermo Fisher (Invitrogen)').map((l) => l.code).sort().join() === 'LC5602,LC5615,LC5625,LC5688,LC5699' && ladders.filter((l) => l.maker !== undefined).length === 5, 'LC-5: the five ladders also sold as Invitrogen say so')
   const order = ladders.map((l) => CATEGORIES.indexOf(l.category) * VENDORS.length + VENDORS.findIndex((v) => l.name.startsWith(v)))
   check(
     ladders.every((l) => VENDORS.some((v) => l.name.startsWith(v))) &&

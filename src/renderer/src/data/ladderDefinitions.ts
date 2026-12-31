@@ -52,9 +52,15 @@ export interface LadderReferenceCrop {
   height: number
 }
 
+// LC-4 (Prompt 337): what a ladder is sold as. The product codes were looked up at the makers: never add or change one from memory.
+export type LadderType = 'Protein, prestained' | 'Protein, unstained' | 'Protein, fluorescent' | 'Protein, western' | 'DNA' | 'RNA'
+
 export interface LadderDefinition {
   id: string
   name: string
+  maker?: string // LC-5: only where it is not simply the maker the name starts with (ladderMaker in ladderText.ts gives it for every ladder)
+  code: string // the maker's product code
+  type: LadderType
   category: LadderCategory
   unit: MwUnit
   referenceImage: string
@@ -74,6 +80,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'bio-rad-all-blue',
     name: 'Bio-Rad Precision Plus Protein All Blue',
+    code: '1610373',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: bioRadAllBlueImage,
     referenceCrop: { sourceWidth: 130, sourceHeight: 867, left: 0, top: 0, width: 130, height: 867 },
@@ -82,6 +90,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'bio-rad-dual-color',
     name: 'Bio-Rad Precision Plus Protein Dual Color',
+    code: '1610374',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: bioRadDualColorImage,
     referenceCrop: { sourceWidth: 144, sourceHeight: 964, left: 0, top: 0, width: 144, height: 964 },
@@ -90,6 +100,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'bio-rad-kaleidoscope',
     name: 'Bio-Rad Precision Plus Protein Kaleidoscope',
+    code: '1610375',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: bioRadKaleidoscopeImage,
     referenceCrop: { sourceWidth: 133, sourceHeight: 892, left: 0, top: 0, width: 133, height: 892 },
@@ -98,6 +110,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'licor-chameleon-duo',
     name: 'LI-COR Chameleon Duo Pre-stained',
+    code: '928-60000',
+    type: 'Protein, fluorescent',
     category: 'protein',
     referenceImage: licorChameleonDuoImage,
     referenceCrop: { sourceWidth: 269, sourceHeight: 1022, left: 0, top: 0, width: 269, height: 1022 },
@@ -106,6 +120,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'neb-blue-broad-range',
     name: 'NEB Blue Prestained, Broad Range (11–250 kDa)',
+    code: 'P7718',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: nebBlueBroadRangeImage,
     referenceCrop: { sourceWidth: 113, sourceHeight: 1168, left: 0, top: 0, width: 113, height: 1168 },
@@ -114,6 +130,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'neb-color-broad-range',
     name: 'NEB Color Prestained, Broad Range (10–250 kDa)',
+    code: 'P7719',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: nebColorBroadRangeImage,
     referenceCrop: { sourceWidth: 112, sourceHeight: 1169, left: 0, top: 0, width: 112, height: 1169 },
@@ -122,6 +140,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'neb-unstained-broad-range',
     name: 'NEB Unstained, Broad Range (10–200 kDa)',
+    code: 'P7717',
+    type: 'Protein, unstained',
     category: 'protein',
     referenceImage: nebUnstainedBroadRangeImage,
     referenceCrop: { sourceWidth: 113, sourceHeight: 1164, left: 0, top: 0, width: 113, height: 1164 },
@@ -130,6 +150,9 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-himark-prestained',
     name: 'Thermo Fisher HiMark Pre-stained',
+    maker: 'Thermo Fisher (Invitrogen)',
+    code: 'LC5699',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: thermoHiMarkPrestainedImage,
     referenceCrop: { sourceWidth: 90.4, sourceHeight: 751.4, left: 0, top: 0, width: 90.4, height: 751.4 },
@@ -138,6 +161,9 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-himark-unstained',
     name: 'Thermo Fisher HiMark Unstained',
+    maker: 'Thermo Fisher (Invitrogen)',
+    code: 'LC5688',
+    type: 'Protein, unstained',
     category: 'protein',
     referenceImage: thermoHiMarkUnstainedImage,
     referenceCrop: { sourceWidth: 27, sourceHeight: 220, left: 0, top: 0, width: 27, height: 220 },
@@ -146,6 +172,9 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-ibright-prestained',
     name: 'Thermo Fisher iBright Prestained (LC5615)',
+    maker: 'Thermo Fisher (Invitrogen)',
+    code: 'LC5615',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: thermoIBrightPrestainedImage,
     referenceCrop: { sourceWidth: 29.3, sourceHeight: 300.3, left: 0, top: 0, width: 29.3, height: 300.3 },
@@ -154,6 +183,9 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-magicmark-xp-western',
     name: 'Thermo Fisher MagicMark XP Western',
+    maker: 'Thermo Fisher (Invitrogen)',
+    code: 'LC5602',
+    type: 'Protein, western',
     category: 'protein',
     referenceImage: thermoMagicMarkXpWesternImage,
     referenceCrop: { sourceWidth: 81, sourceHeight: 682, left: 0, top: 0, width: 81, height: 682 },
@@ -162,6 +194,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-pageruler-plus-prestained',
     name: 'Thermo Fisher PageRuler Plus Prestained (10–250 kDa)',
+    code: '26619',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: thermoPageRulerPlusPrestainedImage,
     referenceCrop: { sourceWidth: 52, sourceHeight: 306, left: 0, top: 0, width: 52, height: 306 },
@@ -170,6 +204,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-pageruler-unstained',
     name: 'Thermo Fisher PageRuler Unstained (26614)',
+    code: '26614',
+    type: 'Protein, unstained',
     category: 'protein',
     referenceImage: thermoPageRulerUnstainedImage,
     referenceCrop: { sourceWidth: 49, sourceHeight: 305, left: 0, top: 0, width: 49, height: 305 },
@@ -178,6 +214,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-pageruler-unstained-broad-range',
     name: 'Thermo Fisher PageRuler Unstained Broad Range (26630)',
+    code: '26630',
+    type: 'Protein, unstained',
     category: 'protein',
     referenceImage: thermoPageRulerUnstainedBroadRangeImage,
     referenceCrop: { sourceWidth: 173.6, sourceHeight: 1219.6, left: 0, top: 0, width: 173.6, height: 1219.6 },
@@ -186,6 +224,9 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-seeblue-prestained',
     name: 'Thermo Fisher SeeBlue Pre-stained (LC5625)',
+    maker: 'Thermo Fisher (Invitrogen)',
+    code: 'LC5625',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: thermoSeeBluePrestainedImage,
     referenceCrop: { sourceWidth: 14.1, sourceHeight: 119.1, left: 0, top: 0, width: 14.1, height: 119.1 },
@@ -194,6 +235,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-spectra-multicolor-broad-range',
     name: 'Thermo Fisher Spectra Multicolor Broad Range',
+    code: '26634',
+    type: 'Protein, prestained',
     category: 'protein',
     referenceImage: thermoSpectraMulticolorBroadRangeImage,
     referenceCrop: { sourceWidth: 53, sourceHeight: 305, left: 0, top: 0, width: 53, height: 305 },
@@ -202,6 +245,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'bio-rad-1kb-molecular-ruler',
     name: 'Bio-Rad 1 kb Molecular Ruler',
+    code: '1708204',
+    type: 'DNA',
     category: 'dna', unit: 'kb',
     referenceImage: bioRad1kbMolecularRulerImage,
     referenceCrop: { sourceWidth: 106, sourceHeight: 738, left: 0, top: 0, width: 106, height: 738 },
@@ -210,6 +255,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'bio-rad-100bp-molecular-ruler',
     name: 'Bio-Rad 100 bp Molecular Ruler',
+    code: '1708202',
+    type: 'DNA',
     category: 'dna',
     referenceImage: bioRad100bpMolecularRulerImage,
     referenceCrop: { sourceWidth: 39, sourceHeight: 233, left: 0, top: 0, width: 39, height: 233 },
@@ -218,6 +265,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'bio-rad-ez-load-1kb-molecular-ruler',
     name: 'Bio-Rad EZ Load 1 kb Molecular Ruler',
+    code: '1708355',
+    type: 'DNA',
     category: 'dna', unit: 'kb',
     referenceImage: bioRad1kbMolecularRulerImage,
     referenceCrop: { sourceWidth: 106, sourceHeight: 738, left: 0, top: 0, width: 106, height: 738 },
@@ -226,6 +275,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'bio-rad-ez-load-100bp-molecular-ruler',
     name: 'Bio-Rad EZ Load 100 bp Molecular Ruler',
+    code: '1708352',
+    type: 'DNA',
     category: 'dna',
     referenceImage: bioRad100bpMolecularRulerImage,
     referenceCrop: { sourceWidth: 39, sourceHeight: 233, left: 0, top: 0, width: 39, height: 233 },
@@ -234,6 +285,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'neb-1kb',
     name: 'NEB 1 kb DNA Ladder',
+    code: 'N3232',
+    type: 'DNA',
     category: 'dna', unit: 'kb',
     referenceImage: neb1kbImage,
     referenceCrop: { sourceWidth: 110, sourceHeight: 755, left: 0, top: 0, width: 110, height: 755 },
@@ -242,6 +295,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'neb-1kb-plus',
     name: 'NEB 1 kb Plus DNA Ladder',
+    code: 'N3200',
+    type: 'DNA',
     category: 'dna', unit: 'kb',
     referenceImage: neb1kbPlusImage,
     referenceCrop: { sourceWidth: 120, sourceHeight: 782, left: 0, top: 0, width: 120, height: 782 },
@@ -250,6 +305,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'neb-100bp',
     name: 'NEB 100 bp DNA Ladder',
+    code: 'N3231',
+    type: 'DNA',
     category: 'dna',
     referenceImage: neb100bpImage,
     referenceCrop: { sourceWidth: 115.5, sourceHeight: 630.5, left: 0, top: 0, width: 115.5, height: 630.5 },
@@ -258,6 +315,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'neb-quick-load-1kb-extend',
     name: 'NEB Quick-Load 1 kb Extend DNA Ladder',
+    code: 'N3239',
+    type: 'DNA',
     category: 'dna', unit: 'kb',
     referenceImage: nebQuickLoad1kbExtendImage,
     referenceCrop: { sourceWidth: 111, sourceHeight: 637, left: 0, top: 0, width: 111, height: 637 },
@@ -266,6 +325,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'neb-quick-load-100bp',
     name: 'NEB Quick-Load 100 bp DNA Ladder',
+    code: 'N0467',
+    type: 'DNA',
     category: 'dna',
     referenceImage: nebQuickLoad100bpImage,
     referenceCrop: { sourceWidth: 111, sourceHeight: 627, left: 0, top: 0, width: 111, height: 627 },
@@ -274,6 +335,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-generuler-1kb',
     name: 'Thermo Fisher GeneRuler 1 kb (ready-to-use)',
+    code: 'SM0313',
+    type: 'DNA',
     category: 'dna',
     referenceImage: thermoGeneRuler1kbImage,
     referenceCrop: { sourceWidth: 57, sourceHeight: 418, left: 0, top: 0, width: 57, height: 418 },
@@ -282,6 +345,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-generuler-1kb-plus',
     name: 'Thermo Fisher GeneRuler 1 kb Plus',
+    code: 'SM1333',
+    type: 'DNA',
     category: 'dna',
     referenceImage: thermoGeneRuler1kbPlusImage,
     referenceCrop: { sourceWidth: 175, sourceHeight: 1303, left: 0, top: 0, width: 175, height: 1303 },
@@ -290,6 +355,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-generuler-100bp',
     name: 'Thermo Fisher GeneRuler 100 bp',
+    code: 'SM0243',
+    type: 'DNA',
     category: 'dna',
     referenceImage: thermoGeneRuler100bpImage,
     referenceCrop: { sourceWidth: 46.5, sourceHeight: 349.2, left: 0, top: 0, width: 46.5, height: 349.2 },
@@ -298,6 +365,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-generuler-100bp-plus',
     name: 'Thermo Fisher GeneRuler 100 bp Plus',
+    code: 'SM0323',
+    type: 'DNA',
     category: 'dna',
     referenceImage: thermoGeneRuler100bpPlusImage,
     referenceCrop: { sourceWidth: 29, sourceHeight: 217, left: 0, top: 0, width: 29, height: 217 },
@@ -306,6 +375,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-generuler-50bp',
     name: 'Thermo Fisher GeneRuler 50 bp',
+    code: 'SM0373',
+    type: 'DNA',
     category: 'dna',
     referenceImage: thermoGeneRuler50bpImage,
     referenceCrop: { sourceWidth: 108, sourceHeight: 816, left: 0, top: 0, width: 108, height: 816 },
@@ -314,6 +385,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-generuler-low-range',
     name: 'Thermo Fisher GeneRuler Low Range',
+    code: 'SM1193',
+    type: 'DNA',
     category: 'dna',
     referenceImage: thermoGeneRulerLowRangeImage,
     referenceCrop: { sourceWidth: 30, sourceHeight: 221, left: 0, top: 0, width: 30, height: 221 },
@@ -322,6 +395,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-generuler-ultra-low-range',
     name: 'Thermo Fisher GeneRuler Ultra Low Range',
+    code: 'SM1213',
+    type: 'DNA',
     category: 'dna',
     referenceImage: thermoGeneRulerUltraLowRangeImage,
     referenceCrop: { sourceWidth: 28, sourceHeight: 209, left: 0, top: 0, width: 28, height: 209 },
@@ -330,6 +405,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-riboruler-high-range',
     name: 'Thermo Fisher RiboRuler High Range',
+    code: 'SM1821',
+    type: 'RNA',
     category: 'rna',
     referenceImage: thermoRiboRulerHighRangeImage,
     referenceCrop: { sourceWidth: 44, sourceHeight: 328, left: 0, top: 0, width: 44, height: 328 },
@@ -338,6 +415,8 @@ const DEFINITIONS: Array<Omit<LadderDefinition, 'unit'> & { unit?: MwUnit }> = [
   {
     id: 'thermo-riboruler-low-range',
     name: 'Thermo Fisher RiboRuler Low Range',
+    code: 'SM1831',
+    type: 'RNA',
     category: 'rna',
     referenceImage: thermoRiboRulerLowRangeImage,
     referenceCrop: { sourceWidth: 43, sourceHeight: 326, left: 0, top: 0, width: 43, height: 326 },

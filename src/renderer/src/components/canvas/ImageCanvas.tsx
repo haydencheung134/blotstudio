@@ -731,6 +731,11 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
   const ladderListWidth = ladderSpot ? ladderSpot.width : undefined
   const ladderMaxHeight = Math.max(MW_LADDER_PANEL_MIN_HEIGHT, Math.min(ladderRoom, ladderSpot?.maxHeight ?? Infinity))
 
+  const closeLadderWindow = (): void => {
+    anno.setLadderPanelOpen(false)
+    if (anno.activeTool === 'mwLadder') anno.setActiveTool(null)
+  }
+
   // LW-5: the unit above each column of labels, in the pane's own pixels (never under the toolbar)
   const unitHeadings = mwUnitHeadings(
     mw.marks.flatMap((m) => {
@@ -889,7 +894,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
       {/* First selection of the Ladder tool (no ladder chosen yet): ONLY the options menu. Once a ladder is chosen
           the menu goes away and the ladder window appears. */}
       {anno.ladderPanelOpen && activeLadder === null && anno.activeTool === 'mwLadder' && paneSize.width > 0 && paneSize.height > 0 && (
-        <MwLadderChooser position={ladderDefaultPosition} width={ladderListWidth} imageUnit={mw.imageUnit} onSelect={selectLadder} />
+        <MwLadderChooser position={ladderDefaultPosition} width={ladderListWidth} imageUnit={mw.imageUnit} onSelect={selectLadder} onClose={closeLadderWindow} />
       )}
       {anno.ladderPanelOpen && activeLadder !== null && paneSize.width > 0 && paneSize.height > 0 && (
         <MwLadderPanel
@@ -908,8 +913,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
           onSelectValue={selectLadderValue}
           onDone={() => {
             noteTutorialLadderDone() // Prompt 212 (TU-35): the ladder tour's mark step ends on this press
-            anno.setLadderPanelOpen(false)
-            if (anno.activeTool === 'mwLadder') anno.setActiveTool(null)
+            closeLadderWindow()
           }}
         />
       )}

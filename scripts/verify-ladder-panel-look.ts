@@ -11,7 +11,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { chooseLadder, clickOn, holdFocus, openImage, PANEL, placeAt, rectOf, setTheme, takeLadderTool } from './helpers/ladderKit'
+import { chooseLadder, clickOn, holdFocus, openImage, PANEL, placeAt, rectOf, setTheme, takeLadderTool, tickEveryLadder } from './helpers/ladderKit'
 import { buildProblem, contrastRatio, launchRealApp, parseColour, prepareRealApp, type RealApp } from './helpers/realApp'
 
 const log: string[] = []
@@ -104,6 +104,7 @@ async function run(): Promise<void> {
   if (problem) return check(false, `the real app can be started: ${problem}`)
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true })
   await buildFixture(root)
+  tickEveryLadder(path.join(root, 'ud-normal')) // Prompt 337: only the ticked ladders are in the list
   const a = await launchRealApp(root)
   await a.size(1280, 800)
   check(await a.waitFor(`document.querySelectorAll('.bs-tree-row').length > 0`), 'the navigator lists the library')

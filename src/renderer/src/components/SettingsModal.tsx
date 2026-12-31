@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { FIRST_SETTINGS_PAGE, SETTINGS_PAGES, nextSettingsPage, settingsPage, settingsTabTarget, type SettingsPageId } from '../../../shared/settingsPages'
-import { showSettingsPage, useSettingsPage } from '../state/settingsPage'
+import { showSettingsPage, takeSettingsFocus, useSettingsPage } from '../state/settingsPage'
 import { PREDICTION_KIND_LABELS } from '../../../shared/textPredictionSettings'
 import { THEME_CHOICES, normalizeThemeId } from '../../../shared/themes'
 import { applyTheme } from '../state/theme'
@@ -35,6 +35,7 @@ import logoUrl from '../assets/logo.svg'
 import { CITE_GITHUB_URL, createdByLine, LICENCE_LINE } from '../../../shared/citeStatement'
 import WatchFolderSettings from './import/WatchFolderSettings'
 import SigningSettings from './settings/SigningSettings'
+import LadderSettings from './settings/LadderSettings'
 import { restoreSummaryText, type RestoreProgress } from '../../../shared/restoreTypes'
 import { notifyStoredFilesRestored } from '../state/storedFiles'
 
@@ -519,7 +520,9 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
     const opener = document.activeElement as HTMLElement | null
     const dialog = dialogRef.current
     // Prompt 250 (SP-2): focus starts on the selected list entry (Tab goes on into its page)
-    const start = dialog?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? dialog?.querySelector<HTMLElement>(FOCUSABLE)
+    // LC-3 (Prompt 337): or on the control the opener asked for
+    const asked = takeSettingsFocus()
+    const start = (asked && dialog?.querySelector<HTMLElement>(asked)) || dialog?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') || dialog?.querySelector<HTMLElement>(FOCUSABLE)
     start?.focus()
     const onKeyDown = (event: KeyboardEvent): void => {
       // Prompt 186: a window opened above this one (`Verify passport`) owns the keys: Escape closes IT, and Tab is not pulled back into Settings
@@ -558,7 +561,7 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
   if (!isOpen) return null
   return (
     <div className="bs-modal-overlay" onClick={onClose}>
-      <div ref={dialogRef} className="bs-settings-modal" role="dialog" aria-modal="true" aria-label="Settings" onClick={(event) => event.stopPropagation()}>
+      <div ref={dialogRef} className={`bs-settings-modal${page === 'ladders' ? ' bs-settings-modal--wide' : ''}`} role="dialog" aria-modal="true" aria-label="Settings" onClick={(event) => event.stopPropagation()}>
         <div className="bs-settings-header">
           <h2 className="bs-settings-title">Settings</h2>
         </div>
@@ -907,6 +910,9 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
             )}
           </SettingsSection>
           {/* Prompt 231 (AI-12): AI assistants, one of "the rest" (UI-21), before the tutorial */}
+          <SettingsSection page="ladders">
+            <LadderSettings />
+          </SettingsSection>
           <SettingsSection page="ai">
             <label className="bs-settings-check bs-settings-check--master">
               <input type="checkbox" checked={aiAccess} onChange={(event) => changeAiAccess(event.target.checked)} />

@@ -16,7 +16,7 @@ import { normalizeGreetingMemory } from '../../shared/welcomeGreetings'
 import { app } from 'electron'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { DEFAULT_SETTINGS, normalizeAiAllow, normalizeAnimationSpeed, normalizeFigureBackground, normalizeFigureEditorBackground, normalizeMotionSetting, normalizePdfPageSize, withRecentLibrary, withRecentReviewPackage, type AppSettings, type RecentLibraryEntry } from '../../shared/appSettingsTypes'
+import { DEFAULT_SETTINGS, normalizeAiAllow, normalizeAnimationSpeed, normalizeFigureBackground, normalizeFigureEditorBackground, normalizeMotionSetting, normalizePdfPageSize, normalizeShownLadders, withRecentLibrary, withRecentReviewPackage, type AppSettings, type RecentLibraryEntry } from '../../shared/appSettingsTypes'
 
 export type { AppSettings, LastOpenedItemIdsByLibrary, RecentLibraryEntry } from '../../shared/appSettingsTypes'
 export { DEFAULT_SETTINGS, withLastOpenedFigure, withLastOpenedImage, withRecentFolder, withRecentLibrary, withRecentReviewPackage } from '../../shared/appSettingsTypes'
@@ -128,6 +128,7 @@ function normalizeSettings(value: unknown): AppSettings {
     shareLastFolder: stringOrNull(value.shareLastFolder), // SH-2 (Prompt 273)
     motion: normalizeMotionSetting(value.motion), // MOT-3 (Prompt 276)
     animationSpeed: normalizeAnimationSpeed(value.animationSpeed ?? unsetAnimationSpeed()), // AS-1 (Prompt 338)
+    shownLadders: normalizeShownLadders(value.shownLadders), // LC-2 (Prompt 337)
     figureEditorBackground: normalizeFigureEditorBackground(value.figureEditorBackground), // K-4 (Prompt 285)
     watchFolders: normalizeWatchFolders(value.watchFolders), // K-19 (Prompt 286)
     signExports: value.signExports !== false, // OB-S3 (Prompt 298)
