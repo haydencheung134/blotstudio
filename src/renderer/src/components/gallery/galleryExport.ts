@@ -42,7 +42,7 @@ export async function renderFullBitmap(figureId: string, layout?: ExportLayoutRe
 }
 
 // Prompt 166: the PNG exactly as My Figures `Export as PNG` writes it (3x; on white since EX-2), bytes untouched - the review package's standard file.
-// BG-2 (Prompt 268): `background` (default white; the review package and the redraw check stay white) - the Gallery's Copy and Save pass the Settings > Save choice.
+// BG-2 (Prompt 268): `background` (default white; the review package and the redraw check stay white) - the Gallery's Copy and Save pass the Settings > Export choice.
 export async function renderExportPng(figureId: string, layout?: ExportLayoutRecord, background: 'transparent' | 'white' = 'white'): Promise<{ blob: Blob; failedCropCells: number; sourceChangedSinceLock: boolean }> {
   const f = await loadFigure(figureId)
   const exported = await exportPanelToPng(f.contents.panel, f.contents.rows, f.cellsByRow, f.groupsById, f.contents.shapes, layout, { background })

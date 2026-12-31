@@ -1,6 +1,6 @@
 // Prompt 272 (spec Rev 326 FF-1) - the library's Figures folder from the renderer side: the figure is drawn by the Gallery's export renderer (the SVG the PDF is
 // printed from, and the PNG with the current Figure background) and main writes `<library>/Figures/<folders>/<name>/<name>.pdf` + `.png`. Used after each
-// `Save to library` (Finish ▾), by Settings > Storage `Write all figures now`, and after a Recycle Bin restore. Nothing here edits a figure.
+// `Save to library` (Finish ▾), by Settings > Export `Write all figures now`, and after a Recycle Bin restore. Nothing here edits a figure.
 import { renderExportPng, renderSvg } from '../gallery/galleryExport'
 import { emptyLayoutRecord } from './figureExport'
 import { readFigureBackground } from './figureBackground'

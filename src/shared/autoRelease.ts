@@ -4,9 +4,9 @@
 
 import type { LibrarySplitReport } from './librarySplit'
 import type { OpenElsewhereReport } from './libraryOpenNote'
-// ---------------------------------------------------------------- the setting (OC-4): `Settings > Storage`, `Release the library when idle`
-export const RELEASE_IDLE_LABEL = 'Release the library when idle'
-export const RELEASE_IDLE_NOTE = 'Lets another computer open the library safely while you are away. Off keeps it until you quit.'
+// ---------------------------------------------------------------- the setting (OC-4): `Settings > Storage`, `Release when idle`
+export const RELEASE_IDLE_LABEL = 'Release when idle'
+export const RELEASE_IDLE_NOTE = 'Lets another computer open the library while you are away.'
 export const RELEASE_IDLE_CHOICES: ReadonlyArray<{ minutes: number; label: string }> = [
   { minutes: 0, label: 'Off' },
   { minutes: 2, label: '2 min' },

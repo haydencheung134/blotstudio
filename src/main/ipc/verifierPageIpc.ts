@@ -1,4 +1,4 @@
-// Prompt 243 (spec Rev 312 IR-11) - Settings > Save `Save offline verifier`: the page for editors and reviewers, written where the user chooses. The app never puts it inside a
+// Prompt 243 (spec Rev 312 IR-11) - Settings > Export `Save offline verifier`: the page for editors and reviewers, written where the user chooses. The app never puts it inside a
 // package or a passport folder (a checker shipped inside what it checks proves nothing). Its own file (not passportIpc.ts): the page is a Vite `?raw` import, bundled as text
 // into the main build, so the packaged app saves the same bytes; the verify scripts compile passportIpc.ts with tsc, which cannot read `?raw`.
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'

@@ -42,7 +42,7 @@ export function registerReviewPackageIpc(): void {
     const filePath = String(request.filePath)
     if (!pickedTargets.has(filePath)) return { ok: false, reason: 'That file was not chosen' }
     try {
-      const settings = await readSettings() // Prompt 169: the two Settings > Save choices, read at every package (live)
+      const settings = await readSettings() // Prompt 169: the two Settings > Export choices, read at every package (live)
       const result = await createReviewPackage(getProjectDb(), getProjectRoot(), {
         filePath,
         albumId: typeof request.albumId === 'string' ? request.albumId : null,

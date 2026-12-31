@@ -115,7 +115,7 @@ async function plannedBefore(index: number): Promise<void> {
 }
 
 // Prompt 200 (TU-13): the Check step needs a saved picture. When none was saved yet, the figure's own `Finish` button saves it (the real save path, to the library);
-// then Settings opens at Save. Waits for the figure to show its Finish button, and for the picture to be on disk, a few seconds at most.
+// then Settings opens at Export. Waits for the figure to show its Finish button, and for the picture to be on disk, a few seconds at most.
 async function savePassportIfNone(): Promise<void> {
   const progress = await window.api.tutorial.progress()
   if (progress && progress.savedFigures === 0) {

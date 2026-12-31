@@ -15,7 +15,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
+import { buildProblem, clickSettingsSwitch, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, settingsSwitch, showSettingsPage } from './helpers/realApp'
 import { SETTINGS_PAGES } from '../src/shared/settingsPages'
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-298-signing-'))
@@ -43,7 +43,7 @@ d.showOpenDialog = async () => {
 }
 
 const INTRO =
-  "Sign what you export so anyone can check it has not changed since. A signature proves the files are unchanged and were signed with this key. It does not prove who you are: put your key's fingerprint where people know it is yours, such as your lab page or ORCID profile."
+  'A signature shows that a file has not changed since you exported it. It does not prove who you are.' // Prompt 343 (ST-1): mock-up 2's words
 const SECTION = '#bs-settings-signing'
 const SHOTS = process.env['BS298_SHOTS'] ?? path.resolve('qa-shots/298')
 const shot = async (a: RealApp, name: string): Promise<void> => {
@@ -59,9 +59,9 @@ async function type(a: RealApp, selector: string, value: string): Promise<boolea
   return ok
 }
 const field = (label: string): string => `${SECTION} input[data-x="${label}"]`
-// the input of the field whose label reads `label`
+// the input named `label`
 async function typeInto(a: RealApp, label: string, value: string): Promise<boolean> {
-  await a.js(`(() => { for (const l of document.querySelectorAll('${SECTION} .bs-signing-field')) { const s = l.querySelector('span'); const i = l.querySelector('input'); if (s && i) i.setAttribute('data-x', s.textContent.trim()) } })()`)
+  await a.js(`(() => { for (const i of document.querySelectorAll('${SECTION} input')) i.setAttribute('data-x', i.getAttribute('aria-label') ?? '') })()`)
   return type(a, field(label), value)
 }
 const button = (a: RealApp, text: string): Promise<boolean> => a.clickEl(`(b) => (b.textContent || '').trim() === ${JSON.stringify(text)}`, `${SECTION} button`)
@@ -100,18 +100,18 @@ async function run(): Promise<void> {
 
   log.push('1. the page, no key yet')
   const ids = SETTINGS_PAGES.map((p) => p.id)
-  check(ids.indexOf('signing') === ids.indexOf('save') + 1, `Signing comes right after Save (${SETTINGS_PAGES.map((p) => p.title).join(', ')})`)
+  check(ids.indexOf('signing') === ids.indexOf('save') + 1, `Signing comes right after Export (${SETTINGS_PAGES.map((p) => p.title).join(', ')})`)
   check(await showSettingsPage(a, 'Signing'), 'Settings opens at Signing')
-  check((await a.js<string>(`(document.querySelector('${SECTION} .bs-settings-section-title') || {}).textContent || ''`)) === 'Signing', 'the heading is Signing')
+  check((await a.js<string>(`document.querySelector('.bs-settings-page-title')?.textContent ?? ''`)) === 'Signing', 'the heading is Signing')
   check((await sectionText(a)).includes(INTRO), 'the intro, word for word')
   check(safeStorage.isEncryptionAvailable(), 'safeStorage is available on this computer (the test needs it)')
   check((await buttonState(a, 'Create signing key')) === 'disabled' && (await buttonState(a, 'Import key backup')) === 'enabled', 'Create signing key (greyed until a name is typed) and Import key backup')
   check(await typeInto(a, 'Name', 'Ann Example'), 'a name is typed')
-  check(await typeInto(a, 'ORCID iD (optional)', '0000-0002-1825-0098'), 'a wrong ORCID iD is typed')
+  check(await typeInto(a, 'ORCID iD', '0000-0002-1825-0098'), 'a wrong ORCID iD is typed')
   check((await sectionText(a)).includes('Not a valid ORCID iD') && (await buttonState(a, 'Create signing key')) === 'disabled', 'Not a valid ORCID iD under it; Create greyed')
   await textRules(a, 'the page with the ORCID message')
   await shot(a, 'signing-no-key-orcid.png')
-  await typeInto(a, 'ORCID iD (optional)', '0000-0002-1825-0097')
+  await typeInto(a, 'ORCID iD', '0000-0002-1825-0097')
   check(!(await sectionText(a)).includes('Not a valid ORCID iD') && (await buttonState(a, 'Create signing key')) === 'enabled', 'a right ORCID iD: the message goes, Create can be pressed')
 
   log.push('2. Create signing key')
@@ -126,8 +126,9 @@ async function run(): Promise<void> {
   const mono = await a.js<string>(`getComputedStyle(document.querySelector('${SECTION} [data-signing-fingerprint]')).fontFamily`)
   check(/mono|consolas/i.test(mono), `the fingerprint line is monospace (${mono})`)
   check((await buttonState(a, 'Copy')) === 'enabled', 'a Copy button beside it')
+  check((await sectionText(a)).includes('Put it where people know it is yours, such as your lab page or ORCID profile.'), 'and where to put it')
   check((await sectionText(a)).includes('0000-0002-1825-0097 (stated, not checked)'), 'the ORCID iD shown as stated, not checked')
-  check(await a.js<boolean>(`[...document.querySelectorAll('${SECTION} label.bs-settings-check')].some((l) => l.textContent.trim() === 'Sign everything I export' && l.querySelector('input').checked)`), 'Sign everything I export is on')
+  check((await settingsSwitch(a, 'Sign everything I export'))?.on === true, 'Sign everything I export is on')
   check((await a.js<boolean>(`window.api.fileNav.readSettings().then((s) => s.signExports === true)`)) === true, 'saved as signExports: true')
   for (const t of ['Export public key', 'Export key backup', 'Delete signing key']) check((await buttonState(a, t)) === 'enabled', `${t} is there`)
   check((await buttonState(a, 'Create signing key')) === 'missing', 'Create signing key is gone (one key at a time)')
@@ -161,9 +162,9 @@ async function run(): Promise<void> {
   check(asked.join() === 'save,save', `only the two save dialogs were asked (${asked.join(', ')})`)
 
   log.push('4. the switch')
-  await a.clickEl(`(l) => (l.textContent || '').trim() === 'Sign everything I export'`, `${SECTION} label`)
+  await clickSettingsSwitch(a, 'Sign everything I export')
   check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.signExports === false)`, 5000), 'off: saved as signExports: false')
-  await a.clickEl(`(l) => (l.textContent || '').trim() === 'Sign everything I export'`, `${SECTION} label`)
+  await clickSettingsSwitch(a, 'Sign everything I export')
   check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.signExports === true)`, 5000), 'on again')
 
   log.push('5. Delete signing key')
@@ -177,7 +178,7 @@ async function run(): Promise<void> {
   check(keyFile() !== null && (await buttonState(a, 'Delete signing key')) === 'enabled', 'Cancel keeps the key')
   await button(a, 'Delete signing key')
   check(await button(a, 'Delete'), 'Delete pressed')
-  check(await a.waitFor(`!!document.querySelector('${SECTION} [data-signing-create]')`, 5000) && keyFile() === null, 'the key is gone; the Create form is back')
+  check(await a.waitFor(`!!document.querySelector('${SECTION} [data-settings-row="signing-create"]')`, 5000) && keyFile() === null, 'the key is gone; the Create form is back')
 
   log.push('6. Import key backup')
   openAnswer = backupPath
@@ -196,7 +197,7 @@ async function run(): Promise<void> {
   const s = safeStorage as unknown as { isEncryptionAvailable: () => boolean }
   const real = s.isEncryptionAvailable
   s.isEncryptionAvailable = () => false
-  await showSettingsPage(a, 'Save')
+  await showSettingsPage(a, 'Export')
   await showSettingsPage(a, 'Signing')
   check(await a.waitFor(`!!document.querySelector('${SECTION} [data-signing-unavailable]')`, 5000), 'the page says so')
   check((await sectionText(a)).includes('Signing is not available on this computer: Windows cannot protect the key.'), 'with OB-S3\'s words')

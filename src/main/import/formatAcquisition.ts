@@ -145,7 +145,7 @@ export async function commitFormatFile(
   if (isPendingIbrightCard(filePath)) return commitIbrightFile(db, projectRoot, filePath, choices, parentId)
   const format = identifyInstrumentFormat(filePath)
   if (!format) return fail('This file is no longer recognised as an instrument file.')
-  if (!isOfferedFormat(format, experimental)) return fail('Experimental instrument formats is switched off in Settings > Instrument file formats.')
+  if (!isOfferedFormat(format, experimental)) return fail('Experimental formats are switched off in Settings > Import.')
   let descriptor: AcquisitionDescriptor
   try {
     descriptor = describeFormatFile(filePath, format)

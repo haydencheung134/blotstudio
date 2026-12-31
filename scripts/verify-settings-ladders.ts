@@ -12,7 +12,7 @@ import path from 'node:path'
 import { SAMPLE_LADDER_NAME } from '../src/shared/tutorialSample'
 import { buildFixture } from './helpers/qaFixture'
 import { chooseLadder, clickOn, holdFocus, openImage, PANEL, press, setTheme, takeLadderTool } from './helpers/ladderKit'
-import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
+import { buildProblem, clickSettingsChoice, closeSettings, drawnTextProblems, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
 
 const SHOTS = process.env['BS337_SHOTS'] ?? ''
 const phase = process.env['BS337_PHASE'] ?? ''
@@ -43,10 +43,6 @@ const search = async (a: RealApp, text: string): Promise<Row[]> => {
   await a.js(`(() => { const i = document.querySelector('${SEARCH}'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, ${JSON.stringify(text)}); i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
   await a.sleep(150)
   return rows(a)
-}
-const closeSettings = async (a: RealApp): Promise<void> => {
-  await a.clickEl(`(b) => (b.textContent || '').trim() === 'Close'`, '.bs-settings-footer button')
-  await a.waitFor(`document.querySelector('.bs-settings-modal:not(.bs-motion-ghost)') === null`, 4000)
 }
 const storedLadders = (userData: string): string[] | null | undefined => (JSON.parse(fs.readFileSync(path.join(userData, 'settings.json'), 'utf8').replace(/^\uFEFF/, '')) as { shownLadders?: string[] | null }).shownLadders
 const same = (x: readonly string[], y: readonly string[]): boolean => [...x].sort().join('|') === [...y].sort().join('|')
@@ -142,7 +138,7 @@ async function phase1(): Promise<void> {
   const all = await rows(a)
   check(all.length === 34, `LC-1: 34 rows (${all.length})`)
   check(same(all.filter((r) => r.on).map((r) => r.name), DEFAULTS), 'LC-2: the ten are ticked')
-  check((await count(a)) === 'Ticked ladders show in the ladder list. 10 of 34 ticked.', `LC-1: the line under the title (${await count(a)})`)
+  check((await count(a)) === 'Ticked ladders show in the ladder list. 10 of 34 ticked.', `LC-1: the line under the tools (${await count(a)})`)
   check(all.filter((r) => r.maker === 'Thermo Fisher (Invitrogen)').map((r) => r.code).sort().join() === 'LC5602,LC5615,LC5625,LC5688,LC5699', 'LC-5: the five Invitrogen ladders name both makers')
   await look(a)
   await sorting(a)
@@ -163,7 +159,7 @@ async function phase1(): Promise<void> {
   if (SHOTS) await a.shot(path.join(SHOTS, 'none-found.png'))
   await search(a, '')
   for (const [label, n] of [['Protein', 16], ['DNA', 16], ['RNA', 2], ['All', 34]] as const) {
-    await a.clickEl(`(b) => b.textContent === '${label}'`, `${PAGE} .bs-btn-joined button`)
+    await clickSettingsChoice(a, 'Type', label)
     const got = await rows(a)
     check(got.length === n && got.every((r) => label === 'All' || r.type.startsWith(label)), `LC-1: ${label} shows ${got.length} ladders`)
   }

@@ -42,7 +42,7 @@ export function registerExportIpc(): void {
   // §10.9.1's `Copy as ▾` — same buffer-across-IPC/writeImage-in-main pattern as Copy as Image
   // (§8.3.6, annotationsIpc.ts's `annotations:copyAsImage`), just fed by exportPanelToPng's own
   // rendered blob instead of a rasterized crop.
-  // BG-3 (Prompt 268): `transparent` = the PNG has a transparent background (Settings > Save `Figure background`): figureClipboard.ts writes it so it pastes transparent and never black.
+  // BG-3 (Prompt 268): `transparent` = the PNG has a transparent background (Settings > Export `Figure background`): figureClipboard.ts writes it so it pastes transparent and never black.
   ipcMain.handle('export:copyImageToClipboard', async (_event, data: ArrayBuffer, transparent?: boolean) => {
     if (transparent === true) {
       await copyTransparentFigure(Buffer.from(data))

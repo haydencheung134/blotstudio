@@ -76,7 +76,7 @@ export interface AppSettings {
   // FN-1 / FN-4 (Prompt 188) - `Finish ▾`: the format the Save entries write (png | svg | tiff; anything else is png) and the folder of the last `Save to another folder` ('' = none yet).
   figureSaveFormat: 'png' | 'svg' | 'tiff' | 'pdf' // 'pdf': Prompt 269 (PDF-1)
   lastFigureSaveFolder: string
-  // RP-2 amendment rev 269 (Prompt 169) - Settings > Save, read by main when a review package is created: `include every channel of a used image set`
+  // RP-2 amendment rev 269 (Prompt 169) - Settings > Export, read by main when a review package is created: `include every channel of a used image set`
   // (default ON; only exactly `false` is off). Prompt 237 (IR-6): `Include names, comments and file paths (open review)` (default OFF; only exactly `true` is
   // on) replaces Prompt 169's `strip folder paths` switch. It is a NEW key: the old `reviewPackageStripFolderPaths` is no longer read (and is dropped at the
   // next settings write), so the private default applies once to everyone after the update, whatever the old switch said.
@@ -86,7 +86,7 @@ export interface AppSettings {
   importShowHiddenFolders: boolean
   // WM-2 (Prompt 189) - `Show the workflow map` (default ON): the five-step map on the empty Upload-and-Label canvas. Only exactly `false` hides it.
   showWorkflowMap: boolean
-  // AI-2 (Prompt 229 / 231, spec 10D) - Settings > AI assistants `Allow AI assistants to read my libraries` (default OFF; only exactly `true` is on). The read-only MCP server reads this file on every call.
+  // AI-2 (Prompt 229 / 231, spec 10D) - Settings > AI assistants `Let AI assistants read my libraries` (default OFF; only exactly `true` is on). The read-only MCP server reads this file on every call.
   aiAccessEnabled: boolean
   // AI-16 (Prompt 232, spec 10D) - what an assistant may SEE besides text: each picture permission is OFF by default (a missing key or anything but exactly `true` is off). The MCP server reads it on every call.
   aiAllow: AiAllow
@@ -96,11 +96,11 @@ export interface AppSettings {
   splitCopiesDismissed: Record<string, SplitDismissal[]>
   // OC-4 (Prompt 258): Settings > Storage `Release the library when idle`, in minutes (0 = Off; 2, 5, 10, 15, 30). Only a listed value is used; anything else = 5.
   releaseWhenIdleMinutes: number
-  // BG-1 (Prompt 268, spec EX-2 amended): Settings > Save `Figure background` for copied figures and saved PNG files (TIFF is always white, SVG has no background). Default transparent; only exactly `white` is white.
+  // BG-1 (Prompt 268, spec EX-2 amended): Settings > Export `Figure background` for copied figures and saved PNG files (TIFF is always white, SVG has no background). Default transparent; only exactly `white` is white.
   figureBackground: FigureBackground
-  // PDF-2 (Prompt 269, spec Rev 326): Settings > Save `PDF page size`: `Figure size` (default) or `A4 portrait`. Only exactly `a4` is A4.
+  // PDF-2 (Prompt 269, spec Rev 326): Settings > Export `PDF page size`: `Figure size` (default) or `A4 portrait`. Only exactly `a4` is A4.
   pdfPageSize: PdfPageSize
-  // FF-1 (Prompt 272, spec Rev 326): Settings > Storage `Keep a Figures folder in the library` (default on; only exactly `false` is off)
+  // FF-1 (Prompt 272, spec Rev 326): Settings > Export `Keep a Figures folder in the library` (default on; only exactly `false` is off)
   keepFiguresFolder: boolean
   // SH-2 (Prompt 273): the `Save to` folder of the last share (the dialog's default; none = the Desktop)
   shareLastFolder: string | null
@@ -139,7 +139,7 @@ export const ANIMATION_SPEED_LABELS: Record<AnimationSpeed, string> = { standard
 
 export type FigureEditorBackground = 'classic' | 'themed'
 export const normalizeFigureEditorBackground = (value: unknown): FigureEditorBackground => (value === 'themed' ? 'themed' : 'classic')
-export const FIGURE_EDITOR_BACKGROUND_LABELS: Record<FigureEditorBackground, string> = { classic: 'White, classic', themed: 'Grey, themed' }
+export const FIGURE_EDITOR_BACKGROUND_LABELS: Record<FigureEditorBackground, string> = { classic: 'White', themed: 'Match the theme' }
 
 export type PdfPageSize = 'figure' | 'a4'
 export const normalizePdfPageSize = (value: unknown): PdfPageSize => (value === 'a4' ? 'a4' : 'figure')
@@ -150,8 +150,8 @@ export const normalizeFigureBackground = (value: unknown): FigureBackground => (
 
 export interface AiAllow {
   images: boolean // Images, as you see them
-  original: boolean // Original image data (without your display settings)
-  overlays: boolean // Crops, MW marks and quantification areas drawn on images
+  original: boolean // Original image data
+  overlays: boolean // Crops, size marks and regions
   profiles: boolean // Quantification profiles
   figures: boolean // Prompt 234 (AI-21): Figures and charts (a picture is saved each time a figure changes)
 }

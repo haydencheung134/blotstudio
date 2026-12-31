@@ -37,7 +37,7 @@ export type PassportVerifyOutcome = { ok: true; result: PassportVerifyResult } |
 const COUNTED: ReadonlySet<VerifyStatus> = new Set(['differs', 'missing', 'changed'])
 export const isDifference = (row: VerifyRow): boolean => COUNTED.has(row.status)
 
-// Prompt 243 (IR-11): the offline verifier page's default file name (Settings > Save `Save offline verifier`; the package README names it)
+// Prompt 243 (IR-11): the offline verifier page's default file name (Settings > Export `Save offline verifier`; the package README names it)
 export const OFFLINE_VERIFIER_FILE_NAME = 'BlotStudio passport verifier.html'
 
 export const VERIFY_ALL_MATCH = 'Everything matches'

@@ -2715,11 +2715,11 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
   const renderFigureForSave = async (format: FigureSaveFormat): Promise<{ data: ArrayBuffer | string; layout: ReturnType<typeof emptyLayoutRecord>; failedCropCells: number; sourceChangedSinceLock: boolean; background: 'transparent' | 'white' } | null> => {
     if (!contents) return null
     const layout = emptyLayoutRecord()
-    if (format === 'svg' || format === 'pdf') { // PDF-2 (Prompt 269): the PDF is printed from the SVG export (main reads the page size and background from Settings > Save)
+    if (format === 'svg' || format === 'pdf') { // PDF-2 (Prompt 269): the PDF is printed from the SVG export (main reads the page size and background from Settings > Export)
       const result = await exportPanelToSvg(contents.panel, rows, panel.cellsByRow, panel.groupsById, contents.shapes, layout)
       return { data: result.svg, layout, failedCropCells: result.failedCropCells, sourceChangedSinceLock: result.sourceChangedSinceLock, background: 'transparent' }
     }
-    const background = format === 'png' ? await readFigureBackground() : 'white' // BG-2 (Prompt 268): the PNG follows Settings > Save `Figure background`; the PNG a TIFF is made from stays white
+    const background = format === 'png' ? await readFigureBackground() : 'white' // BG-2 (Prompt 268): the PNG follows Settings > Export `Figure background`; the PNG a TIFF is made from stays white
     const result = await exportPanelToPng(contents.panel, rows, panel.cellsByRow, panel.groupsById, contents.shapes, layout, { background })
     return { data: await result.blob.arrayBuffer(), layout, failedCropCells: result.failedCropCells, sourceChangedSinceLock: result.sourceChangedSinceLock, background }
   }

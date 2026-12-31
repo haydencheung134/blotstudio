@@ -10,7 +10,7 @@ import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
 import { buildFixture } from './helpers/qaFixture'
-import { buildProblem, launchRealApp, prepareRealApp, type RealApp } from './helpers/realApp'
+import { buildProblem, closeSettings, launchRealApp, prepareRealApp, type RealApp } from './helpers/realApp'
 import { WATCH_INSIDE_LIBRARY_TEXT } from '../src/shared/watchFolder'
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-286-watch-'))
@@ -82,8 +82,7 @@ async function run(): Promise<void> {
   check(await a.waitFor(`(document.querySelector('[data-settings-row="watch-folder"]')?.textContent || '').includes('Watch a folder')`, 5000), 'Settings > Import shows `Watch a folder`')
   check(await a.js<boolean>(`(document.querySelector('[data-watch-folder-path]')?.textContent || '') === ${JSON.stringify(watched)}`), 'the row shows the chosen folder')
   check(await a.js<boolean>(`document.querySelector('[data-watch-into]')?.value === ''`), '`Into` is the top of the library by default')
-  await a.js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`)
-  await a.clickEl(`(b) => b.textContent.trim() === 'Close'`, '.bs-settings-modal button')
+  await closeSettings(a)
 
   // 1. two files in one burst, one written slowly over 3 s
   const t0 = Date.now()

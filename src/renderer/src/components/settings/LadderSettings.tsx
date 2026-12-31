@@ -4,6 +4,7 @@ import { LADDER_GROUPS, ladderMaker, ladderRange, ladderShortName } from '../../
 import { DEFAULT_LADDER_IDS, LADDER_SEARCH_ID, resetShownLadders, showLadder, shownLadders, useShownLadders } from '../../state/shownLadders'
 import LadderColumn, { LadderLanePicture } from '../canvas/LadderColumn'
 import { LADDER_HEIGHT, SIZE_LABEL_PITCH } from '../canvas/ladderLayout'
+import { SegmentedChoice, SettingsGroup, SettingsRow } from './settingsControls'
 import './LadderSettings.css'
 
 // LC-1 (Prompt 337, spec Rev 354, mock-up 4): Settings > Ladders. A table of every ladder, ticked = in the ladder list, with a preview of one of them beside it.
@@ -12,7 +13,7 @@ type TypeFilter = 'all' | LadderDefinition['category']
 type Compare = (a: LadderDefinition, b: LadderDefinition) => number
 
 const UNIT_HEADING = 36 // `.bs-ladder-column__unit`, above the lane
-const TYPES: ReadonlyArray<{ id: TypeFilter; label: string }> = [{ id: 'all', label: 'All' }, ...LADDER_GROUPS.map(({ category, label }) => ({ id: category, label }))]
+const TYPES: ReadonlyArray<{ value: TypeFilter; label: string }> = [{ value: 'all', label: 'All' }, ...LADDER_GROUPS.map(({ category, label }) => ({ value: category, label }))]
 
 const byText = (text: (ladder: LadderDefinition) => string): Compare => (a, b) => text(a).localeCompare(text(b), undefined, { numeric: true })
 const groupOf = (ladder: LadderDefinition): number => LADDER_GROUPS.findIndex(({ category }) => category === ladder.category)
@@ -77,30 +78,17 @@ function LadderSettings(): JSX.Element {
 
   return (
     <div className="bs-ladder-settings">
-      <p className="bs-ladder-settings__count" role="status">{`Ticked ladders show in the ladder list. ${ticked.size} of ${LADDERS.length} ticked.`}</p>
       <div className="bs-ladder-settings__bar">
         <input
           id={LADDER_SEARCH_ID}
-          className="bs-ladder-settings__search"
+          className="bs-settings-input bs-ladder-settings__search"
           type="search"
-          placeholder="Search name, maker or code"
+          placeholder="Name, maker or code"
           aria-label="Search ladders"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <div className="bs-btn-joined" role="group" aria-label="Type">
-          {TYPES.map(({ id, label }, index) => (
-            <button
-              key={id}
-              type="button"
-              className={`bs-btn${index === 0 ? ' bs-btn--join-start' : ''}${index === TYPES.length - 1 ? ' bs-btn--join-end' : ''}`}
-              aria-pressed={type === id}
-              onClick={() => setType(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <SegmentedChoice label="Type" name="bs-ladder-type" value={type} options={TYPES} onChange={setType} />
         <button
           type="button"
           className="bs-btn"
@@ -112,6 +100,7 @@ function LadderSettings(): JSX.Element {
           {`Use the default ${DEFAULT_LADDER_IDS.length}`}
         </button>
       </div>
+      <p className="bs-ladder-settings__count" role="status">{`Ticked ladders show in the ladder list. ${ticked.size} of ${LADDERS.length} ticked.`}</p>
       <div className="bs-ladder-settings__main">
         <div className="bs-ladder-table">
           <table>
@@ -160,6 +149,16 @@ function LadderSettings(): JSX.Element {
         {selected && <LadderPreview ladder={selected} />}
       </div>
     </div>
+  )
+}
+
+// ST-5: the table does not fit among search results; one line leads to it, found by any ladder's name, maker or code
+const LADDER_WORDS = `ladder marker size unit kDa bp kb nt ${LADDERS.map((ladder) => [ladder.name, ladderMaker(ladder), ladder.code, ladder.type].join(' ')).join(' ')}`
+export function LaddersFound(): JSX.Element {
+  return (
+    <SettingsGroup>
+      <SettingsRow label="On this page" note="Which ladders the ladder list offers, with a preview of each." words={LADDER_WORDS} />
+    </SettingsGroup>
   )
 }
 

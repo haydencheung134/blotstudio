@@ -38,7 +38,7 @@ async function run(): Promise<void> {
   check(await a.js<boolean>(`document.getElementById('bs-settings-shortcuts') !== null`), 'the Keyboard shortcuts section exists')
   const rows = await a.js<number>(`document.querySelectorAll('#bs-settings-shortcuts .bs-shortcut-row').length`)
   check(rows === KEYBOARD_SHORTCUTS.length, `one row per shortcut (${rows} drawn, ${KEYBOARD_SHORTCUTS.length} in the table)`)
-  const groups = await a.js<string[]>(`[...document.querySelectorAll('#bs-settings-shortcuts .bs-shortcut-group-title')].map((h) => h.textContent || '')`)
+  const groups = await a.js<string[]>(`[...document.querySelectorAll('#bs-settings-shortcuts .bs-settings-group-title')].map((h) => h.textContent || '')`)
   check(groups.join('|') === SHORTCUT_PLACES.map((p) => p.label).join('|'), `the groups read ${SHORTCUT_PLACES.map((p) => p.label).join(', ')} (${groups.join(', ')})`)
   const cut = await a.js<string[]>(`[...document.querySelectorAll('#bs-settings-shortcuts .bs-shortcut-row')].filter((r) => r.scrollWidth > r.clientWidth + 0.5 || r.querySelector('kbd').scrollWidth > r.querySelector('kbd').clientWidth + 0.5).map((r) => r.textContent || '')`)
   check(cut.length === 0, `no key or description is cut off (${cut.length} cut${cut.length ? `: ${cut[0]}` : ''})`)

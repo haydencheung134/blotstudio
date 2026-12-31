@@ -25,10 +25,9 @@ const EXEMPT: Array<[string, string, string, string]> = [
   ['gallery/GalleryView.css', '.bs-gallery-tb-left', 'margin-right', 'Prompt 294 (H-1): the 65 px the size bar grew leftwards (its -65px margin-left), given up by the left group so its fit measure sees the lost room; a length handed back, not spacing'],
   ['filesystem/FilesystemTree.css', '.bs-tree-row', '--tree-row-padding', 'as the header (the rows themselves are padded from JS)'],
   ['TopBar.css', '.bs-topbar-tab', 'padding', 'Prompt 320 (TB2-1): the 1 px bottom padding gives back the -1px margin-bottom that lays the open folder tab over the page\'s top edge; a border offset, not spacing (exempted by Prompt 322)'],
-  // Wave 326 end check: P329.md FR-4 / FR-9 (spec Rev 345 V-4 / V-9) ask for the cite statement and the about block's lines at exactly 14 px (no token that size)
+  // Wave 326 end check: P329.md FR-4 (spec Rev 345 V-4) asks for the cite statement at exactly 14 px (no token that size)
   ['CiteStatement.css', '.bs-cite-statement-text', 'font-size', 'Prompt 329 (FR-4): the cite statement is 14 px, the size the contract names (no token that size)'],
-  ['CiteStatement.css', '.bs-cite-statement-line', 'font-size', 'Prompt 329 (FR-4): the `Created with BlotStudio <version>` line is 14 px like the statement (no token that size)'],
-  ['CiteStatement.css', '.bs-about-meta', 'font-size', 'Prompt 329 (FR-9): the about block\'s version / created-by lines are 14 px like the statement (no token that size)']
+  ['CiteStatement.css', '.bs-cite-statement-line', 'font-size', 'Prompt 329 (FR-4): the `Created with BlotStudio <version>` line is 14 px like the statement (no token that size)']
   // Prompt 322 (WN-7): the four page headings exempted in 28acffe now use the heading tokens below (no exemption)
 ]
 // WN-7 (Prompt 322, spec Rev 343): the full-page display headings above the chrome scale have their own tokens, each used by its heading
@@ -36,7 +35,11 @@ const HEADING_TOKENS: Array<[number, string, string]> = [
   [28, 'welcome/welcome.css', '.bs-wp-title'],
   [17, 'welcome/welcome.css', '.bs-wp-card-title'],
   [17, 'welcome/welcome.css', '.bs-wp-find h2'],
-  [22, 'figures/AssembleLanding.css', '.bs-al-title']
+  [22, 'figures/AssembleLanding.css', '.bs-al-title'],
+  // Prompt 343 (settings mock-up 2)
+  [17, 'SettingsModal.css', '.bs-settings-title'],
+  [17, 'SettingsModal.css', '.bs-settings-page-title'],
+  [17, 'CiteStatement.css', '.bs-about-name']
 ]
 // Negative margins are offsets that pull an element over a neighbour's padding or centre it on a line (margin-top: -half its height), not spacing.
 const isOffset = (n: string): boolean => n.startsWith('-')

@@ -65,7 +65,7 @@ export const SUGGEST_REASON_MAX = 300
 export const AI_SUGGESTIONS_DIR = 'ai-suggestions'
 
 // SG-1 texts
-export const AI_SUGGEST_LABEL = 'Suggest changes (you accept each one in BlotStudio)'
+export const AI_SUGGEST_LABEL = 'Suggest changes'
 export const MSG_SUGGEST_OFF = 'Suggesting changes is turned off in BlotStudio Settings > AI assistants.'
 export const MSG_SUGGEST_WAITING = (n: number): string => `${n} ${n === 1 ? 'suggestion is' : 'suggestions are'} waiting for you in BlotStudio.`
 // SG-4 texts

@@ -48,7 +48,7 @@ export interface CreatePackageArgs {
   appVersion: string
   jobId?: string
   now?: Date
-  // Prompt 169 (RP-2 amendment rev 269) / Prompt 237 (IR-6) - the two Settings > Save choices, read by the IPC; defaults = private (open review off),
+  // Prompt 169 (RP-2 amendment rev 269) / Prompt 237 (IR-6) - the two Settings > Export choices, read by the IPC; defaults = private (open review off),
   // every channel on. Only exactly `true` includes the names, comments and file paths.
   openReview?: boolean
   everyChannel?: boolean
@@ -113,7 +113,7 @@ Checking the package
    Inside the package, manifest.json lists the SHA-256 of every other file. It is a corruption check: it detects damage and simple changes, so any
    single damaged or changed file can be found. Anyone who can edit the package can also rewrite the manifest, so it does not prove the package was
    never tampered with.
-   To check this package without BlotStudio, use the BlotStudio passport verifier page (BlotStudio: Settings > Save > Save offline verifier).
+   To check this package without BlotStudio, use the BlotStudio passport verifier page (BlotStudio: Settings > Export > Save offline verifier).
 
 ${PASSPORT_SCOPE_TEXT}
 `
