@@ -60,7 +60,7 @@ The card shows the figure's name, its size, how many panels it has, the assistan
 
 ## Connect an AI app
 
-1. Turn on access and what it may use.
+1. Turn on access and choose what it may use.
 2. In the `AI app` list, choose the app you use, then press `Add`.
 3. BlotStudio names the app's settings file it will change and asks you to confirm. Press `Add`.
 4. Quit and reopen that app.
