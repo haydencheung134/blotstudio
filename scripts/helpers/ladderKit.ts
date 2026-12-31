@@ -74,15 +74,34 @@ export async function takeLadderTool(a: RealApp): Promise<void> {
   await clickOn(a, '[data-tutorial="mw-marker"] button', 600)
 }
 
+// Prompt 341 (FX-5): the list shows one type at a time. Every ladder in it, over the types that can be chosen; the type shown stays.
+export const LADDER_LIST = '.bs-ladder-picker:not(.bs-motion-ghost)'
+export const listedLadders = (a: RealApp): Promise<string[]> =>
+  a.js<string[]>(`(async () => {
+    const list = document.querySelector('${LADDER_LIST}'); if (!list) return []
+    const drawn = () => new Promise((done) => setTimeout(done, 40))
+    const was = list.querySelector('.bs-ladder-types [aria-checked="true"]'), names = []
+    for (const type of list.querySelectorAll('.bs-ladder-types [data-type]:not(:disabled)')) {
+      type.click(); await drawn()
+      names.push(...[...list.querySelectorAll('.bs-ladder-picker-row__name')].map((e) => e.firstChild.textContent))
+    }
+    was.click(); await drawn()
+    return names
+  })()`)
+export const showLadderType = (a: RealApp, type: 'protein' | 'dna' | 'rna'): Promise<boolean> => clickOn(a, `${LADDER_LIST} .bs-ladder-types [data-type="${type}"]`, 200)
+
 // chooses a ladder by its short name, from the list as it opens first or from the window's title
 export async function chooseLadder(a: RealApp, shortName: string): Promise<boolean> {
   await takeLadderTool(a)
   if (!(await a.js<boolean>(`!!document.querySelector('.bs-ladder-picker')`))) await clickOn(a, '.bs-ladder-title-picker', 300)
-  const ok = await a.js<boolean>(`(() => {
-    const row = [...document.querySelectorAll('.bs-ladder-picker-row')].find((r) => r.querySelector('.bs-ladder-picker-row__name')?.firstChild?.textContent === ${JSON.stringify(shortName)})
-    if (!row || row.disabled) return false
-    row.click()
-    return true
+  const ok = await a.js<boolean>(`(async () => {
+    const list = document.querySelector('${LADDER_LIST}')
+    for (const type of list?.querySelectorAll('.bs-ladder-types [data-type]:not(:disabled)') ?? []) {
+      type.click(); await new Promise((done) => setTimeout(done, 40))
+      const row = [...list.querySelectorAll('.bs-ladder-picker-row')].find((r) => r.querySelector('.bs-ladder-picker-row__name')?.firstChild?.textContent === ${JSON.stringify(shortName)})
+      if (row) { row.click(); return true }
+    }
+    return false
   })()`)
   await a.waitFor(`!document.querySelector('.bs-ladder-picker:not(.bs-motion-ghost)') && document.querySelector('.bs-ladder-title-label b')?.textContent === ${JSON.stringify(shortName)}`, 4000)
   await a.sleep(150)

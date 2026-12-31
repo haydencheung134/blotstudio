@@ -8,9 +8,9 @@ You place marks on the `Prepare` tab, on the open image, with the `MW marker` to
 
 1. Open the image that holds the ladder lane.
 2. Hold the pointer on `MW marker` until its list opens, and choose `Ladder`.
-3. The first time, the ladder list opens. It has the groups `Protein`, `DNA` and `RNA`, and each row shows a small picture of the lane, the ladder's name, its maker and its range of sizes. Click the ladder you ran, for example `Precision Plus All Blue`.
+3. The first time, the ladder list opens. Choose `Protein`, `DNA` or `RNA` at its top. Each row shows a small picture of the lane, the ladder's name, its maker and its range of sizes. Click the ladder you ran, for example `Precision Plus All Blue`.
 4. The ladder window shows the sizes, largest at the top, with the unit once above them. Click the top band of the ladder on the blot: the first size is placed there.
-5. Click the next band down, and the next. Each click places the next size in the list. You can click quickly; you do not have to wait.
+5. Click the next band down, and the next. Each click places the next size in the list. You can click quickly; you do not have to wait. A click that cannot place a size says why in the ladder window.
 6. Press `Done` (or Enter) when the marks you need are placed. The tool turns off; the marks stay.
 
 The window counts what you have done, such as 3 of 14 placed. A placed size has a blue outline, a green dot and a line to it; a size still to place is a plain number with a hollow circle; the next one is solid blue.
@@ -28,7 +28,7 @@ The ladder list shows the ladders you have ticked, and the one in use. To begin 
 3. Tick a ladder to put it in the list, or untick it to take it out. Click a row to see the ladder beside the table. Click a column heading to sort.
 4. "Use the default 10" goes back to the first ten.
 
-The choice is kept on this computer. With no ladder ticked, the list says `No ladders chosen`.
+The choice is kept on this computer. A type with no ticked ladder says so in the list, for example `No RNA ladders chosen`.
 
 ## The ladders
 
@@ -93,7 +93,7 @@ Each ladder has one unit, the one printed on its reference sheet:
 
 A size is shown in that unit and never switches part-way. kb is exact, with no trailing zeros: 1.517 kb, 1.5 kb, 10 kb, 0.5 kb.
 
-**One unit per image.** bp and kb are one family: on a bp image a mark from a kb ladder is shown in bp, and the other way round, so you can use both kinds of ladder there. kDa, nt and the bp / kb family never mix: the ladders that do not fit are greyed out, with a line such as "This image has bp marks". The same rule holds when you paste marks. Marks linked across the channels of an image set keep one unit.
+**One unit per image.** bp and kb are one family: on a bp image a mark from a kb ladder is shown in bp, and the other way round, so you can use both kinds of ladder there. kDa, nt and the bp / kb family never mix: the types that do not fit are greyed out in the ladder list, with a line such as "This image has bp marks". The same rule holds when you paste marks. Marks linked across the channels of an image set keep one unit.
 
 **Change bp to kb (or back).** Click the number on a mark, press the unit button inside the label and choose `kb` or `bp`. Every mark of the image changes, and one Ctrl+Z brings them all back. The sizes themselves do not change. You can choose another family only while no other mark on the image has a value.
 
@@ -105,7 +105,7 @@ A size is shown in that unit and never switches part-way. kb is exact, with no t
 
 ## Labels on the blot
 
-A label holds only its number. The unit stands once above each column of labels. An empty mark reads `No size`. Click the number to type a new one; click the edge of the label to select it, then press Delete to remove the mark. Drag a label to move it. A label follows its band, and labels that would overlap are spread apart.
+A label holds only its number. The unit stands once on the blot, above the topmost column of labels. On an image without a crop the label stands left of its dot. An empty mark reads `No size`. Click the number to type a new one; click the edge of the label to select it, then press Delete to remove the mark. Drag a label to move it. A label follows its band, and labels that would overlap are spread apart.
 
 Use this for a ladder that is not in the list, or to add a single reference size.
 

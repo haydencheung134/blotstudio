@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { SAMPLE_LADDER_NAME } from '../src/shared/tutorialSample'
 import { buildFixture } from './helpers/qaFixture'
-import { chooseLadder, clickOn, holdFocus, openImage, PANEL, press, setTheme, takeLadderTool } from './helpers/ladderKit'
+import { chooseLadder, clickOn, holdFocus, listedLadders, openImage, PANEL, press, setTheme, showLadderType, takeLadderTool } from './helpers/ladderKit'
 import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
 
 const SHOTS = process.env['BS337_SHOTS'] ?? ''
@@ -32,7 +32,7 @@ const rows = (a: RealApp): Promise<Row[]> =>
   a.js<Row[]>(`[...document.querySelectorAll('${PAGE} tbody tr')].map((r) => { const c = [...r.cells].map((x) => x.textContent); return { name: c[2], maker: c[3], code: c[4], type: c[5], sizes: c[6], on: r.querySelector('input').checked, selected: r.querySelector('[aria-current]') !== null } })`)
 const count = (a: RealApp): Promise<string> => a.js<string>(`document.querySelector('.bs-ladder-settings__count').textContent`)
 const LIST = '.bs-ladder-picker:not(.bs-motion-ghost)'
-const listed = (a: RealApp): Promise<string[]> => a.js<string[]>(`[...document.querySelectorAll('${LIST} .bs-ladder-picker-row__name')].map((e) => e.firstChild.textContent)`)
+const listed = listedLadders
 const listEnd = (a: RealApp): Promise<string> => a.js<string>(`document.querySelector('${LIST} .bs-ladder-picker-settings small')?.textContent ?? ''`)
 const preview = (a: RealApp): Promise<string> => a.js<string>(`document.querySelector('.bs-ladder-preview__name')?.textContent ?? ''`)
 const tick = async (a: RealApp, name: string): Promise<void> => {
@@ -124,8 +124,10 @@ async function phase1(): Promise<void> {
   const first = await listed(a)
   check(same(first, DEFAULTS), `LC-2: a new profile lists the default 10 (${first.join('; ')})`)
   check((await listEnd(a)) === '10 of 34 shown', `LC-3: the list ends with the numbers (${await listEnd(a)})`)
-  const end = await a.js<{ last: boolean; inView: boolean; groups: string }>(`(() => { const l = document.querySelector('${LIST}'), e = l.querySelector('.bs-ladder-picker-settings'), b = e.getBoundingClientRect(), c = l.getBoundingClientRect(); return { last: l.lastElementChild === e, inView: b.top >= c.top && b.bottom <= c.bottom + 0.5, groups: [...l.querySelectorAll('.bs-ladder-picker-category-label')].map((x) => x.textContent).join() } })()`)
-  check(end.last && end.inView && end.groups === 'Protein,DNA', `LC-3: the way to Settings is last and in view; a group without ladders has no heading (${end.groups})`)
+  await showLadderType(a, 'rna')
+  const end = await a.js<{ last: boolean; inView: boolean; none: string }>(`(() => { const l = document.querySelector('${LIST}'), e = l.querySelector('.bs-ladder-picker-settings'), b = e.getBoundingClientRect(), c = l.getBoundingClientRect(); return { last: l.lastElementChild === e, inView: b.top >= c.top && b.bottom <= c.bottom + 0.5, none: l.querySelector('.bs-ladder-picker-none')?.textContent ?? '' } })()`)
+  check(end.last && end.inView && end.none === 'No RNA ladders chosen', `LC-3, FX-5: the way to Settings is last and in view; a type without ladders says so (${end.none})`)
+  await showLadderType(a, 'protein')
   const listText = await drawnTextProblems(a, LIST)
   check(listText.length === 0, `LC-3: the list's texts read well (${listText.join('; ') || 'no problem'})`)
   if (SHOTS) {
@@ -193,10 +195,12 @@ async function phase1(): Promise<void> {
   check((await listed(a)).includes('RiboRuler High Range') && (await listEnd(a)) === '10 of 34 shown', `LC-2: the ladder in use stays in the list when it is unticked (${await listEnd(a)})`)
   await tick(a, 'HiMark Unstained')
   check((await listed(a)).includes('HiMark Unstained'), 'LC-2: a tick shows in the open list at once')
+  await a.js(`document.querySelector('${LIST} [data-type="protein"]').click()`) // the list lies under the Settings window here
+  await a.sleep(100)
   check((await a.js<string>(`[...document.querySelectorAll('${LIST} .bs-ladder-picker-row')].find((r) => r.textContent.startsWith('HiMark'))?.querySelector('small')?.textContent ?? ''`)) === 'Thermo Fisher (Invitrogen)', 'LC-5: the list names both makers')
   for (const r of await rows(a)) if (r.on) await tick(a, r.name)
   check((await count(a)).includes(' 0 of 34 ticked.'), `LC-2: every ladder can be unticked (${await count(a)})`)
-  check((await listed(a)).join() === 'RiboRuler High Range' && (await listEnd(a)) === '1 of 34 shown' && (await a.js<boolean>(`document.querySelector('${LIST} .bs-ladder-picker-none')?.textContent === 'No ladders chosen'`)), `LC-2: none ticked: the list says so above its link, and keeps the ladder in use (${await listEnd(a)})`)
+  check((await listed(a)).join() === 'RiboRuler High Range' && (await listEnd(a)) === '1 of 34 shown' && (await a.js<boolean>(`document.querySelector('${LIST} .bs-ladder-picker-none')?.textContent === 'No Protein ladders chosen'`)), `LC-2: none ticked: the list says so above its link, and keeps the ladder in use (${await listEnd(a)})`)
   await a.sleep(400)
   check(JSON.stringify(storedLadders(userData)) === '[]', `LC-2: none ticked is stored (${JSON.stringify(storedLadders(userData))})`)
   if (SHOTS) {
@@ -258,7 +262,7 @@ async function phase3(): Promise<void> {
   await settle(a)
   check(await realClickPast(a, '[data-tutorial="mw-marker"] .bs-tool-picker__entry'), 'its first step is done')
   check(await a.waitFor(`document.querySelector('${LIST}') !== null`, 15000), 'the ladder list opens')
-  check((await listed(a)).join() === `${SAMPLE_LADDER_NAME},1 kb DNA Ladder`, `LC-2: the tour's ladder is in the list though it is not ticked (${(await listed(a)).join('; ')})`)
+  check((await a.js<string>(`[...document.querySelectorAll('${LIST} .bs-ladder-picker-row__name')].map((e) => e.firstChild.textContent).join()`)) === SAMPLE_LADDER_NAME && (await a.js<string>(`document.querySelector('${LIST} [data-type][aria-checked="true"]').textContent`)) === 'Protein', `LC-2: the tour's ladder is in the list though it is not ticked, and the list opens on its type`)
   check(await a.js<boolean>(`document.querySelector('.bs-ladder-picker-settings') === null`), 'LC-3: no way out to Settings during a tour')
   await settle(a)
   await realClickPast(a, '.bs-ladder-picker-row')

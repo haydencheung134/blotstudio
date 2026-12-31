@@ -85,7 +85,8 @@ export interface ResolvedMark {
 export function resolveOne(mark: MwMarkInput, crops: MwMarkCropCandidate[], attachedCropIds: readonly string[] = []): ResolvedMark {
   const explicitCrops = attachedCropIds.length > 0 ? crops.filter((crop) => attachedCropIds.includes(crop.id)) : crops
   if (explicitCrops.length === 0) {
-    return { id: mark.id, position: mark.position, cropId: null, side: 'right', valid: false, rad: 0, cx: 0, cy: 0, halfLength: 0, halfThickness: 0, localX: 0, localY: 0 }
+    // FX-4 (Prompt 341): without a crop the label stands left of its dot. Only Prepare draws such marks: a figure takes the marks of a crop (marksForCropSide)
+    return { id: mark.id, position: mark.position, cropId: null, side: 'left', valid: false, rad: 0, cx: 0, cy: 0, halfLength: 0, halfThickness: 0, localX: 0, localY: 0 }
   }
   let best: { crop: MwMarkCropCandidate; rect: RectangleGeometry; dist: number } | null = null
   for (const crop of explicitCrops) {

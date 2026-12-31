@@ -94,11 +94,37 @@
   background: var(--bs-bg-panel);
   box-shadow: var(--bs-shadow-raised);
 }
-.bs-ladder-picker-category-label {
-  margin: var(--bs-space-8) var(--bs-space-8) var(--bs-space-4);
-  color: var(--bs-fg-muted);
+/* FX-5 (Prompt 341, spec Rev 358): Protein | DNA | RNA, the toolbar's switch (CropToolbar.css) with three places; it stays at the top while the ladders scroll */
+.bs-ladder-types {
+  --bs-tool-on-bg: var(--bs-accent-soft);
+  --bs-tool-on-border: var(--bs-accent-border);
+  --bs-tool-on-fg: var(--bs-accent-text);
+  position: sticky;
+  top: calc(-1 * var(--bs-space-4)); /* the list's own padding */
+  z-index: 1;
+  margin: calc(-1 * var(--bs-space-4)) calc(-1 * var(--bs-space-8)) var(--bs-space-4);
+  padding: var(--bs-space-8);
+  background: var(--bs-bg-panel);
+}
+.bs-ladder-types .bs-switch {
+  grid-template-columns: repeat(3, 1fr);
+}
+.bs-ladder-types .bs-switch__thumb {
+  width: calc((100% - 4px) / 3);
+  transform: translateX(calc(var(--bs-ladder-type-at) * 100%));
+}
+.bs-ladder-types .bs-switch__option:disabled {
+  color: var(--bs-text-disabled);
+  cursor: default;
+}
+/* FX-3: why a click placed nothing */
+.bs-ladder-reason {
+  color: var(--bs-fg);
   font-size: var(--bs-font-12);
   font-weight: 600;
+}
+.bs-ladder-types > .bs-ladder-reason {
+  padding: var(--bs-space-4) var(--bs-space-8) 0;
 }
 .bs-ladder-picker-row {
   width: 100%;
@@ -133,15 +159,6 @@
 .bs-ladder-picker-row[aria-current='true'] small {
   color: inherit;
 }
-.bs-ladder-picker-row:disabled,
-.bs-ladder-picker-row:disabled small {
-  color: var(--bs-text-disabled);
-  cursor: default;
-}
-.bs-ladder-picker-row:disabled .bs-ladder-lane {
-  opacity: 0.45;
-}
-
 /* LC-3 (Prompt 337): the list's end stays in view while the ladders scroll */
 .bs-ladder-picker-none {
   padding: var(--bs-space-12) var(--bs-space-8);
@@ -178,9 +195,9 @@
   font-size: var(--bs-font-12);
 }
 
-/* Prompt 333 (LD-7): why the ladders under this heading cannot be chosen on this image */
+/* Prompt 333 (LD-7): why the greyed types cannot be chosen on this image */
 .bs-ladder-picker-note {
-  padding: 0 var(--bs-space-8) var(--bs-space-4);
+  padding: var(--bs-space-4) var(--bs-space-8) 0;
   color: var(--bs-fg-muted);
   font-size: var(--bs-font-12);
 }

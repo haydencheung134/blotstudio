@@ -7,6 +7,7 @@ import type { MwMarkLayoutItem } from '../../../../shared/mwMarkGeometry'
 // the parts that take no pointer input themselves.
 
 const MW_TICK_HIT_RADIUS_PX = 8 // generous hit region, same convention as the resize handles (§8.3.2)
+const MW_TICK_HIT_RADIUS_PLACING_PX = 4 // FX-3
 const MW_LINE_HIT_WIDTH_PX = 6
 
 const MW_VALID_COLOR = '#16a34a' // --bs-export, §3.3
@@ -46,14 +47,16 @@ export type MwMarkHitPart = 'dot' | 'edgeLine' | 'bubbleLine'
 // World-space hit-test against a mark's dot or either connector line — the fixed screen-space hit
 // sizes are converted to world units via /renderScale, same convention as every other hit-test in
 // this codebase (hitTestHandle, the lock icon, etc.).
-export function hitTestMwMark(items: MwMarkLayoutItem[], world: Point, renderScale: number): { id: string; part: MwMarkHitPart } | null {
-  const tickHit = MW_TICK_HIT_RADIUS_PX / renderScale
+// FX-3 (Prompt 341): `placing` = a ladder size is next. The click is for that size then, so a line never takes it and a dot only within 4 px of its centre.
+export function hitTestMwMark(items: MwMarkLayoutItem[], world: Point, renderScale: number, placing = false): { id: string; part: MwMarkHitPart } | null {
+  const tickHit = (placing ? MW_TICK_HIT_RADIUS_PLACING_PX : MW_TICK_HIT_RADIUS_PX) / renderScale
   const lineHit = MW_LINE_HIT_WIDTH_PX / renderScale
   for (const item of items) {
     if (Math.hypot(world.x - item.dotWorld.x, world.y - item.dotWorld.y) <= tickHit) {
       return { id: item.markId, part: 'dot' }
     }
   }
+  if (placing) return null
   for (const item of items) {
     if (item.edgeWorld && distanceToSegment(world, item.dotWorld, item.edgeWorld) <= lineHit) {
       return { id: item.markId, part: 'edgeLine' }

@@ -16,6 +16,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { samplePoint, SAMPLE_LADDER_BAND_FRACTIONS } from '../src/shared/tutorialSample'
 import { buildProblem, contrastRatio, launchRealApp, parseColour, prepareRealApp, type RealApp } from './helpers/realApp'
+import { tickEveryLadder } from './helpers/ladderKit'
 import { boxOf, kicker, nextStep, prevStep, realClickPast as realClick, realClickAtPast as realClickAt, sleep, stopDemoFirst, tutorialRoot, type Box } from './helpers/tutorialReworkKit'
 
 const log: string[] = []
@@ -27,6 +28,9 @@ function check(cond: boolean, label: string): void {
 const SHOTS = process.env['BS220_SHOTS'] ?? path.resolve('qa-shots/220')
 fs.mkdirSync(SHOTS, { recursive: true })
 const { root, userData } = tutorialRoot('bs-220-ladder-', 'ladder', 0)
+// Prompt 341 (FX-5): one type at a time, so the default ten no longer fill the list; every ladder is ticked to have rows below the fold for the wheel
+if (!fs.existsSync(path.join(userData, 'settings.json'))) fs.writeFileSync(path.join(userData, 'settings.json'), '{}')
+tickEveryLadder(userData)
 prepareRealApp(userData)
 
 const N = 5
@@ -58,7 +62,7 @@ async function listLook(a: RealApp): Promise<ListLook> {
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !c.endsWith(', 0)') && c !== 'transparent') return c } return 'rgb(255, 255, 255)' }
     const start = list.scrollTop
     const rows = []
-    for (const r of list.querySelectorAll('.bs-ladder-picker-row, .bs-ladder-picker-category-label')) {
+    for (const r of list.querySelectorAll('.bs-ladder-picker-row, .bs-ladder-types [data-type]')) {
       const rb = r.getBoundingClientRect(), vb = list.getBoundingClientRect()
       if (rb.top < vb.top || rb.bottom > vb.bottom) { list.scrollTop += rb.top - vb.top - 40; await new Promise((done) => setTimeout(done, 80)) }
       const rects = [...document.querySelectorAll('#bs-tutorial-dim-mask rect')].slice(1)

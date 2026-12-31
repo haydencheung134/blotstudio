@@ -40,7 +40,7 @@ async function listLook(a: RealApp): Promise<{ rows: number; shaded: number; min
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !c.endsWith(', 0)') && c !== 'transparent') return c } return 'rgb(255, 255, 255)' }
     const start = list.scrollTop
     const rows = []
-    for (const r of list.querySelectorAll('.bs-ladder-picker-row, .bs-ladder-picker-category-label')) {
+    for (const r of list.querySelectorAll('.bs-ladder-picker-row, .bs-ladder-types [data-type]')) {
       const rb = r.getBoundingClientRect(), vb = list.getBoundingClientRect()
       if (rb.top < vb.top || rb.bottom > vb.bottom) { list.scrollTop += rb.top - vb.top - 40; await new Promise((done) => setTimeout(done, 80)) }
       const rects = [...document.querySelectorAll('#bs-tutorial-dim-mask rect')].slice(1)

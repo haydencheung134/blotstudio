@@ -28,7 +28,6 @@ import { computeMwMarkLayout, type MwMarkCropCandidate } from '../../../../share
 import { showContextMenu, type ContextMenuEntry } from '../../state/contextMenu'
 import { isNudgeKey, laneCopyPlan, moveRegionsAsGroup, nudgeDelta, nudgeMergeKey, planDuplicates, selectAllRegionIds, type MovableRegion } from '../../../../shared/quantRegionMove'
 import { showToast } from '../../state/toast'
-import { flySavedCrop } from '../../state/cropFly'
 import { isLadderExitKey, quantEscapeAction } from '../../../../shared/toolbarPicker'
 import { NOT_USED_IN_ANY_FIGURE, goToFigure } from '../../state/navigateToFigure'
 import { GO_TO_SOURCE_LABEL, revealSourceInNavigator } from '../../state/navigateToImage'
@@ -164,7 +163,9 @@ export interface CropCanvasInteractionResult {
 }
 
 export interface MwLadderCanvasInteraction {
+  placing: boolean // FX-3 (Prompt 341): the Ladder tool is on and a size is next: a click places it, also on a connector line
   onPlaceMark: (position: Point) => Promise<void>
+  onClickBesideImage: () => void
   moveActiveValue: (delta: -1 | 1) => void
 }
 
@@ -232,12 +233,6 @@ export function useCropCanvasInteraction(
   const [hoverTitle, setHoverTitle] = useState<string | null>(null)
   const [channelSelectionPrompt, setChannelSelectionPrompt] = useState<Point | null>(null)
   const [deleteRequest, setDeleteRequest] = useState<{ annotationIds: string[]; markIds: string[]; refCount: number } | null>(null)
-  // AS-3 (Prompt 338): a drawn crop is saved, then its picture lifts off the image and lands in the Crop section (nothing waits for it)
-  const saveCrop = useCallback((tool: AnnotationTool, geometry: AnnotationGeometry): void => {
-    void anno.createAnnotation(tool, geometry).then((id) => {
-      if (id) flySavedCrop(id, tool, geometry, overlayRef.current?.parentElement?.querySelector<HTMLCanvasElement>('.bs-image-canvas') ?? null, imageWidth)
-    })
-  }, [anno, imageWidth, overlayRef])
   // Prompt 195 (KB-3): one Alt+2 copy is in flight; a press meanwhile would copy the same source to the same place
   const laneCopyBusy = useRef(false)
 
@@ -389,7 +384,7 @@ export function useCropCanvasInteraction(
       // targets that must stay reliably clickable even sitting near a crop's edge. Dot and its
       // edge-connector line are draggable (repositions the mark); the bubble-connector line is
       // select-only (the bubble's own position is fully automatic, never user-dragged).
-      const markHit = hitTestMwMark(mwLayout(), world, renderScale)
+      const markHit = hitTestMwMark(mwLayout(), world, renderScale, mwLadder.placing)
       if (markHit) {
         mw.select(markHit.id)
         anno.select(null)
@@ -401,7 +396,10 @@ export function useCropCanvasInteraction(
       }
 
       const isInsideImage = world.x >= 0 && world.y >= 0 && world.x <= imageWidth && world.y <= imageHeight
-      if ((anno.activeTool === 'mwMark' || anno.activeTool === 'mwLadder') && !isInsideImage) return
+      if ((anno.activeTool === 'mwMark' || anno.activeTool === 'mwLadder') && !isInsideImage) {
+        if (anno.activeTool === 'mwLadder') mwLadder.onClickBesideImage()
+        return
+      }
 
       // §8.4: with the MW tool active, every click that doesn't hit an existing mark creates a
       // new one — including clicks that land inside an existing crop's body. This bypasses crop
@@ -587,7 +585,7 @@ export function useCropCanvasInteraction(
 
       if (mode.kind === 'none') {
         // Mark hover feedback takes priority, same as the pointerDown hit-test order.
-        const markHit = hitTestMwMark(mwLayout(), world, renderScale)
+        const markHit = hitTestMwMark(mwLayout(), world, renderScale, mwLadder.placing)
         if (markHit) {
           setCursor(markHit.part === 'bubbleLine' ? 'pointer' : 'grab')
           return
@@ -655,7 +653,7 @@ export function useCropCanvasInteraction(
       if (mode.kind === 'duplicate') setCursor('copy')
       if (mode.kind === 'markReposition') setCursor('grabbing')
     },
-    [anno, quant, dragMode, hitTestBody, hitTestQuantBody, imageHeight, imageWidth, mwLayout, renderScale, toSource]
+    [anno, quant, dragMode, hitTestBody, hitTestQuantBody, imageHeight, imageWidth, mwLadder.placing, mwLayout, renderScale, toSource]
   )
 
   const onPointerUp = useCallback(
@@ -671,7 +669,7 @@ export function useCropCanvasInteraction(
           // §8.9.6: the exact same rectangle-drag gesture commits to whichever store is
           // currently active — only the commit target changes, per Task 2.
           if (anno.activeTool === 'quantify') void quant.createRegion('rectangle', geometry)
-          else saveCrop('rectangle', geometry)
+          else void anno.createAnnotation('rectangle', geometry)
         }
         setDragMode({ kind: 'none' })
         return
@@ -683,7 +681,7 @@ export function useCropCanvasInteraction(
             const halfWidth = defaultHalfWidthFor(imageWidth, imageHeight)
             const geometry: RectilinearCropGeometry = { leftPoint: mode.start, rightPoint: mode.current, halfWidth }
             if (anno.activeTool === 'quantify') void quant.createRegion('lineCrop', geometry)
-            else saveCrop('lineCrop', geometry)
+            else void anno.createAnnotation('lineCrop', geometry)
           } else {
             // 2-Line Rect's first drag never commits alone — enter AWAITING_SECOND_DIMENSION
             // (§8.3.0 rev 5). `current` starts equal to `rightPoint`, which evaluates to a
@@ -709,7 +707,7 @@ export function useCropCanvasInteraction(
           // drawShapeTool changes away from whichever twoLineRect variant started it, so it can
           // only ever still be pending while that same mode is still active.
           if (anno.activeTool === 'quantify') void quant.createRegion('twoLineRect', geometry)
-          else saveCrop('twoLineRect', geometry)
+          else void anno.createAnnotation('twoLineRect', geometry)
           setDragMode({ kind: 'none' })
         }
         // else: no-op — STAY in this state (not a discard), per the corrected §8.3.0 design
@@ -844,7 +842,7 @@ export function useCropCanvasInteraction(
         return
       }
     },
-    [anno, mw, quant, dragMode, imageWidth, imageHeight, saveCrop]
+    [anno, mw, quant, dragMode, imageWidth, imageHeight]
   )
 
   const dismissDeleteRequest = useCallback(() => setDeleteRequest(null), [])
