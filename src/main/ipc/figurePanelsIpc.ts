@@ -55,6 +55,7 @@ import {
   updateFigurePanelNotes,
   updateRowHeightOverride,
   updateRowHeightOverrides,
+  updateCropMwUnitPosition,
   updateMwUnitPosition,
   updateRowSpacing,
   updateRowSpacingOverride,
@@ -197,7 +198,8 @@ export function registerFigurePanelsIpc(): void {
   ipcMain.handle('figurePanels:updateRowHeightOverrides', (_event, rowIds: string[], heightOverridePx: number | null) =>
     updateRowHeightOverrides(getProjectDb(), rowIds, heightOverridePx)
   )
-  ipcMain.handle('figurePanels:updateMwUnitPosition', (_event, panelId: string, position: MwUnitPosition) => updateMwUnitPosition(getProjectDb(), panelId, position))
+  ipcMain.handle('figurePanels:updateCropMwUnitPosition', (_event, cellId: string, position: MwUnitPosition) => updateCropMwUnitPosition(getProjectDb(), cellId, position))
+  ipcMain.handle('figurePanels:updateMwUnitPosition', (_event, panelId: string, position: MwUnitPosition | null) => updateMwUnitPosition(getProjectDb(), panelId, position))
   ipcMain.handle('figurePanels:updateRowSpacing', (_event, panelId: string, rowSpacingPx: number) => updateRowSpacing(getProjectDb(), panelId, rowSpacingPx))
   ipcMain.handle('figurePanels:updateColumnSpacing', (_event, panelId: string, columnSpacingPx: number) =>
     updateColumnSpacing(getProjectDb(), panelId, columnSpacingPx)

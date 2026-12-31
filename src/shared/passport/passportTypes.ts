@@ -155,6 +155,8 @@ export interface PassportPanel {
   mwValuesShownKda: number[]
   // Prompt 333 (LD-6): the unit of each of those values, ABSENT when all are kDa (an optional field - passportVersion stays 1)
   mwValuesShownUnits?: MwUnit[]
+  // Prompt 342 (SU-5): this crop's own `Size unit` choice; ABSENT when it follows figure.mwUnitPosition (an optional field - passportVersion stays 1)
+  mwUnitPosition?: MwUnitPosition
   quantificationRegions: number
   // RI-1 (rev 261, Prompt 162): that image's replacement records, oldest first; ABSENT when it has none (an optional field - passportVersion stays 1)
   replacements?: PassportReplacement[]

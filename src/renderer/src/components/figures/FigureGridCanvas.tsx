@@ -38,6 +38,7 @@ import {
   isCellShapeType,
   isLayoutVisible,
   mergeHardValidationError,
+  mwLabelCellsOf,
   mwUnitRoom,
   columnGapAfter,
   columnGapsFor,
@@ -95,13 +96,15 @@ import {
   type PanelShapeType
 } from '../../../../shared/panelShapeTypes'
 import { cropCellHeightPx, frameToRectangleGeometry, type CropFrame } from '../../../../shared/figureCellFrame'
-import { asMwUnitPosition, layoutMwLabels, MW_UNIT_POSITIONS, type MwLabelLayoutInput } from '../../../../shared/mwUnitLayout'
+import { layoutMwLabels, MW_UNIT_POSITIONS, mwUnitMisfit, mwUnitPositionOf, type MwLabelLayoutInput, type MwUnitPosition } from '../../../../shared/mwUnitLayout'
 import { marksForCropSide, type MwMarkCropCandidate, type MwMarkWithValue } from '../../../../shared/mwMarkGeometry'
 import {
   DEFAULT_CELL_STYLE,
   inkCenteredBaselineY,
   layoutTextLines,
   measureStyledWidth,
+  mwLabelFont,
+  mwLabelLayoutInput,
   parseCellStyle,
   resolveMwLabelStyle,
   scriptAdjustedFont,
@@ -163,7 +166,7 @@ import { registerDemoArea, registerDemoCellDrag, registerDemoCellSelect } from '
 import { EXPORTED_WITH_AUTHOR_DISPLAY, isExploring } from '../../state/exploreDisplay'
 import { useViewOnly, VIEW_ONLY_TIP } from '../../state/viewOnly'
 import ViewOnlyFieldset from '../common/ViewOnlyFieldset'
-import { showContextMenu } from '../../state/contextMenu'
+import { showContextMenu, type ContextMenuItem } from '../../state/contextMenu'
 import { boundLabelEditMenuItem, goToSourceImageMenuItem } from '../../state/navigateToImage'
 import { subscribeNavigateToFigure, takePendingFigureTarget } from '../../state/navigateToFigure'
 import { getOrRenderFigureCellBitmap, renderFigureCellFrameForEditor, type RenditionCache } from './figureCellRender'
@@ -1394,12 +1397,9 @@ function drawMwLabels(ctx: CanvasRenderingContext2D, cell: FigureCellRow, labels
   ctx.lineWidth = 1
   ctx.setLineDash([])
   ctx.textBaseline = 'alphabetic'
-  ctx.font = `${mwStyle.fontStyle === 'italic' ? 'italic ' : ''}${mwStyle.fontWeight === 'bold' ? 'bold ' : ''}${mwStyle.fontSize}px ${mwStyle.fontFamily}`
+  ctx.font = mwLabelFont(mwStyle)
   // Prompt 335 (FU-5): texts and places come from the one shared layout, the same on screen, in the PNG and in the SVG
-  const layout = layoutMwLabels({
-    labels, position: asMwUnitPosition(panel.mw_unit_position), rect, labelSide, room, fontSize: mwStyle.fontSize,
-    pointerWidth: panel.mw_pointer_width, labelSpacing: panel.mw_label_spacing, measure: (t) => ctx.measureText(t).width
-  })
+  const layout = layoutMwLabels(mwLabelLayoutInput(cell, panel, { labels, rect, room, labelSide, measure: (t) => ctx.measureText(t).width }))
   ctx.textAlign = layout.align
   for (const label of layout.labels) {
     ctx.beginPath()
@@ -1839,12 +1839,13 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
   // Prompt 247 (R-5): a popover that closes under the pointer is removed without a mouseleave, so its `hovered` flag stayed true. The next hover-opened list then never
   // closed when the pointer left for elsewhere (the Reviewing tour's `Finish ▾`: the demo opens and closes the list where the pointer rests). A closed list is not hovered.
   useEffect(() => {
-    if (!exportMenuOpen) exportPopoverHoveredRef.current = false
-    if (!cellSizeMenuOpen) cellSizePopoverHoveredRef.current = false
-    if (!angleMenuOpen) anglePopoverHoveredRef.current = false
-    if (!bordersMenuOpen) bordersPopoverHoveredRef.current = false
+    // Prompt 342 (FX-6): nor is a closed list pinned, whatever closed it. `Save as` and Escape left the pin set, so the next press on the arrow only took the pin away.
+    if (!exportMenuOpen) exportPopoverHoveredRef.current = exportMenuPinnedRef.current = false
+    if (!cellSizeMenuOpen) cellSizePopoverHoveredRef.current = cellSizeMenuPinnedRef.current = false
+    if (!angleMenuOpen) anglePopoverHoveredRef.current = angleMenuPinnedRef.current = false
+    if (!bordersMenuOpen) bordersPopoverHoveredRef.current = bordersMenuPinnedRef.current = false
     if (!alignmentMenuOpen) alignmentPopoverHoveredRef.current = false
-    if (!tickMenuOpen) tickPopoverHoveredRef.current = false
+    if (!tickMenuOpen) tickPopoverHoveredRef.current = tickMenuPinnedRef.current = false
   }, [exportMenuOpen, cellSizeMenuOpen, angleMenuOpen, bordersMenuOpen, alignmentMenuOpen, tickMenuOpen])
 
   const closeUnstickyAlignmentAfterPointerTransition = (): void => {
@@ -7058,6 +7059,68 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     }
   }
 
+  // Prompt 342 (spec Rev 358 SU-1..SU-4): the right-click menu's `Size unit`, for a crop cell and for a size label. Every choice is asked of the same layout that draws it: one that would be
+  // drawn another way is greyed with the reason.
+  const sizeUnitEntry = (clicked: FigureCellRow | null): ContextMenuItem[] => {
+    if (!clicked || !contents || !layout) return []
+    const isSizeLabel = (c: FigureCellRow): boolean => c.content_type === 'text' && tryParseBoundAnnotationJson(c.text_value)?.sideRelativeToImage === 'right'
+    if (clicked.content_type !== 'crop' && !isSizeLabel(clicked)) return []
+    const figure = contents.panel
+    const base = { icon: <FigureMenuIcon name="insertLabel" />, label: 'Size unit', onClick: () => undefined }
+    const labelCellsOf = (c: FigureCellRow): FigureCellRow[] => mwLabelCellsOf(c, panel.cellsByRow.get(c.row_id) ?? [])
+    const ours = labelCellsOf(clicked)
+    if (ours.length === 0) return [{ ...base, disabled: true, disabledReason: 'This crop has no size labels in the figure.' }]
+
+    const ctx = new OffscreenCanvas(1, 1).getContext('2d')
+    const misfit = (cells: FigureCellRow[], position: MwUnitPosition): ReturnType<typeof mwUnitMisfit> => {
+      for (const c of cells) {
+        const ref = tryParseBoundAnnotationJson(c.text_value)
+        const labels = boundAnnotationData.get(c.id)?.markLabels
+        if (!ctx || !ref || !labels) continue
+        ctx.font = mwLabelFont(resolveMwLabelStyle(c, figure))
+        const rowIndex = rowIndexOf(c)
+        const at = { labels, rect: cellPixelRect(c, layout, rowIndex), room: mwUnitRoom(c, rowIndex, rows, figure), labelSide: ref.labelSide ?? ref.markSide ?? 'right', measure: (t: string) => ctx.measureText(t).width }
+        const found = mwUnitMisfit(mwLabelLayoutInput(c, figure, at), position)
+        if (found) return found
+      }
+      return null
+    }
+    // the sides of one crop differ only after a pasted label: then nothing is ticked until the user chooses
+    const values = ours.map((c) => mwUnitPositionOf(c, figure))
+    const same = values.every((v) => v === values[0])
+    const current = isSizeLabel(clicked) ? mwUnitPositionOf(clicked, figure) : values[0]
+    const allLabels = [...panel.cellsByRow.values()].flat().filter((c) => isLayoutVisible(c, panel.groupsById) && isSizeLabel(c))
+    const everywhere = allLabels.every((c) => mwUnitPositionOf(c, figure) === current)
+    const otherCrops = new Map(allLabels.filter((c) => !ours.some((o) => o.id === c.id)).map((c) => labelCellsOf(c)).map((cells) => [cells[0].id, cells]))
+    const unfit = current === null ? 0 : [...otherCrops.values()].filter((cells) => misfit(cells, current) !== null).length
+    return [
+      {
+        ...base,
+        choices: [
+          ...MW_UNIT_POSITIONS.map((choice) => {
+            const checked = same && current === choice.value
+            const problem = misfit(ours, choice.value)
+            return {
+              label: choice.label,
+              checked,
+              disabled: problem !== null,
+              note: problem ? (checked ? `${problem.reason} ${problem.instead}` : problem.reason) : undefined,
+              onClick: () => void runPanelMutation(() => window.api.figurePanels.updateCropMwUnitPosition(clicked.id, choice.value))
+            }
+          }),
+          {
+            label: 'Use for every crop',
+            action: true,
+            checked: false,
+            disabled: everywhere,
+            note: everywhere ? 'Every crop already uses this choice.' : unfit > 0 ? `Does not fit ${unfit} other ${unfit === 1 ? 'crop, which shows' : 'crops, which show'} it another way.` : undefined,
+            onClick: () => void runPanelMutation(() => window.api.figurePanels.updateMwUnitPosition(figure.id, current))
+          }
+        ]
+      }
+    ]
+  }
+
   const isToolbarPopoverOpen = bordersMenuOpen || tickMenuOpen || cellSizeMenuOpen || angleMenuOpen || exportMenuOpen || alignmentMenuOpen
 
   return (
@@ -9282,19 +9345,8 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
                   if (clickedCell) void runPanelMutation(() => window.api.figurePanels.resetMwLabelFormatting(clickedCell.id))
                 }
               },
-              // Prompt 335 (FU-1): only on a size-label cell; one setting for the whole figure. A figure from before the setting has none ticked.
-              ...(clickedCell && contents && tryParseBoundAnnotationJson(clickedCell.text_value)?.sideRelativeToImage === 'right'
-                ? [
-                    {
-                      icon: <FigureMenuIcon name="insertLabel" />, label: 'Size unit', onClick: () => undefined,
-                      choices: MW_UNIT_POSITIONS.map((choice) => ({
-                        label: choice.label,
-                        checked: asMwUnitPosition(contents.panel.mw_unit_position) === choice.value,
-                        onClick: () => void runPanelMutation(() => window.api.figurePanels.updateMwUnitPosition(contents.panel.id, choice.value))
-                      }))
-                    }
-                  ]
-                : []),
+              // Prompt 342 (SU-1..SU-4): on a crop and on its size labels; the choice is this crop's own
+              ...sizeUnitEntry(clickedCell ?? null),
               {
                 // Post-launch addition — on the CROP cell itself (not a label cell): swaps which
                 // neighbor has the MW-label vs. the protein-target, mirroring alignment to match.

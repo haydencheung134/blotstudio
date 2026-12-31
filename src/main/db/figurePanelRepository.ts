@@ -6,7 +6,7 @@ import fs from 'node:fs/promises'
 import type Database from 'better-sqlite3'
 import { currentCommandSeq, encodeEntityId, mutate, mutateMany, nextCanonicalFigureEditedAt, withdrawCommand, type MutationChange } from './mutate'
 import { HEIGHT_MAX, HEIGHT_MIN } from '../../shared/cropHeightHandle'
-import { expandRectangleToWholeCells, mergeHardValidationError, sortCellsTopLeft, type CellShapeType, type SelectionBoundingBox } from '../../shared/figureLayout'
+import { expandRectangleToWholeCells, mergeHardValidationError, mwLabelCellsOf, sortCellsTopLeft, type CellShapeType, type SelectionBoundingBox } from '../../shared/figureLayout'
 import { deriveInitialFrame, derivePerpExtent, frameLength, frameToRectangleGeometry, type CropFrame } from '../../shared/figureCellFrame'
 import { getAnnotation } from './annotationRepository'
 import { marksForCropSide, type MwMarkCropCandidate, type MwMarkWithValue } from '../../shared/mwMarkGeometry'
@@ -40,7 +40,7 @@ import type {
   ResolvedBoundAnnotation
 } from '../../shared/figurePanelTypes'
 
-import { asMwUnitPosition, NEW_FIGURE_UNIT_POSITION, type MwUnitPosition } from '../../shared/mwUnitLayout'
+import { asMwUnitPosition, MW_UNIT_STYLE_KEY, mwUnitPositionOf, NEW_FIGURE_UNIT_POSITION, ownMwUnitPosition, type MwUnitPosition } from '../../shared/mwUnitLayout'
 
 export const FIGURE_LOCKED_ERROR = 'This figure is locked.'
 
@@ -63,10 +63,11 @@ function panelIdForRow(db: Database.Database, rowId: string): string | undefined
   return (db.prepare('SELECT panel_id FROM figure_rows WHERE id = ?').get(rowId) as { panel_id: string } | undefined)?.panel_id
 }
 
-function mutateCell(db: Database.Database, cellId: string, updateFn: () => void): void {
+// `more`: other changes of the same undo step
+function mutateCell(db: Database.Database, cellId: string, updateFn: () => void, more: readonly MutationChange[] = []): void {
   const panelId = panelIdForCell(db, cellId)
   if (panelId) assertFigurePanelUnlocked(db, panelId)
-  mutate(db, 'figure_cells', cellId, updateFn, panelId ? { touchFigureIds: [panelId] } : undefined)
+  mutateMany(db, [{ tableName: 'figure_cells', entityId: cellId, updateFn }, ...more], panelId ? { touchFigureIds: [panelId] } : undefined)
 }
 
 function mutateRow(db: Database.Database, rowId: string, updateFn: () => void): void {
@@ -1258,6 +1259,8 @@ function buildInsertCropChanges(
         entityId: leftCell!.id,
         updateFn: () => db.prepare(`UPDATE figure_cells SET content_type = 'text', text_value = ? WHERE id = ?`).run(JSON.stringify(mwRef), leftCell!.id)
       })
+      // Prompt 342 (SU-2): an emptied cell keeps its format, but not the `Size unit` choice of the crop that was here
+      if (leftCell!.content_type === 'empty' && ownMwUnitPosition(leftCell!.style_json) !== null) changes.push(mwUnitStyleChange(db, leftCell!.id, null))
     }
     if (isAutoLabelSlot(rightCell)) {
       const proteinRef: BoundAnnotationRef = {
@@ -1468,7 +1471,11 @@ export function swapMwProteinSides(db: Database.Database, cropCellId: string): v
   // comment) that made marks vanish on swap.
   const panelId = panelIdForCell(db, cropCellId)
   if (!panelId) return
+  const leftUnit = ownMwUnitPosition(leftCell!.style_json)
+  const rightUnit = ownMwUnitPosition(rightCell!.style_json)
   mutatePanelMany(db, panelId, [
+    // Prompt 342 (SU-2): the `Size unit` choice goes with the label
+    ...(leftUnit === rightUnit ? [] : [mwUnitStyleChange(db, leftCell!.id, rightUnit), mwUnitStyleChange(db, rightCell!.id, leftUnit)]),
     {
       tableName: 'figure_cells',
       entityId: leftCell!.id,
@@ -1525,6 +1532,7 @@ export function insertBoundAnnotationCell(
   if (labelSide !== undefined) ref.labelSide = labelSide
   else if (markSide !== undefined) ref.labelSide = markSide
   const refJson: string = JSON.stringify(ref)
+  const unitChanges = sideRelativeToImage === 'right' ? newLabelUnitChanges(db, cellId, refJson) : []
   if (replaceContents) {
     const panelId = panelIdForCell(db, cellId)
     const changes: MutationChange[] = [
@@ -1541,13 +1549,27 @@ export function insertBoundAnnotationCell(
                WHERE id = ?`
             )
             .run(refJson, cellId)
-      }
+      },
+      ...unitChanges
     ]
     if (panelId) mutatePanelMany(db, panelId, changes)
     else mutateMany(db, changes)
     return
   }
-  mutateCell(db, cellId, () => db.prepare(`UPDATE figure_cells SET content_type = 'text', text_value = ? WHERE id = ?`).run(refJson, cellId))
+  mutateCell(db, cellId, () => db.prepare(`UPDATE figure_cells SET content_type = 'text', text_value = ? WHERE id = ?`).run(refJson, cellId), unitChanges)
+}
+
+// Prompt 342 (SU-2): a cell that becomes a size label takes the `Size unit` choice of the crop's label on the other side (one choice covers both). With no such label it keeps its own if it
+// was a label already, and drops what an earlier crop left in it.
+function newLabelUnitChanges(db: Database.Database, cellId: string, refJson: string): MutationChange[] {
+  const cell = db.prepare('SELECT * FROM figure_cells WHERE id = ?').get(cellId) as FigureCellRow | undefined
+  if (!cell) return []
+  const label: FigureCellRow = { ...cell, content_type: 'text', text_value: refJson }
+  const row = cellsOfRow(db, cell.row_id).map((c) => (c.id === cellId ? label : c))
+  const other = mwLabelCellsOf(label, row).find((c) => c.id !== cellId)
+  const own = ownMwUnitPosition(cell.style_json)
+  const wanted = other ? ownMwUnitPosition(other.style_json) : tryParseBoundAnnotationJson(cell.text_value) ? own : null
+  return wanted === own ? [] : [mwUnitStyleChange(db, cellId, wanted)]
 }
 
 // §10.3's table — `Swap side`: toggles a bound-annotation cell's `sideRelativeToImage` in place
@@ -1560,13 +1582,11 @@ export function insertBoundAnnotationCell(
 // on a cell whose text_value doesn't parse as bound-annotation JSON — the caller (FigureGridCanvas.tsx)
 // only enables this menu item for a cell that already does.
 export function swapBoundAnnotationSide(db: Database.Database, cellId: string): void {
-  mutateCell(db, cellId, () => {
-    const row = db.prepare(`SELECT text_value FROM figure_cells WHERE id = ?`).get(cellId) as { text_value: string | null }
-    const ref = tryParseBoundAnnotationJson(row.text_value)
-    if (!ref) return
-    const swapped: string = JSON.stringify({ ...ref, sideRelativeToImage: ref.sideRelativeToImage === 'left' ? 'right' : 'left' } satisfies BoundAnnotationRef)
-    db.prepare(`UPDATE figure_cells SET text_value = ? WHERE id = ?`).run(swapped, cellId)
-  })
+  const row = db.prepare(`SELECT text_value FROM figure_cells WHERE id = ?`).get(cellId) as { text_value: string | null } | undefined
+  const ref = tryParseBoundAnnotationJson(row?.text_value ?? null)
+  if (!ref) return
+  const swapped: string = JSON.stringify({ ...ref, sideRelativeToImage: ref.sideRelativeToImage === 'left' ? 'right' : 'left' } satisfies BoundAnnotationRef)
+  mutateCell(db, cellId, () => db.prepare(`UPDATE figure_cells SET text_value = ? WHERE id = ?`).run(swapped, cellId), ref.sideRelativeToImage === 'left' ? newLabelUnitChanges(db, cellId, swapped) : [])
 }
 
 // §8.4.2 — removes any explicit font/colour override from a bound-annotation cell's style_json,
@@ -1758,10 +1778,15 @@ export function clearCellFormatting(db: Database.Database, cellIds: string[]): v
   const changes: MutationChange[] = cellIds.map((cellId) => ({
     tableName: 'figure_cells',
     entityId: cellId,
-    // Spec Rev 338 FE-6 (Prompt 309): a sample key cell keeps its `sampleKey` mark (it says what the cell is, not how it looks)
+    // Spec Rev 338 FE-6 (Prompt 309): a sample key cell keeps its `sampleKey` mark (it says what the cell is, not how it looks);
+    // Prompt 342 (SU-2): a size-label cell keeps its crop's `Size unit` choice, which has its own menu (json_patch drops the absent ones)
     updateFn: () =>
       db
-        .prepare(`UPDATE figure_cells SET style_json = CASE WHEN json_valid(style_json) AND json_extract(style_json, '$.sampleKey') IS NOT NULL THEN json_object('sampleKey', json_extract(style_json, '$.sampleKey')) ELSE '{}' END WHERE id = ?`)
+        .prepare(
+          `UPDATE figure_cells SET style_json = CASE WHEN json_valid(style_json)
+             THEN json_patch('{}', json_object('sampleKey', json_extract(style_json, '$.sampleKey'), '${MW_UNIT_STYLE_KEY}', json_extract(style_json, '$.${MW_UNIT_STYLE_KEY}')))
+             ELSE '{}' END WHERE id = ?`
+        )
         .run(cellId)
   }))
   const panelIds = [...new Set(cellIds.map((cellId) => panelIdForCell(db, cellId)).filter((id): id is string => id !== undefined))]
@@ -1859,14 +1884,46 @@ export function updateRowSpacing(db: Database.Database, panelId: string, rowSpac
   mutate(db, 'figure_panels', panelId, () => db.prepare(`UPDATE figure_panels SET row_spacing = ? WHERE id = ?`).run(rowSpacingPx, panelId), { touchFigureIds: [panelId] })
 }
 
-// Prompt 335 (FU-1, FU-2): `Size unit`, where the figure's size labels show their unit. One setting per figure, one undo step.
-export function updateMwUnitPosition(db: Database.Database, panelId: string, position: MwUnitPosition): void {
-  assertFigurePanelUnlocked(db, panelId)
+// Prompt 342 (SU-2): writes (or with null removes) a cell's own `Size unit` choice; the rest of its style stays
+function mwUnitStyleChange(db: Database.Database, cellId: string, value: MwUnitPosition | null): MutationChange {
+  return {
+    tableName: 'figure_cells',
+    entityId: cellId,
+    updateFn: () => db.prepare('UPDATE figure_cells SET style_json = json_patch(style_json, ?) WHERE id = ?').run(JSON.stringify({ [MW_UNIT_STYLE_KEY]: value }), cellId)
+  }
+}
+
+const cellsOfRow = (db: Database.Database, rowId: string): FigureCellRow[] => db.prepare('SELECT * FROM figure_cells WHERE row_id = ?').all(rowId) as FigureCellRow[]
+
+// Prompt 342 (SU-1, SU-2): `Size unit` of ONE crop. `cellId` is the crop cell or one of its size-label cells; labels on both sides of the crop get the same choice. One undo step.
+export function updateCropMwUnitPosition(db: Database.Database, cellId: string, position: MwUnitPosition): void {
   const value = asMwUnitPosition(position)
   if (value === null) throw new Error('Unknown size unit position.')
+  const cell = db.prepare('SELECT * FROM figure_cells WHERE id = ?').get(cellId) as FigureCellRow | undefined
+  const panelId = panelIdForCell(db, cellId)
+  if (!cell || !panelId) return
+  assertFigurePanelUnlocked(db, panelId)
+  const labelCells = mwLabelCellsOf(cell, cellsOfRow(db, cell.row_id))
+  if (labelCells.length === 0) throw new Error('This crop has no size labels.')
+  const panel = db.prepare('SELECT mw_unit_position FROM figure_panels WHERE id = ?').get(panelId) as Pick<FigurePanelRow, 'mw_unit_position'>
+  const changes = labelCells.filter((c) => mwUnitPositionOf(c, panel) !== value).map((c) => mwUnitStyleChange(db, c.id, value))
+  if (changes.length > 0) mutatePanelMany(db, panelId, changes)
+}
+
+// Prompt 342 (SU-3): `Use for every crop`: the figure's own setting becomes `position` and no crop keeps a choice of its own. null = the look of a figure from before schema v37 (the
+// clicked crop of such a figure has no choice yet). One undo step.
+export function updateMwUnitPosition(db: Database.Database, panelId: string, position: MwUnitPosition | null): void {
+  assertFigurePanelUnlocked(db, panelId)
+  const value = asMwUnitPosition(position)
+  if (value === null && position !== null) throw new Error('Unknown size unit position.')
   const row = db.prepare('SELECT mw_unit_position AS v FROM figure_panels WHERE id = ?').get(panelId) as { v: string | null } | undefined
-  if (!row || row.v === value) return
-  mutate(db, 'figure_panels', panelId, () => db.prepare('UPDATE figure_panels SET mw_unit_position = ? WHERE id = ?').run(value, panelId), { touchFigureIds: [panelId] })
+  if (!row) return
+  const cells = db.prepare('SELECT fc.* FROM figure_cells fc JOIN figure_rows fr ON fr.id = fc.row_id WHERE fr.panel_id = ?').all(panelId) as FigureCellRow[]
+  const changes = cells.filter((c) => ownMwUnitPosition(c.style_json) !== null).map((c) => mwUnitStyleChange(db, c.id, null))
+  if (row.v !== value) {
+    changes.push({ tableName: 'figure_panels', entityId: panelId, updateFn: () => db.prepare('UPDATE figure_panels SET mw_unit_position = ? WHERE id = ?').run(value, panelId) })
+  }
+  if (changes.length > 0) mutatePanelMany(db, panelId, changes)
 }
 
 // §10.7.2's Column Spacing control — the panel-wide column analogue of updateRowSpacing. The
@@ -2291,6 +2348,14 @@ function formatTrendValue(prefix: string, value: number, digitWidth: number): st
 // values. `perpendicular` (drag's own axis crosses the source line's own orientation) forces
 // tile-repeat and additionally fans each destination `i` out into N cells — one per source cell's
 // own cross-axis position — instead of one; see the loop below.
+function withMwUnitPosition(styleJson: string, value: MwUnitPosition | null): string {
+  try {
+    return JSON.stringify({ ...(JSON.parse(styleJson) as Record<string, unknown>), [MW_UNIT_STYLE_KEY]: value ?? undefined })
+  } catch {
+    return styleJson
+  }
+}
+
 // §10.7.11 — the style_json with its styleRanges removed (used when an operation replaces a cell's text).
 function withoutStyleRanges(styleJson: string): string {
   try {
@@ -2490,7 +2555,10 @@ export function fillRange(db: Database.Database, input: FillRangeInput): void {
             destCellId
           )
         } else {
-          db.prepare('UPDATE figure_cells SET style_json = ?, bracket_value = ? WHERE id = ?').run(styleJson, bracketValue, destCellId)
+          // Prompt 342 (SU-2): the look is filled, not the `Size unit` choice: the destination keeps its own
+          const own = ownMwUnitPosition((db.prepare('SELECT style_json FROM figure_cells WHERE id = ?').get(destCellId) as { style_json: string }).style_json)
+          const filled = own === ownMwUnitPosition(styleJson) ? styleJson : withMwUnitPosition(styleJson, own)
+          db.prepare('UPDATE figure_cells SET style_json = ?, bracket_value = ? WHERE id = ?').run(filled, bracketValue, destCellId)
         }
       }
     })

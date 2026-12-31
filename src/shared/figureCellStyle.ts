@@ -11,6 +11,7 @@ export type { VerticalAlign }
 // §8.4.2's resolveMwLabelStyle needs both row shapes — figurePanelTypes.ts imports nothing from
 // this file (or from figureLayout.ts), so this is a one-directional import, no circularity risk.
 import type { FigureCellRow, FigurePanelRow } from './figurePanelTypes'
+import { mwUnitPositionOf, type MwLabelLayoutInput } from './mwUnitLayout'
 // §10.7.3.1 — per-character sub/superscript ranges, layered over this file's own whole-cell
 // verticalScript field, not replacing it. VerticalScript itself is now re-exported from
 // verticalScriptRanges.ts (the same "one definition, not two structurally-identical unions"
@@ -208,6 +209,17 @@ export function resolveMwLabelStyle(cell: FigureCellRow, panel: FigurePanelRow):
     fontStyle: raw.fontStyle ?? 'normal',
     color: raw.color ?? '#000000'
   }
+}
+
+// The canvas `font` of a size label, and everything the shared layout (mwUnitLayout.ts) needs to place a label cell's texts. One builder for the three drawers and the `Size unit` menu.
+export function mwLabelFont(style: MwLabelStyle): string {
+  return `${style.fontStyle === 'italic' ? 'italic ' : ''}${style.fontWeight === 'bold' ? 'bold ' : ''}${style.fontSize}px ${style.fontFamily}`
+}
+
+export function mwLabelLayoutInput(
+  cell: FigureCellRow, panel: FigurePanelRow, at: Pick<MwLabelLayoutInput, 'labels' | 'rect' | 'room' | 'labelSide' | 'measure'>
+): MwLabelLayoutInput {
+  return { ...at, position: mwUnitPositionOf(cell, panel), fontSize: resolveMwLabelStyle(cell, panel).fontSize, pointerWidth: panel.mw_pointer_width, labelSpacing: panel.mw_label_spacing }
 }
 
 // §10.9's horizontal text-anchor helper (`alignX`) — lives here (importing CellPixelRect from

@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import type Database from 'better-sqlite3'
-import { asMwUnitPosition, type MwUnitPosition } from '../../shared/mwUnitLayout'
+import { asMwUnitPosition, ownMwUnitPosition, type MwUnitPosition } from '../../shared/mwUnitLayout'
 import { sampleKeyEntries, type SampleKeyEntry } from '../../shared/sampleKey'
 import { getPanelWithContents } from '../db/figurePanelRepository'
 import { getImage, resolveDisplayParams } from '../db/imageRepository'
@@ -28,7 +28,7 @@ import { getAntibody } from '../db/cropAntibodyRepository'
 import { duplicateOfRecord } from '../db/duplicateOf'
 import { decoderOf } from './decoderInfo'
 import { acquisitionOf, baseName, figureName, imageSetName, isSvgSourced, lockSnapshots, quantRegionCount } from './factRows'
-import { isLayoutVisible } from '../../shared/figureLayout'
+import { isLayoutVisible, mwLabelCellsOf } from '../../shared/figureLayout'
 import { orientationSwapsAxes } from '../../shared/imageOrientation'
 import { frameBoundingBox, orderPanels, type PassportCellFacts, type PassportCropFacts, type PassportImageFacts } from '../../shared/passport/buildPassport'
 import type { CropFrame } from '../../shared/figureCellFrame'
@@ -191,6 +191,8 @@ export async function collectFigureFacts(db: Database.Database, projectRoot: str
       const p = await resolveDisplayParams(db, projectRoot, image)
       display = { min: p.min, max: p.max, gamma: p.gamma, inverted: p.inverted }
     }
+    // Prompt 342 (SU-5): this crop's own `Size unit` choice; ABSENT when it follows the figure's
+    const mwUnitPosition = mwLabelCellsOf(cell, contents.cells.filter((c) => c.row_id === cell.row_id)).map((c) => ownMwUnitPosition(c.style_json)).find((v) => v !== null)
     cells.push({
       cellId: cell.id,
       rowIndex: rowIndex.get(cell.row_id) ?? 0,
@@ -203,7 +205,8 @@ export async function collectFigureFacts(db: Database.Database, projectRoot: str
       frameHeightPx: cell.frame_height_px,
       orientation: snapshot ? (snapshot.orientation ?? 0) : image.orientation,
       display,
-      fromLockSnapshot: snapshot !== undefined
+      fromLockSnapshot: snapshot !== undefined,
+      ...(mwUnitPosition ? { mwUnitPosition } : {})
     })
   }
   const ordered = orderPanels(cells, options.layout)

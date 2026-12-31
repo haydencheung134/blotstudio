@@ -181,13 +181,11 @@ const watch = (ms: number): string => `(async () => { const out = []; const t0 =
 type Seen = Button & { at: number }
 const pixels = async (file: string): Promise<string> => createHash('sha256').update(await sharp(file).ensureAlpha().raw().toBuffer()).digest('hex')
 
-// the arrow keeps `pinned` after an entry was chosen (as before Prompt 338), so without a pointer over it the next click may only unpin it
 async function openFinish(a: RealApp): Promise<void> {
   const entry = `document.querySelector('[data-finish-entry="saveElsewhere"]')`
-  for (let i = 0; i < 2; i++) {
-    await a.js(`document.querySelector('.bs-figure-grid-finish-arrow').click()`)
-    if (await a.waitFor(entry, 1000)) return a.sleep(100)
-  }
+  await a.js(`document.querySelector('.bs-figure-grid-finish-arrow').click()`)
+  await a.waitFor(entry, 2000)
+  await a.sleep(100)
 }
 
 async function exporting(a: RealApp): Promise<string> {
@@ -269,7 +267,7 @@ async function still(a: RealApp, motion: 'Reduced' | 'Off', slowFile: string): P
   await a.sleep(600)
   const typedMax = (await a.js<Handles>(HANDLES)).max
   const g = await a.js<{ a: Handles; b: Handles }>(`(async () => { document.querySelector('.bs-display-auto__main').click(); await new Promise((r) => setTimeout(r, 60)); const a = ${HANDLES}; await new Promise((r) => setTimeout(r, 700)); return { a, b: ${HANDLES} } })()`)
-  check(g.a.max === g.b.max && Math.abs(g.a.max - typedMax) > 8, `${motion}: no handle glides`)
+  check(g.a.max === g.b.max && Math.abs(g.a.max - typedMax) > 8, `${motion}: no handle glides (typed ${typedMax.toFixed(1)}; ${g.a.max.toFixed(1)} = ${g.b.max.toFixed(1)}; Max ${g.a.maxField})`)
   await clickTab(a, 'myFigures')
   await a.sleep(900)
   const file = path.join(root, `${motion}.png`)

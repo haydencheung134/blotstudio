@@ -45,6 +45,13 @@
   white-space: nowrap;
 }
 
+/* Prompt 342: the reason under a greyed choice; readable although the choice is greyed */
+.bs-context-menu-note {
+  display: block;
+  font-size: var(--bs-font-12);
+  color: var(--bs-fg-muted);
+}
+
 .bs-context-menu-more,
 .bs-context-menu-tick {
   width: 12px;

@@ -74,6 +74,7 @@ export interface PassportCellFacts {
   orientation: number // the orientation the crop is rendered at (the lock snapshot's, else the image's)
   display: { min: number; max: number; gamma: number; inverted: boolean }
   fromLockSnapshot: boolean // frame + display + orientation come from lock_snapshot_json
+  mwUnitPosition?: MwUnitPosition // Prompt 342 (SU-5): the crop's own `Size unit` choice; ABSENT when it follows the figure's
 }
 
 export interface PassportCropFacts {
@@ -241,6 +242,7 @@ export function buildPassport(input: BuildPassportInput): PassportJson {
       label: { protein: cell.annotation.proteinName, entryName: cell.annotation.entryName, cropName: cell.annotation.name },
       mwValuesShownKda: mw.map((v) => v.value),
       ...(mw.some((v) => v.unit !== 'kDa') ? { mwValuesShownUnits: mw.map((v) => v.unit) } : {}), // Prompt 333: ABSENT when all are kDa
+      ...(cell.mwUnitPosition ? { mwUnitPosition: cell.mwUnitPosition } : {}), // Prompt 342 (SU-5): ABSENT when the crop follows the figure's setting
       quantificationRegions: image.quantificationRegions,
       ...(image.replacements && image.replacements.length > 0 ? { replacements: image.replacements.map((r) => ({ ...r })) } : {}),
       ...(image.decoder ? { decoder: { ...image.decoder } } : {}), // IR-4 (Prompt 239)

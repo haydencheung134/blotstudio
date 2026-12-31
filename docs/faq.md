@@ -165,7 +165,7 @@ Click the number on one of the marks, press the unit button inside the label and
 
 ### How do I print the unit in a figure?
 
-New figures write it once beside the size labels. For an older figure, or to move it, right-click a size label cell and choose `Size unit`. See [Size unit](guide/figures.md#size-unit).
+New figures write it once beside the size labels. For an older figure, or to move it, right-click the crop or its size labels and choose `Size unit`. See [Size unit](guide/figures.md#size-unit).
 
 ### My ladder is not in the list. How do I mark it?
 

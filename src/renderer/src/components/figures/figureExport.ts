@@ -65,9 +65,9 @@ import {
   type LineWidthMeasurer,
   type TriangleDirection
 } from '../../../../shared/figureLayout'
-import { inkCenteredBaselineY, layoutTextLines, measureStyledWidth, parseCellStyle, resolveMwLabelStyle, type CellStyle } from '../../../../shared/figureCellStyle'
+import { inkCenteredBaselineY, layoutTextLines, measureStyledWidth, mwLabelFont, mwLabelLayoutInput, parseCellStyle, resolveMwLabelStyle, type CellStyle } from '../../../../shared/figureCellStyle'
 import { cellFillRects } from '../../../../shared/figureFill'
-import { asMwUnitPosition, layoutMwLabels, type MwLabelLayoutInput } from '../../../../shared/mwUnitLayout'
+import { layoutMwLabels, type MwLabelLayoutInput } from '../../../../shared/mwUnitLayout'
 import { panelInkBleed } from '../../../../shared/figureTickBleed'
 import { isOverlapActive } from '../../../../shared/angleAnchor'
 import { substituteGreek } from '../../../../shared/greekSubstitution'
@@ -305,12 +305,9 @@ function drawCellTextSvg(root: SVGElement, displayText: string, rect: ExportRect
 function drawMwLabelsSvg(root: SVGElement, cell: FigureCellRow, labels: ResolvedBoundAnnotation['markLabels'], rect: ExportRect, room: MwLabelLayoutInput['room'], panel: FigurePanelRow, labelSide: SideRelativeToImage): void {
   const mwStyle = resolveMwLabelStyle(cell, panel)
   const measureCtx = getSvgMeasureCtx()
-  measureCtx.font = `${mwStyle.fontStyle === 'italic' ? 'italic ' : ''}${mwStyle.fontWeight === 'bold' ? 'bold ' : ''}${mwStyle.fontSize}px ${mwStyle.fontFamily}`
+  measureCtx.font = mwLabelFont(mwStyle)
   // Prompt 335 (FU-5): texts and places come from the one shared layout, the same for the screen, the PNG and here
-  const layout = layoutMwLabels({
-    labels, position: asMwUnitPosition(panel.mw_unit_position), rect, labelSide, room, fontSize: mwStyle.fontSize,
-    pointerWidth: panel.mw_pointer_width, labelSpacing: panel.mw_label_spacing, measure: (t) => measureCtx.measureText(t).width
-  })
+  const layout = layoutMwLabels(mwLabelLayoutInput(cell, panel, { labels, rect, room, labelSide, measure: (t) => measureCtx.measureText(t).width }))
   const drawText = (content: string, x: number, centerY: number): void => {
     const text = svgEl('text', {
       x,
@@ -860,12 +857,9 @@ function drawMwLabelsCanvas(
   ctx.lineWidth = 1
   ctx.setLineDash([])
   ctx.textBaseline = 'alphabetic'
-  ctx.font = `${mwStyle.fontStyle === 'italic' ? 'italic ' : ''}${mwStyle.fontWeight === 'bold' ? 'bold ' : ''}${mwStyle.fontSize}px ${mwStyle.fontFamily}`
+  ctx.font = mwLabelFont(mwStyle)
   // Prompt 335 (FU-5): texts and places come from the one shared layout, the same on screen, in the PNG and in the SVG
-  const layout = layoutMwLabels({
-    labels, position: asMwUnitPosition(panel.mw_unit_position), rect, labelSide, room, fontSize: mwStyle.fontSize,
-    pointerWidth: panel.mw_pointer_width, labelSpacing: panel.mw_label_spacing, measure: (t) => ctx.measureText(t).width
-  })
+  const layout = layoutMwLabels(mwLabelLayoutInput(cell, panel, { labels, rect, room, labelSide, measure: (t) => ctx.measureText(t).width }))
   ctx.textAlign = layout.align
   for (const label of layout.labels) {
     ctx.beginPath()
