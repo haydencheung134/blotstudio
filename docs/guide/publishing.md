@@ -11,7 +11,7 @@ A signature lets anyone see that a file has not changed since you signed it. It 
 ### Make a signing key
 
 1. Open `Settings` (the gear in the top bar) and choose `Signing`.
-2. Type your `Name`. Type your `ORCID iD (optional)` if you have one. BlotStudio checks the iD as you type and says `Not a valid ORCID iD` when it is wrong. It does not look the iD up: it is printed as you stated it.
+2. Type your `Name`. Type your `ORCID iD` if you have one (it is optional). BlotStudio checks the iD as you type and says `Not a valid ORCID iD` when it is wrong. It does not look the iD up: it is printed as you stated it.
 3. Press `Create signing key`.
 
 The page now shows your name, your ORCID iD (`stated, not checked`) and the **fingerprint** of the key: a line starting `SHA256:` in eight groups of four characters. The key is locked by Windows for your account and kept in BlotStudio's settings folder, not in the library. A library you move to another computer does not take the key with it.
@@ -116,7 +116,7 @@ A stand-alone interactive file holds the raw samples when they total at most 60 
 
 **In BlotStudio**
 
-1. Open `Settings > Save` and press `Verify passport`.
+1. Open `Settings > Export` and press `Verify passport`.
 2. Pick the `.openblot.zip`. The picker also takes saved figures and passports, as before.
 3. Read the result. Each file of the package is `Unchanged`, `Changed`, `Missing` or **Not listed**. A line says whether the figure is in this library. The signature block shows its headline and who signed:
    - `Signed, unchanged since signing`: every file is as it was signed.
@@ -131,7 +131,7 @@ A signed PNG, SVG or TIFF, or a passport folder, shows its signature the same wa
 **Without BlotStudio**
 
 1. Unzip the package. Open `viewer.html` for the interactive figure, which rebuilds the panels and recomputes the measurements.
-2. For the hashes and the signature alone, drop the zip on the offline verifier page. BlotStudio saves that page with `Settings > Save` > `Save offline verifier`.
+2. For the hashes and the signature alone, drop the zip on the offline verifier page. BlotStudio saves that page with `Settings > Export` > `Save offline verifier`.
 3. A journal that wants to use its own program follows [section 7 of the specification](../openblot/SPEC.md#7-checking-a-package).
 
 Neither page sends anything over the network.

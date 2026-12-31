@@ -29,7 +29,7 @@ BlotStudio lists each copy with the image it matches. Press `Skip duplicates` to
 
 **Import new scans by themselves (watch a folder)**
 
-1. Open `Settings > Import` and turn on `Watch a folder`.
+1. Open `Settings > Import` and, under `Watch a folder`, turn on `Import new files automatically`.
 2. Press `Choose folder` and pick a folder outside the library, for example the one your imager saves into.
 3. Choose where new images go with `Into`.
 4. Save a scan into that folder. When the file is complete it is imported, and a card says `Imported <n> new files`. Press `Go to new import` to open it, or `Done`.

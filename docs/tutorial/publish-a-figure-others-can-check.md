@@ -4,7 +4,7 @@
 
 **Sign your exports**
 
-1. Open `Settings` and choose `Signing`. Type your `Name` (and your `ORCID iD (optional)`), then press `Create signing key`.
+1. Open `Settings` and choose `Signing`. Type your `Name` (and, if you like, your `ORCID iD`), then press `Create signing key`.
 2. Press `Export key backup`, type a password twice and press `Export`. Keep the file and the password safe.
 3. Press `Copy` beside the fingerprint and put it on your lab page or ORCID profile. Leave `Sign everything I export` on.
 
@@ -21,7 +21,7 @@
 
 **Check what you made**
 
-1. Open `Settings > Save`, press `Verify passport` and pick the `.openblot.zip`. The signature should say `Signed, unchanged since signing`.
+1. Open `Settings > Export`, press `Verify passport` and pick the `.openblot.zip`. The signature should say `Signed, unchanged since signing`.
 2. To see what a reader without BlotStudio gets, open `viewer.html` from the unzipped package.
 
 See [Publishing a figure others can check](../guide/publishing.md).

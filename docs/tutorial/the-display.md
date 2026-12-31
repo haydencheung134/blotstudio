@@ -10,11 +10,11 @@ The display settings decide how an image looks on screen and in figures. They ne
 2. **Set the middle tones.** Drag the `Gamma` handle or type a value.
 3. **Let BlotStudio choose.** Press `Auto` to fit the range to the signal; its arrow (`Auto options`) offers other choices. `Reset Min / Max / Gamma` goes back to the start.
 4. **Flip light and dark.** Press `Invert` to show dark bands on a light background, or the other way round.
-5. **See what is cut off.** Turn on `Show clipped pixels`: pure black and pure white pixels are coloured. With `Show display details` on in `Settings > Display`, the panel also shows the share of clipped pixels and a line that states the range and gamma.
+5. **See what is cut off.** Turn on `Show clipped pixels`: pure black and pure white pixels are coloured. With `Details under the histogram` on in `Settings > Display`, the panel also shows the share of clipped pixels and a line that states the range and gamma.
 6. **Turn or flip the image.** Use `Rotate anticlockwise`, `Rotate clockwise`, `Flip horizontal` and `Flip vertical`; `Reset orientation` puts it back. Crops turn with the image.
 7. **Copy the look to other images.** In `Transfer edits`, press `Copy all edits`, open another image and press `Paste all edits`. Choose what to paste: the display, orientation, channel appearance, image tags, image resolution and the background region.
 
-If you prefer sliders, tick `Brightness and Contrast` in `Settings > Display`. See [Crops and display](../guide/crops-and-display.md#change-the-display-range).
+If you prefer sliders, turn on `Brightness and Contrast` in `Settings > Display`. See [Crops and display](../guide/crops-and-display.md#change-the-display-range).
 
 ---
 

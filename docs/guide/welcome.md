@@ -14,7 +14,7 @@ The welcome page is page 1 and the `Assemble` landing page (see below) is page 2
 
 ## The top bar
 
-The top bar is drawn as folder tabs. `Home` is at the left end, then the tabs `Prepare`, `Assemble` and `Gallery`: the open tab joins the page below it and its label is bold; the other tabs are grey and darken when the pointer is over them. On the right, in this order: My library (the library's name; it shrinks first in a narrow window), a quiet save status (Saving…, Saved just now, Saved 3 min ago; it hides in a window narrower than 1280 px and in view-only packages), `Undo` and `Redo`, then `Search`, `Clipboard`, `Recycle Bin`, `Settings`, the word `Cite` and the `?` (tutorial) button. With `Motion` on full, the tab icons move a little when the pointer is over a tab: the `Assemble` grid assembles itself, and the `Gallery` cards fan out.
+The top bar is drawn as folder tabs. `Home` is at the left end, then the tabs `Prepare`, `Assemble` and `Gallery`: the open tab joins the page below it and its label is bold; the other tabs are grey and darken when the pointer is over them. On the right, in this order: My library (the library's name; it shrinks first in a narrow window), a quiet save status (Saving…, Saved just now, Saved 3 min ago; it hides in a window narrower than 1280 px and in view-only packages), `Undo` and `Redo`, then `Search`, `Clipboard`, `Recycle Bin`, `Settings`, the word `Cite` and the `?` (tutorial) button. With `Speed` at `Standard`, `Relaxed` or `Slow`, the tab icons move a little when the pointer is over a tab: the `Assemble` grid assembles itself, and the `Gallery` cards fan out.
 
 ## What each card does
 
@@ -32,7 +32,7 @@ At the top, the greeting changes from one start to the next (see below) and `Sta
 
 At the bottom, a line explains how to find an image fast: press Ctrl+Shift+F, or the magnifier, and type what you remember. Beside it are `Open shared file` (add a figure or images someone shared with you) and `Connect an AI assistant` (opens the AI assistants page of `Settings`). In a review package, which is view only, the buttons that would change the library are turned off.
 
-The pictures on the page, and the three step pictures on the `Assemble` landing page, move while the pointer moves over them and settle when it stops. With `Motion` set to `Reduced` or `Off`, nothing moves. Both pages are centred when they fit and scroll from the top when the window is short.
+The pictures on the page, and the three step pictures on the `Assemble` landing page, move while the pointer moves over them and settle when it stops. With `Speed` set to `Fades only` or `Off`, nothing moves. Both pages are centred when they fit and scroll from the top when the window is short.
 
 The page ends with the version number.
 

@@ -1,6 +1,6 @@
 # <img src="images/logo.svg" alt="" width="36" height="36" align="absmiddle"> <img src="images/wordmark.svg" alt="BlotStudio" height="28" align="absmiddle"> help
 
-These pages explain BlotStudio for a scientist who wants to get from raw scans to a finished figure. They describe BlotStudio 0.3.13. Names of buttons, tabs and menu entries are written exactly as they appear on screen, in `code style`.
+These pages explain BlotStudio for a scientist who wants to get from raw scans to a finished figure. They describe BlotStudio 0.3.14. Names of buttons, tabs and menu entries are written exactly as they appear on screen, in `code style`.
 
 Read them in this order, or jump to the one you need.
 

@@ -4,20 +4,20 @@
 
 **Check a saved figure**
 
-![The Save page of Settings with Verify passport and Save offline verifier.](../images/tutorial/settings-save.png)
+![The Export page of Settings with Verify passport and Save offline verifier.](../images/tutorial/settings-save.png)
 
-1. Open `Settings > Save` and press `Verify passport`.
+1. Open `Settings > Export` and press `Verify passport`.
 2. Pick a saved PNG, SVG or TIFF, or a `passport.json`.
 3. Read each row: `Matches`, `Differs`, `Missing` or `Not checkable here`. `Copy report` copies the result; `Check again` runs it again.
 
 **Let someone without BlotStudio check it**
 
-1. In `Settings > Save`, press `Save offline verifier` and choose where to save it.
+1. In `Settings > Export`, press `Save offline verifier` and choose where to save it.
 2. Send `BlotStudio passport verifier.html` with the figures. It works offline in any browser.
 
 **Send figures to a reviewer**
 
-1. Decide what goes in, in `Settings > Save`: `Include names, comments and file paths (open review)` (off for a blinded review) and `Review packages: include every channel of a used image set`.
+1. Decide what goes in, under `Review packages` in `Settings > Export`: `Include names, comments and file paths` (off for a blinded review) and `Include every channel`.
 2. Open `Finish ▾` and choose `Create review package`, or select several figures in the `Gallery` and press `Create review package`.
 3. Choose a name and a folder. The window `Review package created` shows the package's identifier; `Copy hash` copies it. The package's figures are locked.
 

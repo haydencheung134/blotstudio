@@ -55,7 +55,7 @@ After installing, you can double-click a Typhoon `.gel`, a Bio-Rad `.1sc`, `.scn
 | `.tif`, `.tiff` | 8-bit, 16-bit and floating-point TIFF; a folder of same-size channel TIFFs becomes one image set |
 | `.png`, `.jpg`, `.jpeg`, `.svg` | Ordinary pictures |
 
-Instrument files are recognised by what is inside them, not only by the extension. Thermo iBright `.g2i` files are refused with a message. `Settings > Instrument file formats` has one switch, `Experimental instrument formats`: it reads some scanner files, such as a Typhoon `.gel`, with a newer reader that has not yet been checked against the instrument's own export, and marks the images it imports as an unconfirmed format. Off, those files import as before.
+Instrument files are recognised by what is inside them, not only by the extension. Thermo iBright `.g2i` files are refused with a message. `Settings > Import` has one switch for this, `Experimental formats`: it reads some scanner files, such as a Typhoon `.gel`, with a newer reader that has not yet been checked against the instrument's own export, and marks the images it imports as an unconfirmed format. Off, those files import as before.
 
 ## Organise the image library
 

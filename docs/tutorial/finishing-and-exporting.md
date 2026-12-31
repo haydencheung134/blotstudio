@@ -9,7 +9,7 @@
    ![The Finish list: the entries Save to library, Save as and Copy with the format at their right, and the File format row at the bottom.](../images/tutorial/finish-menu.png)
 2. **Save to the library.** Press `Finish` (or `Save to library`). The message `Saved to the library` offers `Show figure`, `Show passport` and `Save a copy elsewhere`.
 3. **Save somewhere else.** Choose `Save as` and pick the folder and name.
-4. **Copy into another program.** Choose `Copy` and paste into PowerPoint, Word or a drawing program. What is behind it (`Transparent` or `White`) is set in `Settings > Save > Figure background`.
+4. **Copy into another program.** Choose `Copy` and paste into PowerPoint, Word or a drawing program. What is behind it (`Transparent` or `White`) is set with `Background` in `Settings > Export`.
 5. **Copy the legend.** Choose `Copy legend text` for a draft figure legend and methods paragraph.
 6. **Hand over the originals.** Choose `Get Figure Passport` and pick a folder: the full passport and a copy of every source image are written there.
 

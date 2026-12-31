@@ -57,7 +57,7 @@ A crop that a locked figure uses is locked too: its tooltip says `Used in locked
 
 ## Record the antibody
 
-Each crop has an `Antibody` section with four fields: `Antibody` (for example anti-GAPDH), `Product code`, `Supplier` and `Dilution`. As you type, BlotStudio suggests antibodies used before in this library first, then entries from your own antibody catalogue (`Settings > Antibody catalogue`, a CSV list you import with `Import list (CSV)`). Picking a suggestion fills the antibody, product code and supplier together.
+Each crop has an `Antibody` section with four fields: `Antibody` (for example anti-GAPDH), `Product code`, `Supplier` and `Dilution`. As you type, BlotStudio suggests antibodies used before in this library first, then entries from your own antibody catalogue (`Settings > Antibodies`, a CSV list you import with `Import list (CSV)`). Picking a suggestion fills the antibody, product code and supplier together.
 
 The antibody record is written into the Figure Passport of every figure that uses the crop. In an image set, each channel's crop has its own record.
 
@@ -71,7 +71,7 @@ The `Adjustments` panel on the right shows a histogram of the image with three h
 
 You can type exact values in the `Min`, `Max` and `Gamma` fields. `Auto` sets Min and Max from the image so the signal fills the display; its small arrow (`Auto options`) offers other choices. The reset button (`Reset Min / Max / Gamma`) goes back to the start. `Invert` shows dark bands on a light background or the other way round.
 
-`Show clipped pixels` colours the pixels the range cuts off: blue at or below `Min`, red at or above `Max`. With `Show display details` on (`Settings > Display`) the panel also shows the share of clipped pixels and a line that states the range and gamma.
+`Show clipped pixels` colours the pixels the range cuts off: blue at or below `Min`, red at or above `Max`. With `Details under the histogram` on (`Settings > Display`) the panel also shows the share of clipped pixels and a line that states the range and gamma.
 
 ## Pixels clipped at the detector
 
@@ -95,7 +95,7 @@ Where you see it:
 
 A measured value on clipped pixels is a lower bound. Use a shorter exposure or a lower gain for a band that clips. Display settings never change the count or any measured value.
 
-If you prefer sliders, tick `Brightness and Contrast` under `Settings > Display`.
+If you prefer sliders, turn on `Brightness and Contrast` in `Settings > Display`.
 
 ## Turn or flip an image
 
