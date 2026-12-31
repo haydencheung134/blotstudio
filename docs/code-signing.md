@@ -2,11 +2,11 @@
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
 
-BlotStudio has applied to SignPath Foundation. Until the application is approved, releases are not code-signed.
+BlotStudio plans to apply to SignPath Foundation. Until the application is approved, releases are not code-signed.
 
 ## How a release is built and signed
 
-GitHub builds the Windows installer from the public source code of this repository, with the [Release workflow](https://github.com/haydencheung134/blotstudio/blob/main/.github/workflows/release.yml). The installer then goes to SignPath, where an approver checks and approves each signing request by hand. Download BlotStudio only from the [Releases page](https://github.com/haydencheung134/blotstudio/releases).
+GitHub builds the Windows installer from the public source code of this repository, with the [Release workflow](https://github.com/haydencheung134/blotstudio/blob/main/.github/workflows/release.yml). Once signing is set up, the installer then goes to SignPath, where an approver checks and approves each signing request by hand. Download BlotStudio only from the [Releases page](https://github.com/haydencheung134/blotstudio/releases).
 
 ## Team roles
 

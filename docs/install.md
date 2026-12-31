@@ -69,4 +69,14 @@ Install the new `BlotStudio Setup <version>.exe` over the old one; your librarie
 
 ## Uninstall
 
-Use `Apps` in Windows `Settings` (or `Add or remove programs`) and remove BlotStudio. This removes the program only. Your libraries stay where they are, and so do the settings in `%APPDATA%\BlotStudio`. Delete those yourself if you want them gone.
+1. Close BlotStudio.
+2. Open Windows `Settings`, then `Apps` and `Installed apps` (Windows 10: `Apps & features`).
+3. Find BlotStudio, press `Uninstall` and follow the uninstaller.
+
+This removes the program, its shortcuts and its file type entries. These stay on the computer until you delete them yourself:
+
+- your libraries, wherever you made them, with their copies of your originals and their saved figures;
+- anything you exported or saved elsewhere;
+- `%APPDATA%\BlotStudio`: your settings, your signing key if you made one, the tutorial's sample library, the AI access log and the figure pictures made for an assistant (paste the path into the File Explorer address bar to open it). If you made a signing key, press `Export key backup` in `Settings > Signing` before you delete this folder;
+- the entry named `blotstudio` in the settings file of an AI app you connected, and the copy of that file made before the change (its name ends in `.blotstudio-backup`). Remove the entry in that app's settings;
+- the Windows registry entry that lets `blotstudio://` links open BlotStudio (`HKEY_CURRENT_USER\Software\Classes\blotstudio`). It does nothing once the program is gone.

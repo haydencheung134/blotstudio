@@ -8,3 +8,6 @@ export const CITE_AUTHOR_LOGIN = 'haydencheung134'
 export const CITE_GITHUB_URL = `https://github.com/${CITE_AUTHOR_LOGIN}/blotstudio`
 export const createdByLine = (): string => `Created by ${CITE_AUTHOR_LOGIN}`
 export const createdWithLine = (version: string): string => `Created with BlotStudio ${version}`
+
+// Prompt 339 (spec Rev 354 SF-2): the licence, stated in Settings > General and in the Cite window. Not part of the text a user copies as a citation.
+export const LICENCE_LINE = 'Free software under the GNU General Public License, version 3 only (GPL-3.0-only).'
