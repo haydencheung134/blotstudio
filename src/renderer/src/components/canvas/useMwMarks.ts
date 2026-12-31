@@ -48,6 +48,7 @@ export interface UseMwMarksResult {
   select: (id: string | null) => void
   // §8.4 marquee mouseup: replaces or ADDS to the current selection (Shift-held convention).
   selectMarquee: (ids: string[], additive: boolean) => void
+  isNewMark: (id: string) => boolean // Prompt 336 (LW-8): made by a click on this image since it was opened, so its label, line and dot come in
   createMark: (position: Point, annotationIds?: string[], valueKda?: number | null, valueUnit?: MwUnit) => Promise<string | undefined>
   updateValue: (id: string, valueKda: number | null, valueUnit?: MwUnit) => Promise<void>
   setImageUnit: (unit: MwUnit) => Promise<boolean> // Prompt 335 (UN-4): kb <-> bp for every mark of the image, one undo step; false = refused (said in a toast)
@@ -116,6 +117,8 @@ export function useMwMarks(
   const [rawRows, setRawRows] = useState<MwMarkRow[]>([])
   const [channelCrops, setChannelCrops] = useState<AnnotationWithTags[]>([])
   const groupKeyByIdRef = useRef<Map<string, string>>(new Map())
+  const [newMarks, setNewMarks] = useState<{ imageId: string | null; ids: ReadonlySet<string> }>({ imageId, ids: new Set() })
+  const isNewMark = useCallback((id: string) => newMarks.imageId === imageId && newMarks.ids.has(id), [imageId, newMarks])
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const selectedId = selectedIds.size === 1 ? [...selectedIds][0] : null
   const [liveDragOffsets, setLiveDragOffsets] = useState<Map<string, Point>>(new Map())
@@ -238,6 +241,7 @@ export function useMwMarks(
         showFailure('place the MW marker', error) // UN-3: the image has marks of another unit
         return undefined
       }
+      setNewMarks((previous) => ({ imageId, ids: new Set([...(previous.imageId === imageId ? previous.ids : []), created.id]) })) // before its row is read back, so it is drawn as new from its first frame
       notifyDataChanged(TABLE_NAME)
       // Standalone empty marks engage their editor immediately. An atomically-valued ladder mark
       // is ready as-created and must not steal focus/arrow keys from ladder mode.
@@ -368,6 +372,7 @@ export function useMwMarks(
     selectedId,
     select,
     selectMarquee,
+    isNewMark,
     createMark,
     updateValue,
     setImageUnit,

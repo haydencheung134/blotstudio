@@ -14,9 +14,8 @@ export interface PlacementBox {
 
 export const LADDER_PANEL_GAP = 12 // px between the image and the panel (DEFAULT, spec TU-17)
 export const LADDER_PANEL_EDGE = 8 // px kept from the window's edge (the old default's margin)
-export const LADDER_CHOOSER_WIDTH = 360 // px: the ladder list's full width (MwLadderPanel.css `.bs-ladder-picker`), the widest thing placed here
+export const LADDER_CHOOSER_WIDTH = 330 // px: the ladder list's full width (MwLadderPanel.css `.bs-ladder-picker`), the widest thing placed here
 export const LADDER_PANEL_MIN_WIDTH = 280 // px: the narrowest the list may become before the panel opens below the image (spec TU-17 amended)
-export const LADDER_PANEL_FRAME = 12 // px the panel adds to its content width (its border and padding; DEFAULT, measured in the real app)
 
 export interface LadderPanelSpot {
   x: number

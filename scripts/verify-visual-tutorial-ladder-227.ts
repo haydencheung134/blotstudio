@@ -2,7 +2,7 @@
 // library (a temp folder), at 1280 x 800 and at a non-maximised 1100 x 750 window, with REAL input (sendInputEvent; the crop drop is a real HTML5 drag through the DevTools
 // protocol, Prompt 213):
 //   - every card has at most 25 words, is inside the window and its text is not cut off; a picture of each card;
-//   - step 2: a press CIRCLE (not a ring) on the `Bio-Rad Precision Plus Protein All Blue` row, drawn above the list (the list's layer is under the tutorial layer) and the row
+//   - step 2: a press CIRCLE (not a ring) on the `Precision Plus All Blue` row, drawn above the list (the list's layer is under the tutorial layer) and the row
 //     unshaded (in a hole of the dim);
 //   - step 3: circles 1 and 2 on the first two bands (2 dimmer), no circle on `Done` yet; a placed mark loses its circle; after the fill no circle or ring on any placed mark
 //     (P-6) and circle 3 on `Done` (a ring round the button, numbered 3, full);
@@ -108,7 +108,7 @@ async function pass(a: RealApp, d: TourDriver, w: number, h: number, first: bool
   await settleStep(a)
   await sleep(400)
   const row = await boxOf(a, '.bs-ladder-picker-row')
-  const rowText = await a.js<string>(`document.querySelector('.bs-ladder-picker-row')?.textContent ?? ''`)
+  const rowText = await a.js<string>(`document.querySelector('.bs-ladder-picker-row__name')?.firstChild?.textContent ?? ''`)
   check(rowText === SAMPLE_LADDER_NAME, `${tag}: step 2: the first row is ${SAMPLE_LADDER_NAME} (${rowText})`)
   const m2 = await marks(a)
   const onRow = m2.find((m) => row !== null && m.kind === 'circle' && inside({ l: centreOf(m.box).x, t: centreOf(m.box).y, r: centreOf(m.box).x, b: centreOf(m.box).y }, row, 0))
