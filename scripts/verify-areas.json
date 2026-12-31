@@ -191,7 +191,8 @@
       "visual-quant-undo",
       "quant-stats",
       "quant-groups-db",
-      "visual-quant-stats"
+      "visual-quant-stats",
+      "swatch-o"
     ],
     "library-open": [
       "watch-folder-offline",
@@ -264,7 +265,8 @@
       "tab-labels",
       "welcome-greetings",
       "visual-topbar-redesign",
-      "pointer-motion"
+      "pointer-motion",
+      "no-network"
     ],
     "tutorial": [
       "visual-tutorial-ladder-left",

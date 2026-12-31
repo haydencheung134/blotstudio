@@ -27,6 +27,7 @@ import { THEME_TOKEN_NAMES, completeTokens, resolveTheme } from '../src/shared/t
 import { GREETING_GROUPS, PLAIN_GREETING } from '../src/shared/welcomeGreetings'
 import { FINISH_ENTRIES } from '../src/renderer/src/components/figures/finishMenu'
 import { MOCK_BAND_RATIOS } from '../src/renderer/src/components/welcome/welcomeBands'
+import { LICENCE_LINE } from '../src/shared/citeStatement'
 // the entries the Finish card shows (WelcomeIllustrations.tsx WELCOME_FINISH_IDS); their words must be the menu's
 const WELCOME_FINISH_IDS = ['saveLibrary', 'copyImage', 'share', 'createPackage', 'exportInteractive'] as const
 
@@ -152,6 +153,16 @@ async function run(a: RealApp, dialogCalls: string[]): Promise<void> {
     check(distinct >= 3 && prop, `WN-6: the ${k} magenta bands have different thicknesses in the mock's proportions (${got.join(' / ')})`)
   }
 
+  // Prompt 339 SF-3: the blot and everything on it are turned by one angle; the kDa numbers and the Quantify side stay upright
+  const turns = await a.js<Record<string, number[]>>(`(() => {
+    const svg = document.querySelector('[data-welcome-card="uploadAndLabel"] .bs-wp-ill-svg'); const root = svg.getScreenCTM()
+    const angle = (e) => { const m = e.getScreenCTM(); return Math.round((Math.atan2(m.b, m.a) - Math.atan2(root.b, root.a)) * 1800 / Math.PI) / 10 }
+    const of = (s) => [...svg.querySelectorAll(s)].map(angle)
+    return { paper: of('.bs-wp-blot > .bs-wp-ill-paper'), ticks: of('.bs-wp-ill-tick'), bands: of('.bs-wp-fill-grey, .bs-wp-fill-band'), crop: of('.bs-wp-ill-crop, .bs-wp-ill-handle'), regions: of('.bs-wp-ill-region'), upright: of('.bs-wp-ill-num, .bs-wp-ill-label, .bs-wp-ill-peak') }
+  })()`)
+  for (const [part, count] of [['paper', 1], ['ticks', 6], ['bands', 8], ['crop', 5], ['regions', 4]] as const) check(turns[part].length === count && turns[part].every((d) => d === -2), `SF-3: Prepare picture, ${part} turned by -2 degrees`, JSON.stringify(turns[part]))
+  check(turns.upright.length > 0 && turns.upright.every((d) => d === 0), 'SF-3: the kDa numbers and the Quantify side stay upright', JSON.stringify(turns.upright))
+
   lines.push(' 3. layout, light and dark, centred')
   for (const theme of ['lightModern', 'darkModern']) {
     await setTheme(a, theme)
@@ -172,7 +183,11 @@ async function run(a: RealApp, dialogCalls: string[]): Promise<void> {
       checkCentred(await a.js<Fit | null>(FIT('.bs-wp', '.bs-wp-page')), `${theme} ${w} x ${h}`)
       if (SHOTS) await a.shot(path.join(SHOTS, `welcome-${theme}-${w}x${h}.png`))
     }
+    // Prompt 339 SF-5: the Gallery picture's star has the colour of the real Gallery star
+    const star = await a.js<{ fill: string; real: string }>(`(() => { const probe = document.createElement('span'); probe.style.color = 'var(--bs-warning-text-3)'; document.body.appendChild(probe); const real = getComputedStyle(probe).color; probe.remove(); return { fill: getComputedStyle(document.querySelector('.bs-wp-ill-star')).fill, real } })()`)
+    check(star.fill === star.real, `${theme}: SF-5 the star is filled with the Gallery star's colour`, JSON.stringify(star))
   }
+  check(/\.bs-gallery-star\.is-on \{ color: var\(--bs-warning-text-3\); \}/.test(fs.readFileSync('src/renderer/src/components/gallery/GalleryView.css', 'utf8')), 'SF-5: the real Gallery star still uses that token')
   await setTheme(a, 'lightModern')
   await a.size(1280, 800)
   await a.sleep(400)
@@ -307,6 +322,18 @@ async function run(a: RealApp, dialogCalls: string[]): Promise<void> {
   const sw = await a.js<{ start: boolean; playful: boolean | null; text: string }>(`(() => { const i = document.querySelector('[data-settings-row="playful-greetings"] input'); return { start: !!document.querySelector('[data-settings-row="welcome-at-start"]'), playful: i ? i.checked : null, text: document.querySelector('.bs-settings-body').innerText } })()`)
   check(!sw.start && !/Show the welcome page at start/.test(sw.text), 'WN-2: no `Show the welcome page at start` in Settings > General')
   check(sw.playful === true, 'Playful greetings is On by default', String(sw.playful))
+  // Prompt 339 SF-2: the licence line, in Settings > General and in the Cite window, and not in the text a user copies
+  const licence = (scope: string): Promise<string[]> => a.js<string[]>(`[...document.querySelectorAll(${JSON.stringify(`${scope} [data-licence-line]`)})].map((e) => e.textContent.trim())`)
+  check((await licence('.bs-settings-modal')).join('|') === LICENCE_LINE, 'SF-2: Settings > General states the licence once', (await licence('.bs-settings-modal')).join('|'))
+  check((await drawnTextProblems(a, '.bs-about')).length === 0, 'SF-2: the about block is not cut off')
+  await key(a, 'Escape')
+  await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 3000)
+  await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Cite BlotStudio'`, 'button')
+  check(await a.waitFor(`!!document.querySelector('.bs-cite-modal')`, 4000), 'the Cite window opens')
+  check((await licence('.bs-cite-modal')).join('|') === LICENCE_LINE, 'SF-2: the Cite window states the licence once', (await licence('.bs-cite-modal')).join('|'))
+  check(await a.js<boolean>(`!/GPL|General Public/.test(document.querySelector('.bs-cite-modal [data-cite-statement]').textContent)`), 'SF-2: the text a user copies is unchanged (no licence in it)')
+  await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Close'`, '.bs-cite-modal button')
+  await showSettingsPage(a, 'General')
   await a.clickEl(`(l) => l.getAttribute('data-settings-row') === 'playful-greetings'`, 'label')
   await key(a, 'Escape')
   await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 3000)

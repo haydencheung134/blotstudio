@@ -22,7 +22,7 @@ function TintPicker({ colorHex, tintOff, inverted, label, disabled: disabledProp
   const disabled = disabledProp || lockedTip !== null
   return (
     <div className="bs-channel-tints" onClick={(event) => event.stopPropagation()} aria-label={label}>
-      <button type="button" className={`bs-btn-bare bs-channel-tint bs-channel-tint--original${originalActive ? ' bs-channel-tint--active' : ''}`} aria-label="Original" title={lockedTip ?? 'Original'} disabled={disabled} onClick={onOriginal}>O</button>
+      <button type="button" className={`bs-btn-bare bs-channel-tint bs-channel-tint--original${originalActive ? ' bs-channel-tint--active' : ''}`} aria-label="Original" title={lockedTip ?? 'Original'} disabled={disabled} onClick={onOriginal} />
       {CHANNEL_COLOR_SWATCHES.map((swatch) => {
         const active = !originalActive && colorHex?.toLowerCase() === swatch.hex
         return <button key={swatch.hex} type="button" className={`bs-btn-bare bs-channel-tint${active ? ' bs-channel-tint--active' : ''}`} style={tintSwatchStyle(swatch.hex, inverted)} aria-label={swatch.name} title={lockedTip ?? tintPairLabel(swatch.name, swatch.hex, inverted)} disabled={disabled} onClick={() => onColor(swatch.hex)} />

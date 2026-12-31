@@ -392,7 +392,7 @@
 }
 
 .bs-wp-ill-star {
-  fill: var(--bs-accent);
+  fill: var(--bs-warning-text-3); /* SF-5: the colour of the real Gallery star (GalleryView.css) */
   stroke: var(--bs-bg-panel);
   stroke-width: 1;
   stroke-linejoin: round;

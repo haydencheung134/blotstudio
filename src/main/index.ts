@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, session, shell } from 'electron'
 import { readSettings } from './settings/appSettings'
 import { registerThemeIpc, themeWindowOptions } from './ipc/themeIpc'
 import { join } from 'path'
@@ -61,6 +61,16 @@ import windowIconPath from '../../build/icon.png?asset'
 // Set it explicitly so the path is 'BlotStudio' in both dev and packaged builds, matching the
 // spec's table exactly (%APPDATA%\BlotStudio\... / ~/Library/Application Support/BlotStudio/...).
 app.setName('BlotStudio')
+// Prompt 339 (spec Rev 354 SF-1): no network use nobody asked for. The app makes no web request of its own, so Chromium needs no proxy (without this it looks up `wpad` on the
+// local network at start), and the spellchecker is off in every session (without this a language Windows has no dictionary for, e.g. `--lang=vi`, downloads one from Google).
+// Links still open in the user's browser and the AI connection is stdin / stdout: neither goes through Chromium's network.
+app.commandLine.appendSwitch('no-proxy-server')
+// An empty language list is what stops a download that was already on its way when the session appeared; switching off alone did not always.
+const noSpellChecker = (target: Electron.Session): void => {
+  target.setSpellCheckerEnabled(false)
+  target.setSpellCheckerLanguages([])
+}
+app.on('session-created', noSpellChecker)
 setDecodeWorkerPath(decodeWorkerPath)
 
 // FA-3 (Prompt 175): ONE running BlotStudio. A second launch (Open with, a double-click in Explorer) hands its files to the running app and quits; the first
@@ -116,7 +126,8 @@ async function createWindow(): Promise<void> {
     autoHideMenuBar: false,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
+      sandbox: false,
+      spellcheck: false // SF-1
     }
   })
 
@@ -152,6 +163,7 @@ async function createWindow(): Promise<void> {
 
 app.whenReady().then(async () => {
   if (!isPrimaryInstance) return // FA-3: this launch only handed its files over
+  noSpellChecker(session.defaultSession) // SF-1: the default session can exist before `session-created` is heard
   // SC-4: the cache budget reads its limit from the app settings (Automatic by default). NO eviction pass runs at start-up: only a cache write that pushes the total over the limit, and `Clear caches`.
   setCacheLimitProvider(async () => (await readSettings()).cacheLimitGb)
   verifyNativeModules()

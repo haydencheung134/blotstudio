@@ -1,4 +1,5 @@
 import CiteStatement from './CiteStatement'
+import { LICENCE_LINE } from '../../../shared/citeStatement'
 import './CiteModal.css'
 
 interface CiteModalProps {
@@ -25,6 +26,7 @@ function CiteModal({ isOpen, onClose }: CiteModalProps): JSX.Element | null {
           </button>
         </div>
         <CiteStatement />
+        <p data-licence-line>{LICENCE_LINE}</p>
         <p>BlotStudio does not verify or enforce citation practices — this is general guidance, not a requirement.</p>
         <p>When publishing a figure created with BlotStudio, consider noting:</p>
         <ul className="bs-cite-modal-list">

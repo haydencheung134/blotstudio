@@ -27,23 +27,26 @@ export function PrepareIllustration(): JSX.Element {
       {kda.map(([label, y]) => (
         <text key={label} className="bs-wp-ill-num" x="2" y={y + 4}>{label}</text>
       ))}
-      <rect className="bs-wp-ill-paper" x="24" y="8" width="150" height="124" rx="6" transform="rotate(-2 99 70)" />
-      {kda.map(([label, y]) => (
-        <path key={label} className="bs-wp-ill-tick" d={`M32 ${y}h10`} />
-      ))}
-      <Bars x={60} y={60} n={4} w={22} gap={6} h={7} cls="bs-wp-fill-grey" />
-      <g className="bs-wp-move bs-illustration-loop bs-wp-crop">
-        <rect className="bs-wp-ill-crop" x="53" y="50" width="118" height="20" rx="1.5" />
-        {[[53, 50], [171, 50], [53, 70], [171, 70]].map(([cx, cy]) => (
-          <rect key={`${cx}-${cy}`} className="bs-wp-ill-handle" x={cx - 2.75} y={cy - 2.75} width="5.5" height="5.5" />
+      {/* SF-3 (Prompt 339): the blot and everything on it turn together, so ticks, bands, crop box and regions stay on the paper (the moving parts move inside this group) */}
+      <g className="bs-wp-blot" transform="rotate(-2 99 70)">
+        <rect className="bs-wp-ill-paper" x="24" y="8" width="150" height="124" rx="6" />
+        {kda.map(([label, y]) => (
+          <path key={label} className="bs-wp-ill-tick" d={`M32 ${y}h10`} />
+        ))}
+        <Bars x={60} y={60} n={4} w={22} gap={6} h={7} cls="bs-wp-fill-grey" />
+        <g className="bs-wp-move bs-illustration-loop bs-wp-crop">
+          <rect className="bs-wp-ill-crop" x="53" y="50" width="118" height="20" rx="1.5" />
+          {[[53, 50], [171, 50], [53, 70], [171, 70]].map(([cx, cy]) => (
+            <rect key={`${cx}-${cy}`} className="bs-wp-ill-handle" x={cx - 2.75} y={cy - 2.75} width="5.5" height="5.5" />
+          ))}
+        </g>
+        {thick(MOCK_BAND_RATIOS.prepare, 18).map((h, i) => (
+          <g key={i}>
+            <rect className="bs-wp-ill-region" x={57 + i * 28} y="85" width="26" height="18" rx="2" />
+            <rect className="bs-wp-fill-band" x={61 + i * 28} y={94 - h / 2} width="18" height={h} rx={h / 2} data-band-thickness={h} />
+          </g>
         ))}
       </g>
-      {thick(MOCK_BAND_RATIOS.prepare, 18).map((h, i) => (
-        <g key={i}>
-          <rect className="bs-wp-ill-region" x={57 + i * 28} y="85" width="26" height="18" rx="2" />
-          <rect className="bs-wp-fill-band" x={61 + i * 28} y={94 - h / 2} width="18" height={h} rx={h / 2} data-band-thickness={h} />
-        </g>
-      ))}
       <path className="bs-wp-ill-arrow" d="M178 94h12M186 90l4 4-4 4" />
       <text className="bs-wp-ill-label" x="227" y="30" textAnchor="middle">Quantify</text>
       <rect className="bs-wp-ill-paper" x="196" y="38" width="62" height="84" rx="4" />
