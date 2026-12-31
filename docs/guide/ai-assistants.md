@@ -9,22 +9,22 @@ Access is off until you turn it on. Everything is set in `Settings > AI assistan
 ## Turn on access
 
 1. Open `Settings` (the gear in the top bar) and choose `AI assistants`.
-2. Tick `Allow AI assistants to read my libraries`.
-3. Under `What assistants can use`, tick the kinds of pictures you allow (below). Names, notes, tags and numbers are always included once access is on.
+2. Turn on `Let AI assistants read my libraries`. The rest of the page appears.
+3. Under `What they can see`, turn on the kinds of pictures you allow (below). Names, notes, tags and numbers are always included once access is on.
 
-Untick the first box at any time to stop all access. The assistant then gets the answer that access is turned off.
+Turn the first switch off at any time to stop all access. The assistant then gets the answer that access is turned off.
 
 ## Choose what assistants can use
 
-Each of these is off until you tick it:
+Each of these is off until you turn it on:
 
 - `Images, as you see them`: pictures of your images with your display settings.
-- `Original image data (without your display settings)`: the stored data, with a plain stretch so faint signal can be seen.
-- `Crops, MW marks and regions drawn on images`: the same pictures with your marks on top.
+- `Original image data` (without your display settings): the stored data, with a plain stretch so faint signal can be seen.
+- `Crops, size marks and regions`: the same pictures with your marks on top.
 - `Quantification profiles`: the profile numbers and a plot.
-- `Figures and charts (a picture is saved each time a figure changes)`: pictures of your figures.
+- `Figures and charts`: pictures of your figures, saved each time a figure changes.
 
-Pictures are sent to the AI app you connect. With `Figures and charts` ticked, BlotStudio saves a small picture of each figure shortly after you change it, in its own settings folder, never in the library. `Prepare all figures now` saves pictures of every figure of the open library at once; `Stop` ends it.
+Pictures are sent to the AI app you connect. With `Figures and charts` on, BlotStudio saves a small picture of each figure shortly after you change it, in its own settings folder, never in the library. `Prepare all figures now` saves pictures of every figure of the open library at once; `Stop` ends it.
 
 ## What an assistant can ask for
 
@@ -40,13 +40,13 @@ With access on, an assistant can read more than names and notes. Ask in your own
 
 ## Suggested changes
 
-An assistant can suggest changes, never make them. Tick `Suggest changes (you accept each one in BlotStudio)` in `Settings > AI assistants` (off until you do). A suggestion is a rename, a note, a tag or an entry or protein name. Suggestions wait in the title bar as `Suggestions (<n>)`:
+An assistant can suggest changes, never make them. Turn on `Suggest changes` under `What they can suggest` in `Settings > AI assistants` (off until you do). You accept each one in BlotStudio. A suggestion is a rename, a note, a tag or an entry or protein name. Suggestions wait in the title bar as `Suggestions (<n>)`:
 
 1. Press `Suggestions (<n>)`. Each row shows what would change, the item (press its name to go to it), the old and the new text, and the assistant's reason.
 2. Press `Accept` or `Reject` on a row, or `Accept all` / `Reject all`.
 3. An accepted change is an ordinary edit. `Accept all` is one step in `Undo`.
 
-If an item changed after it was suggested, its row says so and cannot be accepted. Nothing on your never-changed list (originals, display settings, measurements) can be suggested. Turning the tick or access off leaves waiting suggestions in place.
+If an item changed after it was suggested, its row says so and cannot be accepted. Nothing on your never-changed list (originals, display settings, measurements) can be suggested. Turning the switch or access off leaves waiting suggestions in place.
 
 ## Convert an old figure with AI
 
@@ -60,8 +60,8 @@ The card shows the figure's name, its size, how many panels it has, the assistan
 
 ## Connect an AI app
 
-1. Turn on access and tick what it may use.
-2. In the `AI app` list, choose the app you use, then press `Add to` and the app's name (for example `Add to Claude Desktop`).
+1. Turn on access and what it may use.
+2. In the `AI app` list, choose the app you use, then press `Add`.
 3. BlotStudio names the app's settings file it will change and asks you to confirm. Press `Add`.
 4. Quit and reopen that app.
 

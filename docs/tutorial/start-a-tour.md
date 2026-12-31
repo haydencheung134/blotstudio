@@ -12,7 +12,7 @@
 
    ![A tour card: the step title, what to do, and the buttons Choose a different tour, Exit tutorial and Next.](../images/tutorial/tour-card.png)
 
-You can also start from `Settings > Tutorial`: pick a step of `The basics` under `Start at` and press `Start tutorial`. The tutorial is not available while a review package is open: `Close the review package first: the tutorial opens its own sample library`.
+You can also start from `Settings > Tutorials`: each tour has its own `Start`, and `The basics` also has `Start at` to begin at a later step. The tutorial is not available while a review package is open: `Close the review package first: the tutorial opens its own sample library`.
 
 ## Using the tour card
 

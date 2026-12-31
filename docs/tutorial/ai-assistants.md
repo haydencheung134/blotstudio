@@ -9,14 +9,14 @@ An AI app on your computer (Claude Desktop, Claude Code, Codex and the ChatGPT d
 ![The AI assistants page of Settings, with access switched off as a new user finds it.](../images/tutorial/settings-ai-assistants.png)
 
 1. Open `Settings` (the gear in the top bar) and choose `AI assistants`.
-2. Tick `Allow AI assistants to read my libraries`. Names, notes, tags and numbers are now readable.
-3. Under `What assistants can use`, tick the pictures you allow: `Images, as you see them`, `Original image data (without your display settings)`, `Crops, MW marks and regions drawn on images`, `Quantification profiles`, and `Figures and charts (a picture is saved each time a figure changes)`.
-4. With figures ticked, press `Prepare all figures now` to make pictures of every figure at once (`Stop` ends it).
+2. Turn on `Let AI assistants read my libraries`. Names, notes, tags and numbers are now readable.
+3. Under `What they can see`, turn on the pictures you allow: `Images, as you see them`, `Original image data`, `Crops, size marks and regions`, `Quantification profiles` and `Figures and charts`.
+4. With `Figures and charts` on, press `Prepare all figures now` to make pictures of every figure at once (`Stop` ends it).
 
 **Connect your AI app**
 
 1. In the `AI app` list, choose your app.
-2. Press `Add to` and the app's name, for example `Add to Claude Desktop`. BlotStudio names the settings file it will change: press `Add`. (It keeps a `.blotstudio-backup` copy first.)
+2. Press `Add`. BlotStudio names the settings file it will change: press `Add`. (It keeps a `.blotstudio-backup` copy first.)
 3. Quit and reopen the AI app.
 4. For Claude Code, choose `Claude Desktop`, press `Copy command` and run the command once in a terminal. For Codex, choose `Codex and ChatGPT`, press `Copy Codex command` and run it. If a file cannot be changed, use `Copy configuration` and paste the entry yourself.
 
@@ -38,14 +38,14 @@ The assistant reads the library you opened last, whether BlotStudio is open or c
 
 **Let it suggest changes**
 
-1. Tick `Suggest changes (you accept each one in BlotStudio)`.
+1. Turn on `Suggest changes`.
 2. Ask the assistant to tidy something, for example "Suggest entry names for the crops in this folder." It can suggest a rename, a note, a tag, or an entry or protein name.
 3. Press `Suggestions (<n>)` in the top bar. Each row shows the item, the old and new text and the reason.
 4. Press `Accept` or `Reject` on each row, or `Accept all` / `Reject all`. An accepted change is an ordinary edit that `Undo` takes back.
 
 **See what it asked for**
 
-`Last used by an assistant:` says when it last read the library. `Show log` lists the latest calls (never the text of questions or answers); `Open folder` shows the log file; `Hide log` closes the list. Untick `Allow AI assistants to read my libraries` to stop all access at once.
+`Last used by an assistant:` says when it last read the library. `Show log` lists the latest calls (never the text of questions or answers); `Open folder` shows the log file; `Hide log` closes the list. Turn `Let AI assistants read my libraries` off to stop all access at once.
 
 See [AI assistants](../guide/ai-assistants.md).
 

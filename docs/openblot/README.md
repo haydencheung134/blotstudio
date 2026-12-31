@@ -1,6 +1,6 @@
 # Open Blot
 
-Draft. Licence to be chosen by the author.
+Draft. This specification is under the GNU General Public License, version 3 only (GPL-3.0-only). Anyone may write software that reads or writes the format.
 
 Open Blot is an open file format for a published blot or gel figure together with everything needed to check it: the original image files, the raw pixel samples each panel was cut from, the exact steps that made each panel, and the measurements with the rule that recomputes them. A package is one ordinary zip file, `<figure name>.openblot.zip`, that any unzip tool opens and any browser can show through its `viewer.html`.
 
@@ -12,7 +12,7 @@ Open Blot is an open file format for a published blot or gel figure together wit
 
 Unzip the package (or open `viewer.html`). `openblot.json` lists every file with its SHA-256; `figure/figure.png` is the figure as submitted; each panel in `panels/` has the recipe that remakes it from the raw samples in `sources/`. A signed package carries `signature/signature.json`: it shows whether anything changed after signing and which key signed it. A signature does not say who owns the key: compare its fingerprint with one the author published.
 
-You do not need BlotStudio to check a package. `viewer.html` rebuilds each panel from the raw samples and recomputes each measurement in your browser, offline. The offline verifier page (BlotStudio saves it with `Save offline verifier` in `Settings > Save`) checks the hashes and the signature of a dropped `.openblot.zip`. SPEC.md section 7 says how to do the same with your own code.
+You do not need BlotStudio to check a package. `viewer.html` rebuilds each panel from the raw samples and recomputes each measurement in your browser, offline. The offline verifier page (BlotStudio saves it with `Save offline verifier` in `Settings > Export`) checks the hashes and the signature of a dropped `.openblot.zip`. SPEC.md section 7 says how to do the same with your own code.
 
 ## For tool makers
 

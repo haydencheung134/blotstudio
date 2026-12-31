@@ -2,9 +2,9 @@
 
 All notable changes to BlotStudio are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are the day the installer was built; where a version's boundary is unclear the date is marked `(approximate)`.
 
-## [0.3.13] - 2026-12-31
+## [0.3.14] - 2026-12-31
 
-A library opened in 0.3.13 is upgraded (database version 37) and from then on needs 0.3.13 or newer. BlotStudio first saves a backup of the database as it was (`project.sqlite.pre-v37.bak`) next to it. A library from 0.3.11 also gets a second copy, `project.sqlite.pre-v36.bak`; keep the `pre-v37` one if you want to go back.
+A library opened in 0.3.14 is upgraded (database version 37) and from then on needs 0.3.14 or newer. BlotStudio first saves a backup of the database as it was (`project.sqlite.pre-v37.bak`) next to it. A library from 0.3.11 also gets a second copy, `project.sqlite.pre-v36.bak`; keep the `pre-v37` one if you want to go back.
 
 ### Added
 - DNA ladders in bp and kb: 16 ladders from Bio-Rad (100 bp, 1 kb, EZ Load 100 bp, EZ Load 1 kb), NEB (100 bp, 1 kb, 1 kb Plus, Quick-Load 100 bp, Quick-Load 1 kb Extend) and Thermo Fisher GeneRuler (50 bp, 100 bp, 100 bp Plus, 1 kb, 1 kb Plus, Low Range, Ultra Low Range).
@@ -12,22 +12,27 @@ A library opened in 0.3.13 is upgraded (database version 37) and from then on ne
 - Nine Thermo Fisher protein ladders (kDa): HiMark Pre-stained, HiMark Unstained, iBright Prestained, MagicMark XP Western, PageRuler Plus Prestained, PageRuler Unstained, PageRuler Unstained Broad Range, SeeBlue Pre-stained and Spectra Multicolor Broad Range.
 - Sizes in kDa, kb, bp or nt, also for marks you type by hand. Each ladder uses the unit printed on its reference sheet. On a DNA image you can switch between bp and kb; every mark changes in one undo step.
 - `Settings > Ladders`: a table of every ladder with its maker, product code, type and sizes, a search, and a preview. Tick the ones you want in the ladder list.
-- `Size unit` when you right-click a size label in a figure: write the unit beside, above or below the labels, after every number, or not at all.
-- `Animation speed` under `Motion` in `Settings > Appearance`: `Standard`, `Relaxed` or `Slow`.
+- `Size unit` when you right-click a crop in a figure or its size labels: write the unit beside, above or below the labels, after every number, or not at all. It belongs to that crop, a choice that does not fit is greyed with the reason, and `Use for every crop` gives all crops the same.
+- `Find a setting` in Settings: type a word and use the matching settings where they are.
+- `Tutorials` in Settings: every tour with its own `Start`.
 - New movements: tabs slide in from their side, the contrast handles glide after `Auto`, and after an export a line runs round the figure and the button reads `Exported`.
-- The licence is shown in `Settings > General` and in the Cite window.
+- The licence, in words you can read, in `Settings > General` and in the Cite window, with two examples of where a citation can stand.
 - A Code signing policy page (`docs/code-signing.md`).
 
 ### Changed
-- A new ladder window and new blot labels. The unit stands once above the sizes, placed and waiting sizes are easy to tell apart, and crowded sizes are spread apart. On the blot a label holds only its number.
-- The ladder list shows ten ladders at first. Tick the others in `Settings > Ladders`.
-- Animations are slower by default (`Relaxed`). Choose `Standard` in `Settings > Appearance` for the old speed.
+- Settings is redesigned: 13 pages in groups, one size for every page, one row per setting with switches and short choices, themes shown as pictures, and an X to close. `Save` is now `Export`; `Experimental formats` moved to `Import`; the Figures folder moved to `Export`; `Antibody catalogue` is now `Antibodies`.
+- Motion is one choice, `Speed`: `Off`, `Fades only`, `Standard`, `Relaxed` or `Slow`, with `Follow Windows`. Animations are slower by default (`Relaxed`); choose `Standard` for the old speed.
+- A new ladder window and new blot labels. The unit stands once above the sizes, placed and waiting sizes are easy to tell apart, and crowded sizes are spread apart. On the blot a label holds only its number, and on an image without a crop it stands left of its dot.
+- The ladder list has a `Protein` / `DNA` / `RNA` switch at its top and shows ten ladders at first. Tick the others in `Settings > Ladders`.
 - One unit family per image: kDa, nt and bp / kb do not mix on one image, and the ladders that do not fit are greyed out.
 - New figures write the unit once beside their size labels. Figures you already have look as before until you choose a `Size unit`.
+- The citation now reads `Created in BlotStudio <version>.`
 - Releases are now built by GitHub Actions from the public source code.
 - Contributions are licensed under GPL-3.0 only, like the project.
 
 ### Fixed
+- With the Ladder tool a click on the image always does something: it places the next size even close beside a mark or on its line, and a click that cannot place says why.
+- The arrow of `Finish` opens its menu again after `Save as`, Escape and other entries that only closed the list.
 - BlotStudio no longer uses the network by itself: it could download a spelling dictionary, and it looked for a proxy at start. Spelling underlines are gone with the dictionary.
 - Quick clicks on a ladder place one size after the other instead of the same size again.
 - The pictures on the welcome page are turned together with their blot, and the Gallery star has the right colour.

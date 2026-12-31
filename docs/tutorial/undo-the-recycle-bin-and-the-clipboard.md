@@ -7,7 +7,7 @@
 
    ![The Recycle Bin window, empty.](../images/tutorial/recycle-bin.png)
 3. **The Clipboard window.** Press the clipboard button in the top bar to see the latest things you copied; click one to paste it.
-4. **Cite.** Press the `Cite` button in the top bar (`Cite BlotStudio`) for what to state when you publish (antibodies, ladder).
+4. **Cite.** Press the `Cite` button in the top bar (`Cite BlotStudio`) for the sentence to put in a paper and what else to state (antibodies, ladder).
 
 ---
 

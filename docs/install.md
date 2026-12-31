@@ -4,7 +4,7 @@ BlotStudio is built and tested on Windows 10 and 11. macOS and Linux: not tested
 
 ## Install
 
-1. Open the [Releases page](https://github.com/haydencheung134/blotstudio/releases) on GitHub and download the newest `BlotStudio Setup <version>.exe` (for this version, `BlotStudio Setup 0.3.13.exe`). The installers come from that page.
+1. Open the [Releases page](https://github.com/haydencheung134/blotstudio/releases) on GitHub and download the newest `BlotStudio Setup <version>.exe` (for this version, `BlotStudio Setup 0.3.14.exe`). The installers come from that page.
 2. Run the file. The installer is not signed yet, so Windows SmartScreen may show a blue window that says `Windows protected your PC`. This is expected for an unsigned program. Press `More info`, then `Run anyway`.
 3. Follow the installer. It lets you choose the folder BlotStudio is installed into, and it adds a shortcut to the desktop.
 4. Start BlotStudio from the Start menu or the shortcut.
@@ -61,7 +61,7 @@ While a computer has the library open, BlotStudio keeps a small note in the libr
 
 When BlotStudio lets the library go (at quit, when you switch library, or when it releases it by itself), the note stays in the folder with a fingerprint of the database. It never blocks another computer. The next time this computer opens the library it writes a new note over it. Another computer that opens the library before the sync app has brought the newest database sees `Waiting for OneDrive to bring the newest version…`, which names the computer that saved last and goes on by itself when the file arrives (`Open this copy anyway` and `Cancel` are there too).
 
-`Settings > Storage` has `Release the library when idle` (`Off`, 2, 5, 10, 15 or 30 minutes; 5 is the default). After that time without use, when the window has been minimised for a minute, or when the computer goes to sleep, BlotStudio releases the library and shows a small pill next to the library button, `Library idle: released`. Clicks, key presses and scrolling in the window count as use, as edits do; moving the mouse alone does not. Click the pill, or click or press a key anywhere, to continue: if the library was changed on another computer in the meantime, BlotStudio loads it again and says `Library reloaded: it was changed on another computer.`.
+`Settings > Storage` has `Release when idle` (`Off`, 2, 5, 10, 15 or 30 minutes; 5 is the default). After that time without use, when the window has been minimised for a minute, or when the computer goes to sleep, BlotStudio releases the library and shows a small pill next to the library button, `Library idle: released`. Clicks, key presses and scrolling in the window count as use, as edits do; moving the mouse alone does not. Click the pill, or click or press a key anywhere, to continue: if the library was changed on another computer in the meantime, BlotStudio loads it again and says `Library reloaded: it was changed on another computer.`.
 
 ## Upgrading
 

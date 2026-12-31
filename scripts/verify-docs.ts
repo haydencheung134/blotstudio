@@ -152,9 +152,11 @@ check(big.length === 0, `every picture is at most 400 KB (${big.map(rel).join(',
 // A label (DEFAULT rule): starts with a capital letter, at most 6 words, not a file name, not a key name. A menu path `A > B` is checked part by part.
 // A label the app builds from parts at run time cannot be found whole: it goes on LABEL_ALLOW with the reason.
 const LABEL_ALLOW: Record<string, string> = {
+  'No RNA ladders chosen': 'built as `No ${type} ladders chosen` (MwLadderPanel.tsx)',
+  'Use the default 10': 'the button is `Use the default ` + the number of default ladders (LadderSettings.tsx)',
+  'Import.': 'the tail of shareExperimentalText (`... turn it on in Settings > ` + the page title + `.`), split at ` > `',
   // the Finish entries no longer name a format since the format row moved above them (`Save to library · PNG` is gone), so those four entries left the list
   'Save to library': 'built as SAVE_WORD + ` to library` in finishMenu.ts (also named whole in the tutorial)',
-  'Add to Claude Desktop': 'the button is `Add to ` + the picked app (SettingsModal)',
   'Use … instead': 'the split dialog button is `Use <file name> instead`; the docs stand the name in with …',
   'Finish ▾': 'the button is FINISH_LABEL and FINISH_ARROW side by side (finishMenu.ts)',
   // the FAQ and the tutorial of the docs commit before wave 296 (FAQ to 51 questions, full written tutorial)
@@ -178,8 +180,7 @@ const LABEL_ALLOW: Record<string, string> = {
   'Add <name> to this library?': 'built by shareAddTitle(name) in src/shared/shareTypes.ts; the docs stand the name in with <name>',
   'From <library>, shared <date>: ...': "the add dialog's line, built in the main process (src/main/share/addShare.ts fromLine); the docs stand the parts in",
   'Shared from <library> on <date>': 'built by sharedFromLine(library, date) in src/shared/shareTypes.ts',
-  'You added this on <date>.': 'built by shareAddedBeforeText(date) in src/shared/shareTypes.ts',
-  'Instrument file formats.': 'the tail of shareExperimentalText (`... turn it on in Settings > ` + the page title `Instrument file formats` + `.`), split at ` > `; the page title itself is in settingsPages.ts'
+  'You added this on <date>.': 'built by shareAddedBeforeText(date) in src/shared/shareTypes.ts'
 }
 const KEY_NAME = /^(Ctrl|Alt|Shift|Cmd|Enter|Esc|Escape|Tab|Delete|Home|End|F\d+|Up|Down|Left|Right)\b/
 const isLabel = (s: string): boolean =>

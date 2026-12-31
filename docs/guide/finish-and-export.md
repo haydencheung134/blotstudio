@@ -45,7 +45,7 @@ The file goes where you chose; its passport is still written into the library's 
 
 A copy also writes the figure's passport into the library.
 
-`Settings > Save > Figure background` chooses what is behind a copied figure and a saved PNG file: `Transparent` (the default; cells without their own fill and the space around the figure show what is behind them, so a copy pasted on a dark slide stays clean) or `White`. A cell's own fill, text, crops and lines are the same either way. TIFF is always white, SVG has no background, and the figure page in the editor stays white. Other things you can copy:
+`Background` in `Settings > Export` chooses what is behind a copied figure and a saved PNG file: `Transparent` (the default; cells without their own fill and the space around the figure show what is behind them, so a copy pasted on a dark slide stays clean) or `White`. A cell's own fill, text, crops and lines are the same either way. TIFF is always white, SVG has no background, and the figure page in the editor stays white. Other things you can copy:
 
 - `Copy legend text` puts a figure legend and a methods paragraph on the clipboard, written from what BlotStudio knows about the figure (sources, display settings, scaling).
 - On an image, right-click a crop and choose `Copy as image` (Ctrl+Shift+C) for a picture of that crop alone.
@@ -85,7 +85,7 @@ Right-click a single figure in the `Gallery` for the same format row, then `Copy
 - **The original files are never changed.** A save writes new files only: the figure picture and its passport.
 - **Where files go.** `Save to library` writes into the library's `Exports` folder. The passport always goes into the library's `passports` folder, one folder per figure, replaced at the figure's next save or copy.
 - **What is in the menu inside a review package.** Only `Copy` and `Re-draw and compare`; nothing can be saved into a package.
-- **Citation.** The `Cite` button in the top bar lists what is worth stating when you publish (antibodies, ladder).
+- **Citation.** The `Cite` button in the top bar gives the sentence `Copy citation` copies and lists what is worth stating when you publish (antibodies, ladder).
 
 ## See also
 

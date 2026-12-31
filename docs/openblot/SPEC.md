@@ -1,6 +1,6 @@
 # Open Blot package format, version 1.0-draft
 
-Draft. Licence to be chosen by the author.
+Draft. This specification is under the GNU General Public License, version 3 only (GPL-3.0-only). Anyone may write software that reads or writes the format.
 
 Status: first full draft (2026-12-24), written from what BlotStudio 0.3.7 really writes. It is for people who make image tools, run journals or check figures. Nothing here needs BlotStudio: every file can be read with ordinary tools.
 
@@ -170,7 +170,7 @@ Three checks, from the cheapest. Each needs only a zip reader, SHA-256 and (for 
    4. Compare the result with `panel.png`. The reference program reports the mean absolute difference in levels and the share of values within 4 levels. It calls the panel matched when the mean is at most 2 and at least 99 % are within 4.
 3. **Recompute each measurement.** For every region of `quantification.json`, run the six steps of section 6 on `region.bin` and compare with the stored `rawIntegratedDensity`, `pixelCount` and `meanPerPixel`. Integer samples give the stored numbers exactly. The interactive figure reports `Matches`, or `Differs` with the percentage.
 
-**With a browser.** The package's `viewer.html` does all three checks offline, and so does the offline passport verifier page that BlotStudio saves (`Settings > Save`, `Save offline verifier`). Drop the `.openblot.zip` on the page: it lists every file as `Unchanged`, `Changed`, `Missing` or `Not listed` and shows the signature result (section 8). The page cannot draw a figure from scratch; `viewer.html` rebuilds panels and recomputes measurements. Neither page sends anything over the network.
+**With a browser.** The package's `viewer.html` does all three checks offline, and so does the offline passport verifier page that BlotStudio saves (`Settings > Export`, `Save offline verifier`). Drop the `.openblot.zip` on the page: it lists every file as `Unchanged`, `Changed`, `Missing` or `Not listed` and shows the signature result (section 8). The page cannot draw a figure from scratch; `viewer.html` rebuilds panels and recomputes measurements. Neither page sends anything over the network.
 
 **`viewer.html` is listed in its empty form.** The package's `viewer.html` embeds `openblot.json` and `signature/signature.json`, and both of those list `viewer.html`, so a hash of the whole file could never be written. Its entry in `files[]` and in the signed statement's `files` (size and SHA-256) is therefore of the file with the content of its first `<script type="application/json" id="openblot-data">` element replaced by the four characters `null` (exactly the empty viewer of the same BlotStudio version). A checker hashes `viewer.html` the same way; every other file is hashed as it is. The files embedded in the viewer are each checked against the same lists by the viewer itself.
 

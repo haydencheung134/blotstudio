@@ -45,4 +45,4 @@ Everything arrives as ordinary items of your library, fully editable. Each figur
 - `<n> images were already in your library: added as copies.` The same original files were already in your library; the shared images are added as their own copies, because their crops and display can differ.
 - `Made by a newer BlotStudio (<version>): <n> things it holds were left out: ...` The share was made by a newer version. It is added anyway; the parts this version does not know are listed and left out. Install the newer version to get them too.
 - `Font <name> is not on this computer; shown in <name>.` A shared figure uses a font this computer does not have. The figure is shown in a stand-in font.
-- `Needs the experimental <format> import: turn it on in Settings > Instrument file formats.` The image's file type is read only with `Experimental instrument formats` on.
+- `Needs the experimental <format> import: turn it on in Settings > Import.` The image's file type is read only with `Experimental formats` on.

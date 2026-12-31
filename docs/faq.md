@@ -59,7 +59,7 @@ BlotStudio tells you. When you open a library that another computer still has op
 
 ### What does `Library idle: released` mean?
 
-After a few minutes without use (5 by default), when the window has been minimised for a minute, or when the computer sleeps, BlotStudio lets go of the library so that another computer can open it safely. Nothing is lost. Click the pill, or click or press a key anywhere, to carry on; if the library was changed elsewhere in the meantime, BlotStudio loads it again. Set the time, or turn this off, with `Release the library when idle` in `Settings > Storage`. See [Open on two computers](install.md#open-on-two-computers).
+After a few minutes without use (5 by default), when the window has been minimised for a minute, or when the computer sleeps, BlotStudio lets go of the library so that another computer can open it safely. Nothing is lost. Click the pill, or click or press a key anywhere, to carry on; if the library was changed elsewhere in the meantime, BlotStudio loads it again. Set the time, or turn this off, with `Release when idle` in `Settings > Storage`. See [Open on two computers](install.md#open-on-two-computers).
 
 ### What does "This library has two versions" mean?
 
@@ -89,7 +89,7 @@ Typhoon `.gel` and `.img` with `.inf`, Bio-Rad `.1sc`, `.scn` and `.mscn`, LI-CO
 
 ### Can new scans be imported by themselves?
 
-Yes. In `Settings > Import`, turn on `Watch a folder`, press `Choose folder` (a folder outside the library, for example where your imager saves), and choose where they go with `Into`. New TIFF, PNG, JPEG, GIF and SVG files saved there are imported once each file is complete, and a card says `Imported <n> new files`; press `Go to new import` to open the newest, or `Done`. Files already in the folder when you choose it are left alone, subfolders are not watched, and instrument files such as `.gel` or `.scn` are counted on the card as needing `Import`. The setting is kept for each library.
+Yes. In `Settings > Import`, under `Watch a folder`, turn on `Import new files automatically`, press `Choose folder` (a folder outside the library, for example where your imager saves), and choose where they go with `Into`. New TIFF, PNG, JPEG, GIF and SVG files saved there are imported once each file is complete, and a card says `Imported <n> new files`; press `Go to new import` to open the newest, or `Done`. Files already in the folder when you choose it are left alone, subfolders are not watched, and instrument files such as `.gel` or `.scn` are counted on the card as needing `Import`. The setting is kept for each library.
 
 ### How do I put two channels of one blot together?
 
@@ -127,7 +127,7 @@ In `Transfer edits` on the right, press `Copy all edits` on the image that looks
 
 ### Can I record which antibody I used?
 
-Yes. Each crop has an `Antibody` section with `Antibody`, `Product code`, `Supplier` and `Dilution`. As you type, BlotStudio suggests antibodies used before in this library, then entries from your own list in `Settings > Antibody catalogue` (added with `Import list (CSV)`). The record goes into the Figure Passport of every figure that uses the crop. See [Record the antibody](guide/crops-and-display.md#record-the-antibody).
+Yes. Each crop has an `Antibody` section with `Antibody`, `Product code`, `Supplier` and `Dilution`. As you type, BlotStudio suggests antibodies used before in this library, then entries from your own list in `Settings > Antibodies` (added with `Import list (CSV)`). The record goes into the Figure Passport of every figure that uses the crop. See [Record the antibody](guide/crops-and-display.md#record-the-antibody).
 
 ### What if my scan is clipped at the detector?
 
@@ -187,7 +187,7 @@ Yes. Choose `PDF` in the same format row. The PDF is a vector page the size of t
 
 ### Why does my copied or PNG figure have a see-through background?
 
-`Transparent` is the default, so a figure pasted on a dark slide has no white box around it. Cells with their own fill, the text, crops and lines look the same either way. To get white, set `Settings > Save > Figure background` to `White`. TIFF is always white. See [Copy a figure into another program](guide/finish-and-export.md#copy-a-figure-into-another-program).
+`Transparent` is the default, so a figure pasted on a dark slide has no white box around it. Cells with their own fill, the text, crops and lines look the same either way. To get white, set `Background` in `Settings > Export` to `White`. TIFF is always white. See [Copy a figure into another program](guide/finish-and-export.md#copy-a-figure-into-another-program).
 
 ### How do I put symbols, a sample key or different gaps in a figure?
 
@@ -211,7 +211,7 @@ It is the record BlotStudio writes every time you save or copy a figure: which o
 
 ### How does someone check a Figure Passport?
 
-In BlotStudio, open `Settings > Save`, press `Verify passport` and pick the saved figure or its `passport.json`; each fact is checked against the files and the library. Someone without BlotStudio can use the offline verifier page: press `Save offline verifier` on the same page and send them the file. It works in any browser, without the internet. See [Check a saved figure](guide/passport-and-review-packages.md#check-a-saved-figure).
+In BlotStudio, open `Settings > Export`, press `Verify passport` and pick the saved figure or its `passport.json`; each fact is checked against the files and the library. Someone without BlotStudio can use the offline verifier page: press `Save offline verifier` on the same page and send them the file. It works in any browser, without the internet. See [Check a saved figure](guide/passport-and-review-packages.md#check-a-saved-figure).
 
 ### If I change a crop, do my figures change too?
 
@@ -231,7 +231,7 @@ No. A signature proves that the files are unchanged since signing and that they 
 
 ### Can a journal check my figure without BlotStudio?
 
-Yes. The package is an ordinary zip file. Its `viewer.html` opens in any current browser, offline, and rebuilds each panel and recomputes each measurement. The offline verifier page (`Settings > Save`, `Save offline verifier`) checks the hashes and the signature. A journal that writes its own tool follows the open specification. See [Check a package](guide/publishing.md#check-a-package).
+Yes. The package is an ordinary zip file. Its `viewer.html` opens in any current browser, offline, and rebuilds each panel and recomputes each measurement. The offline verifier page (`Settings > Export`, `Save offline verifier`) checks the hashes and the signature. A journal that writes its own tool follows the open specification. See [Check a package](guide/publishing.md#check-a-package).
 
 ### What does **Rebuild** mean?
 
@@ -263,11 +263,11 @@ Double-click its `.blotshare` file, press `Open shared file` in the library wind
 
 ### Can an AI assistant turn a picture of an old figure into a BlotStudio figure?
 
-Yes, if you allow Pictures and `Suggest changes` in `Settings > AI assistants`. Import the picture, right-click it and choose `Convert to figure with AI…`, copy the request into your assistant, and accept the figure that appears in `Suggestions`. One step in `Undo` removes it again. Check every label: an assistant can misread text. See [Convert an old figure with AI](guide/ai-assistants.md#convert-an-old-figure-with-ai).
+Yes, if you allow pictures and turn on `Suggest changes` in `Settings > AI assistants`. Import the picture, right-click it and choose `Convert to figure with AI…`, copy the request into your assistant, and accept the figure that appears in `Suggestions`. One step in `Undo` removes it again. Check every label: an assistant can misread text. See [Convert an old figure with AI](guide/ai-assistants.md#convert-an-old-figure-with-ai).
 
 ### Can an AI assistant change my data?
 
-No. AI access is off until you turn it on, and even then it is read only: an assistant can never change images, display settings, crops, marks or measurements. Pictures are given only if you tick them. File paths on your disk, the scanner user name and scan comments are never given out. If you also tick `Suggest changes (you accept each one in BlotStudio)`, an assistant can propose a rename, a note, a tag or an entry or protein name; nothing changes until you accept it under `Suggestions (<n>)`. See [AI assistants](guide/ai-assistants.md#good-to-know) and [Suggested changes](guide/ai-assistants.md#suggested-changes).
+No. AI access is off until you turn it on, and even then it is read only: an assistant can never change images, display settings, crops, marks or measurements. Pictures are given only if you turn them on. File paths on your disk, the scanner user name and scan comments are never given out. If you also turn on `Suggest changes`, an assistant can propose a rename, a note, a tag or an entry or protein name; nothing changes until you accept it under `Suggestions (<n>)`. See [AI assistants](guide/ai-assistants.md#good-to-know) and [Suggested changes](guide/ai-assistants.md#suggested-changes).
 
 ### Which AI apps can I connect?
 
@@ -289,7 +289,7 @@ Press the `?` button at the right end of the top bar, or `Start the tutorial` on
 
 ### How do I make animations faster?
 
-Open `Settings > Appearance` and set `Animation speed` to `Standard`. `Motion` set to `Reduced` or `Off` takes most movement away. See [Settings and shortcuts](guide/settings-and-shortcuts.md#appearance).
+Open `Settings > Appearance` and set `Speed` to `Standard`. `Fades only` or `Off` takes most movement away. See [Settings and shortcuts](guide/settings-and-shortcuts.md#appearance).
 
 ## Troubleshooting
 
@@ -299,7 +299,7 @@ The message `Could not open that library: its database is in use or locked by an
 
 ### Images open slowly, or the library takes a lot of space.
 
-BlotStudio keeps previews and decoded scans so that images open fast. `Settings > Storage` shows how much they take; set a `Cache size limit (GB)` or press `Clear caches`. Originals, the database and backups are never touched by this. See [Storage](guide/settings-and-shortcuts.md#storage).
+BlotStudio keeps previews and decoded scans so that images open fast. `Settings > Storage` shows how much they take; set a `Size limit` or press `Clear` beside `Clear caches`. Originals, the database and backups are never touched by this. See [Storage](guide/settings-and-shortcuts.md#storage).
 
 ### How do I report a bug?
 

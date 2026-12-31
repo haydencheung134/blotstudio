@@ -35,7 +35,7 @@ The check only reads. It never changes the figure, the file or the library.
 
 People without BlotStudio (an editor, a reviewer, a co-author) can check passports in their web browser.
 
-1. Open `Settings > Save` and press `Save offline verifier`.
+1. Open `Settings > Export` and press `Save offline verifier`.
 2. Choose where to save it. BlotStudio says `Saved:` and the place.
 3. Send the file `BlotStudio passport verifier.html` with the figures.
 
@@ -51,7 +51,7 @@ A review package is one `.blotreview` file holding the chosen figures, every ima
 
 Creating a package locks its figures, so they stay as you sent them. Unlock a figure if you need to change it later; the package already sent does not change.
 
-Two settings in `Settings > Save` decide what goes in:
+Two settings in `Settings > Export` decide what goes in:
 
 - `Include names, comments and file paths (open review)`: off by default. Off, the package leaves out the folders of each file name, the scanner user name, scan comments and raw instrument metadata, so it suits a blinded review.
 - `Review packages: include every channel of a used image set`: on, every channel of each image set a figure uses goes in; off, only the channels the figures need.

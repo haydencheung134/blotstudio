@@ -27,7 +27,7 @@ A library is an ordinary folder that holds your images, crops, figures and their
 1. Work on one computer at a time. Close BlotStudio on the first computer and let OneDrive finish syncing.
 2. Open the library on the second computer. If the first computer still has it open, the dialog `This library is open on another computer` names it: press `Cancel` and close BlotStudio there, or press `Open anyway`.
 3. If the newest save has not arrived yet, `Waiting for OneDrive to bring the newest version…` shows and goes on by itself when the file arrives.
-4. When you leave BlotStudio alone for a while (5 minutes by default), it releases the library and shows `Library idle: released`. Click the pill, or click or press a key anywhere, to carry on. Change the time in `Settings > Storage` under `Release the library when idle`.
+4. When you leave BlotStudio alone for a while (5 minutes by default), it releases the library and shows `Library idle: released`. Click the pill, or click or press a key anywhere, to carry on. Change the time in `Settings > Storage` under `Release when idle`.
 
 If the sync app ever keeps two copies of the database, the dialog `This library has two versions` lets you choose `Open with project.sqlite` or `Use … instead`. See [Keeping a library in OneDrive](../install.md#keeping-a-library-in-onedrive).
 

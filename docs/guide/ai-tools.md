@@ -1,6 +1,6 @@
 # AI assistant tools
 
-BlotStudio can run a small local server (MCP, over stdio: no network port) so an AI assistant such as Claude Desktop or Claude Code can look at your library. It is off until you turn on `Allow AI assistants to read my libraries` in Settings > AI assistants. Every call is listed in `Show log` (tool name, time and size; never the contents).
+BlotStudio can run a small local server (MCP, over stdio: no network port) so an AI assistant such as Claude Desktop or Claude Code can look at your library. It is off until you turn on `Let AI assistants read my libraries` in `Settings > AI assistants`. Every call is listed in `Show log` (tool name, time and size; never the contents).
 
 What an assistant can and cannot do:
 
@@ -47,4 +47,4 @@ What an assistant can and cannot do:
 
 ## Connect an assistant
 
-Settings > AI assistants has `Add to` buttons for the supported AI apps and `Copy configuration` for other MCP clients. The assistant sees only the library you last opened.
+`Settings > AI assistants` has an `Add` button for each supported AI app and `Copy configuration` for other MCP clients. The assistant sees only the library you last opened.
