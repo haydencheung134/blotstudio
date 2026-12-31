@@ -64,6 +64,7 @@ function cellStyleName(keys: Set<string>): string {
     else if (key === 'wrap') names.add('Wrap text')
     else if (key === 'verticalScript' || key === 'verticalScriptRanges') names.add('Superscript or subscript')
     else if (key === 'styleRanges') names.add('Format text')
+    else if (key === 'mwUnitPosition') names.add('Change size unit')
     else names.add('Change cell format')
   }
   return names.size === 1 ? [...names][0] : 'Change cell format'

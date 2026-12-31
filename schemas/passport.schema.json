@@ -81,7 +81,7 @@
         },
         "mwUnitPosition": {
           "title": "Size unit position",
-          "description": "Where the figure's size labels show their unit: beside (once, beside the labels), above, below, each (after every number) or none. Absent for a figure without this setting: no unit for kDa, the unit after every number for the others.",
+          "description": "Where the size labels of a crop without a choice of its own show their unit: beside (once, beside the labels), above, below, each (after every number) or none. Absent for a figure without this setting: no unit for kDa, the unit after every number for the others.",
           "enum": [
             "beside",
             "above",
@@ -1151,6 +1151,17 @@
                 "nt"
               ]
             }
+          },
+          "mwUnitPosition": {
+            "title": "Size unit position of this crop",
+            "description": "Where this crop's size labels show their unit, when the crop has a choice of its own: beside, above, below, each or none (see figure.mwUnitPosition). Absent when the crop follows the figure's setting.",
+            "enum": [
+              "beside",
+              "above",
+              "below",
+              "each",
+              "none"
+            ]
           },
           "quantificationRegions": {
             "title": "Quantification regions",

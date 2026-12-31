@@ -21,7 +21,18 @@ export interface ContextMenuItem {
   // ONLY these entries; every other entry is not shown.
   inPackage?: boolean
   // Prompt 335: a set of choices, one of them current (ticked), opened beside the entry (hover, click, Enter or Right); the entry itself then does nothing else
-  choices?: Array<{ label: string; checked: boolean; onClick: () => void }>
+  choices?: ContextMenuChoice[]
+}
+
+// Prompt 342 (SU-3, SU-4): `note` is a line shown under the label (why a choice is greyed, or what it does not do); an `action` is not one of the choices: it stands last, after a line, and is
+// never ticked
+export interface ContextMenuChoice {
+  label: string
+  checked: boolean
+  onClick: () => void
+  disabled?: boolean
+  note?: string
+  action?: boolean
 }
 
 export interface ContextMenuDivider {

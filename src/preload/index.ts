@@ -333,6 +333,7 @@ const figurePanels: FigurePanelApi = {
   updateColumnWidths: (panelId, columnStarts, newWidthPx) => ipcRenderer.invoke('figurePanels:updateColumnWidths', panelId, columnStarts, newWidthPx),
   updateRowHeightOverride: (rowId, heightOverridePx) => ipcRenderer.invoke('figurePanels:updateRowHeightOverride', rowId, heightOverridePx),
   updateRowHeightOverrides: (rowIds, heightOverridePx) => ipcRenderer.invoke('figurePanels:updateRowHeightOverrides', rowIds, heightOverridePx),
+  updateCropMwUnitPosition: (cellId, position) => ipcRenderer.invoke('figurePanels:updateCropMwUnitPosition', cellId, position),
   updateMwUnitPosition: (panelId, position) => ipcRenderer.invoke('figurePanels:updateMwUnitPosition', panelId, position),
   updateRowSpacing: (panelId, rowSpacingPx) => ipcRenderer.invoke('figurePanels:updateRowSpacing', panelId, rowSpacingPx),
   updateColumnSpacing: (panelId, columnSpacingPx) => ipcRenderer.invoke('figurePanels:updateColumnSpacing', panelId, columnSpacingPx),

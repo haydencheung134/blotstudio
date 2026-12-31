@@ -345,6 +345,20 @@ export function findGoverningCropCell(labelCell: FigureCellRow, cellsInRow: Figu
   return candidate
 }
 
+// Prompt 342 (SU-1, SU-2): the size-label cells one `Size unit` choice covers. For a crop cell: the label cell on its left and the one on its right, whichever exist. For a label cell:
+// those of the crop it belongs to, or only itself when no crop stands beside it. Anything else: none.
+export function mwLabelCellsOf(cell: FigureCellRow, cellsInRow: FigureCellRow[]): FigureCellRow[] {
+  const cropOf = (c: FigureCellRow): FigureCellRow | null | undefined => {
+    const ref = c.content_type === 'text' ? tryParseBoundAnnotationJson(c.text_value) : null
+    if (ref?.sideRelativeToImage !== 'right') return undefined // not a size label
+    return findGoverningCropCell(c, cellsInRow, ref.annotationId, ref.labelSide ?? ref.markSide ?? 'right')
+  }
+  const crop = cell.content_type === 'crop' ? cell : cropOf(cell)
+  if (crop === undefined) return []
+  if (crop === null) return [cell]
+  return cellsInRow.filter((c) => cropOf(c)?.id === crop.id)
+}
+
 // Translates the (row, column)-keyed selection (useCellSelection.ts) into actual figure_cells.id
 // values, deduping — several selected slots within one merged cell's span all resolve to that
 // one primary cell's id. `rows` must be the SAME array index-order computeLayout was called with

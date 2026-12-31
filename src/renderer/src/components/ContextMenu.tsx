@@ -100,21 +100,27 @@ function ContextMenu(): JSX.Element | null {
             {openChoices === entry.label && (
               <div className="bs-context-menu bs-context-menu-choices" role="menu" aria-label={entry.label} ref={placeChoices}>
                 {entry.choices.map((choice) => (
-                  <button
-                    key={choice.label}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={choice.checked}
-                    className="bs-btn-bare bs-context-menu-item"
-                    data-menu-label={choice.label}
-                    onClick={() => {
-                      hideContextMenu()
-                      choice.onClick()
-                    }}
-                  >
-                    <span className="bs-context-menu-icon" aria-hidden="true">{choice.checked && <svg className="bs-context-menu-tick" viewBox="0 0 12 12"><path d="m2.5 6.5 2.5 2.5 4.5-6" /></svg>}</span>
-                    {choice.label}
-                  </button>
+                  <Fragment key={choice.label}>
+                    {choice.action && <div className="bs-context-menu-divider" />}
+                    <button
+                      type="button"
+                      role={choice.action ? 'menuitem' : 'menuitemradio'}
+                      aria-checked={choice.action ? undefined : choice.checked}
+                      className="bs-btn-bare bs-context-menu-item"
+                      data-menu-label={choice.label}
+                      disabled={choice.disabled}
+                      onClick={() => {
+                        hideContextMenu()
+                        choice.onClick()
+                      }}
+                    >
+                      <span className="bs-context-menu-icon" aria-hidden="true">{choice.checked && <svg className="bs-context-menu-tick" viewBox="0 0 12 12"><path d="m2.5 6.5 2.5 2.5 4.5-6" /></svg>}</span>
+                      <span>
+                        <span className="bs-context-menu-choice-label">{choice.label}</span>
+                        {choice.note && <span className="bs-context-menu-note">{choice.note}</span>}
+                      </span>
+                    </button>
+                  </Fragment>
                 ))}
               </div>
             )}

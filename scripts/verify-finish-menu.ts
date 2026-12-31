@@ -3,8 +3,9 @@
 //   figure now says `Save`; `Save to library` writes <library>/Exports/<name>/<name>.<ext> with the passport folder beside it (by the one existing writer), a clash gets ` (2)` and
 //   never overwrites; the toast has Show figure / Show passport / Save a copy elsewhere (Prompt 307 names); `Save to another folder` remembers its folder; Verify reads a file inside the library
 //   and a whole copied library still verifies; a review package cache copy is refused.
+//   Prompt 342 (FX-6): in the REAL built app (needs `npm run build`), after a save elsewhere one press on the arrow, by mouse or keyboard, opens the menu again.
 //   npx tsc -p tsconfig.scripts.json && env -u ELECTRON_RUN_AS_NODE npx electron out-scripts/scripts/verify-finish-menu.js
-import { app } from 'electron'
+import { app, dialog } from 'electron'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -25,6 +26,11 @@ import { PASSPORT_HTML_NAME, PASSPORT_PDF_NAME } from '../src/shared/passport/re
 import type { ExportLayoutRecord } from '../src/shared/passport/passportTypes'
 import { FINISH_ARROW, FINISH_ENTRIES, FINISH_LABEL, FIGURE_SAVE_FORMATS, SAVE_WORD, copyFormatFor, finishDefaultAction, finishEntries, finishEntryLabel } from '../src/renderer/src/components/figures/finishMenu'
 import { DEFAULT_SETTINGS } from '../src/shared/appSettingsTypes'
+import { buildFixture } from './helpers/qaFixture'
+import { buildProblem, launchRealApp, prepareRealApp } from './helpers/realApp'
+
+const appRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-342-finish-'))
+prepareRealApp(path.join(appRoot, 'ud-normal'))
 
 const log: string[] = []
 let failures = 0
@@ -207,10 +213,68 @@ async function fileChecks(): Promise<void> {
   }
 }
 
+// FX-6: the menu's pin must go with the menu, whatever closed it
+async function arrowChecks(): Promise<void> {
+  log.push('8. the arrow after a save elsewhere (the real app)')
+  const problem = buildProblem()
+  check(problem === null, `the real app can be started (${problem ?? 'yes'})`)
+  if (problem) return
+  await buildFixture(appRoot)
+  const a = await launchRealApp(appRoot)
+  await a.clickEl(`b => (b.textContent || '').trim() === 'Assemble'`)
+  await a.sleep(800)
+  await a.js(`[...document.querySelectorAll('.bs-tree-cell--name')].find((e) => (e.textContent || '').trim().startsWith('Figure 2')).click()`)
+  const ready = `document.querySelector('.bs-figure-grid-canvas')?.dataset.rowCenters && document.querySelector('.bs-figure-grid-finish-arrow') && !document.querySelector('.bs-figure-grid-finish-arrow').disabled`
+  check(await a.waitFor(ready, 10000), 'a figure is open')
+  await a.sleep(800)
+  const open = `document.querySelector('[data-finish-entry="saveElsewhere"]')`
+  const closed = `!${open}`
+  const answers: string[] = []
+  ;(dialog as unknown as { showSaveDialog: () => Promise<{ canceled: boolean; filePath?: string }> }).showSaveDialog = async () => {
+    const filePath = path.join(appRoot, `elsewhere ${answers.length + 1}.png`)
+    answers.push(filePath)
+    return { canceled: false, filePath }
+  }
+  const press = async (key: string): Promise<void> => {
+    await a.js(`document.querySelector('.bs-figure-grid-finish-arrow').focus()`)
+    a.win.webContents.sendInputEvent({ type: 'keyDown', keyCode: key })
+    a.win.webContents.sendInputEvent({ type: 'char', keyCode: key === 'Enter' ? '\r' : key })
+    a.win.webContents.sendInputEvent({ type: 'keyUp', keyCode: key })
+  }
+  // an element's click without a pointer over it: the menu is opened by the press alone, never by hovering
+  const click = (): Promise<unknown> => a.js(`document.querySelector('.bs-figure-grid-finish-arrow').click()`)
+  await a.hover(5, 790)
+  a.win.webContents.focus()
+  for (const [name, again] of [['one click', click], ['Enter on the arrow', () => press('Enter')]] as const) {
+    await click()
+    check(await a.waitFor(open, 3000), 'the arrow opens the menu')
+    const n = answers.length
+    await a.js(`${open}.click()`)
+    let saved = false
+    for (let i = 0; i < 200 && !saved; i++) {
+      saved = answers.length === n + 1 && fs.existsSync(answers[n]) && (await a.js<boolean>(`Boolean(${ready})`))
+      if (!saved) await a.sleep(100)
+    }
+    check(saved && (await a.js<boolean>(closed)), 'the figure is saved elsewhere and the menu is closed')
+    await again()
+    check(await a.waitFor(open, 3000), `FX-6: after it, ${name} opens the menu again`)
+    await click()
+    check(await a.waitFor(closed, 3000), 'the next press closes it')
+  }
+  await click()
+  await a.waitFor(open, 3000)
+  a.win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' })
+  a.win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' })
+  check(await a.waitFor(closed, 3000), 'Escape closes the menu')
+  await click()
+  check(await a.waitFor(open, 3000), 'FX-6: after Escape too, one click opens it')
+}
+
 async function main(): Promise<void> {
   try {
     plainChecks()
     await fileChecks()
+    await arrowChecks()
   } catch (error) {
     log.push(`  FAIL page run failed: ${error instanceof Error ? error.stack : String(error)}`)
     failures++

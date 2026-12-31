@@ -5,6 +5,7 @@
 //      those of a figure row that never had the column;
 //   3. the REAL exporter on a figure with a protein and a DNA crop: SVG, PNG (the unit's own ink) and PDF (text positions) have the unit at one place; Open Blot carries kb;
 //   4. the REAL built app: the `Size unit` menu, every choice drawn on the canvas at the place of the export; screenshots in BS_SHOTS_DIR.
+//   5. Prompt 342 (spec Rev 358 SU-1..SU-5): the choice of ONE crop, in the library (what copies it, what does not, `Use for every crop`), in the exports and in the real app's menu.
 // Needs `npm run build` first.   npm run verify -- --lane 335 --only figure-unit-position --timeout 300
 import { app, type BrowserWindow } from 'electron'
 import type Database from 'better-sqlite3'
@@ -15,17 +16,24 @@ import sharp from 'sharp'
 import yauzl from 'yauzl'
 import { openOrCreateProjectDatabase } from '../src/main/db/connection'
 import { createAnnotation } from '../src/main/db/annotationRepository'
-import { createBlankPanel, createPanelFromSource, FIGURE_LOCKED_ERROR, getPanelWithContents, insertCropIntoCell, lockFigurePanel, updateMwUnitPosition } from '../src/main/db/figurePanelRepository'
+import {
+  clearCellContent, clearCellFormatting, createBlankPanel, createPanelFromSource, FIGURE_LOCKED_ERROR, fillRange, getPanelWithContents, insertBoundAnnotationCell, insertCropIntoCell, lockFigurePanel, pasteRange,
+  swapMwProteinSides, updateCropMwUnitPosition, updateMwUnitPosition
+} from '../src/main/db/figurePanelRepository'
 import { createMwMark } from '../src/main/db/mwMarkRepository'
 import { currentCommandSeq, historyList, undo } from '../src/main/db/mutate'
 import { writeFiguresPdf } from '../src/main/export/figurePdf'
 import { buildOpenBlotPackage } from '../src/main/openblot/buildOpenBlotPackage'
+import { collectFigureFacts } from '../src/main/passport/collectFacts'
 import { collectStoredFacts } from '../src/main/passport/collectStoredFacts'
+import { addShare, closeShare, openShare } from '../src/main/share/addShare'
+import { createShare } from '../src/main/share/createShare'
+import { buildCellClipboard, mwLabelCellsOf } from '../src/shared/figureLayout'
 import { figureFingerprint } from '../src/shared/figureFingerprint'
 import { figureContentHash } from '../src/shared/galleryHash'
-import { layoutMwLabels, MW_UNIT_POSITIONS, type MwLabelLayoutInput, type MwUnitPosition } from '../src/shared/mwUnitLayout'
+import { layoutMwLabels, MW_UNIT_POSITIONS, mwUnitMisfit, mwUnitPositionOf, ownMwUnitPosition, type MwLabelLayoutInput, type MwUnitPosition } from '../src/shared/mwUnitLayout'
 import type { MwUnit } from '../src/shared/mwUnits'
-import type { FigurePanelContents } from '../src/shared/figurePanelTypes'
+import type { FigureCellRow, FigurePanelContents } from '../src/shared/figurePanelTypes'
 import type { OpenBlotJson } from '../src/shared/openblot/openBlotTypes'
 import { importOne } from './helpers/passportLibrary'
 import { pdfObjects, pdfText, pdfTextRuns } from './helpers/pdfRead'
@@ -45,6 +53,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-335-unit-position-'))
 prepareRealApp(path.join(root, 'ud-normal'))
 const SHOTS = path.resolve(process.env['BS_SHOTS_DIR'] ?? path.join(__dirname, '..', 'shots-335'))
 const FIGURE = 'Size unit figure'
+const PER_CROP = 'Unit per crop'
 const POSITIONS = MW_UNIT_POSITIONS.map((choice) => choice.value)
 const WIDTHS = [80, 240, 80]
 
@@ -81,6 +90,14 @@ function pure(): void {
   check(narrow.placed === 'above' && narrow.unit !== null, 'Beside in a column too narrow for number and unit: written above instead of over the neighbour')
   check(texts({ labels: [{ valueKda: 50, unit: 'kDa', frac: 0.3 }, { valueKda: 500, unit: 'bp', frac: 0.6 }] }) === '50 kDa 500 bp | -', 'two units in one crop (an old library): every number says its own')
   check(texts({ labels: [{ valueKda: null, unit: 'kDa', frac: 0.5 }] }) === ' | -' && texts({ labels: [] }) === ' | -', 'no value: no unit')
+  // Prompt 342 (SU-4): the menu asks the layout itself
+  const misfit = (o: Partial<MwLabelLayoutInput>, position: MwUnitPosition): string => {
+    const m = mwUnitMisfit({ ...base, ...o }, position)
+    return m ? `${m.reason} ${m.instead}` : '-'
+  }
+  check(POSITIONS.every((position) => misfit({}, position) === '-'), 'SU-4: with room, every choice fits')
+  check(misfit(low, 'above') === 'No room above the labels of this crop. Shown beside the labels instead.' && misfit(low, 'below') === 'No room below the labels of this crop. Shown beside the labels instead.', `SU-4: a low crop says so (${misfit(low, 'above')})`)
+  check(misfit({ rect: { ...base.rect, width: 30 } }, 'beside') === 'The label column is too narrow. Shown above the labels instead.' && misfit({ labels: [{ valueKda: 50, unit: 'kDa', frac: 0.3 }, { valueKda: 500, unit: 'bp', frac: 0.6 }] }, 'above').startsWith('These labels have two different units.'), 'SU-4: a narrow column and two units have their own reason')
   // no setting: the drawing rule before schema v37, written out here (a tick from the crop's side, then the bare kDa number)
   for (const labelSide of ['left', 'right'] as const) {
     const old = layoutMwLabels({ ...base, labels: withUnit('kDa'), position: null, labelSide, labelSpacing: 2 })
@@ -93,7 +110,7 @@ function pure(): void {
 
 // ---------------------------------------------------------------- the figure
 interface Figure { id: string; cropIds: string[] }
-async function makeFigure(db: Database.Database, library: string, title: string, rows: Array<{ unit: MwUnit; sizes: number[] }>): Promise<Figure> {
+async function makeFigure(db: Database.Database, library: string, title: string, rows: Array<{ unit: MwUnit; sizes: number[]; cropY?: number }>): Promise<Figure> {
   const src = path.join(root, 'unit-src')
   fs.mkdirSync(src, { recursive: true })
   const id = createBlankPanel(db, { parentId: null, title, numLanes: 1, notes: '', tagNames: [] }).id
@@ -107,7 +124,7 @@ async function makeFigure(db: Database.Database, library: string, title: string,
     })
     await sharp(px, { raw: { width: 400, height: 200, channels: 1 } }).png().toFile(file)
     const imageId = await importOne(db, library, file, 'image/png')
-    const crop = createAnnotation(db, { imageId, tool: 'rectangle', geometry: { x: 20, y: 50, width: 360, height: 100, rotationDeg: 0 } }).id
+    const crop = createAnnotation(db, { imageId, tool: 'rectangle', geometry: { x: 20, y: spec.cropY ?? 50, width: 360, height: 100, rotationDeg: 0 } }).id
     spec.sizes.forEach((size, k) => createMwMark(db, { imageId, position: { x: 24, y: 80 + k * 20 }, annotationIds: [crop], valueKda: size, valueUnit: spec.unit }))
     const cell = getPanelWithContents(db, id)!.cells.find((c) => c.row_id === getPanelWithContents(db, id)!.rows[i].id && c.column_start === 1)!
     insertCropIntoCell(db, cell.id, crop, WIDTHS[1])
@@ -155,6 +172,136 @@ function database(db: Database.Database, library: string, fig: Figure): void {
   check(Object.keys(bare).sort().join() === 'id,lockedAt,name' && set.mwUnitPosition === 'beside', `no setting: the passport's figure has the old fields only (${Object.keys(bare).join(', ')}); a set one names it`)
 }
 
+// ---------------------------------------------------------------- 5. one crop's own choice (Prompt 342)
+const rowCellsOf = (c: FigurePanelContents, row: number): FigureCellRow[] => c.cells.filter((x) => x.row_id === c.rows[row].id).sort((a, b) => a.column_start - b.column_start)
+const cropCellOf = (c: FigurePanelContents, row: number): FigureCellRow => rowCellsOf(c, row).find((x) => x.content_type === 'crop')!
+// the choice each crop's size labels are drawn with, one text per row (`above+below` when the sides differ)
+const drawnChoices = (db: Database.Database, id: string): string => {
+  const c = load(db, id)
+  return c.rows.map((_r, i) => rowCellsOf(c, i)).filter((cells) => cells.some((x) => x.content_type === 'crop')).map((cells) => [...new Set(mwLabelCellsOf(cells.find((x) => x.content_type === 'crop')!, cells).map((x) => String(mwUnitPositionOf(x, c.panel))))].join('+')).join(', ')
+}
+const ownOf = (db: Database.Database, id: string): string => load(db, id).cells.map((c) => ownMwUnitPosition(c.style_json)).filter((v) => v !== null).join()
+const hashOf = (db: Database.Database, id: string): string => {
+  const c = load(db, id)
+  const rest = { rows: c.rows, cells: c.cells, groups: c.groups, shapes: c.shapes } as never as { rows: never[]; cells: never[]; groups: never[]; shapes: never[] }
+  return `${figureContentHash({ panel: { ...c.panel } as never, ...rest, sources: [] })} ${figureFingerprint({ panel: { ...c.panel } as never, ...rest, annotations: [], images: [], mwMarks: [], mwMarkCrops: [], hiddenChannels: [], quantRegions: [] })}`
+}
+
+async function perCrop(db: Database.Database, library: string, fig: Figure): Promise<void> {
+  log.push('5. one crop has its own choice')
+  const cropCell = (row: number): string => cropCellOf(load(db, fig.id), row).id
+  const undoTo = (seq: number): void => {
+    for (let i = 0; i < 20 && currentCommandSeq(db) > seq; i++) undo(db)
+  }
+  db.prepare('UPDATE figure_panels SET mw_unit_position = NULL WHERE id = ?').run(fig.id)
+  const oldHash = hashOf(db, fig.id)
+  const oldCells = JSON.stringify(load(db, fig.id).cells)
+  updateCropMwUnitPosition(db, cropCell(0), 'above')
+  check(drawnChoices(db, fig.id) === 'above, null' && hashOf(db, fig.id) !== oldHash, `SU-1: a figure without a setting: the first crop is above, the second unchanged (${drawnChoices(db, fig.id)})`)
+  undo(db)
+  check(hashOf(db, fig.id) === oldHash && JSON.stringify(load(db, fig.id).cells) === oldCells, 'SU-5: after one undo the old figure is and hashes as before')
+  updateCropMwUnitPosition(db, cropCell(0), 'above')
+  updateMwUnitPosition(db, fig.id, null)
+  check(drawnChoices(db, fig.id) === 'null, null' && hashOf(db, fig.id) === oldHash, 'SU-3: `Use for every crop` from a crop without a choice: the old look, and the old hash')
+  undo(db)
+  undo(db)
+  db.prepare("UPDATE figure_panels SET mw_unit_position = 'beside' WHERE id = ?").run(fig.id)
+
+  const seq = currentCommandSeq(db)
+  updateCropMwUnitPosition(db, cropCell(0), 'beside')
+  check(currentCommandSeq(db) === seq && ownOf(db, fig.id) === '', 'the choice a crop already has: no undo step, nothing stored')
+  updateCropMwUnitPosition(db, cropCell(0), 'above')
+  check(drawnChoices(db, fig.id) === 'above, beside' && currentCommandSeq(db) === seq + 1 && load(db, fig.id).panel.mw_unit_position === 'beside' && JSON.stringify(historyList(db)).includes('Change size unit'), `SU-1, SU-2: one crop changes, one undo step (${drawnChoices(db, fig.id)})`)
+  const label = rowCellsOf(load(db, fig.id), 1)[0]
+  updateCropMwUnitPosition(db, label.id, 'none')
+  check(drawnChoices(db, fig.id) === 'above, none', `SU-1: the same from a size label (${drawnChoices(db, fig.id)})`)
+  let refused = ''
+  try {
+    updateCropMwUnitPosition(db, rowCellsOf(load(db, fig.id), 0)[2].id, 'none')
+  } catch (error) {
+    refused = error instanceof Error ? error.message : String(error)
+  }
+  check(refused === 'This crop has no size labels.', `a protein-name label has no size unit (${refused})`)
+
+  // passports: the export's and the stored one
+  const facts = [(await collectFigureFacts(db, library, fig.id, { layout: null, hashCrops: false })).cells, collectStoredFacts(db, library, fig.id)!.cells]
+  check(facts.every((cells) => cells.map((c) => c.mwUnitPosition).join() === 'above,none'), `SU-5: both passport readers name each crop's own choice (${facts.map((cells) => cells.map((c) => c.mwUnitPosition).join()).join(' / ')})`)
+
+  // SU-5: everything that copies a figure or a cell
+  const from = (sourceId: string, asTemplate: boolean, stripImages: boolean, title: string): string => createPanelFromSource(db, { sourceId, parentId: null, title, notes: '', tagNames: [], asTemplate, stripImages }).id
+  const copy = from(fig.id, false, false, 'Unit copy')
+  const template = from(fig.id, true, true, 'Unit template')
+  const fromTemplate = from(template, false, true, 'Unit from template')
+  check(drawnChoices(db, copy) === 'above, none' && ownOf(db, template) === 'above,none' && ownOf(db, fromTemplate) === 'above,none', `SU-5: a duplicate, a template and a figure from it keep them (${drawnChoices(db, copy)}; ${ownOf(db, template)}; ${ownOf(db, fromTemplate)})`)
+  const first = rowCellsOf(load(db, fromTemplate), 0)[1]
+  insertCropIntoCell(db, first.id, fig.cropIds[1], WIDTHS[1])
+  check(drawnChoices(db, fromTemplate) === 'above', `SU-5: a crop placed in that figure is drawn with the template's choice (${drawnChoices(db, fromTemplate)})`)
+
+  const other = createBlankPanel(db, { parentId: null, title: 'Unit paste', numLanes: 1, notes: '', tagNames: [] }).id
+  const c = load(db, fig.id)
+  pasteRange(db, other, 0, 0, buildCellClipboard({ r0: 0, r1: 0, c0: 0, c1: 2 }, c.rows, c.cells, new Map(c.groups.map((g) => [g.id, g]))))
+  check(drawnChoices(db, other) === 'above', `SU-5: copied and pasted cells keep it (${drawnChoices(db, other)})`)
+
+  // what must not carry or lose it
+  const mark = currentCommandSeq(db)
+  clearCellFormatting(db, load(db, fig.id).cells.map((x) => x.id))
+  check(drawnChoices(db, fig.id) === 'above, none', 'Clear formatting keeps it')
+  undoTo(mark)
+  const [label0] = rowCellsOf(load(db, fig.id), 0)
+  fillRange(db, { panelId: fig.id, sourceCellIds: [label0.id], perpendicular: false, axis: 'row', rangeStart: 1, rangeEnd: 1, forceVerbatimCopy: false })
+  check(drawnChoices(db, fig.id) === 'above, none', `the fill handle fills the look, not the choice (${drawnChoices(db, fig.id)})`)
+  undoTo(mark)
+  swapMwProteinSides(db, cropCell(0))
+  const swapped = rowCellsOf(load(db, fig.id), 0)
+  check(drawnChoices(db, fig.id) === 'above, none' && ownMwUnitPosition(swapped[0].style_json) === null && ownMwUnitPosition(swapped[2].style_json) === 'above', 'swapping the sides takes it along')
+  undoTo(mark)
+  insertBoundAnnotationCell(db, rowCellsOf(load(db, fig.id), 0)[2].id, fig.cropIds[0], 'right', 'right')
+  check(drawnChoices(db, fig.id) === 'above, none' && ownOf(db, fig.id) === 'above,above,none', `size labels added on the other side take the crop's choice (${ownOf(db, fig.id)})`)
+  updateCropMwUnitPosition(db, rowCellsOf(load(db, fig.id), 0)[2].id, 'below')
+  check(ownOf(db, fig.id) === 'below,below,none', `one choice covers both sides of a crop (${ownOf(db, fig.id)})`)
+  undo(db)
+  check(ownOf(db, fig.id) === 'above,above,none', 'and one undo takes both back')
+  undoTo(mark)
+  clearCellContent(db, rowCellsOf(load(db, fig.id), 0).map((x) => x.id))
+  insertCropIntoCell(db, rowCellsOf(load(db, fig.id), 0)[1].id, fig.cropIds[1], WIDTHS[1])
+  check(drawnChoices(db, fig.id) === 'beside, none', `a new crop in cleared cells starts with the figure's setting (${drawnChoices(db, fig.id)})`)
+  undoTo(mark)
+  check(drawnChoices(db, fig.id) === 'above, none', 'undo brings every one of these back')
+
+  // a share, added to another library (a review package copies its rows with the same function)
+  const out = path.join(root, 'share-out')
+  const libraryB = path.join(root, 'library-b')
+  fs.mkdirSync(out)
+  fs.mkdirSync(libraryB)
+  const share = await createShare(db, library, { target: { kind: 'figures', figureIds: [fig.id], name: 'Unit share' }, folder: out, figures: [], includeNames: false, everyChannel: true, zip: false, withoutMissing: false, appVersion: '0.3.14-test', pdfPageSize: 'figure', background: 'white' })
+  const dbB = openOrCreateProjectDatabase(libraryB)
+  try {
+    const opened = await openShare(share.folderPath)
+    await addShare(dbB, libraryB, opened, { intoFolderId: null })
+    await closeShare(opened.token)
+    const added = (dbB.prepare("SELECT id FROM figure_panels").all() as Array<{ id: string }>).map((r) => drawnChoices(dbB, r.id))
+    check(added.join(' | ') === 'above, none', `SU-5: a shared figure keeps them in the other library (${added.join(' | ')})`)
+  } finally {
+    dbB.close()
+  }
+
+  // SU-3
+  updateMwUnitPosition(db, fig.id, 'each')
+  check(drawnChoices(db, fig.id) === 'each, each' && ownOf(db, fig.id) === '' && currentCommandSeq(db) === mark + 1, 'SU-3: `Use for every crop` gives every crop the value')
+  undo(db)
+  check(drawnChoices(db, fig.id) === 'above, none', 'SU-3: one undo gives every crop its own back')
+  lockFigurePanel(db, fig.id)
+  refused = ''
+  try {
+    updateCropMwUnitPosition(db, cropCell(0), 'below')
+  } catch (error) {
+    refused = error instanceof Error ? error.message : String(error)
+  }
+  check(refused === FIGURE_LOCKED_ERROR, `a locked figure refuses it (${refused})`)
+  undoTo(mark)
+  updateCropMwUnitPosition(db, cropCell(1), 'beside')
+}
+
 // ---------------------------------------------------------------- 3. the exports
 interface SvgText { text: string; x: number; y: number; anchor: string }
 const svgTexts = (svg: string): SvgText[] =>
@@ -186,7 +333,7 @@ const show = (ink: Ink | null): string => (ink ? `${ink.x0.toFixed(1)}-${ink.x1.
 const UNITS = ['kDa', 'kb']
 const unitTexts = (svg: string): SvgText[] => svgTexts(svg).filter((t) => UNITS.includes(t.text))
 
-async function exportsPart(db: Database.Database, library: string, fig: Figure): Promise<{ svg: Map<MwUnitPosition, SvgText[]>; split: number }> {
+async function exportsPart(db: Database.Database, library: string, fig: Figure, perCropFigure: Figure): Promise<{ svg: Map<MwUnitPosition, SvgText[]>; split: number }> {
   log.push('3. SVG, PNG, PDF and Open Blot of a figure with a protein and a DNA crop')
   const win: BrowserWindow = await openExporterWindow(path.join(root, 'work'), { db, root: library })
   const svg = new Map<MwUnitPosition, SvgText[]>()
@@ -231,6 +378,16 @@ async function exportsPart(db: Database.Database, library: string, fig: Figure):
     // no setting: a kDa crop looks as with bare numbers, a kb crop says its unit on every number (the rule before units could be placed)
     const nullTexts = svgTexts(out.get(null)!.svg).map((t) => t.text)
     check(['70', '50', '35', '3 kb', '1.5 kb', '0.5 kb'].every((n) => nullTexts.includes(n)), `no setting: ${nullTexts.filter((t) => t !== '').join(' ')}`)
+
+    // Prompt 342 (SU-5): the first crop above, the second beside, in one picture
+    const own = load(db, perCropFigure.id)
+    const mixed = await exportContents(win, own)
+    const bare = await exportContents(win, { ...withPosition(own, 'none'), cells: own.cells.map((x) => (ownMwUnitPosition(x.style_json) ? { ...x, style_json: '{"wrap":false}' } : x)) })
+    const mixedUnits = unitTexts(mixed.svg)
+    const numbersAt = svgTexts(mixed.svg).filter((t) => t.text === '70')
+    check(mixedUnits.length === 2 && near(mixedUnits[0].x, numbersAt[0].x) && mixedUnits[0].y < numbersAt[0].y - 8 && mixedUnits[1].x < numbersAt[1].x - 8, `one crop above, the other beside, SVG (${mixedUnits.map((t) => `${t.x.toFixed(1)}, ${t.y.toFixed(1)}`).join('; ')})`)
+    const mixedInk = await inkOf(Buffer.from(mixed.png, 'base64'), Buffer.from(bare.png, 'base64'), mixed.pngLayout.crops[1].rect.y - 1, 3)
+    check(inkAt(mixedInk[0], mixedUnits[0], 0.7) && inkAt(mixedInk[1], mixedUnits[1], 0.7), `the PNG has them at the SVG's places (${mixedInk.map(show).join('; ')})`)
 
     // Open Blot: the package made with these exact files
     const e = out.get('beside')!
@@ -280,9 +437,9 @@ const geo = (a: RealApp): Promise<Geo> =>
   a.js<Geo>(`(() => { const c = document.querySelector('.bs-figure-grid-canvas'); const b = c.getBoundingClientRect(); const num = (s) => (s ? s.split(',').map(Number) : [])
     return { left: b.left, top: b.top, width: b.width, height: b.height, cols: num(c.dataset.columnCenters), rows: num(c.dataset.rowCenters) } })()`)
 
-async function openMenu(a: RealApp): Promise<string[]> {
+async function openMenu(a: RealApp, col = 0, row = 0): Promise<string[]> {
   const g = await geo(a)
-  const at = { x: Math.round(g.left + g.cols[0]), y: Math.round(g.top + g.rows[0]) }
+  const at = { x: Math.round(g.left + g.cols[col]), y: Math.round(g.top + g.rows[row]) }
   a.win.webContents.sendInputEvent({ type: 'mouseMove', ...at })
   a.win.webContents.sendInputEvent({ type: 'mouseDown', ...at, button: 'right', clickCount: 1 })
   a.win.webContents.sendInputEvent({ type: 'mouseUp', ...at, button: 'right', clickCount: 1 })
@@ -292,10 +449,10 @@ async function openMenu(a: RealApp): Promise<string[]> {
   if (!c) return []
   await a.hover(c.x, c.y)
   await a.waitFor(`document.querySelector('.bs-context-menu-choices') !== null`, 3000)
-  return a.js<string[]>(`[...document.querySelectorAll('.bs-context-menu-choices [role=menuitemradio]')].map((b) => (b.getAttribute('aria-checked') === 'true' ? '*' : '') + b.textContent.trim())`)
+  return a.js<string[]>(`[...document.querySelectorAll('.bs-context-menu-choices [role=menuitemradio]')].map((b) => (b.disabled ? '-' : '') + (b.getAttribute('aria-checked') === 'true' ? '*' : '') + b.querySelector('.bs-context-menu-choice-label').textContent.trim())`)
 }
 
-async function realAppPart(fixtureLibrary: string, figureId: string, drawn: { svg: Map<MwUnitPosition, SvgText[]>; split: number }): Promise<void> {
+async function realAppPart(fixtureLibrary: string, figureId: string, perCropId: string, drawn: { svg: Map<MwUnitPosition, SvgText[]>; split: number }): Promise<void> {
   log.push('4. the real app')
   const a = await launchRealApp(root)
   const errors: string[] = []
@@ -334,7 +491,12 @@ async function realAppPart(fixtureLibrary: string, figureId: string, drawn: { sv
     if (position === 'none') await a.shot(path.join(SHOTS, 'menu.png'))
     await a.clickEl(`b => b.textContent.trim() === ${JSON.stringify(labels[POSITIONS.indexOf(position)])}`, '.bs-context-menu-choices [role=menuitemradio]')
     await a.sleep(500)
-    check(setting() === position, `${position} is stored`)
+    // Prompt 342 CHANGED THIS STEP: a choice is the crop's own; `Use for every crop` makes it the figure's, for the comparison with the export below
+    check(setting() === ticked, `${position}: the figure's setting is not touched by one crop's choice`)
+    await openMenu(a, 1)
+    await a.clickEl(`b => b.dataset.menuLabel === 'Use for every crop'`, '.bs-context-menu-choices [role=menuitem]')
+    await a.sleep(500)
+    check(setting() === position, `${position} is stored by \`Use for every crop\``)
     ticked = position
     const p = await picture()
     shots.set(position, p)
@@ -349,6 +511,49 @@ async function realAppPart(fixtureLibrary: string, figureId: string, drawn: { sv
     const ink = await inkOf(shots.get(position)!.png, none.png, drawn.split, scale, offset)
     check(inkAt(ink[0], units[0], 1.5) && inkAt(ink[1], units[1], 1.5), `${position}, on screen: the unit is where the export has it (${ink.map(show).join('; ')} at ${(scale * 100).toFixed(0)} %; export ${units.map((t) => `${t.x.toFixed(1)}, ${t.y.toFixed(1)}`).join('; ')})`)
   }
+
+  // Prompt 342 (SU-1..SU-4): a figure whose second crop has no room above its first label
+  await a.js(`[...document.querySelectorAll('.bs-tree-cell--name')].find((e) => (e.textContent || '').trim() === ${JSON.stringify(PER_CROP)}).click()`)
+  await a.sleep(2000)
+  const choicesNow = (): string => {
+    const db = openOrCreateProjectDatabase(fixtureLibrary)
+    try {
+      return drawnChoices(db, perCropId)
+    } finally {
+      db.close()
+    }
+  }
+  const notes = (): Promise<string[]> => a.js<string[]>(`[...document.querySelectorAll('.bs-context-menu-choices .bs-context-menu-item')].map((b) => (b.querySelector('.bs-context-menu-note')?.textContent || ''))`)
+  const close = (): Promise<unknown> => a.js(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`)
+  check(choicesNow() === 'above, beside', `the figure to start with (${choicesNow()})`)
+  const m1 = await openMenu(a, 1, 1)
+  const n1 = await notes()
+  check(m1.join() === ['*' + labels[0], '-' + labels[1], labels[2], labels[3], labels[4]].join(), `right-click on the second crop: \`Above the labels\` is greyed (${m1.join(' / ')})`)
+  check(n1.join('|') === '|No room above the labels of this crop.||||', `its reason stands under it (${n1.join('|')})`)
+  await a.shot(path.join(SHOTS, 'per-crop-menu.png'))
+  const cut = await a.js<string>(`JSON.stringify([...document.querySelectorAll('.bs-context-menu, .bs-context-menu-choices')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round) }).filter((r) => r.some((v) => v < 0)))`)
+  check(cut === '[]', `the menu and its choices are inside the window (${cut})`)
+  await a.clickEl(`b => b.dataset.menuLabel === ${JSON.stringify(labels[1])}`, '.bs-context-menu-choices button')
+  await a.sleep(300)
+  check(choicesNow() === 'above, beside', 'a press on the greyed choice changes nothing')
+  await close()
+  await openMenu(a, 1, 1)
+  await a.clickEl(`b => b.dataset.menuLabel === ${JSON.stringify(labels[2])}`, '.bs-context-menu-choices button')
+  await a.sleep(500)
+  check(choicesNow() === 'above, below', `the second crop is below, the first stays above (${choicesNow()})`)
+  await a.shot(path.join(SHOTS, 'per-crop-figure.png'))
+  const m0 = await openMenu(a, 1, 0)
+  const n0 = await notes()
+  check(m0[1] === '*' + labels[1] && n0[5] === 'Does not fit 1 other crop, which shows it another way.', `the first crop's menu says that its choice does not fit the other crop (${n0[5]})`)
+  await a.clickEl(`b => b.dataset.menuLabel === 'Use for every crop'`, '.bs-context-menu-choices button')
+  await a.sleep(500)
+  check(choicesNow() === 'above, above', `every crop has it (${choicesNow()})`)
+  const m2 = await openMenu(a, 0, 1)
+  const n2 = await notes()
+  check(m2[1] === '-*' + labels[1] && n2[1] === 'No room above the labels of this crop. Shown beside the labels instead.', `SU-4: a stored choice that does not fit is ticked, greyed and says what is drawn (${n2[1]})`)
+  check(n2[5] === 'Every crop already uses this choice.', `\`Use for every crop\` is greyed when nothing would change (${n2[5]})`)
+  await a.shot(path.join(SHOTS, 'per-crop-stored-misfit.png'))
+  await close()
   check(errors.length === 0, `no renderer error (${errors.join(' | ').slice(0, 300) || 'none'})`)
 }
 
@@ -362,15 +567,19 @@ async function run(): Promise<void> {
   const fixture = await buildFixture(root)
   const db = openOrCreateProjectDatabase(fixture.library)
   let fig: Figure
+  let own: Figure
   let drawn: Awaited<ReturnType<typeof exportsPart>>
   try {
     fig = await makeFigure(db, fixture.library, FIGURE, [{ unit: 'kDa', sizes: [70, 50, 35] }, { unit: 'kb', sizes: [3000, 1500, 500] }])
     database(db, fixture.library, fig)
-    drawn = await exportsPart(db, fixture.library, fig)
+    // the second crop starts just above its first label
+    own = await makeFigure(db, fixture.library, PER_CROP, [{ unit: 'kDa', sizes: [70, 50, 35] }, { unit: 'kDa', sizes: [70, 50, 35], cropY: 74 }])
+    await perCrop(db, fixture.library, own)
+    drawn = await exportsPart(db, fixture.library, fig, own)
   } finally {
     db.close()
   }
-  await realAppPart(fixture.library, fig.id, drawn)
+  await realAppPart(fixture.library, fig.id, own.id, drawn)
 }
 
 async function main(): Promise<void> {

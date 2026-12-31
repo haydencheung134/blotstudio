@@ -12,12 +12,12 @@
 // The legend is built by the SAME shared builder as every export (buildPassport / legendText, layout = none, as `Copy legend text`); a part that is not
 // available reads `not available without opening the figure in BlotStudio` (DEFAULT).
 import type Database from 'better-sqlite3'
-import { asMwUnitPosition, type MwUnitPosition } from '../../shared/mwUnitLayout'
+import { asMwUnitPosition, ownMwUnitPosition, type MwUnitPosition } from '../../shared/mwUnitLayout'
 import { sampleKeyEntries, type SampleKeyEntry } from '../../shared/sampleKey'
 import { deriveCropCells } from '../db/cropCellDerive'
 import { resolveOriginalPathSync } from '../storage/originalFiles'
 import { acquisitionOf, baseName, figureName, imageSetName, isSvgSourced, lockSnapshots, quantRegionCount } from './factRows'
-import { isLayoutVisible } from '../../shared/figureLayout'
+import { isLayoutVisible, mwLabelCellsOf } from '../../shared/figureLayout'
 import { clampGamma, type DisclosureStats } from '../../shared/displayModel'
 import { isPixelFormat, isValidWindow, type PixelFormat } from '../../shared/floatWindow'
 import { buildPassport, localIsoWithOffset, orderPanels, type MissingFacts, type PassportCellFacts, type PassportImageFacts } from '../../shared/passport/buildPassport'
@@ -171,6 +171,8 @@ export function collectStoredFacts(db: Database.Database, projectRoot: string, p
     }
     if (display === null || display.gamma === 1) displayMissing.add(image.id) // provisional: kept below only when the image's statistics are missing too, or the numbers are
     if (display === null) displayMissing.add(`${image.id}:numbers`)
+    // Prompt 342 (SU-5): this crop's own `Size unit` choice; ABSENT when it follows the figure's
+    const mwUnitPosition = mwLabelCellsOf(cell, rawCells.filter((c) => c.row_id === cell.row_id)).map((c) => ownMwUnitPosition(c.style_json)).find((v) => v !== null)
     cells.push({
       cellId: cell.id,
       rowIndex: rowIndex.get(cell.row_id) ?? 0,
@@ -183,7 +185,8 @@ export function collectStoredFacts(db: Database.Database, projectRoot: string, p
       frameHeightPx: cell.frame_height_px,
       orientation: snapshot ? (snapshot.orientation ?? 0) : image.orientation,
       display: display ?? UNKNOWN_DISPLAY,
-      fromLockSnapshot: snapshot !== undefined
+      fromLockSnapshot: snapshot !== undefined,
+      ...(mwUnitPosition ? { mwUnitPosition } : {})
     })
   }
   const ordered = orderPanels(cells, null)

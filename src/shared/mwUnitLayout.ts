@@ -22,6 +22,22 @@ export function asMwUnitPosition(value: unknown): MwUnitPosition | null {
   return MW_UNIT_POSITIONS.find((choice) => choice.value === value)?.value ?? null
 }
 
+// Prompt 342 (spec Rev 358 SU-2): a crop's own choice, stored in the style_json of its label cell; without one the crop follows the figure's setting (NULL = as before v37)
+export const MW_UNIT_STYLE_KEY = 'mwUnitPosition'
+
+export function ownMwUnitPosition(styleJson: string): MwUnitPosition | null {
+  if (!styleJson.includes(MW_UNIT_STYLE_KEY)) return null
+  try {
+    return asMwUnitPosition((JSON.parse(styleJson) as Record<string, unknown>)[MW_UNIT_STYLE_KEY])
+  } catch {
+    return null
+  }
+}
+
+export function mwUnitPositionOf(labelCell: { style_json: string }, panel: { mw_unit_position?: unknown }): MwUnitPosition | null {
+  return ownMwUnitPosition(labelCell.style_json) ?? asMwUnitPosition(panel.mw_unit_position)
+}
+
 export interface MwLabelInput {
   valueKda: number | null
   unit: MwUnit
@@ -95,4 +111,26 @@ export function layoutMwLabels(input: MwLabelLayoutInput): MwLabelLayout {
     else if (placed === 'beside' && valued.length > 1) unit = { text: unitText, x: labelX + outward * (numberWidth + UNIT_GAP * fontSize), y: (first + last) / 2 }
   }
   return { align: mirrored ? 'right' : 'left', labelX, labels: input.labels.map((label) => ({ text: textOf(label), y: yOf(label), tickX1, tickX2 })), unit, placed }
+}
+
+const DRAWN_INSTEAD: Record<MwUnitPosition, string> = {
+  beside: 'Shown beside the labels instead.',
+  above: 'Shown above the labels instead.',
+  below: 'Shown below the labels instead.',
+  each: 'Shown after every number instead.',
+  none: 'Not shown.'
+}
+
+// SU-4: why a choice does not fit these labels (null = it is drawn as chosen), and what is drawn when it is stored all the same. Asks the layout itself, so the menu and the drawing
+// can never disagree.
+export function mwUnitMisfit(input: Omit<MwLabelLayoutInput, 'position'>, position: MwUnitPosition): { reason: string; instead: string } | null {
+  const placed = layoutMwLabels({ ...input, position }).placed ?? position
+  if (placed === position) return null
+  const reason =
+    placed === 'each'
+      ? 'These labels have two different units.'
+      : position === 'beside'
+        ? 'The label column is too narrow.'
+        : `No room ${position} the labels of this crop.`
+  return { reason, instead: DRAWN_INSTEAD[placed] }
 }

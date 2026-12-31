@@ -339,7 +339,8 @@ export interface FigurePanelApi {
   updateRowHeightOverride(rowId: string, heightOverridePx: number | null): Promise<void>
   // §10.7.2 — same height override on several rows at once, one undo step.
   updateRowHeightOverrides(rowIds: string[], heightOverridePx: number | null): Promise<void>
-  updateMwUnitPosition(panelId: string, position: MwUnitPosition): Promise<void> // Prompt 335 (FU-1): `Size unit`
+  updateCropMwUnitPosition(cellId: string, position: MwUnitPosition): Promise<void> // Prompt 342 (SU-1): `Size unit` of one crop (its crop cell or a size-label cell)
+  updateMwUnitPosition(panelId: string, position: MwUnitPosition | null): Promise<void> // Prompt 342 (SU-3): `Use for every crop`
   updateRowSpacing(panelId: string, rowSpacingPx: number): Promise<void>
   updateColumnSpacing(panelId: string, columnSpacingPx: number): Promise<void>
   updateRowSpacingOverride(rowId: string, spacingOverridePx: number | null): Promise<void>
