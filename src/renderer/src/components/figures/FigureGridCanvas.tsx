@@ -2262,11 +2262,13 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
   // (Reduced, Off) only the button's word. A second export starts it again; another figure ends it.
   const [exportedMark, setExportedMark] = useState<{ run: number; line: boolean; word: boolean } | null>(null)
   const exportedTimerRef = useRef(0)
+  const openPanelRef = useRef(panelId) // the figure on the page now; a save answers in the render it was started from
   const clearExported = (): void => {
     window.clearTimeout(exportedTimerRef.current)
     setExportedMark(null)
   }
   const showExported = (): void => {
+    if (openPanelRef.current !== panelId) return // another figure was opened while this one was being saved
     window.clearTimeout(exportedTimerRef.current)
     const lineMs = effectiveMotion() === 'full' ? durationMs('--bs-dur-outline') : 0
     const say = (): void => {
@@ -2277,9 +2279,12 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     if (lineMs === 0) say()
     else exportedTimerRef.current = window.setTimeout(say, lineMs * 0.75) // the line is closed at 75 % and then fades
   }
-  useEffect(() => () => {
-    window.clearTimeout(exportedTimerRef.current)
-    setExportedMark(null)
+  useEffect(() => {
+    openPanelRef.current = panelId
+    return () => {
+      window.clearTimeout(exportedTimerRef.current)
+      setExportedMark(null)
+    }
   }, [panelId])
   const columnCount = contents?.panel.column_count ?? 0
   const totalWidth = layout ? layout.columnX[columnCount] : 0

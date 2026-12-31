@@ -316,6 +316,17 @@ async function exporting(a: RealApp): Promise<string> {
   await shot(a, 'exported')
   await a.sleep(2200)
   check((await leftover(a)).length === 0 && (await a.js<Button>(BUTTON)).text === 'Finish', 'and nothing is left behind', (await leftover(a)).join())
+  // another figure opened while the file is being written: the mark belongs to neither
+  const openRow = (name: string): string => `[...document.querySelectorAll('.bs-tree-cell--name')].find((e) => (e.textContent || '').trim().startsWith('${name}')).click()`
+  await openFinish(a)
+  const other = path.join(root, 'other.png')
+  d.showSaveDialog = async () => ({ canceled: false, filePath: other })
+  await a.js(`document.querySelector('[data-finish-entry="saveElsewhere"]').click()`)
+  const early = await a.js<string>(`(async () => { const b = () => document.querySelector('.bs-figure-grid-finish-main').textContent.trim(); const t0 = performance.now(); while (b() !== 'Saving…' && performance.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 4)); const seen = b(); ${openRow('Figure 3')}; return seen })()`)
+  quiet = await a.js<Seen[]>(watch(5000))
+  check(early === 'Saving…' && fs.existsSync(other) && quiet.every((s) => s.text !== 'Exported' && !s.line), `opening another figure during the save: neither shows on it (${early}; ${quiet.map((s) => s.text).join(' > ')})`)
+  await a.js(openRow('Figure 2'))
+  await a.sleep(1500)
   return file
 }
 
