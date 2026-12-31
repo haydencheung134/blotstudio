@@ -109,7 +109,8 @@ function sourceGraph(): void {
   }
   // Prompt 266: up to 100 (suggest_changes adds four small modules: suggestTool, suggestTargets, suggestionStore, aiSuggestionTypes)
   // Wave 331 (Prompt 333): 101, for the one new module src/shared/mwUnits.ts (the unit formatter: pure functions, imports nothing)
-  check(seen.size >= 5 && seen.size <= 101, `the graph is small: ${seen.size} files (${[...seen].map((f) => path.relative(ROOT, f)).join(', ')})`)
+  // Wave 335 (Prompt 335): 102, for the one new module src/shared/mwUnitLayout.ts (where a figure writes its size unit: pure functions, imports only mwUnits.ts)
+  check(seen.size >= 5 && seen.size <= 102, `the graph is small: ${seen.size} files (${[...seen].map((f) => path.relative(ROOT, f)).join(', ')})`)
   const rels = [...seen].map((f) => path.relative(ROOT, f).split(path.sep).join('/'))
   check(rels.includes('src/main/passport/collectStoredFacts.ts') && !rels.includes('src/main/passport/collectFacts.ts'), 'get_figure_text reads stored facts (collectStoredFacts in the graph, collectFacts not)')
   const reachedNever = NEVER.filter((n) => rels.includes(n))

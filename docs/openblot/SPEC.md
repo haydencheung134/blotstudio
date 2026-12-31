@@ -75,7 +75,7 @@ A panel:
 | `recipe`, `panelImage` | Paths of `recipe.json` and `panel.png`. |
 | `quantification` | Path of `quantification.json`, or `null`. |
 | `antibody` | `{antibody, productCode, dilution, supplier, rrid}` as the author entered it, or `null`. `rrid` is `null` in this version. |
-| `mwMarkers[]` | `{kda, unit?, yInPanel}`: size marks attached to the crop whose row the panel shows; `kda` is the number in kDa, or in `unit` when it is there (`bp` for DNA, `nt` for RNA); `yInPanel` in `panel.png` pixels from the top. |
+| `mwMarkers[]` | `{kda, unit?, yInPanel}`: size marks attached to the crop whose row the panel shows; `kda` is the number in kDa, or in `unit` when it is there (`bp` or `kb` for DNA, `nt` for RNA; for `kb` the number is still in bp, so 1500 is 1.5 kb); `yInPanel` in `panel.png` pixels from the top. |
 | `detectorClipping` | `{maxValue, kind, pixelsInCrop, fractionInCrop, pixelsInImage}`: pixels of the crop at the detector's maximum, counted at full resolution (a measured value there is a lower bound); `kind` is `stated`, `file-max`, `plateau` or `none` (nothing clipped: `maxValue` is then `null`). Copied from the passport panel; `null` when not counted. |
 | `duplicateOf` | `{imageId, name, sameOriginal: true}` when the source image is a copy of another image in the author's library; `null` otherwise. |
 

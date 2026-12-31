@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { LADDERS, LADDER_UNITS, type LadderCategory, type LadderDefinition } from '../../data/ladderDefinitions'
-import { formatMwValue, type MwUnit } from '../../../../shared/mwUnits'
+import { formatMwValue, sameMwFamily, type MwUnit } from '../../../../shared/mwUnits'
 import DraggableFloatingPanel, { type FloatingPanelPoint } from '../common/DraggableFloatingPanel'
 import './MwLadderPanel.css'
 
@@ -63,7 +63,7 @@ function LadderPicker({ onSelect, imageUnit, width, maxHeight }: { onSelect: (la
     <div className="bs-ladder-picker" role="menu" aria-label="Choose a ladder" data-tutorial-hole="true" style={style}>
       {(['protein', 'dna', 'rna'] as const).map((category) => {
         const entries = LADDERS.filter((entry) => entry.category === category)
-        const otherUnit = imageUnit !== null && LADDER_UNITS[category] !== imageUnit // LD-7: no two units on one image
+        const otherUnit = imageUnit !== null && !sameMwFamily(LADDER_UNITS[category], imageUnit) // LD-7, UN-3: kDa, nt and the kb / bp family never mix on one image
         return (
           <section key={category} className="bs-ladder-picker-category">
             <div className="bs-ladder-picker-category-label">{CATEGORY_LABELS[category]}</div>

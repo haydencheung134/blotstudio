@@ -15,6 +15,7 @@ import { widthForCell } from '../../shared/figureLayout'
 import { cellText, effectiveMerges, type NewFigureProposal, type ProposalMerge } from '../../shared/newFigureProposal'
 import type { AnnotationGeometry, AnnotationTool } from '../../shared/annotationTypes'
 import type { CellGroupRow, FigureCellRow, FigurePanelContents, FigurePanelRow, FigureRowRow } from '../../shared/figurePanelTypes'
+import { NEW_FIGURE_UNIT_POSITION } from '../../shared/mwUnitLayout'
 import type { StyleRange } from '../../shared/styleRanges'
 import type { VerticalScriptRange } from '../../shared/verticalScriptRanges'
 
@@ -92,7 +93,8 @@ export function planNewFigure(db: Database.Database, p: NewFigureProposal): NewF
     export_preference: 'SVG',
     notes: '',
     locked_at: null,
-    lock_snapshot_json: null
+    lock_snapshot_json: null,
+    mw_unit_position: NEW_FIGURE_UNIT_POSITION
   }
   const rows: FigureRowRow[] = Array.from({ length: totalRows }, (_, i) => ({ id: crypto.randomUUID(), panel_id: panelId, row_order: i, spacing_override: null, height_override: i < p.rows ? (p.rowHeights?.[i] ?? null) : null }))
   const grid: FigureCellRow[][] = rows.map((row) =>
@@ -239,7 +241,8 @@ export function planNewFigure(db: Database.Database, p: NewFigureProposal): NewF
           mw_label_font_size: 9,
           show_gridlines: 0,
           export_preference: 'SVG',
-          notes: ''
+          notes: '',
+          mw_unit_position: NEW_FIGURE_UNIT_POSITION
         })
     }
   ]

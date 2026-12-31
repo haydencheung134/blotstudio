@@ -135,7 +135,8 @@ function nameOne(change: Change, all: Change[]): { name: string; weight: number 
     case 'mw_marks':
       if (added) return { name: plural(count(sameKind), 'Add MW mark', 'Add MW marks'), weight: 70 }
       if (removed) return { name: plural(count(sameKind), 'Delete MW mark', 'Delete MW marks'), weight: 70 }
-      if (some(changed, 'value_kda', 'value_unit')) return { name: 'Change MW value', weight: 50 }
+      if (changed.has('value_kda')) return { name: 'Change MW value', weight: 50 }
+      if (changed.has('value_unit')) return { name: 'Change MW unit', weight: 50 }
       if (some(changed, 'label_offset_x', 'label_offset_y')) return { name: 'Move MW label', weight: 50 }
       if (some(changed, 'position_x', 'position_y')) return { name: 'Move MW mark', weight: 50 }
       return { name: 'Change MW mark', weight: 45 }
@@ -156,6 +157,7 @@ function nameOne(change: Change, all: Change[]): { name: string; weight: number 
       if (some(changed, 'row_spacing', 'column_spacing', 'column_spacings_json')) return { name: 'Change spacing', weight: 50 }
       if (changed.has('notes')) return { name: 'Edit figure notes', weight: 50 }
       if (some(changed, 'mw_pointer_width', 'mw_label_spacing', 'mw_label_font_size')) return { name: 'Change MW labels', weight: 50 }
+      if (changed.has('mw_unit_position')) return { name: 'Change size unit', weight: 50 }
       if (changed.has('show_gridlines')) return { name: 'Show or hide gridlines', weight: 50 }
       if (changed.has('export_preference')) return { name: 'Change save format', weight: 50 }
       return null

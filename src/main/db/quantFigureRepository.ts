@@ -10,6 +10,7 @@ import { assertFigurePanelUnlocked } from './figurePanelRepository'
 import { buildChartStyleJson, type CreateChartInput } from './chartRepository'
 import { mutateMany, nextCanonicalFigureEditedAt, type MutationChange } from './mutate'
 import type { ChartFigureSpec, SpecRow } from '../../shared/quantChartFigure'
+import { NEW_FIGURE_UNIT_POSITION } from '../../shared/mwUnitLayout'
 import type { ChartValueKind } from '../../shared/chartTypes'
 
 // `value` = the Value the Quantify bar graph was showing (omitted = the source's default: Normalised / Background Subtracted / Raw integrated).
@@ -128,10 +129,10 @@ export async function createChartFigure(db: Database.Database, projectRoot: stri
       updateFn: () =>
         db
           .prepare(
-            `INSERT INTO figure_panels (id, is_template, column_count, column_widths_json, row_spacing, column_spacing, mw_pointer_width, mw_label_spacing, mw_label_font_size, show_gridlines, export_preference, notes)
-             VALUES (?, 0, ?, ?, 0, 0, 10, 0, 9, 0, 'SVG', '')`
+            `INSERT INTO figure_panels (id, is_template, column_count, column_widths_json, row_spacing, column_spacing, mw_pointer_width, mw_label_spacing, mw_label_font_size, show_gridlines, export_preference, notes, mw_unit_position)
+             VALUES (?, 0, ?, ?, 0, 0, 10, 0, 9, 0, 'SVG', '', ?)`
           )
-          .run(panelId, columnCount, JSON.stringify(spec.columnWidths))
+          .run(panelId, columnCount, JSON.stringify(spec.columnWidths), NEW_FIGURE_UNIT_POSITION)
     },
     ...spec.rows.flatMap((row, order) => rowChanges(db, panelId, order, columnCount, row)),
     shapeChange(db, panelId, shapeId, spec.chart, styleJson)

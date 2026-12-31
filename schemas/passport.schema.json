@@ -79,6 +79,17 @@
           "description": "True when a source image was changed after the figure was locked.",
           "type": "boolean"
         },
+        "mwUnitPosition": {
+          "title": "Size unit position",
+          "description": "Where the figure's size labels show their unit: beside (once, beside the labels), above, below, each (after every number) or none. Absent for a figure without this setting: no unit for kDa, the unit after every number for the others.",
+          "enum": [
+            "beside",
+            "above",
+            "below",
+            "each",
+            "none"
+          ]
+        },
         "sampleKey": {
           "title": "Sample key",
           "description": "The figure's sample key: the short codes its lanes are labelled with and what each stands for, in the key's order. Absent when the figure has no sample key.",
@@ -1118,7 +1129,7 @@
           },
           "mwValuesShownKda": {
             "title": "Molecular weights shown (kDa)",
-            "description": "Molecular-weight values drawn next to this crop, in kilodaltons, or in the units mwValuesShownUnits gives.",
+            "description": "Molecular-weight values drawn next to this crop, in kilodaltons, or in the units mwValuesShownUnits gives (for kb the number is in bp).",
             "type": "array",
             "items": {
               "title": "Value",
@@ -1132,9 +1143,10 @@
             "type": "array",
             "items": {
               "title": "Unit",
-              "description": "kDa (protein), bp (DNA base pairs) or nt (RNA nucleotides).",
+              "description": "kDa (protein), bp (DNA base pairs), kb (DNA, shown in kilobases; the number is still in bp, so 1500 is 1.5 kb) or nt (RNA nucleotides).",
               "enum": [
                 "kDa",
+                "kb",
                 "bp",
                 "nt"
               ]

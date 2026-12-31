@@ -776,6 +776,30 @@ function ensureMwMarksValueUnitColumn(db: Database.Database, projectRoot: string
 }
 export let lastMwUnitBackup: string | null = null
 
+// v37 (Prompt 335, spec Rev 354 UN-6): figure_panels.mw_unit_position, added when missing (idempotent; NULL on every existing figure). `kb` as a mw_marks.value_unit needs no table
+// change. The copy `project.sqlite.pre-v37.bak` follows the v36 rules above; this step runs before the v36 one, so the copy is the library as it arrived.
+export const PRE_V37_BACKUP_SUFFIX = '.pre-v37.bak'
+function ensureFigureUnitPositionColumn(db: Database.Database, projectRoot: string, versionOnArrival: number, options: { backup: boolean }): string | null {
+  const columns = db.prepare('PRAGMA table_info(figure_panels)').all() as Array<{ name: string }>
+  if (columns.length === 0 || columns.some((column) => column.name === 'mw_unit_position')) return null
+  let backupFile: string | null = null
+  if (options.backup && versionOnArrival >= 31 && versionOnArrival < SCHEMA_VERSION) {
+    const target = `${projectDbPath(projectRoot)}${PRE_V37_BACKUP_SUFFIX}`
+    try {
+      if (!fs.existsSync(target)) {
+        db.pragma('wal_checkpoint(TRUNCATE)')
+        fs.copyFileSync(projectDbPath(projectRoot), target)
+      }
+      backupFile = path.basename(target)
+    } catch {
+      backupFile = null
+    }
+  }
+  db.exec('ALTER TABLE figure_panels ADD COLUMN mw_unit_position TEXT')
+  return backupFile
+}
+export let lastUnitPositionBackup: string | null = null
+
 // v31 (Prompt 177, CG-6): the crop = figure upgrade (Prompt 176's planCropGeometryUpgrade / applyCropGeometryUpgrade), ONCE, at open, after every earlier step.
 // Order: plan (reads only) -> a blocker keeps the library on v30, untouched (user decision 2026-12-07: stay on v30 + a toast; the next open tries again) ->
 // the backup project.sqlite.pre-v31.bak (not for a review package's cache copy, RP-7, nor for a library with nothing to change and no undo history) -> ONE
@@ -890,6 +914,7 @@ export function openOrCreateProjectDatabase(projectRoot: string, options: { back
   ensureImagesSetIndex(db)
   ensureImageReplacementsTable(db)
   ensureCropAntibodiesTable(db) // Prompt 191 (v32): additive, before the v31 step so a library that stays on v30 has it too
+  lastUnitPositionBackup = ensureFigureUnitPositionColumn(db, projectRoot, versionOnArrival, { backup: options.backup !== false }) // Prompt 335 (v37): additive, with the pre-v37 copy
   lastMwUnitBackup = ensureMwMarksValueUnitColumn(db, projectRoot, versionOnArrival, { backup: options.backup !== false }) // Prompt 333 (v36): additive, with the pre-v36 copy
   lastSharedFromBackup = ensureSharedFromTable(db, projectRoot, versionOnArrival, { backup: options.backup !== false }) // Prompt 274 (v33): additive, with the pre-v33 copy
   ensureImagesDuplicateOfColumn(db) // Prompt 302 (v34): additive

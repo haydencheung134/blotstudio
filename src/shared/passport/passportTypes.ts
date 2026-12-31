@@ -8,6 +8,7 @@
 
 import type { QuantStatisticsRecord } from '../quantStats'
 import type { CropFrame } from '../figureCellFrame'
+import type { MwUnitPosition } from '../mwUnitLayout'
 import type { MwUnit } from '../mwUnits'
 import type { ImageReplacementRecord } from '../replaceImageTypes'
 import type { DetectorClippingRecord } from '../detectorClipping'
@@ -238,7 +239,8 @@ export interface PassportJson {
   app: { name: string; version: string }
   exportedAt: string // ISO-8601 with offset
   // sampleKey (Spec Rev 338 FE-6, Prompt 309): the figure's sample key as it stands; ABSENT when the figure has none
-  figure: { id: string; name: string; lockedAt: string | null; sourceChangedSinceLock: boolean; sampleKey?: Array<{ code: string; description: string }> }
+  // mwUnitPosition (Prompt 335, FU-5): the figure's `Size unit` setting; ABSENT when it has none
+  figure: { id: string; name: string; lockedAt: string | null; sourceChangedSinceLock: boolean; mwUnitPosition?: MwUnitPosition; sampleKey?: Array<{ code: string; description: string }> }
   export: {
     format: PassportFormat | null // null = a passport-only export (`Export Figure Passport`)
     scale: number | null

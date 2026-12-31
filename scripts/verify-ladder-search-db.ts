@@ -54,6 +54,11 @@ function run(): void {
     db.prepare("UPDATE mw_marks SET value_unit = 'bp' WHERE id = 'md'").run()
     db.prepare("UPDATE mw_marks SET value_unit = 'nt' WHERE id = 'mr'").run()
     for (const q of ['1.5 kb', '1500 bp']) assert(names(q).includes('dna-gel') && !names(q).includes('rna-gel'), `the DNA image is found by "${q}" (${names(q).join(', ')})`)
+    // Prompt 335 (UN-7): a kb mark by both texts
+    image('K', 'kb-gel', null, null)
+    mark('mk', 'K', 1500, 'g5')
+    db.prepare("UPDATE mw_marks SET value_unit = 'kb' WHERE id = 'mk'").run()
+    for (const q of ['1.5 kb', '1500 bp']) assert(names(q).includes('kb-gel') && names(q).includes('dna-gel'), `"${q}" finds the kb and the bp image (${names(q).join(', ')})`)
     assert(names('6000 nt').includes('rna-gel'), 'the RNA image is found by "6000 nt"')
     assert(!names('1500 kda').includes('dna-gel'), 'a 1500 bp mark is not a 1500 kDa one')
     // a value that exists nowhere finds nothing, and the old rows were not written

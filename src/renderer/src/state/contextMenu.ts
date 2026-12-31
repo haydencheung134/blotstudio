@@ -20,6 +20,8 @@ export interface ContextMenuItem {
   // Prompt 184 (RP-20): the entry works in a review package (it only reads: Copy, Copy as image, Go to figure, Go to source image, Open, Save…). In a package a menu lists
   // ONLY these entries; every other entry is not shown.
   inPackage?: boolean
+  // Prompt 335: a set of choices, one of them current (ticked), opened beside the entry (hover, click, Enter or Right); the entry itself then does nothing else
+  choices?: Array<{ label: string; checked: boolean; onClick: () => void }>
 }
 
 export interface ContextMenuDivider {

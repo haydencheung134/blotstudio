@@ -9,7 +9,7 @@ export interface MwMarkRow {
   image_id: string
   position_x: number
   position_y: number
-  value_kda: number | null // the number in `value_unit` (the column keeps its first name)
+  value_kda: number | null // the number in `value_unit` (the column keeps its first name); `kb`: the number in bp (Prompt 335, UN-2)
   value_unit: MwUnit // Prompt 333 (LD-6, v36)
   label_offset_x: number
   label_offset_y: number
@@ -34,6 +34,8 @@ export interface MwMarkApi {
   list(imageId: string): Promise<MwMarkRow[]>
   create(input: CreateMwMarkInput): Promise<MwMarkRow>
   updateValue(id: string, valueKda: number | null, valueUnit?: MwUnit): Promise<void>
+  // Prompt 335 (UN-4): show every mark of the image (and of the images linked to it) in `unit`, one undo step; rejects with `This image has <unit> marks` when it cannot be chosen
+  setImageUnit(imageId: string, unit: MwUnit): Promise<void>
   updatePosition(id: string, positionX: number, positionY: number): Promise<void>
   updateLabelOffset(id: string, offsetX: number, offsetY: number): Promise<void>
   delete(id: string): Promise<void>

@@ -3,7 +3,7 @@ import type Database from 'better-sqlite3'
 import { mutate, mutateMany, type MutationChange } from './mutate'
 import { imageSizeOf, reportNotes, reportSizeSkips, splitBySize } from './imageSizeGate'
 import type { CreateMwMarkInput, MwMarkRow } from '../../shared/mwMarkTypes'
-import { asMwUnit, mwUnitOfMarks, type MwUnit } from '../../shared/mwUnits'
+import { asMwUnit, mwNumberText, mwUnitOfMarks, parseMwValue, sameMwFamily, type MwUnit } from '../../shared/mwUnits'
 
 function row(db: Database.Database, id: string): MwMarkRow | undefined { return db.prepare('SELECT * FROM mw_marks WHERE id = ?').get(id) as MwMarkRow | undefined }
 
@@ -100,10 +100,67 @@ export function mwUnitOfImage(db: Database.Database, imageId: string): MwUnit | 
   return mwUnitOfMarks(listMwMarks(db, imageId))
 }
 
-// LD-7: a mark is not copied to a channel whose own marks have another unit (reported like a channel of another size)
+// Prompt 335 (UN-3): the images that show one unit together: those joined by linked marks, to any depth; `withSets` also takes every channel of their image sets.
+function unitImages(db: Database.Database, imageIds: readonly string[], withSets: boolean): string[] {
+  const found = new Set(imageIds)
+  const linked = db.prepare('SELECT DISTINCT o.image_id AS id FROM mw_marks m JOIN mw_marks o ON o.linked_group_id = m.linked_group_id WHERE m.image_id = ?')
+  const channels = db.prepare('SELECT o.id FROM images i JOIN images o ON o.image_set_id = i.image_set_id WHERE i.id = ?')
+  for (const id of found) { // a Set visits what is added while it is walked
+    for (const r of linked.all(id) as Array<{ id: string }>) found.add(r.id)
+    if (withSets) for (const r of channels.all(id) as Array<{ id: string }>) found.add(r.id)
+  }
+  return [...found]
+}
+
+function valuedMarks(db: Database.Database, imageIds: readonly string[], exceptKey?: string): MwMarkRow[] {
+  return imageIds.flatMap((id) => listMwMarks(db, id)).filter((mark) => mark.value_kda !== null && (mark.linked_group_id ?? mark.id) !== exceptKey)
+}
+
+const otherUnitError = (unit: MwUnit): string => `This image has ${unit} marks`
+
+// UN-3 / UN-5: the unit a value in `unit` gets on these images: that of the marks already there when they are of the same family (kb and bp), else its own (first value).
+// `conflict` = the images have marks of another family: refused. Another channel of the set that is not linked decides kb or bp too, but never refuses.
+export function unitOnImages(db: Database.Database, imageIds: readonly string[], unit: MwUnit, exceptKey?: string): { unit: MwUnit; conflict: MwUnit | null } {
+  const near = valuedMarks(db, unitImages(db, imageIds, false), exceptKey)
+  const other = near.find((mark) => !sameMwFamily(mark.value_unit, unit))
+  if (other) return { unit, conflict: other.value_unit }
+  const same = near[0] ?? valuedMarks(db, unitImages(db, imageIds, true), exceptKey).find((mark) => sameMwFamily(mark.value_unit, unit))
+  return { unit: same?.value_unit ?? unit, conflict: null }
+}
+
+const unitChange = (db: Database.Database, id: string, unit: MwUnit): MutationChange => ({ tableName: 'mw_marks', entityId: id, updateFn: () => db.prepare('UPDATE mw_marks SET value_unit = ? WHERE id = ?').run(unit, id) })
+
+// the writes that show the kb / bp marks of an image (and of the images linked to it) in `unit`, for marks that get linked to marks in that unit
+export function planSameUnit(db: Database.Database, imageId: string, unit: MwUnit): MutationChange[] {
+  return valuedMarks(db, unitImages(db, [imageId], false)).filter((mark) => mark.value_unit !== unit && sameMwFamily(mark.value_unit, unit)).map((mark) => unitChange(db, mark.id, unit))
+}
+
+// UN-4: kb <-> bp changes how every mark of the image, of its other channels and of the images linked to it is shown: one undo step, no number changes. A unit of another family only
+// while at most one mark has a value: that mark keeps the number it shows (50 kDa -> 50 bp, 1.5 kb).
+export function setMwImageUnit(db: Database.Database, imageId: string, nextUnit: MwUnit): void {
+  const unit = asMwUnit(nextUnit)
+  const near = valuedMarks(db, unitImages(db, [imageId], false))
+  const other = near.find((mark) => !sameMwFamily(mark.value_unit, unit))
+  const changes: MutationChange[] = []
+  if (other) {
+    const key = other.linked_group_id ?? other.id
+    if (near.some((mark) => (mark.linked_group_id ?? mark.id) !== key)) throw new Error(otherUnitError(other.value_unit))
+    const value = parseMwValue(mwNumberText(other.value_kda as number, other.value_unit), unit)?.value ?? other.value_kda
+    for (const mark of markGroupsForIds(db, [other.id])[0]) {
+      changes.push({ tableName: 'mw_marks', entityId: mark.id, updateFn: () => db.prepare('UPDATE mw_marks SET value_kda = ?, value_unit = ? WHERE id = ?').run(value, unit, mark.id) })
+    }
+  } else {
+    for (const mark of unitImages(db, [imageId], true).flatMap((id) => listMwMarks(db, id))) {
+      if (mark.value_unit !== unit && (mark.value_kda === null || sameMwFamily(mark.value_unit, unit))) changes.push(unitChange(db, mark.id, unit))
+    }
+  }
+  if (changes.length > 0) mutateMany(db, changes)
+}
+
+// LD-7: a mark is not copied to a channel whose own marks have a unit of another family (reported like a channel of another size)
 function hasOtherUnit(db: Database.Database, imageId: string, source: { value: number | null; unit: MwUnit }): boolean {
   const unit = mwUnitOfImage(db, imageId)
-  if (source.value === null || unit === null || unit === source.unit) return false
+  if (source.value === null || unit === null || sameMwFamily(unit, source.unit)) return false
   reportNotes([`Not applied to ${imageSizeOf(db, imageId)?.name ?? 'the image'}: it has ${unit} marks.`])
   return true
 }
@@ -135,6 +192,14 @@ export function createMwMark(db: Database.Database, input: CreateMwMarkInput): M
   reportSizeSkips(sizeSplit.skipped)
   const sizeOk = new Set(sizeSplit.allowed)
   members = members.filter((member) => sizeOk.has(member.id))
+  // UN-3: a size from a kb ladder on a bp image is a bp mark, and the other way round; another family is refused
+  const valueKda = input.valueKda ?? null // every channel row of the mark carries the value (Prompt 145) and its unit (Prompt 333)
+  let valueUnit = asMwUnit(input.valueUnit)
+  if (valueKda !== null) {
+    const fit = unitOnImages(db, members.map((member) => member.id), valueUnit)
+    if (fit.conflict) throw new Error(otherUnitError(fit.conflict))
+    valueUnit = fit.unit
+  }
   const groupId = members.length > 1 ? crypto.randomUUID() : null
   const sourceMarkId = crypto.randomUUID()
   const changes: MutationChange[] = []
@@ -146,8 +211,6 @@ export function createMwMark(db: Database.Database, input: CreateMwMarkInput): M
     if (member.id === input.imageId) sourceAttachments = targetAnnotationIds
     const x = input.position.x * (member.pixel_width / sourceImage.pixel_width)
     const y = input.position.y * (member.pixel_height / sourceImage.pixel_height)
-    const valueKda = input.valueKda ?? null // every channel row of the mark carries the value (Prompt 145) and its unit (Prompt 333)
-    const valueUnit = asMwUnit(input.valueUnit)
     changes.push(
       { tableName: 'mw_marks', entityId: markId, updateFn: () => db.prepare('INSERT INTO mw_marks (id, image_id, position_x, position_y, value_kda, value_unit, label_offset_x, label_offset_y, linked_group_id) VALUES (?,?,?,?,?,?,0,0,?)').run(markId, member.id, x, y, valueKda, valueUnit, groupId) },
       ...targetAnnotationIds.map((annotationId) => ({ tableName: 'mw_mark_crops', entityId: `${markId}::${annotationId}`, updateFn: () => db.prepare('INSERT OR IGNORE INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(markId, annotationId) }))
@@ -159,6 +222,7 @@ export function createMwMark(db: Database.Database, input: CreateMwMarkInput): M
 
 export function setMwMarkChannelMembership(db: Database.Database, sourceMarkIds: string[], targetImageId: string, applied: boolean): void {
   const changes: MutationChange[] = []
+  const unitChanges = new Map<string, MutationChange>() // UN-3: linked marks have one unit, so a kb / bp target takes the source's
   const processedGroups = new Set<string>()
   for (const sourceMarkId of [...new Set(sourceMarkIds)]) {
     const source = db.prepare('SELECT * FROM mw_marks WHERE id = ?').get(sourceMarkId) as MwMarkRow | undefined
@@ -190,6 +254,7 @@ export function setMwMarkChannelMembership(db: Database.Database, sourceMarkIds:
 
     const sourceValue = groupValue(db, source)
     if (hasOtherUnit(db, targetImageId, sourceValue)) continue
+    if (sourceValue.value !== null) for (const change of planSameUnit(db, targetImageId, sourceValue.unit)) unitChanges.set(change.entityId, change)
     const groupId = source.linked_group_id ?? crypto.randomUUID()
     if (!source.linked_group_id) {
       changes.push({ tableName: 'mw_marks', entityId: source.id, updateFn: () => db.prepare('UPDATE mw_marks SET linked_group_id = ? WHERE id = ?').run(groupId, source.id) })
@@ -203,7 +268,7 @@ export function setMwMarkChannelMembership(db: Database.Database, sourceMarkIds:
       ...attachments.map((annotationId) => ({ tableName: 'mw_mark_crops', entityId: `${newId}::${annotationId}`, updateFn: () => db.prepare('INSERT OR IGNORE INTO mw_mark_crops (mw_mark_id, annotation_id) VALUES (?, ?)').run(newId, annotationId) }))
     )
   }
-  if (changes.length > 0) mutateMany(db, changes)
+  if (changes.length > 0) mutateMany(db, [...unitChanges.values(), ...changes])
 }
 
 export function attachMwMarksToCrop(db: Database.Database, markIds: string[], annotationId: string): void {
@@ -229,11 +294,19 @@ export function unbindMwMarks(db: Database.Database, markIds: string[]): void {
 // §8.4: commit-on-blur from the value bubble. mw_marks has no last_edited_at column (unlike
 // annotations) — position/creation time is all this table tracks.
 // Prompt 145: the value belongs to the whole linked group (every channel row of the mark): ONE undo step writes all of them.
-// Prompt 333: with its unit; left out = the mark keeps the unit it has.
+// Prompt 333: with its unit; left out = the mark keeps the unit it has (a mark without a value: the image's).
+// Prompt 335 (UN-3 / UN-5): a value of the same family is stored in the image's unit; one of another family is refused while another mark of the image has a value.
 export function updateMwMarkValue(db: Database.Database, id: string, valueKda: number | null, valueUnit?: MwUnit): void {
   const current = row(db, id)
-  const unit = valueUnit === undefined ? (current ? groupValue(db, current).unit : 'kDa') : asMwUnit(valueUnit)
-  const ids = current?.linked_group_id ? (db.prepare('SELECT id FROM mw_marks WHERE linked_group_id = ?').all(current.linked_group_id) as Array<{ id: string }>).map((r) => r.id) : [id]
+  if (!current) return
+  const had = groupValue(db, current)
+  let unit = asMwUnit(valueUnit ?? (had.value === null ? (valuedMarks(db, unitImages(db, [current.image_id], true))[0]?.value_unit ?? had.unit) : had.unit))
+  if (valueKda !== null) {
+    const fit = unitOnImages(db, [current.image_id], unit, current.linked_group_id ?? current.id)
+    if (fit.conflict) throw new Error(otherUnitError(fit.conflict))
+    unit = fit.unit
+  }
+  const ids = current.linked_group_id ? (db.prepare('SELECT id FROM mw_marks WHERE linked_group_id = ?').all(current.linked_group_id) as Array<{ id: string }>).map((r) => r.id) : [id]
   if (ids.length <= 1) {
     mutate(db, 'mw_marks', id, () => db.prepare('UPDATE mw_marks SET value_kda = ?, value_unit = ? WHERE id = ?').run(valueKda, unit, id))
     return
@@ -287,6 +360,7 @@ export function updateMwMarkPosition(db: Database.Database, id: string, position
 export function applyMwMarksToChannels(db: Database.Database, sourceMarkIds: string[], targetImageIds: string[]): void {
   if (sourceMarkIds.length === 0 || targetImageIds.length === 0) return
   const changes: MutationChange[] = []
+  const unitChanges = new Map<string, MutationChange>() // UN-3, as in setMwMarkChannelMembership
   for (const sourceMarkId of sourceMarkIds) {
     const source = db.prepare('SELECT * FROM mw_marks WHERE id = ?').get(sourceMarkId) as MwMarkRow | undefined
     if (!source) continue
@@ -311,6 +385,7 @@ export function applyMwMarksToChannels(db: Database.Database, sourceMarkIds: str
     for (const targetImageId of applySplit.allowed) {
       if (alreadyLinkedImageIds.has(targetImageId)) continue
       if (hasOtherUnit(db, targetImageId, sourceValue)) continue
+      if (sourceValue.value !== null) for (const change of planSameUnit(db, targetImageId, sourceValue.unit)) unitChanges.set(change.entityId, change)
       const targetImage = db.prepare('SELECT pixel_width, pixel_height FROM images WHERE id = ?').get(targetImageId) as
         | { pixel_width: number; pixel_height: number }
         | undefined
@@ -333,7 +408,7 @@ export function applyMwMarksToChannels(db: Database.Database, sourceMarkIds: str
     }
   }
   if (changes.length === 0) return
-  mutateMany(db, changes)
+  mutateMany(db, [...unitChanges.values(), ...changes])
 }
 
 // §8.5 — for the "Apply to channel(s)" picker: union of image ids that already have a sibling

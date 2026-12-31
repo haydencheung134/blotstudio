@@ -93,7 +93,7 @@ export const PICTURE_TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: 'view_crop',
     description: describeTool(
-      `BlotStudio (read only): a PICTURE of one crop exactly as BlotStudio's Copy as Image draws it (the crop's own rectangle, deskewed, through the image's display settings). The caption names the entry / protein and gives each MW mark of the crop as a position in crop pixels with its value and unit (kDa, bp or nt); with two marks or more, kdaScale gives the estimated size down the crop in that unit (as estimate_kda). ${FORMAT} ${NEEDS('Images, as you see them')}`
+      `BlotStudio (read only): a PICTURE of one crop exactly as BlotStudio's Copy as Image draws it (the crop's own rectangle, deskewed, through the image's display settings). The caption names the entry / protein and gives each MW mark of the crop as a position in crop pixels with its value and unit (kDa, kb, bp or nt; the number of a kb mark is in bp); with two marks or more, kdaScale gives the estimated size down the crop in that unit (as estimate_kda). ${FORMAT} ${NEEDS('Images, as you see them')}`
     ),
     inputSchema: { type: 'object', properties: { cropId: { type: 'string', description: 'id of a crop from an earlier result' } }, required: ['cropId'], additionalProperties: false }
   },

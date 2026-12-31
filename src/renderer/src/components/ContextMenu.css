@@ -33,6 +33,34 @@
   cursor: default;
 }
 
+/* Prompt 335: an entry with choices (`Size unit`): the choices open beside it, the current one ticked */
+.bs-context-menu-parent {
+  position: relative;
+}
+
+.bs-context-menu-choices {
+  position: absolute;
+  left: 100%;
+  top: calc(-1 * var(--bs-space-4));
+  white-space: nowrap;
+}
+
+.bs-context-menu-more,
+.bs-context-menu-tick {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bs-context-menu-more {
+  margin-left: auto;
+  flex: none;
+}
+
 .bs-context-menu-divider {
   height: 1px;
   background: var(--bs-divider);

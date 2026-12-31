@@ -27,7 +27,10 @@
 // v36 (Prompt 333, spec Rev 348 LD-6): mw_marks.value_unit (`kDa` | `bp` | `nt`), the unit of `value_kda`'s number (the column keeps its name; DNA is stored in bp, never kb).
 // Additive and idempotent (ALTER TABLE ADD COLUMN when missing), every existing mark is kDa. An existing v31 - v35 library is copied once to `project.sqlite.pre-v36.bak` first
 // (never overwritten; not for a review package's cache copy or a fresh library), like v33.
-export const SCHEMA_VERSION = 36
+// v37 (Prompt 335, spec Rev 354 UN-6): `kb` is an allowed mw_marks.value_unit (it only says how the size is shown: the number stays in bp; the column has no CHECK, so its table
+// does not change) and figure_panels.mw_unit_position (FU-2: where a figure's size labels show their unit: `beside` | `above` | `below` | `each` | `none`; NULL = a figure from
+// before v37, drawn as before). Additive and idempotent, no backfill. An existing v31 - v36 library is copied once to `project.sqlite.pre-v37.bak` first, like v36.
+export const SCHEMA_VERSION = 37
 
 // SH-6: written ONLY inside the `Add shared <name>` mutateMany() (undo removes the rows with the items). The tag `shared` is an ordinary tag beside it: removing the tag keeps
 // this record. `shared_at` = the share's own `createdAt`; `added_at` = when it was added here (`You added this on <date>`, SH-7). `sha256` = the raw file's (images only).
@@ -513,6 +516,7 @@ CREATE TABLE figure_panels (
   locked_at           TEXT,
   lock_snapshot_json  TEXT
   ,column_spacings_json TEXT            -- Prompt 305, schema v35 (FE-3): JSON array of column_count - 1 gaps (null = column_spacing); NULL = all gaps use column_spacing
+  ,mw_unit_position TEXT                -- Prompt 335, schema v37 (FU-2): beside | above | below | each | none; NULL = drawn as before v37
 );
 
 CREATE TABLE figure_panel_tags (

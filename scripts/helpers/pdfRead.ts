@@ -40,6 +40,52 @@ export const mediaBoxes = (objs: PdfObj[]): number[][] =>
 
 // The text shown by the content streams, decoded through every ToUnicode map (2-byte codes, Identity-H, as Chromium writes them)
 export function pdfText(objs: PdfObj[]): string {
+  const map = glyphMap(objs)
+  let shown = ''
+  for (const o of objs) {
+    const s = o.stream?.toString('latin1') ?? ''
+    if (!/\bBT\b/.test(s)) continue
+    for (const t of s.matchAll(/(\[[^\]]*\]|<[0-9A-Fa-f]*>)\s*T[Jj]/g)) shown += decodeRun(map, t[1])
+  }
+  return shown
+}
+// Prompt 335: every shown run with the place of its first glyph in page units from the TOP left (the q / Q / cm / BT / Tm / Td operators followed)
+export function pdfTextRuns(objs: PdfObj[]): Array<{ text: string; x: number; y: number }> {
+  const map = glyphMap(objs)
+  const height = mediaBoxes(objs)[0]?.[3] ?? 0
+  const times = (a: number[], b: number[]): number[] => [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3], a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5]]
+  const out: Array<{ text: string; x: number; y: number }> = []
+  for (const o of objs) {
+    const s = o.stream?.toString('latin1') ?? ''
+    if (!/\bBT\b/.test(s)) continue
+    let ctm = [1, 0, 0, 1, 0, 0]
+    let line = ctm
+    const saved: number[][] = []
+    for (const m of s.matchAll(/((?:-?[\d.]+\s+)+)(cm|Tm|Td)\b|(\[[^\]]*\]|<[0-9A-Fa-f]*>)\s*T[Jj]|(?<=^|\s)(q|Q|BT)(?=\s|$)/g)) {
+      const n = m[1]?.trim().split(/\s+/).map(Number) ?? []
+      if (m[4] === 'q') saved.push(ctm)
+      else if (m[4] === 'Q') ctm = saved.pop() ?? ctm
+      else if (m[4] === 'BT') line = [1, 0, 0, 1, 0, 0]
+      else if (m[2] === 'cm') ctm = times(n.slice(-6), ctm)
+      else if (m[2] === 'Tm') line = n.slice(-6)
+      else if (m[2] === 'Td') line = times([1, 0, 0, 1, ...n.slice(-2)], line)
+      else if (m[3]) {
+        const at = times(line, ctm)
+        out.push({ text: decodeRun(map, m[3]), x: at[4], y: height - at[5] })
+      }
+    }
+  }
+  return out
+}
+function decodeRun(map: Map<string, string>, operand: string): string {
+  let shown = ''
+  for (const h of operand.matchAll(/<([0-9A-Fa-f]*)>/g)) {
+    const hex = h[1].toUpperCase()
+    for (let i = 0; i + 4 <= hex.length; i += 4) shown += map.get(hex.slice(i, i + 4)) ?? '?'
+  }
+  return shown
+}
+function glyphMap(objs: PdfObj[]): Map<string, string> {
   const map = new Map<string, string>()
   const hexToStr = (hex: string): string => {
     let s = ''
@@ -59,18 +105,7 @@ export function pdfText(objs: PdfObj[]): string {
       }
     }
   }
-  let shown = ''
-  for (const o of objs) {
-    const s = o.stream?.toString('latin1') ?? ''
-    if (!/\bBT\b/.test(s)) continue
-    for (const t of s.matchAll(/(\[[^\]]*\]|<[0-9A-Fa-f]*>)\s*T[Jj]/g)) {
-      for (const h of t[1].matchAll(/<([0-9A-Fa-f]*)>/g)) {
-        const hex = h[1].toUpperCase()
-        for (let i = 0; i + 4 <= hex.length; i += 4) shown += map.get(hex.slice(i, i + 4)) ?? '?'
-      }
-    }
-  }
-  return shown
+  return map
 }
 export function pdfInfo(pdf: Buffer): Record<string, string> {
   const text = pdf.toString('latin1')

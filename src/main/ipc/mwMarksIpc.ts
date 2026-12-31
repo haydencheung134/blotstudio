@@ -10,6 +10,7 @@ import {
   deleteMwMarks,
   getMwMarkLinkedSiblingImageIds,
   listMwMarks,
+  setMwImageUnit,
   setMwMarkChannelMembership,
   unlinkMwMarkFromGroup,
   unbindMwMarks,
@@ -24,6 +25,7 @@ export function registerMwMarksIpc(): void {
   ipcMain.handle('mwMarks:list', (_event, imageId: string) => listMwMarks(getProjectDb(), imageId))
   ipcMain.handle('mwMarks:create', (_event, input: CreateMwMarkInput) => collectingSizeNotes(() => createMwMark(getProjectDb(), input)))
   ipcMain.handle('mwMarks:updateValue', (_event, id: string, valueKda: number | null, valueUnit?: MwUnit) => updateMwMarkValue(getProjectDb(), id, valueKda, valueUnit))
+  ipcMain.handle('mwMarks:setImageUnit', (_event, imageId: string, unit: MwUnit) => setMwImageUnit(getProjectDb(), imageId, unit))
   ipcMain.handle('mwMarks:updatePosition', (_event, id: string, positionX: number, positionY: number) => collectingSizeNotes(() => updateMwMarkPosition(getProjectDb(), id, positionX, positionY)))
   ipcMain.handle('mwMarks:updateLabelOffset', (_event, id: string, offsetX: number, offsetY: number) => updateMwMarkLabelOffset(getProjectDb(), id, offsetX, offsetY))
   ipcMain.handle('mwMarks:delete', (_event, id: string) => deleteMwMark(getProjectDb(), id))

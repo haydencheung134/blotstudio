@@ -46,10 +46,13 @@ function canonical(rows: readonly Row[]): string[] {
 export const FIGURE_FINGERPRINT_VERSION = 1
 
 export function figureFingerprint(input: FigureFingerprintRows): string {
+  // Prompt 335 (FU-5): a figure without a unit setting hashes as it did before schema v37
+  const panel = without(input.panel, IGNORED.panel)
+  if (panel['mw_unit_position'] === null) delete panel['mw_unit_position']
   return hashString(
     stableStringify({
       v: FIGURE_FINGERPRINT_VERSION,
-      panel: without(input.panel, IGNORED.panel),
+      panel,
       rows: canonical(input.rows),
       cells: canonical(input.cells),
       groups: canonical(input.groups),

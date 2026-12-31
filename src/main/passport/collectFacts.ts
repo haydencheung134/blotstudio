@@ -10,6 +10,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import type Database from 'better-sqlite3'
+import { asMwUnitPosition, type MwUnitPosition } from '../../shared/mwUnitLayout'
 import { sampleKeyEntries, type SampleKeyEntry } from '../../shared/sampleKey'
 import { getPanelWithContents } from '../db/figurePanelRepository'
 import { getImage, resolveDisplayParams } from '../db/imageRepository'
@@ -46,7 +47,7 @@ export interface SourceFileFacts {
 }
 
 export interface FigureFacts {
-  figure: { id: string; name: string; lockedAt: string | null; sampleKey?: SampleKeyEntry[] }
+  figure: { id: string; name: string; lockedAt: string | null; mwUnitPosition?: MwUnitPosition; sampleKey?: SampleKeyEntry[] }
   cells: PassportCellFacts[] // ordered P1..Pn
   images: Map<string, PassportImageFacts>
   cropFacts: Map<string, PassportCropFacts>
@@ -326,5 +327,6 @@ export async function collectFigureFacts(db: Database.Database, projectRoot: str
     }
   }
   const sampleKey = sampleKeyEntries(rows, contents.cells) // FE-6: ABSENT when the figure has no key
-  return { figure: { id: panel.id, name: figureName(db, panel.id, 'figure'), lockedAt: panel.locked_at, ...(sampleKey.length > 0 ? { sampleKey } : {}) }, cells: ordered, images, cropFacts, sources }
+  const mwUnitPosition = asMwUnitPosition(panel.mw_unit_position) // Prompt 335 (FU-5): ABSENT when the figure has no setting
+  return { figure: { id: panel.id, name: figureName(db, panel.id, 'figure'), lockedAt: panel.locked_at, ...(mwUnitPosition ? { mwUnitPosition } : {}), ...(sampleKey.length > 0 ? { sampleKey } : {}) }, cells: ordered, images, cropFacts, sources }
 }

@@ -19,10 +19,11 @@ interface ItemRow {
 
 const NL = '\n'
 
-// Prompt 333 (LD-9): a mark's searchable text. kDa: its number, as before (the word `kda` is matched by the field being there). bp: both spellings (`1.5 kb (1500 bp)`,
-// `500 bp (0.5 kb)`), so `1.5 kb` and `1500 bp` find the same marks; nt: `6000 nt`.
+// Prompt 333 (LD-9): a mark's searchable text. kDa: its number, as before (the word `kda` is matched by the field being there). bp and kb (Prompt 335): both spellings, exact
+// (`1500 bp (1.5 kb)`), so `1.5 kb` and `1500 bp` find the same marks; nt: `6000 nt`.
 const MW_TEXT_SQL = `CASE ${GROUP_UNIT_SQL}
-  WHEN 'bp' THEN CASE WHEN ${GROUP_VALUE_SQL} >= 1000 THEN printf('%.15g kb (%.15g bp)', round(${GROUP_VALUE_SQL} / 1000.0, 2), ${GROUP_VALUE_SQL}) ELSE printf('%.15g bp (%.15g kb)', ${GROUP_VALUE_SQL}, ${GROUP_VALUE_SQL} / 1000.0) END
+  WHEN 'bp' THEN printf('%.15g bp (%.15g kb)', ${GROUP_VALUE_SQL}, ${GROUP_VALUE_SQL} / 1000.0)
+  WHEN 'kb' THEN printf('%.15g bp (%.15g kb)', ${GROUP_VALUE_SQL}, ${GROUP_VALUE_SQL} / 1000.0)
   WHEN 'nt' THEN printf('%.15g nt', ${GROUP_VALUE_SQL})
   ELSE CAST(${GROUP_VALUE_SQL} AS TEXT) END`
 
