@@ -239,6 +239,13 @@ function DisplayControls({ format, params, stats, nominalMax, saturationValue, f
   const change = (partial: Partial<DisplayParams>): void => {
     if (!stale) onChange(partial)
   }
+  // AS-5 (Prompt 338): Auto (and Reset, which takes it back) set the numbers and the image at once; only the histogram's handles glide to the new place
+  const [glide, setGlide] = useState(0)
+  const glideTo = (act: () => void): void => {
+    if (stale) return
+    setGlide((n) => n + 1)
+    act()
+  }
   const begin = (): void => {
     if (!stale) onGestureBegin()
   }
@@ -280,7 +287,7 @@ function DisplayControls({ format, params, stats, nominalMax, saturationValue, f
       {sections.histogram && (
         <>
           {stats && stats.nPixels > 0 ? (
-            <DisplayHistogram stats={stats} overlays={overlays} params={params} scale={scale} format={format} zoomToWindow={zoom} onToggleZoom={() => setZoom((on) => !on)} logX={logX} onToggleLogX={() => setLogX((on) => !on)} disabled={disabled} frozen={stale} onChange={change} onGestureBegin={begin} onGestureEnd={onGestureEnd} />
+            <DisplayHistogram stats={stats} overlays={overlays} params={params} scale={scale} format={format} zoomToWindow={zoom} onToggleZoom={() => setZoom((on) => !on)} logX={logX} onToggleLogX={() => setLogX((on) => !on)} disabled={disabled} frozen={stale} onChange={change} onGestureBegin={begin} onGestureEnd={onGestureEnd} glide={glide} />
           ) : (
             // DP-28: the placeholder keeps the graph's own space, so nothing below moves when the graph arrives
             <div className="bs-display-graph-placeholder" style={{ height: GRAPH_H }}>
@@ -365,7 +372,7 @@ function DisplayControls({ format, params, stats, nominalMax, saturationValue, f
         </div>
       )}
       <div className="bs-display-actions">
-        <AutoMenu options={options} disabled={disabled} onPick={(range) => !stale && onApplyRange(range)} />
+        <AutoMenu options={options} disabled={disabled} onPick={(range) => glideTo(() => onApplyRange(range))} />
         <button
           type="button"
           className={`bs-btn bs-btn--sm bs-btn--icon bs-adjustments-reset bs-display-icon bs-display-toggle${params.inverted ? ' bs-display-toggle--on bs-btn--on' : ''}`}
@@ -393,7 +400,7 @@ function DisplayControls({ format, params, stats, nominalMax, saturationValue, f
             {clippingDot && <span className="bs-display-icon__clipdot" aria-hidden="true" />}
           </button>
         )}
-        <button type="button" className="bs-btn bs-btn--sm bs-btn--icon bs-adjustments-reset bs-display-icon bs-display-reset" disabled={disabled} onClick={() => !stale && onReset()} aria-label="Reset Min / Max / Gamma" title="Reset Min / Max / Gamma">
+        <button type="button" className="bs-btn bs-btn--sm bs-btn--icon bs-adjustments-reset bs-display-icon bs-display-reset" disabled={disabled} onClick={() => glideTo(onReset)} aria-label="Reset Min / Max / Gamma" title="Reset Min / Max / Gamma">
           <ResetIcon />
         </button>
       </div>

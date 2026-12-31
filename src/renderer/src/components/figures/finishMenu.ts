@@ -5,6 +5,8 @@ import { EXPORT_INTERACTIVE_LABEL, EXPORT_PACKAGE_LABEL } from '../../../../shar
 
 export const FINISH_LABEL = 'Finish' // the one string for the button's word (FN-1)
 export const FINISH_ARROW = '▾'
+export const EXPORTED_LABEL = 'Exported' // AS-6 (Prompt 338): the button's word, with a tick, once a file is written
+export const EXPORTED_MS = 1500
 export const SAVE_WORD = 'Save' // FN-2: what used to be `Export` for a figure
 export const GET_PASSPORT_LABEL = 'Get Figure Passport' // IR-8 (Prompt 239)
 

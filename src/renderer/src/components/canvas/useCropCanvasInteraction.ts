@@ -28,6 +28,7 @@ import { computeMwMarkLayout, type MwMarkCropCandidate } from '../../../../share
 import { showContextMenu, type ContextMenuEntry } from '../../state/contextMenu'
 import { isNudgeKey, laneCopyPlan, moveRegionsAsGroup, nudgeDelta, nudgeMergeKey, planDuplicates, selectAllRegionIds, type MovableRegion } from '../../../../shared/quantRegionMove'
 import { showToast } from '../../state/toast'
+import { flySavedCrop } from '../../state/cropFly'
 import { isLadderExitKey, quantEscapeAction } from '../../../../shared/toolbarPicker'
 import { NOT_USED_IN_ANY_FIGURE, goToFigure } from '../../state/navigateToFigure'
 import { GO_TO_SOURCE_LABEL, revealSourceInNavigator } from '../../state/navigateToImage'
@@ -231,6 +232,12 @@ export function useCropCanvasInteraction(
   const [hoverTitle, setHoverTitle] = useState<string | null>(null)
   const [channelSelectionPrompt, setChannelSelectionPrompt] = useState<Point | null>(null)
   const [deleteRequest, setDeleteRequest] = useState<{ annotationIds: string[]; markIds: string[]; refCount: number } | null>(null)
+  // AS-3 (Prompt 338): a drawn crop is saved, then its picture lifts off the image and lands in the Crop section (nothing waits for it)
+  const saveCrop = useCallback((tool: AnnotationTool, geometry: AnnotationGeometry): void => {
+    void anno.createAnnotation(tool, geometry).then((id) => {
+      if (id) flySavedCrop(id, tool, geometry, overlayRef.current?.parentElement?.querySelector<HTMLCanvasElement>('.bs-image-canvas') ?? null, imageWidth)
+    })
+  }, [anno, imageWidth, overlayRef])
   // Prompt 195 (KB-3): one Alt+2 copy is in flight; a press meanwhile would copy the same source to the same place
   const laneCopyBusy = useRef(false)
 
@@ -664,7 +671,7 @@ export function useCropCanvasInteraction(
           // §8.9.6: the exact same rectangle-drag gesture commits to whichever store is
           // currently active — only the commit target changes, per Task 2.
           if (anno.activeTool === 'quantify') void quant.createRegion('rectangle', geometry)
-          else void anno.createAnnotation('rectangle', geometry)
+          else saveCrop('rectangle', geometry)
         }
         setDragMode({ kind: 'none' })
         return
@@ -676,7 +683,7 @@ export function useCropCanvasInteraction(
             const halfWidth = defaultHalfWidthFor(imageWidth, imageHeight)
             const geometry: RectilinearCropGeometry = { leftPoint: mode.start, rightPoint: mode.current, halfWidth }
             if (anno.activeTool === 'quantify') void quant.createRegion('lineCrop', geometry)
-            else void anno.createAnnotation('lineCrop', geometry)
+            else saveCrop('lineCrop', geometry)
           } else {
             // 2-Line Rect's first drag never commits alone — enter AWAITING_SECOND_DIMENSION
             // (§8.3.0 rev 5). `current` starts equal to `rightPoint`, which evaluates to a
@@ -702,7 +709,7 @@ export function useCropCanvasInteraction(
           // drawShapeTool changes away from whichever twoLineRect variant started it, so it can
           // only ever still be pending while that same mode is still active.
           if (anno.activeTool === 'quantify') void quant.createRegion('twoLineRect', geometry)
-          else void anno.createAnnotation('twoLineRect', geometry)
+          else saveCrop('twoLineRect', geometry)
           setDragMode({ kind: 'none' })
         }
         // else: no-op — STAY in this state (not a discard), per the corrected §8.3.0 design
@@ -837,7 +844,7 @@ export function useCropCanvasInteraction(
         return
       }
     },
-    [anno, mw, quant, dragMode, imageWidth, imageHeight]
+    [anno, mw, quant, dragMode, imageWidth, imageHeight, saveCrop]
   )
 
   const dismissDeleteRequest = useCallback(() => setDeleteRequest(null), [])
@@ -1047,7 +1054,8 @@ export function useCropCanvasInteraction(
     function onKeyDown(e: KeyboardEvent): void {
       // The tabs stay mounted (hidden with display:none), so this window listener is live even while Upload & Label is NOT the visible tab: a crop
       // still selected here would otherwise answer Delete / Backspace pressed in My Figures with its own delete confirmation. Hidden canvas = ignore.
-      if (overlayRef.current && overlayRef.current.offsetParent === null) return
+      // Prompt 338 (AS-4): a page sliding away is still drawn, but it is not the open one any more (inert).
+      if (overlayRef.current && (overlayRef.current.offsetParent === null || overlayRef.current.closest('[inert]'))) return
       // Ladder mode's Escape closes the whole floating tool even if its zoom field currently has
       // focus. Other editable-target shortcuts keep their established native/input behaviour.
       if (isEditableTarget(e.target) && !(anno.activeTool === 'mwLadder' && e.key === 'Escape')) return

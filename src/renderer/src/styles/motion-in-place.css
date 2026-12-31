@@ -26,7 +26,11 @@
     opacity: 0;
   }
 }
+/* AS-2 (Prompt 338): a menu closed while it was still opening fades from the opacity it had reached (state/motionInPlace.ts), never from a flash of the full menu */
 @keyframes bs-fade-out {
+  from {
+    opacity: var(--bs-ghost-from, 1);
+  }
   to {
     opacity: 0;
   }
@@ -124,6 +128,135 @@
   pointer-events: none !important;
 }
 
+/* AS-4 (Prompt 338, state/tabSlide.ts): the page of the chosen tab comes from the side its tab is on; the old page, already hidden by React, stays on show under it, inert */
+.bs-tab-page[data-tab-slide='in'] {
+  position: relative;
+  z-index: 1;
+  background: var(--bs-bg-app);
+  animation: bs-tab-slide var(--bs-dur-max) var(--bs-ease-enter) both;
+}
+.bs-tab-page[data-tab-slide='out'] {
+  display: flex !important;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--bs-tab-top);
+  height: var(--bs-tab-height);
+  z-index: 0;
+  pointer-events: none;
+  animation: bs-tab-slide var(--bs-dur-max) var(--bs-ease-enter) both;
+}
+@keyframes bs-tab-slide {
+  from {
+    transform: translateX(var(--bs-tab-from));
+    opacity: var(--bs-tab-fade-from);
+  }
+  to {
+    transform: translateX(var(--bs-tab-to));
+    opacity: var(--bs-tab-fade-to);
+  }
+}
+
+/* AS-3 (Prompt 338, state/cropFly.ts): a saved crop on its way to the Crop section */
+.bs-crop-fly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 140;
+  pointer-events: none;
+  box-shadow: var(--bs-shadow-lift);
+  animation: bs-crop-fly var(--bs-dur-crop) var(--bs-ease-travel) both;
+}
+.bs-crop-fly canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes bs-crop-fly {
+  from {
+    transform: var(--bs-fly-from);
+  }
+  20% {
+    transform: var(--bs-fly-lift);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: var(--bs-fly-to);
+    opacity: 0;
+  }
+}
+
+/* AS-6 (Prompt 338): the line round a figure whose file has just been written (FigureGridCanvas.tsx); page only, never in the file */
+.bs-export-outline {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.bs-export-outline rect {
+  fill: none;
+  stroke: var(--bs-success);
+  stroke-width: 2.5;
+  stroke-dasharray: 1 1;
+  animation: bs-export-outline var(--bs-dur-outline) var(--bs-ease-travel) both;
+}
+@keyframes bs-export-outline {
+  from {
+    stroke-dashoffset: 1;
+  }
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.bs-exported-tick path {
+  stroke-dasharray: 1 1;
+  animation: bs-exported-tick var(--bs-dur-fast) var(--bs-ease-enter) backwards;
+}
+@keyframes bs-exported-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+:root[data-motion='reduced'] .bs-tab-page[data-tab-slide='in'],
+:root[data-motion='reduced'] .bs-tab-page[data-tab-slide='out'],
+:root[data-motion='reduced'] .bs-crop-fly,
+:root[data-motion='reduced'] .bs-export-outline rect,
+:root[data-motion='reduced'] .bs-exported-tick path,
+:root[data-motion='off'] .bs-tab-page[data-tab-slide='in'],
+:root[data-motion='off'] .bs-tab-page[data-tab-slide='out'],
+:root[data-motion='off'] .bs-crop-fly,
+:root[data-motion='off'] .bs-export-outline rect,
+:root[data-motion='off'] .bs-exported-tick path {
+  animation: none;
+}
+
+/* the Finish button's word: `Finish`, `Saving…`, `Copying…` and `Exported` with its tick share one place as wide as the widest, so the button never changes its width */
+.bs-finish-label {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+.bs-finish-label > span,
+.bs-finish-label::after {
+  grid-area: 1 / 1;
+}
+.bs-finish-label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bs-space-4);
+}
+.bs-finish-label::after {
+  content: attr(data-widest);
+  padding-left: calc(12px + var(--bs-space-4)); /* the tick and its gap */
+  visibility: hidden;
+}
+
 /* MOT-6: an added item, or the item an Undo / Redo changed, flashes once (600 ms, colour only, so Reduced keeps it; Off draws none) */
 .bs-motion-flash {
   animation: bs-motion-flash var(--bs-dur-highlight) var(--bs-ease-move);
@@ -151,7 +284,7 @@
 
 /* MOT-8: a thumbnail fades in once loaded, in the box it already has (the canvas image never fades) */
 .bs-motion-thumb-in {
-  animation: bs-fade-in var(--bs-dur-fast) var(--bs-ease-enter);
+  animation: bs-fade-in var(--bs-dur-quick) var(--bs-ease-enter);
 }
 :root[data-motion='off'] .bs-motion-thumb-in {
   animation: none;

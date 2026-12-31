@@ -25,6 +25,7 @@ import { drawMwMarks } from './mwMarkRender'
 import { drawQuantOverlay, type QuantRegionDrawItem } from './quantRegionRender'
 import { LADDERS, type LadderDefinition } from '../../data/ladderDefinitions'
 import { showToast } from '../../state/toast'
+import { flySavedCrop } from '../../state/cropFly'
 import { noteTutorialLadderDone, noteTutorialLadderPick, noteTutorialLadderTool, subscribeTutorialCropTool, subscribeTutorialLadder, takeTutorialCropToolRequest, takeTutorialLadderRequest, tutorialLadderImageId, useTutorialSession } from '../../state/tutorial'
 import type { UseAnnotationsResult } from './useAnnotations'
 import type { UseQuantificationRegionsResult } from './useQuantificationRegions'
@@ -673,6 +674,7 @@ function ImageCanvas({ image, native, display, showClipping = false, stats = nul
       rotationDeg: 0
     }).then((createdId) => {
       if (!createdId) return
+      flySavedCrop(createdId, 'rectangle', { x: 0, y: 0, width: image.pixel_width, height: image.pixel_height, rotationDeg: 0 }, canvasRef.current, image.pixel_width) // AS-3 (Prompt 338)
       fullImageCropIdRef.current = createdId
       setFullImageCropId(createdId)
     })

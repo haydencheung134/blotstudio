@@ -21,7 +21,7 @@
   border-radius: 999px;
   padding: var(--bs-space-2) var(--bs-space-4) var(--bs-space-2) var(--bs-space-8);
   font-size: var(--bs-font-12);
-  transition: background-color var(--bs-dur-max) var(--bs-ease-move);
+  transition: background-color var(--bs-dur-steady) var(--bs-ease-move);
 }
 
 /* A duplicate was typed: the existing chip is briefly highlighted instead of adding another. */

@@ -4,7 +4,7 @@ import { showSettingsPage, useSettingsPage } from '../state/settingsPage'
 import { PREDICTION_KIND_LABELS } from '../../../shared/textPredictionSettings'
 import { THEME_CHOICES, normalizeThemeId } from '../../../shared/themes'
 import { applyTheme } from '../state/theme'
-import { applyMotion } from '../state/motion'
+import { applyAnimationSpeed, applyMotion, effectiveMotion, subscribeMotion } from '../state/motion'
 import { loadWelcomeSettings, setPlayfulGreetings, useWelcomeSettings } from '../state/welcomeSettings'
 import { applyFigureEditorBackground } from '../state/figureEditorBackground'
 import { CLEANUP_PAUSED_TEXT, FIGURES_FOLDER_LABEL, formatBytes, readableRenameConfirmText, type CacheStatus, type ClearCachesResult, type StorageUsage } from '../../../shared/storageTypes'
@@ -27,7 +27,7 @@ import { AI_SUGGEST_LABEL } from '../../../shared/aiSuggestionTypes'
 import { CONVERT_HELP_TITLE } from '../../../shared/newFigureProposal'
 import { requestConvertFigureHelp } from '../state/convertFigureHelp'
 import { prepareAllFigures, prepareProgress, stopPreparing, subscribePrepareProgress } from './figures/aiFigurePictures'
-import { FIGURE_EDITOR_BACKGROUND_LABELS, normalizeFigureEditorBackground, type FigureEditorBackground, normalizeAiAllow, MOTION_SETTING_LABELS, normalizeFigureBackground, normalizeMotionSetting, normalizePdfPageSize, PDF_PAGE_SIZE_LABELS, type AiAllow, type FigureBackground, type MotionSetting, type PdfPageSize } from '../../../shared/appSettingsTypes'
+import { ANIMATION_SPEED_LABELS, normalizeAnimationSpeed, type AnimationSpeed, FIGURE_EDITOR_BACKGROUND_LABELS, normalizeFigureEditorBackground, type FigureEditorBackground, normalizeAiAllow, MOTION_SETTING_LABELS, normalizeFigureBackground, normalizeMotionSetting, normalizePdfPageSize, PDF_PAGE_SIZE_LABELS, type AiAllow, type FigureBackground, type MotionSetting, type PdfPageSize } from '../../../shared/appSettingsTypes'
 import './SettingsModal.css'
 import CiteStatement from './CiteStatement'
 import { useAppVersion } from './useAppVersion'
@@ -406,6 +406,19 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
     applyMotion(value)
     void window.api.fileNav.writeSettings({ motion: value }).catch(() => undefined)
   }
+  // AS-1 (Prompt 338, spec Rev 354): Settings > Appearance > Animation speed (Standard / Relaxed / Slow), applied at once, persisted as `animationSpeed`; greyed while Motion
+  // is Reduced or Off (also Follow Windows with Windows' animations off), which win
+  const [animationSpeed, setAnimationSpeed] = useState<AnimationSpeed>('relaxed')
+  useEffect(() => {
+    if (!isOpen) return
+    void window.api.fileNav.readSettings().then((stored) => setAnimationSpeed(normalizeAnimationSpeed(stored.animationSpeed))).catch(() => undefined)
+  }, [isOpen])
+  const changeAnimationSpeed = (value: AnimationSpeed): void => {
+    setAnimationSpeed(value)
+    applyAnimationSpeed(value)
+    void window.api.fileNav.writeSettings({ animationSpeed: value }).catch(() => undefined)
+  }
+  const motionNow = useSyncExternalStore(subscribeMotion, effectiveMotion)
   // K-4 (Prompt 285, spec Rev 330): Settings > Appearance > Figure editor background (White, classic / Grey, themed), applied at once, persisted as `figureEditorBackground`
   const [editorBackground, setEditorBackground] = useState<FigureEditorBackground>('classic')
   useEffect(() => {
@@ -620,6 +633,29 @@ function SettingsModal({ isOpen, onClose }: SettingsModalProps): JSX.Element | n
               ))}
             </div>
             <p className="bs-settings-note">How much the app animates. Follow Windows uses the Animation effects setting of Windows. Reduced keeps short fades and nothing moves; Off has no animation.</p>
+            <div
+              role="radiogroup"
+              aria-label="Animation speed"
+              aria-describedby="bs-animation-speed-note"
+              aria-disabled={motionNow !== 'full'}
+              className={`bs-settings-kinds${motionNow !== 'full' ? ' bs-settings-kinds--off' : ''}`}
+              data-settings-row="animation-speed"
+            >
+              <span className="bs-settings-note">Animation speed</span>
+              {(['standard', 'relaxed', 'slow'] as const).map((value) => (
+                <label key={value} className="bs-settings-check">
+                  <input type="radio" name="bs-animation-speed" checked={animationSpeed === value} disabled={motionNow !== 'full'} onChange={() => changeAnimationSpeed(value)} />
+                  <span>{ANIMATION_SPEED_LABELS[value]}</span>
+                </label>
+              ))}
+            </div>
+            <p className="bs-settings-note" id="bs-animation-speed-note" data-animation-speed-note>
+              {motionNow === 'off'
+                ? 'Motion is off, so the speed has no effect.'
+                : motionNow === 'reduced'
+                  ? 'Motion is reduced, so the speed has no effect.'
+                  : 'How long movements take. Hover colours, dragging and the image itself never wait.'}
+            </p>
             <div role="radiogroup" aria-label="Figure editor background" className="bs-settings-kinds" data-settings-row="figure-editor-background">
               <span className="bs-settings-note">Figure editor background</span>
               {(['classic', 'themed'] as const).map((value) => (

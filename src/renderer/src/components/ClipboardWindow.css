@@ -13,8 +13,8 @@
   font-size: var(--bs-font-12);
   color: var(--bs-fg);
   opacity: 0.85;
-  /* MOT-2: hover feedback in at once, out in --bs-dur-exit */
-  transition: opacity var(--bs-dur-exit) var(--bs-ease-exit);
+  /* MOT-2: hover feedback in at once, out in --bs-dur-hover */
+  transition: opacity var(--bs-dur-hover) var(--bs-ease-exit);
   user-select: none;
 }
 

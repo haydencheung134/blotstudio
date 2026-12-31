@@ -10,7 +10,7 @@
 //   npm run verify -- --lane 276 --only verify-motion-rules
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { DEFAULT_SETTINGS, MOTION_SETTING_LABELS, normalizeMotionSetting } from '../src/shared/appSettingsTypes'
+import { ANIMATION_SPEED_LABELS, DEFAULT_SETTINGS, MOTION_SETTING_LABELS, normalizeAnimationSpeed, normalizeMotionSetting } from '../src/shared/appSettingsTypes'
 
 const failures: string[] = []
 function check(cond: unknown, label: string): void {
@@ -35,10 +35,21 @@ const stripComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, 
 const tokensCss = readFileSync(join(ROOT, 'styles', 'tokens.css'), 'utf8')
 const tokenValue = (name: string): string | undefined => new RegExp(`:root \\{[^}]*--bs-${name}:\\s*([^;]+);`).exec(stripComments(tokensCss))?.[1]?.trim()
 const EXPECTED: Record<string, string> = {
-  'dur-exit': '90ms',
-  'dur-fast': '120ms',
-  'dur-base': '160ms',
-  'dur-max': '200ms',
+  // Prompt 338 (spec Rev 354 AS-1, AS-2): a movement is its Standard time x the animation speed; what closes has its own, smaller factor
+  'dur-exit': 'calc(90ms * var(--bs-speed-out))',
+  'dur-fast': 'calc(120ms * var(--bs-speed-in))',
+  'dur-base': 'calc(160ms * var(--bs-speed-in))',
+  'dur-max': 'calc(200ms * var(--bs-speed-in))',
+  'dur-fold': 'calc(200ms * var(--bs-speed-out))',
+  'dur-crop': 'calc(260ms * var(--bs-speed-in))',
+  'dur-outline': 'calc(320ms * var(--bs-speed-in))',
+  // never scaled
+  'dur-hover': '90ms',
+  'dur-quick': '120ms',
+  'dur-steady': '200ms',
+  'speed-in': '1',
+  'speed-out': '1',
+  'ease-travel': 'cubic-bezier(0.65, 0.05, 0.36, 1)',
   'ease-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
   'ease-move': 'cubic-bezier(0.25, 1, 0.5, 1)',
   'ease-exit': 'cubic-bezier(0.4, 0, 1, 1)'
@@ -46,13 +57,24 @@ const EXPECTED: Record<string, string> = {
 for (const [name, value] of Object.entries(EXPECTED)) check(tokenValue(name) === value, `MOT-1: --bs-${name} is ${value} (found ${tokenValue(name)})`)
 // the only durations above 200 ms, each with its reason (animations only, never a transition)
 const LONG_TOKENS = ['dur-highlight', 'dur-locate', 'dur-spin', 'dur-shimmer', 'dur-caret']
-const SHORT_TOKENS = ['dur-exit', 'dur-fast', 'dur-base', 'dur-max']
+const SCALED_TOKENS = ['dur-exit', 'dur-fast', 'dur-base', 'dur-max', 'dur-fold', 'dur-crop', 'dur-outline']
+const FIXED_TOKENS = ['dur-hover', 'dur-quick', 'dur-steady']
+const SHORT_TOKENS = [...SCALED_TOKENS, ...FIXED_TOKENS]
+// Prompt 338: the two movements over 200 ms at Standard, each for its one job (AS-3 the saved crop, AS-6 the line round an exported figure)
+const ONE_JOB_TOKENS: Record<string, RegExp> = { 'dur-crop': /^\.bs-crop-fly$/, 'dur-outline': /^\.bs-export-outline rect$/ }
 // TB2-5 (Prompt 320, spec Rev 343): decorative illustration / tab-icon motion (DEFAULT 420 ms), allowed ONLY on illustration and tab-icon selectors, never for a UI response
 const ILLUSTRATION_TOKEN = 'dur-illustration'
 const ILLUSTRATION_SELECTOR = /illustration|tab-icon/
 check(tokenValue(ILLUSTRATION_TOKEN) === '420ms', `TB2-5: --bs-${ILLUSTRATION_TOKEN} is 420ms (found ${tokenValue(ILLUSTRATION_TOKEN)})`)
 for (const name of LONG_TOKENS) check(tokenValue(name) !== undefined, `MOT-2: the long token --bs-${name} exists`)
 const reducedBlock = /:root\[data-motion='reduced'\] \{([^}]*)\}/.exec(tokensCss)?.[1] ?? ''
+// ---- AS-1, AS-2 (Prompt 338): the factors of the three speeds, Motion wins, and what is never scaled
+const speedBlock = (speed: string): string => new RegExp(`:root\\[data-animation-speed='${speed}'\\] \\{([^}]*)\\}`).exec(tokensCss)?.[1] ?? ''
+check(/--bs-speed-in: 3;/.test(speedBlock('relaxed')) && /--bs-speed-out: 1\.8;/.test(speedBlock('relaxed')), 'AS-1, AS-2: Relaxed is 3 times in, 1.8 times out')
+check(/--bs-speed-in: 6;/.test(speedBlock('slow')) && /--bs-speed-out: 3;/.test(speedBlock('slow')), 'AS-1, AS-2: Slow is 6 times in, 3 times out')
+check(/--bs-speed-in: 1;/.test(reducedBlock) && /--bs-speed-out: 1;/.test(reducedBlock) && tokensCss.lastIndexOf('data-animation-speed=') < tokensCss.indexOf(":root[data-motion='reduced'] {"), 'AS-1: Reduced sets the factors back to 1, after the speed rules, so it wins')
+for (const name of SCALED_TOKENS) check(new RegExp(`@property --bs-${name} \\{\\s*syntax: '<time>';`).test(tokensCss), `AS-1: --bs-${name} is registered as a time, so a script reads milliseconds and not a calc()`)
+for (const name of [...FIXED_TOKENS, ...LONG_TOKENS, ILLUSTRATION_TOKEN]) check(!/speed/.test(tokenValue(name) ?? 'speed'), `AS-2: --bs-${name} is not scaled`)
 check(/--bs-dur-base:\s*var\(--bs-dur-fast\)/.test(reducedBlock) && /--bs-dur-max:\s*var\(--bs-dur-fast\)/.test(reducedBlock), 'MOT-3: Reduced caps every short duration at --bs-dur-fast (120 ms)')
 const offBlock = /:root\[data-motion='off'\] \{([^}]*)\}/.exec(tokensCss)?.[1] ?? ''
 for (const name of [...SHORT_TOKENS, ...LONG_TOKENS, ILLUSTRATION_TOKEN]) check(new RegExp(`--bs-${name}:\\s*0ms`).test(offBlock), `MOT-3: Off sets --bs-${name} to 0`)
@@ -99,8 +121,13 @@ for (const rule of rules) {
         continue
       }
       check(SHORT_TOKENS.includes(v) || isLong || v.startsWith('ease-'), `MOT-2: an unknown motion token --bs-${v}: ${where}`)
+      const job = ONE_JOB_TOKENS[v]
+      check(job === undefined || rule.selector.split(',').every((s) => job.test(s.trim())), `AS-3, AS-6: --bs-${v} is only for its own movement: ${where}`)
       check(!isLong || prop.startsWith('animation'), `MOT-2: the long token --bs-${v} is for animations (highlights, loading, carets), not transitions: ${where}`)
     }
+    // AS-2: a hover or press rule, and any fade of a colour on its own, never waits for the animation speed (a movement beside it may be scaled)
+    if (/:hover|:active|:focus/.test(rule.selector)) check(!varTokens(value).some((v) => SCALED_TOKENS.includes(v)), `AS-2: a hover or press rule uses a scaled duration: ${where}`)
+    if (prop === 'transition') for (const part of value.split(',')) if (/^\s*(color|background(-color)?|border(-\w+)*-color|fill|stroke)\b/.test(part)) check(!varTokens(part).some((v) => SCALED_TOKENS.includes(v)), `AS-2: a colour change uses a scaled duration: ${where}`)
     check(!/\bease-in\b(?!-out)/.test(value), `MOT-1: no ease-in: ${where}`)
     if (prop === 'transition' && value !== 'none') {
       transitioned.push(`${rule.file} ${rule.selector}`)
@@ -184,6 +211,19 @@ const motionAt = settingsTsx.indexOf('aria-label="Motion"')
 check(themeAt > 0 && motionAt > themeAt && motionAt - themeAt < 2000 && /applyMotion\(value\)/.test(settingsTsx) && /writeSettings\(\{ motion: value \}\)/.test(settingsTsx), 'MOT-3: Settings > Appearance has Motion right under Theme, applied at once and saved as `motion`')
 const main = readFileSync(join('src', 'main', 'settings', 'appSettings.ts'), 'utf8')
 check(/motion: normalizeMotionSetting\(value\.motion\)/.test(main), 'MOT-3: the main process normalises the stored `motion`')
+
+// the things that only brighten under the pointer: their fade out is the hover token
+for (const [file, selector] of [['styles/buttons.css', '.bs-btn'], ['components/ClipboardWindow.css', '.bs-clipboard-window'], ['components/gallery/GalleryView.css', '.bs-gallery-star'], ['components/gallery/GalleryView.css', '.bs-gallery-check']]) {
+  const transition = rules.filter((r) => r.file === file && r.selector === selector).map((r) => /transition:\s*([^;]+)/.exec(r.body)?.[1] ?? '').join('')
+  check(varTokens(transition).includes('dur-hover') && !varTokens(transition).some((v) => SCALED_TOKENS.includes(v)), `AS-2: ${selector} fades back in --bs-dur-hover (${transition})`)
+}
+
+// ---- AS-1: the setting
+check(DEFAULT_SETTINGS.animationSpeed === 'relaxed', 'AS-1: Relaxed is the default')
+check(normalizeAnimationSpeed('standard') === 'standard' && normalizeAnimationSpeed('slow') === 'slow' && [undefined, null, 'SLOW', 6].every((v) => normalizeAnimationSpeed(v) === 'relaxed'), 'AS-1: only exactly standard / slow; anything else is Relaxed')
+check(Object.values(ANIMATION_SPEED_LABELS).join('|') === 'Standard|Relaxed|Slow', 'AS-1: the labels')
+check(/animationSpeed: normalizeAnimationSpeed\(value\.animationSpeed/.test(main), 'AS-1: the main process normalises the stored `animationSpeed`')
+check(settingsTsx.indexOf('aria-label="Animation speed"') > motionAt, 'AS-1: Animation speed is under Motion')
 
 console.log(`scanned ${cssFiles.length} CSS files (${declarations} transition / animation declarations, ${transitioned.length} rules with a transition) and ${codeFiles.length} script files`)
 if (failures.length > 0) {

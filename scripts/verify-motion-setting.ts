@@ -5,6 +5,8 @@
 //   - Off: a right-click menu opens and every element of the page has computed transition and animation durations of 0;
 //   - Reduced: no transition of transform remains anywhere and no duration is over 120 ms (loading indicators and carets excepted);
 //   - Follow Windows with emulated reduced motion: Reduced (no transform transition); with no preference: full motion (the tree triangle turns in 120 ms);
+//   - Prompt 338 (spec Rev 354 AS-1, AS-2): `Animation speed` under Motion: a new profile is Relaxed; Standard / Relaxed / Slow give the expected token values at once and are
+//     saved; the hover, picture and icon tokens stay; Reduced, Off and Windows' reduced motion win and grey the row with a line saying why;
 //   - switching the theme turns transitions off for that moment (data-theme-switching, gone by the next frame).
 // Needs `npm run build` first.   npm run verify -- --lane 276 --only verify-motion-setting --timeout 300
 import { app } from 'electron'
@@ -15,6 +17,7 @@ import { buildFixture } from './helpers/qaFixture'
 import { buildProblem, drawnTextProblems, launchRealApp, prepareRealApp, type RealApp, showSettingsPage } from './helpers/realApp'
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-276-motion-'))
+process.env['BS_ANIMATION_SPEED'] = 'default' // Prompt 338: no stored choice and not the tests' Standard: what a new profile gets
 prepareRealApp(path.join(root, 'ud-normal'))
 
 const log: string[] = []
@@ -57,6 +60,18 @@ const SCAN = `(() => {
 interface Moving { kind: string; prop: string; ms: number; el: string }
 const LONG_OK = /bs-lsearch-spin|bs-gallery-shimmer|caret-blink|fake-cursor-blink/ // loading indicators and carets (not movement, not capped)
 
+// Prompt 338: the durations a script and the CSS get, in ms (the computed values, so a calc() that is not finished fails here), and the row's look
+const TOKENS = ['exit', 'fast', 'base', 'max', 'fold', 'crop', 'outline', 'hover', 'quick', 'steady', 'illustration', 'highlight']
+const tokensMs = (a: RealApp): Promise<string> =>
+  a.js<string>(`(() => { const s = getComputedStyle(document.documentElement); return ${JSON.stringify(TOKENS)}.map((n) => { const v = s.getPropertyValue('--bs-dur-' + n).trim(); return Math.round(parseFloat(v) * (v.endsWith('ms') ? 1 : 1000)) }).join(' ') })()`)
+const FIXED = '90 120 200 420 600'
+const SPEEDS = { standard: `90 120 160 200 200 260 320 ${FIXED}`, relaxed: `162 360 480 600 360 780 960 ${FIXED}`, slow: `270 720 960 1200 600 1560 1920 ${FIXED}` }
+const REDUCED_MS = '90 120 120 120 120 120 120 90 120 120 120 600'
+const speedRow = (a: RealApp): Promise<{ checked: string; disabled: boolean; note: string }> =>
+  a.js(`(() => { const row = document.querySelector('[data-settings-row="animation-speed"]'); const inputs = [...row.querySelectorAll('input')]; return { checked: inputs.find((i) => i.checked)?.closest('label').textContent.trim() ?? '', disabled: inputs.every((i) => i.disabled), note: document.querySelector('[data-animation-speed-note]').textContent.trim() } })()`)
+const chooseSpeed = (a: RealApp, label: string): Promise<boolean> => a.clickEl(`(l) => (l.textContent || '').trim() === ${JSON.stringify(label)}`, '[data-settings-row="animation-speed"] label')
+const SPEED_NOTE = 'How long movements take. Hover colours, dragging and the image itself never wait.'
+
 async function run(): Promise<void> {
   const problem = buildProblem()
   if (problem) {
@@ -80,11 +95,26 @@ async function run(): Promise<void> {
   const tp = await drawnTextProblems(a, '[data-settings-row="motion"]')
   check(tp.length === 0, 'the row: 12 px or larger, 4.5:1, nothing cut off', tp.join('; '))
 
+  log.push('1b. Animation speed')
+  const groups = await a.js<string[]>(`[...document.querySelectorAll('[role="radiogroup"]')].map((g) => g.getAttribute('aria-label'))`)
+  check(groups.indexOf('Animation speed') === groups.indexOf('Motion') + 1, `Animation speed is right under Motion (${groups.join(', ')})`)
+  let row = await speedRow(a)
+  check(row.checked === 'Relaxed' && !row.disabled && row.note === SPEED_NOTE, `a new profile is Relaxed, with its line (${JSON.stringify(row)})`)
+  check((await tokensMs(a)) === SPEEDS.relaxed, `Relaxed: the tokens in ms (${await tokensMs(a)})`)
+  const sp = await drawnTextProblems(a, '[data-settings-row="animation-speed"]')
+  check(sp.length === 0, 'the speed row: 12 px or larger, 4.5:1, nothing cut off', sp.join('; '))
+  for (const [label, id] of [['Slow', 'slow'], ['Standard', 'standard'], ['Relaxed', 'relaxed'], ['Slow', 'slow']] as const) {
+    check((await chooseSpeed(a, label)) && (await tokensMs(a)) === SPEEDS[id], `${label} is applied at once (${await tokensMs(a)})`)
+    check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.animationSpeed === '${id}')`, 5000), `${label} is saved as animationSpeed = ${id}`)
+  }
+
   log.push('2. Off')
   check(await choose(a, 'Off'), 'Off can be chosen')
   check((await motionAttr(a)) === 'off', `Off is applied at once (${await motionAttr(a)})`)
   check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.motion === 'off')`, 5000), `Off is saved as motion = off (${await savedMotion(a)})`)
-  check((await a.js<string>(`getComputedStyle(document.documentElement).getPropertyValue('--bs-dur-base').trim()`)) === '0ms', 'Off: --bs-dur-base is 0')
+  check((await a.js<string>(`String(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bs-dur-base')))`)) === '0', 'Off: --bs-dur-base is 0')
+  row = await speedRow(a)
+  check(row.disabled && row.checked === 'Slow' && row.note === 'Motion is off, so the speed has no effect.' && /^0( 0)*$/.test(await tokensMs(a)), `Off wins over Slow, and the speed row is greyed and says why (${JSON.stringify(row)}, ${await tokensMs(a)})`)
   await a.win.webContents.reload()
   await new Promise<void>((resolve) => a.win.webContents.once('did-finish-load', () => resolve()))
   await a.sleep(2500)
@@ -108,7 +138,9 @@ async function run(): Promise<void> {
   check(await choose(a, 'Reduced'), 'Reduced can be chosen')
   check((await motionAttr(a)) === 'reduced', `Reduced is applied at once (${await motionAttr(a)})`)
   check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.motion === 'reduced')`, 5000), 'Reduced is saved as motion = reduced')
-  check((await a.js<string>(`getComputedStyle(document.documentElement).getPropertyValue('--bs-dur-max').trim()`)) === '120ms', 'Reduced: --bs-dur-max is 120 ms')
+  row = await speedRow(a)
+  check(row.disabled && row.checked === 'Slow' && row.note === 'Motion is reduced, so the speed has no effect.', `Reduced greys the speed row and says why (${JSON.stringify(row)})`)
+  check((await tokensMs(a)) === REDUCED_MS, `Reduced wins over Slow: nothing over 120 ms (${await tokensMs(a)})`)
   const reducedMoving = await a.js<Moving[]>(SCAN)
   const moves = reducedMoving.filter((m) => m.kind === 'transition' && /^(transform|all|translate|scale|rotate)$/.test(m.prop))
   check(moves.length === 0, 'Reduced: no transform transition remains', moves.slice(0, 5).map((m) => `${m.el} ${m.prop}`).join('; '))
@@ -119,6 +151,9 @@ async function run(): Promise<void> {
   check(await choose(a, 'Follow Windows'), 'Follow Windows can be chosen')
   check(await a.waitFor(`window.api.fileNav.readSettings().then((s) => s.motion === 'follow')`, 5000), 'Follow Windows is saved as motion = follow')
   check((await motionAttr(a)) === 'full', `Follow Windows, no OS preference: full motion (${await motionAttr(a)})`)
+  row = await speedRow(a)
+  check(!row.disabled && row.checked === 'Slow' && row.note === SPEED_NOTE && (await tokensMs(a)) === SPEEDS.slow, `full motion again: the speed row is live and still Slow (${JSON.stringify(row)})`)
+  check(await chooseSpeed(a, 'Standard'), 'Standard for the time limits below')
   const fullMoving = await a.js<Moving[]>(SCAN)
   const fullMoves = fullMoving.filter((m) => m.kind === 'transition' && m.prop === 'transform')
   check(fullMoves.length > 0 && fullMoves.every((m) => m.ms <= 200), `full motion: transform transitions are back, none over 200 ms (${fullMoves.length}: ${[...new Set(fullMoves.map((m) => m.el + ' ' + m.ms + 'ms'))].slice(0, 4).join('; ')})`)
@@ -126,6 +161,8 @@ async function run(): Promise<void> {
   check(fullLong.length === 0, 'full motion: no transition is over 200 ms', fullLong.slice(0, 5).map((m) => `${m.el} ${m.prop} ${m.ms}ms`).join('; '))
   await emulate(a, 'reduce')
   check((await motionAttr(a)) === 'reduced', `Follow Windows with reduced motion emulated: Reduced, live (${await motionAttr(a)})`)
+  row = await speedRow(a)
+  check(row.disabled && row.note === 'Motion is reduced, so the speed has no effect.', `... and the speed row follows, live (${JSON.stringify(row)})`)
   const followMoving = await a.js<Moving[]>(SCAN)
   const followMoves = followMoving.filter((m) => m.kind === 'transition' && /^(transform|all|translate|scale|rotate)$/.test(m.prop))
   check(followMoves.length === 0, 'Follow Windows + reduced motion: no transform transition remains', followMoves.slice(0, 5).map((m) => `${m.el} ${m.prop}`).join('; '))

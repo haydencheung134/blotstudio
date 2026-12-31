@@ -149,17 +149,31 @@
   --bs-multi-nav-width-max: 500px;
   --bs-row-height: 28px;
   /* MOT-1 (Prompt 276, spec Rev 328): the motion tokens, one set for every theme. Every transition / animation duration in the renderer is one of these (or 0);
-     verify-motion-rules checks it. Exit is the shortest: things leave faster than they arrive. No ease-in for anything that enters. */
-  --bs-dur-exit: 90ms;
-  --bs-dur-fast: 120ms;
-  --bs-dur-base: 160ms;
-  --bs-dur-max: 200ms;
+     verify-motion-rules checks it. Exit is the shortest: things leave faster than they arrive. No ease-in for anything that enters.
+     AS-1, AS-2 (Prompt 338, spec Rev 354): a MOVEMENT is its Standard time x the animation speed (Settings > Appearance; state/motion.ts writes data-animation-speed on
+     <html>): --bs-speed-in for what opens or moves, --bs-speed-out for what closes. They are registered as times (the @property rules at the end of this file), so
+     durationMs() in state/motion.ts reads a finished number. */
+  --bs-speed-in: 1;
+  --bs-speed-out: 1;
+  --bs-dur-exit: calc(90ms * var(--bs-speed-out));
+  --bs-dur-fast: calc(120ms * var(--bs-speed-in));
+  --bs-dur-base: calc(160ms * var(--bs-speed-in));
+  --bs-dur-max: calc(200ms * var(--bs-speed-in));
+  --bs-dur-fold: calc(200ms * var(--bs-speed-out)); /* a part of the toolbar folding away */
+  --bs-dur-crop: calc(260ms * var(--bs-speed-in)); /* AS-3: a saved crop on its way to the Crop section */
+  --bs-dur-outline: calc(320ms * var(--bs-speed-in)); /* AS-6: the line round an exported figure */
+  /* AS-2: never scaled. Hover and press colours; pictures arriving, drag cues and the tutorial ring (it follows its control); icons under the pointer and short colour marks. */
+  --bs-dur-hover: 90ms;
+  --bs-dur-quick: 120ms;
+  --bs-dur-steady: 200ms;
+  --bs-delay-fold: 200ms;
   /* TB2-5 (Prompt 320, spec Rev 343): decorative illustration / tab-icon motion only (a hover on a tab icon, the welcome and landing pictures); never a UI response.
      verify-motion-rules allows it only on illustration and tab-icon selectors. Reduced and Off: those rules draw no movement at all. */
   --bs-dur-illustration: 420ms;
   --bs-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --bs-ease-move: cubic-bezier(0.25, 1, 0.5, 1);
   --bs-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --bs-ease-travel: cubic-bezier(0.65, 0.05, 0.36, 1); /* AS-3, AS-6: something that starts at rest, travels and stops */
   /* The only durations over 200 ms (MOT-2): highlight fades (MOT-6; the Go to source pulse, the finished-tour card), loading indicators and text carets. Not movement. */
   --bs-dur-highlight: 600ms;
   --bs-dur-locate: 2000ms;
@@ -170,11 +184,27 @@
   --bs-delay-loading: 300ms;
 }
 
+/* AS-1, AS-2 (Prompt 338): Relaxed (the default) and Slow. Before the Motion rules below, so Reduced and Off win. */
+:root[data-animation-speed='relaxed'] {
+  --bs-speed-in: 3;
+  --bs-speed-out: 1.8;
+}
+:root[data-animation-speed='slow'] {
+  --bs-speed-in: 6;
+  --bs-speed-out: 3;
+}
+
 /* MOT-3 (Prompt 276): Settings > Appearance > Motion, written by state/motion.ts as data-motion on <html> (Follow Windows resolves to full or reduced).
    Reduced: colour and opacity feedback at most 120 ms; every movement (translate, scale, rotate) is switched off by the rule beside it (`:root[data-motion='reduced']`). */
 :root[data-motion='reduced'] {
+  --bs-speed-in: 1;
+  --bs-speed-out: 1;
   --bs-dur-base: var(--bs-dur-fast);
   --bs-dur-max: var(--bs-dur-fast);
+  --bs-dur-fold: var(--bs-dur-fast);
+  --bs-dur-crop: var(--bs-dur-fast);
+  --bs-dur-outline: var(--bs-dur-fast);
+  --bs-dur-steady: var(--bs-dur-quick);
   --bs-dur-illustration: var(--bs-dur-fast);
 }
 
@@ -185,6 +215,12 @@
   --bs-dur-fast: 0ms;
   --bs-dur-base: 0ms;
   --bs-dur-max: 0ms;
+  --bs-dur-fold: 0ms;
+  --bs-dur-crop: 0ms;
+  --bs-dur-outline: 0ms;
+  --bs-dur-hover: 0ms;
+  --bs-dur-quick: 0ms;
+  --bs-dur-steady: 0ms;
   --bs-dur-illustration: 0ms;
   --bs-dur-highlight: 0ms;
   --bs-dur-locate: 0ms;
@@ -240,4 +276,41 @@ option,
 optgroup {
   font-family: var(--bs-control-font-family);
   font-size: var(--bs-control-font-size);
+}
+
+/* AS-1 (Prompt 338): the scaled durations as real times: getComputedStyle gives the finished value (`0.36s`), not the text of the calc() */
+@property --bs-dur-exit {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+@property --bs-dur-fast {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+@property --bs-dur-base {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+@property --bs-dur-max {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+@property --bs-dur-fold {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+@property --bs-dur-crop {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+@property --bs-dur-outline {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
 }

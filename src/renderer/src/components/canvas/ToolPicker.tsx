@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { noteTutorialToolList } from '../../state/tutorial'
-import { motionReduced } from '../../state/motion'
+import { durationMs, motionReduced } from '../../state/motion'
 import {
   CLOSE_GRACE_MS,
   HOLD_OPEN_MS,
@@ -10,6 +10,7 @@ import {
   ROW_HEIGHT,
   RETRACT_BLEED,
   SETTLE_MS,
+  SLIDE_MS,
   retractInset,
   settleOffset,
   listPlacement,
@@ -208,7 +209,7 @@ function ToolPicker({ group, prefix, entry, currentId, barActive, dot, rows, tog
     setSlide(offset)
     setRetract(retractInset(tops, height, index))
     if (settleTimer.current !== null) window.clearTimeout(settleTimer.current)
-    settleTimer.current = window.setTimeout(() => close(returnFocus), SETTLE_MS)
+    settleTimer.current = window.setTimeout(() => close(returnFocus), durationMs('--bs-dur-exit') * (SETTLE_MS / SLIDE_MS)) // the list's own (scaled) retraction time
   }
 
   const keepOpen = (): void => {

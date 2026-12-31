@@ -143,7 +143,7 @@ import { clearableCellIds, shouldFitOnOpen, subscribeFigureSources } from './fig
 import { showToast } from '../../state/toast'
 import { startRedrawCompare } from '../../state/redrawCompare'
 import { COPYING_TEXT, exportToastActions, FINISH_TOAST_MS, SAVE_TO_LIBRARY_NOTE, saveToastActions, savedToLibraryMessage, SAVING_TEXT, SAVING_TO_LIBRARY_TEXT, showMergeUndoToast } from './figureToasts'
-import { FINISH_ARROW, FINISH_LABEL, copyFormatFor, finishDefaultAction, finishEntries, finishEntryFormatHint, finishEntryLabel, formatName, type FigureSaveFormat, type FinishEntryId } from './finishMenu'
+import { FINISH_ARROW, FINISH_LABEL, copyFormatFor, EXPORTED_LABEL, EXPORTED_MS, finishDefaultAction, finishEntries, finishEntryFormatHint, finishEntryLabel, formatName, type FigureSaveFormat, type FinishEntryId } from './finishMenu'
 import FormatRow, { FormatHint } from './FormatRow'
 import { SAMPLE_KEY_EXISTS_TEXT, hasSampleKey } from '../../../../shared/sampleKey'
 import { FIGURE_SYMBOL_DRAG_MIME_TYPE, figureSymbolById, insertSymbolText, type FigureSymbol } from '../../../../shared/figureSymbols'
@@ -189,6 +189,7 @@ import { userErrorText } from '../../../../shared/userErrorText'
 import { FIGURE_PAGE_FILL, LIGHT_EDITOR_CHROME, editorChromeFrom, withAlpha, type EditorChrome } from '../../../../shared/figurePage'
 import { useThemeRevision } from '../../state/theme'
 import { STORED_FILE_MISSING_TEXT } from '../../../../shared/restoreTypes'
+import { durationMs, effectiveMotion } from '../../state/motion'
 import { changeToShowPending, markChangeToShow, takeChangeToShow } from '../../state/motionFlash'
 
 // UI-14 (Prompt 172): the chrome colours of the current draw (headers, selection, handles), read from the theme tokens at the start of each
@@ -2258,6 +2259,35 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     // the layout is rebuilt every render; the rows and cells it comes from are the trigger
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contents, panel.cellsByRow])
+  // AS-6 (Prompt 338, spec Rev 354): a figure's file has just been written: a line runs round the figure on the page, then the Finish button shows a tick and `Exported` for
+  // 1.5 s. Called only after the write came back, so never for a cancel or an error, and the line is an element over the canvas, which no export draws. Without movement
+  // (Reduced, Off) only the button's word. A second export starts it again; another figure ends it.
+  const [exportedMark, setExportedMark] = useState<{ run: number; line: boolean; word: boolean } | null>(null)
+  const exportedTimerRef = useRef(0)
+  const openPanelRef = useRef(panelId) // the figure on the page now; a save answers in the render it was started from
+  const clearExported = (): void => {
+    window.clearTimeout(exportedTimerRef.current)
+    setExportedMark(null)
+  }
+  const showExported = (): void => {
+    if (openPanelRef.current !== panelId) return // another figure was opened while this one was being saved
+    window.clearTimeout(exportedTimerRef.current)
+    const lineMs = effectiveMotion() === 'full' ? durationMs('--bs-dur-outline') : 0
+    const say = (): void => {
+      setExportedMark((mark) => ({ run: mark?.run ?? 0, line: lineMs > 0, word: true }))
+      exportedTimerRef.current = window.setTimeout(() => setExportedMark(null), EXPORTED_MS)
+    }
+    setExportedMark({ run: performance.now(), line: lineMs > 0, word: false })
+    if (lineMs === 0) say()
+    else exportedTimerRef.current = window.setTimeout(say, lineMs * 0.75) // the line is closed at 75 % and then fades
+  }
+  useEffect(() => {
+    openPanelRef.current = panelId
+    return () => {
+      window.clearTimeout(exportedTimerRef.current)
+      setExportedMark(null)
+    }
+  }, [panelId])
   const columnCount = contents?.panel.column_count ?? 0
   const totalWidth = layout ? layout.columnX[columnCount] : 0
   const totalHeight = layout ? layout.rowY[rows.length] : 0
@@ -2695,6 +2725,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
   }
   // Prompt 307 (FP-1): `inLibrary` = `Save to library`: the toast says `Saved to the library` and where (library-relative); every result toast stays 8 s (longer under the pointer)
   const afterSave = (rendered: { failedCropCells: number; sourceChangedSinceLock: boolean }, where: string, outcome: PassportOutcomeDto, actions: ToastAction[], inLibrary = false): void => {
+    showExported() // AS-6 (Prompt 338): the file is written
     noteTutorialFigureSaved() // TU-7: the save step counts a finished save (both Save paths end here)
     if (rendered.sourceChangedSinceLock && lockSourceChangedNoticePanelRef.current !== panelId) {
       lockSourceChangedNoticePanelRef.current = panelId
@@ -2729,6 +2760,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
   // (§10.0's state-graph note, "read-only, stays EDITING"). No history/undo entry. FA-1 (Prompt 175): 'tiff' renders the PNG as 'png' does; main re-encodes it (LZW, RGB on white, 300 dpi).
   // `Save to another folder` (FN-4): the save dialog, which opens in the folder of the last one.
   const handleSaveElsewhere = async (formatOverride?: FigureSaveFormat): Promise<void> => {
+    clearExported() // also reached from the toast's `Save a copy elsewhere`
     const format = formatOverride ?? saveFormat
     setExportMenuOpen(false)
     if (!contents || isExporting) return
@@ -2842,6 +2874,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
     return { jobId, panelId: contents.panel.id, png: await png.blob.arrayBuffer(), pngLayout, svg: svg.svg, failedCropCells: png.failedCropCells, sourceChangedSinceLock: png.sourceChangedSinceLock || svg.sourceChangedSinceLock }
   }
   const openBlotDoneToast = (what: string, outcome: { filePath: string; fileName: string; sizeBytes: number; signed: boolean; warnings: string[] }): void => {
+    showExported()
     showToast(`${what} written: “${outcome.fileName}” (${formatBytes(outcome.sizeBytes)}${outcome.signed ? ', signed' : ''})`, 'info', { actions: [{ label: 'Show in folder', onClick: () => void window.api.openblot.showFile(outcome.filePath) }] })
     if (outcome.warnings.length > 0) showToast(`${what}: ${outcome.warnings.join('; ')}`, 'error')
   }
@@ -2928,6 +2961,7 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
 
   // one entry of the Finish menu (also the label part's default action)
   const runFinishEntry = (id: FinishEntryId): void => {
+    clearExported() // the word belongs to the export before this one
     switch (id) {
       case 'copyImage':
         void handleCopyAs(copyFormatFor(viewOnly ? 'png' : saveFormat)) // IR-17: Copy follows the remembered file type (a package has no chips: PNG)
@@ -8099,7 +8133,18 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
             title={viewOnly ? 'Copy the figure as an image' : `Save the figure to the library (${formatName(saveFormat)}) with its Figure Passport`}
             onClick={() => runFinishEntry(finishDefaultAction(viewOnly))}
           >
-            {isExporting ? 'Saving…' : isCopyingToClipboard ? 'Copying…' : FINISH_LABEL}
+            <span className="bs-finish-label" data-widest={EXPORTED_LABEL}>
+              <span>
+                {isExporting ? 'Saving…' : isCopyingToClipboard ? 'Copying…' : exportedMark?.word ? (
+                  <>
+                    <svg className="bs-exported-tick" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                      <path pathLength={1} d="M2 6.5l3 3 5-7" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                    </svg>
+                    {EXPORTED_LABEL}
+                  </>
+                ) : FINISH_LABEL}
+              </span>
+            </span>
           </button>
           <button
             type="button"
@@ -9347,6 +9392,16 @@ function FigureGridCanvas({ panel, panelName, lastEditedAt, onRenamed, selectedC
             ])
           }}
         />
+        {exportedMark?.line && (
+          <svg
+            key={exportedMark.run}
+            className="bs-export-outline"
+            aria-hidden="true"
+            style={{ left: GRID_ORIGIN * renderScale, top: GRID_ORIGIN * renderScale, width: totalWidth * renderScale, height: totalHeight * renderScale }}
+          >
+            <rect width="100%" height="100%" pathLength={1} />
+          </svg>
+        )}
         {flashVeils.map((v) => (
           <div
             key={v.key}

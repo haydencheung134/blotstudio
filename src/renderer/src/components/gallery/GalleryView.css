@@ -102,8 +102,8 @@
 .bs-gallery-save-album input { flex: 1 1 100%; min-width: 0; box-sizing: border-box; height: 26px; border: 1px solid var(--bs-divider); border-radius: var(--bs-radius-input); padding: 0 var(--bs-space-4); font: inherit; }
 
 /* stars */
-.bs-gallery-star { position: absolute; top: 4px; right: 4px; z-index: 2; width: 24px; height: 24px; border: none; border-radius: 50%; background: color-mix(in srgb, var(--bs-white) 85%, transparent); color: var(--bs-fg-muted); font-size: var(--bs-font-15); line-height: 1; cursor: pointer; opacity: 0; transition: opacity var(--bs-dur-exit) var(--bs-ease-exit); }
-/* MOT-2: shown at once on hover, fades out in --bs-dur-exit */
+.bs-gallery-star { position: absolute; top: 4px; right: 4px; z-index: 2; width: 24px; height: 24px; border: none; border-radius: 50%; background: color-mix(in srgb, var(--bs-white) 85%, transparent); color: var(--bs-fg-muted); font-size: var(--bs-font-15); line-height: 1; cursor: pointer; opacity: 0; transition: opacity var(--bs-dur-hover) var(--bs-ease-exit); }
+/* MOT-2: shown at once on hover, fades out in --bs-dur-hover */
 .bs-gallery-card:hover .bs-gallery-star, .bs-gallery-card--focused .bs-gallery-star, .bs-gallery-star.is-on, .bs-gallery-star:focus-visible { opacity: 1; transition-duration: 0s; }
 .bs-gallery-star.is-on { color: var(--bs-warning-text-3); }
 .bs-gallery-star:hover { background: var(--bs-bg-panel); color: var(--bs-warning-text-3); }
@@ -120,7 +120,7 @@
 
 /* selecting (§10A.5) */
 .bs-gallery-card { user-select: none; }
-.bs-gallery-check { position: absolute; top: 4px; left: 4px; z-index: 2; width: 22px; height: 22px; border: 2px solid var(--bs-gray-500); border-radius: 4px; background: color-mix(in srgb, var(--bs-white) 90%, transparent); color: var(--bs-on-accent); font-size: var(--bs-font-13); line-height: 1; padding: 0; cursor: pointer; opacity: 0; transition: opacity var(--bs-dur-exit) var(--bs-ease-exit); display: flex; align-items: center; justify-content: center; }
+.bs-gallery-check { position: absolute; top: 4px; left: 4px; z-index: 2; width: 22px; height: 22px; border: 2px solid var(--bs-gray-500); border-radius: 4px; background: color-mix(in srgb, var(--bs-white) 90%, transparent); color: var(--bs-on-accent); font-size: var(--bs-font-13); line-height: 1; padding: 0; cursor: pointer; opacity: 0; transition: opacity var(--bs-dur-hover) var(--bs-ease-exit); display: flex; align-items: center; justify-content: center; }
 .bs-gallery-card:hover .bs-gallery-check, .bs-gallery-card--selecting .bs-gallery-check, .bs-gallery-card--focused .bs-gallery-check, .bs-gallery-check:focus-visible { opacity: 1; transition-duration: 0s; }
 .bs-gallery-check.is-on { background: var(--bs-accent-fill); border-color: var(--bs-accent-fill); }
 .bs-gallery-card--checked .bs-gallery-card-render { border-color: var(--bs-primary); box-shadow: 0 0 0 2px var(--bs-primary); }

@@ -26,12 +26,12 @@
 }
 
 /* TB-3, TB2-5 (Prompt 320, spec Rev 343): the hover motion, exaggerated. Hovering the icon's host (`.bs-tab-icon-host`: the tab button, a welcome card) moves ONLY the
-   parts marked __move, by transform: in --bs-dur-illustration (420 ms, decorative only) with the enter ease, back in --bs-dur-max with the exit ease. Nothing else moves,
+   parts marked __move, by transform: in --bs-dur-illustration (420 ms, decorative only) with the enter ease, back in --bs-dur-steady with the exit ease. Nothing else moves,
    so the label and the tab width stay put. Reduced and Off: no movement at all (the host's colour change is the only feedback). */
 .bs-tab-icon__move {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform var(--bs-dur-max) var(--bs-ease-exit);
+  transition: transform var(--bs-dur-steady) var(--bs-ease-exit);
 }
 
 .bs-tab-icon-host:hover .bs-tab-icon__move {

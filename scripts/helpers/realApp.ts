@@ -32,6 +32,8 @@ export function prepareRealApp(userData: string): void {
   if (process.env['BS_AUTO_RELEASE'] === undefined || process.env['BS_AUTO_RELEASE'] === '') process.env['BS_AUTO_RELEASE'] = 'off'
   // Prompt 272 (LI-1): the timed Library index rewrite is Off in every real-app test unless the test asks for it (BS_LIBRARY_INDEX=on), so no test's library gets extra files or work
   if (process.env['BS_LIBRARY_INDEX'] === undefined || process.env['BS_LIBRARY_INDEX'] === '') process.env['BS_LIBRARY_INDEX'] = 'off'
+  // Prompt 338 (AS-1): every real-app test runs at the Standard animation speed unless it asks for another (BS_ANIMATION_SPEED before this call, or the app's own setting)
+  if (process.env['BS_ANIMATION_SPEED'] === undefined || process.env['BS_ANIMATION_SPEED'] === '') process.env['BS_ANIMATION_SPEED'] = 'standard'
   // Prompt 322 (spec Rev 343 WN-2): BS_WELCOME_AT_START is gone with the start-time welcome view (the app always opens on its restored tab; Prepare with nothing selected
   // shows the welcome page in its canvas)
   app.setPath('userData', userData)

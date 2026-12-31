@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import TopBar, { type ModuleTab } from './components/TopBar'
 import ThreePaneLayout from './components/ThreePaneLayout'
 import CollapsibleResizablePane from './components/common/CollapsibleResizablePane'
@@ -8,6 +8,8 @@ import CiteModal from './components/CiteModal'
 import SettingsModal from './components/SettingsModal'
 import { showSettingsPage } from './state/settingsPage'
 import { seedLastSave } from './state/saveStatus'
+import { slideTabs } from './state/tabSlide'
+import { TAB_ORDER } from '../../shared/tabLabels'
 import ClipboardWindow from './components/ClipboardWindow'
 import { activateCropClipboard, type CropClipboardEntry } from './state/cropClipboard'
 import { publishClipboardContext, registerClipboardPaster } from './state/clipboardHistoryStore'
@@ -239,6 +241,17 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
   const setActiveTab = useCallback((tab: ModuleTab): void => {
     setActiveTabOnly(tab)
   }, [])
+  // AS-4 (Prompt 338): the page of the new tab slides in from the side its tab is on (state/tabSlide.ts); the page itself is open at once
+  const shownTabRef = useRef(activeTab)
+  useLayoutEffect(() => {
+    const before = shownTabRef.current
+    if (before === activeTab) return
+    shownTabRef.current = activeTab
+    const pageOf = (tab: ModuleTab): HTMLElement | null => document.querySelector<HTMLElement>(`[data-tab-page="${tab}"]`)
+    const from = pageOf(before)
+    const to = pageOf(activeTab)
+    if (from && to) slideTabs(from, to, TAB_ORDER.indexOf(activeTab) > TAB_ORDER.indexOf(before) ? 1 : -1)
+  }, [activeTab])
   // WN-2: Settings > General keeps `Playful greetings` (read once here); `Show the welcome page at start` and the start-time full view are gone
   useEffect(() => loadWelcomeSettings(), [])
   // WN-3, WN-4: Home and page 1 = Prepare with the image selection cleared (view state only); page 2 = Assemble (MyFiguresView closes the open figure). Not during a tutorial.
@@ -677,7 +690,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
         libraryName={libraryName}
         onOpenLibraryChooser={onOpenLibraryChooser}
       />
-      <div style={activeTab === 'uploadAndLabel' ? visibleTabStyle : { display: 'none' }}>
+      <div className="bs-tab-page" data-tab-page="uploadAndLabel" style={activeTab === 'uploadAndLabel' ? visibleTabStyle : { display: 'none' }}>
         <ThreePaneLayout
           inspectorHidden={welcomeInCanvas}
           navigator={
@@ -854,10 +867,10 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
           }
         />
       </div>
-      <div style={activeTab === 'myFigures' ? visibleTabStyle : { display: 'none' }}>
+      <div className="bs-tab-page" data-tab-page="myFigures" style={activeTab === 'myFigures' ? visibleTabStyle : { display: 'none' }}>
         <MyFiguresView libraryPath={libraryPath} />
       </div>
-      <div style={activeTab === 'gallery' ? visibleTabStyle : { display: 'none' }}>
+      <div className="bs-tab-page" data-tab-page="gallery" style={activeTab === 'gallery' ? visibleTabStyle : { display: 'none' }}>
         <GalleryView active={activeTab === 'gallery'} />
       </div>
       {openedFromWindows.files.length > 0 && (
