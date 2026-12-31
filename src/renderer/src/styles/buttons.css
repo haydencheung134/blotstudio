@@ -5,7 +5,7 @@
    close crosses), `bs-btn--danger` (in place of primary in a destructive dialog). Sizes: regular 28 px, `bs-btn--sm` 24 px; `bs-btn--icon` is the square
    at the same height (it must have an accessible name). `bs-btn--split-main` + `bs-btn--split-arrow`: one split button (`Finish ▾`), joined, one ring
    per part. Toggle-on: `bs-btn--on` or aria-pressed="true", one look for every on / off tool button.
-   States (BTN-2): hover one step (in at 0 ms, out in --bs-dur-exit), pressed one step further at 0 ms (no scale), the focus ring 2 px --bs-focus at a
+   States (BTN-2): hover one step (in at 0 ms, out in --bs-dur-hover), pressed one step further at 0 ms (no scale), the focus ring 2 px --bs-focus at a
    2 px offset, disabled opacity 0.45 with not-allowed (the reason tooltip stays on the element). */
 .bs-btn {
   --bs-btn-bg: var(--bs-bg-panel);
@@ -28,7 +28,7 @@
   font-size: var(--bs-font-13);
   line-height: 20px;
   cursor: pointer;
-  transition: background-color var(--bs-dur-exit) var(--bs-ease-exit), border-color var(--bs-dur-exit) var(--bs-ease-exit), color var(--bs-dur-exit) var(--bs-ease-exit);
+  transition: background-color var(--bs-dur-hover) var(--bs-ease-exit), border-color var(--bs-dur-hover) var(--bs-ease-exit), color var(--bs-dur-hover) var(--bs-ease-exit);
 }
 .bs-btn:hover:not(:disabled):not([aria-disabled='true']),
 .bs-btn[data-demo-hover] {

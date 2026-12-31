@@ -81,8 +81,9 @@ const css = readFileSync('src/renderer/src/components/tabIcons.css', 'utf8').rep
 check(/\.bs-tab-icon--open \.bs-tab-icon__band \{\s*fill: var\(--bs-band\);/.test(css) && /\.bs-tab-icon__band \{\s*fill: currentColor;/.test(css), 'TB-2: closed bands currentColor, open bands var(--bs-band)')
 check(/\.bs-tab-icon--open \.bs-tab-icon__back \{\s*fill: var\(--bs-band-soft\);/.test(css), 'TB-2: the open Gallery icon\'s back card is --bs-band-soft')
 const transitions = [...css.matchAll(/transition:\s*([^;]+);/g)].map((m) => m[1].trim())
-// TB2-5 (Prompt 320, spec Rev 343): the hover now goes in over --bs-dur-illustration (420 ms, decorative only) with the enter ease; back in --bs-dur-max with the exit ease
-check(transitions.length > 0 && transitions.every((t) => t === 'none' || /^transform var\(--bs-dur-max\) var\(--bs-ease-exit\)$/.test(t) || /^transform var\(--bs-dur-illustration\) var\(--bs-ease-enter\)$/.test(t)), `TB-3 / TB2-5: only transform moves, in --bs-dur-illustration with the enter ease, back in --bs-dur-max with the exit ease (${transitions.join(' | ')})`)
+// TB2-5 (Prompt 320, spec Rev 343): the hover now goes in over --bs-dur-illustration (420 ms, decorative only) with the enter ease; back in 200 ms with the exit ease
+// Prompt 338 CHANGED THIS CHECK (AS-2): the way back is --bs-dur-steady (still 200 ms), because an icon that moves under the pointer is never slowed by the animation speed
+check(transitions.length > 0 && transitions.every((t) => t === 'none' || /^transform var\(--bs-dur-steady\) var\(--bs-ease-exit\)$/.test(t) || /^transform var\(--bs-dur-illustration\) var\(--bs-ease-enter\)$/.test(t)), `TB-3 / TB2-5: only transform moves, in --bs-dur-illustration with the enter ease, back in --bs-dur-steady with the exit ease (${transitions.join(' | ')})`)
 const moves = [...css.matchAll(/([^{}]+)\{[^{}]*\b(transform|animation):[^{}]*\}/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('from') && !s.startsWith('to'))
 const hoverMoves = moves.filter((s) => /:hover/.test(s) && !/transition/.test(s))
 check(hoverMoves.length >= 6 && hoverMoves.every((s) => s.startsWith(":root[data-motion='full'] .bs-tab-icon-host:hover")), `TB-3: every hover movement only plays with Motion full (${hoverMoves.length} rules)`)

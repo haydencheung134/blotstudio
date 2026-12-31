@@ -139,7 +139,7 @@ check(/width: 28px/.test(ruleOf('.bs-btn--icon')) && /width: 24px/.test(ruleOf('
 for (const v of ['primary', 'danger', 'quiet']) check(ruleOf(`.bs-btn--${v}`).length > 0, `BTN-1: variant ${v}`)
 check(/--bs-btn-bg: var\(--bs-accent-fill\)/.test(ruleOf('.bs-btn--primary')) && /--bs-btn-bg: var\(--bs-danger\)/.test(ruleOf('.bs-btn--danger')), 'BTN-1: primary on the accent fill, danger on the danger colour')
 check(/border-top-right-radius: 0/.test(ruleOf('.bs-btn--split-main')) && /border-top-left-radius: 0/.test(ruleOf('.bs-btn--split-arrow')), 'BTN-1: the split button is joined')
-check(/transition:[^;]*background-color var\(--bs-dur-exit\)/.test(base), 'BTN-2: hover background leaves in --bs-dur-exit')
+check(/transition:[^;]*background-color var\(--bs-dur-hover\)/.test(base), 'BTN-2: hover background leaves in --bs-dur-hover')
 check(/\.bs-btn:hover:not\(:disabled\)[^{]*\{[^}]*background: var\(--bs-btn-hover\);[^}]*transition-duration: 0ms/.test(bcss), 'BTN-2: hover one step, in at 0 ms')
 check(/\.bs-btn:active:not\(:disabled\)[^{]*\{[^}]*background: var\(--bs-btn-press\);[^}]*transition-duration: 0ms/.test(bcss) && !/scale\(/.test(bcss), 'BTN-2: pressed one step further at 0 ms, no scale')
 check(/\.bs-btn:focus-visible \{[^}]*outline: 2px solid var\(--bs-focus\);[^}]*outline-offset: 2px/.test(bcss), 'BTN-2: the focus ring is 2 px --bs-focus at a 2 px offset')

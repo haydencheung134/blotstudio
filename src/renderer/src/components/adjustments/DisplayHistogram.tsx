@@ -5,6 +5,7 @@ import { histogramGeometry } from '../../../../shared/displayLayout'
 import type { DisplayParams } from '../../../../shared/displayModel'
 import type { FieldScale } from '../../../../shared/displayPanel'
 import type { PixelFormat } from '../../../../shared/floatWindow'
+import { durationMs, easeEnter, effectiveMotion } from '../../state/motion'
 import './DisplayHistogram.css'
 
 // §8.6B.2 (Prompt 135, reshaped by Prompts 142, 150, 152 and 157): the histogram of the WHOLE image (stored `image_stats.hist_bins` - never the crop, never a pixel re-read) with the
@@ -33,6 +34,8 @@ interface DisplayHistogramProps {
   // DP-10: a held drag is one gesture (end(true) = Escape: restore, write nothing)
   onGestureBegin: () => void
   onGestureEnd: (cancel: boolean) => void
+  // AS-5 (Prompt 338): goes up with each Auto / Reset: the next change of the numbers is drawn as a glide
+  glide: number
 }
 
 const { W: W0, PLOT_H, HANDLE_H, TICK_H, TICK_LIFT } = HISTOGRAM_LAYOUT
@@ -49,7 +52,7 @@ function outlineFor(color: string): string {
   return luminance > 0.8 ? '#6b7280' : color
 }
 
-function DisplayHistogram({ stats, overlays, params, scale, format, zoomToWindow, onToggleZoom, logX, onToggleLogX, disabled, frozen = false, onChange, onGestureBegin, onGestureEnd }: DisplayHistogramProps): JSX.Element {
+function DisplayHistogram({ stats, overlays, params, scale, format, zoomToWindow, onToggleZoom, logX, onToggleLogX, disabled, frozen = false, onChange, onGestureBegin, onGestureEnd, glide }: DisplayHistogramProps): JSX.Element {
   const svgRef = useRef<SVGSVGElement | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
   // 1 svg unit = 1 CSS px at every strip width, so the handle glyphs and hit targets keep their pixel size (Prompt 150, DP-11); the wrapper is exactly the content width
@@ -79,6 +82,46 @@ function DisplayHistogram({ stats, overlays, params, scale, format, zoomToWindow
   const multi = useMemo(() => (combined && overlays ? overlayColumns(overlays.map((o) => o.stats), params, { zoomToWindow, xScale }) : null), [combined, overlays, params.min, params.max, zoomToWindow, xScale]) // eslint-disable-line react-hooks/exhaustive-deps
   const lo = (single ?? multi)!.lo
   const hi = (single ?? multi)!.hi
+
+  // AS-5 (Prompt 338, spec Rev 354): after Auto / Reset the numbers, the image and what a press acts on are new at once; only the drawing of the handles, their lines and the
+  // curve goes from the old place to the new one. `glided` = the numbers drawn in this frame; null = the real ones. Any other change of the numbers ends it. A second Auto
+  // starts from where the handles are drawn.
+  const [glided, setGlided] = useState<DisplayParams | null>(null)
+  const drawnRef = useRef(params)
+  const armedRef = useRef<{ until: number; stats: HistogramStats } | null>(null)
+  const frameRef = useRef(0)
+  const stopGlide = (): void => {
+    cancelAnimationFrame(frameRef.current)
+    setGlided(null)
+  }
+  useLayoutEffect(() => {
+    if (glide > 0) armedRef.current = { until: performance.now() + 500, stats }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new Auto / Reset arms it, not new statistics
+  }, [glide])
+  useLayoutEffect(() => {
+    const armed = armedRef.current
+    armedRef.current = null
+    const from = drawnRef.current
+    const ms = durationMs('--bs-dur-base')
+    stopGlide()
+    if (!armed || armed.stats !== stats || performance.now() > armed.until || effectiveMotion() !== 'full' || ms <= 0) return
+    const place = (value: number): number => Math.max(0, Math.min(1, valueToFraction(value, lo, hi, xScale)))
+    const between = (a: number, b: number, t: number): number => fractionToValue(place(a) + (place(b) - place(a)) * t, lo, hi, xScale)
+    const startedAt = performance.now()
+    const step = (now: number): void => {
+      const t = easeEnter((now - startedAt) / ms)
+      if (t >= 1) return setGlided(null)
+      setGlided({ ...params, min: between(from.min, params.min, t), max: between(from.max, params.max, t), gamma: from.gamma + (params.gamma - from.gamma) * t })
+      frameRef.current = requestAnimationFrame(step)
+    }
+    step(startedAt)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the numbers are the trigger; the axis is read as it is when they change
+  }, [params.min, params.max, params.gamma])
+  useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
+  const shown = glided ?? params
+  useLayoutEffect(() => {
+    drawnRef.current = shown
+  })
   const xOf = (value: number): number => Math.max(0, Math.min(W, valueToFraction(value, lo, hi, xScale) * W))
 
   const bars = useMemo(() => {
@@ -108,18 +151,19 @@ function DisplayHistogram({ stats, overlays, params, scale, format, zoomToWindow
 
   const curve = useMemo(
     () =>
-      curvePoints(params, lo, hi, 64, xScale)
+      curvePoints(shown, lo, hi, 64, xScale)
         .map((p) => `${(p.x * W).toFixed(1)},${(PLOT_H - p.y * (PLOT_H - 2) - 1).toFixed(1)}`)
         .join(' '),
-    [params.min, params.max, params.gamma, params.inverted, lo, hi, W, xScale] // eslint-disable-line react-hooks/exhaustive-deps
+    [shown.min, shown.max, shown.gamma, shown.inverted, lo, hi, W, xScale] // eslint-disable-line react-hooks/exhaustive-deps
   )
   // the labels sit in the content box: plot of width W inset by `geo.inset` on both sides
   const ticks = useMemo(() => fitAxisTicks(lo, hi, format, W, geo.inset, { xScale }), [lo, hi, format, W, geo.inset, xScale])
 
-  const minX = xOf(params.min)
-  const maxX = xOf(params.max)
-  const gammaX = xOf(diamondValue(params))
-  const positions: Record<HandleName, number> = { min: minX, max: maxX, gamma: gammaX }
+  // where a press finds the handles (the real numbers), and where they are drawn
+  const positions: Record<HandleName, number> = { min: xOf(params.min), max: xOf(params.max), gamma: xOf(diamondValue(params)) }
+  const minX = xOf(shown.min)
+  const maxX = xOf(shown.max)
+  const drawn: Record<HandleName, number> = { min: minX, max: maxX, gamma: xOf(diamondValue(shown)) }
   const plotXOf = (clientX: number): number => {
     const rect = svgRef.current!.getBoundingClientRect()
     return ((clientX - rect.left) / rect.width) * geo.svgWidth - geo.plotX // svg units -> inside the plot
@@ -136,6 +180,7 @@ function DisplayHistogram({ stats, overlays, params, scale, format, zoomToWindow
     const frozenParams = { ...params }
     const axis = { lo, hi }
     const grabOffset = jump ? 0 : plotXOf(event.clientX) - positions[kind]
+    stopGlide()
     onGestureBegin()
     setActive(kind)
     const apply = (clientX: number): void => {
@@ -180,7 +225,7 @@ function DisplayHistogram({ stats, overlays, params, scale, format, zoomToWindow
     const kind = pickHandleAt(plotXOf(event.clientX), positions)
     if (kind) startDrag(kind, event, false)
   }
-  const onPlotDown = (event: React.PointerEvent<SVGElement>): void => startDrag(nearestEdge(plotXOf(event.clientX), minX, maxX), event, true)
+  const onPlotDown = (event: React.PointerEvent<SVGElement>): void => startDrag(nearestEdge(plotXOf(event.clientX), positions.min, positions.max), event, true)
   // double-click a handle: reset only that handle (one gesture = one undo step)
   const onStripDouble = (event: React.MouseEvent<SVGElement>): void => {
     if (inert) return
@@ -204,7 +249,7 @@ function DisplayHistogram({ stats, overlays, params, scale, format, zoomToWindow
   }
   // DP-23: hover / active / focus show on the GLYPH only (accent fill, a focus ring round the glyph); the hit area is never painted
   const glyph = (kind: HandleName, label: string, now: number): JSX.Element => {
-    const x = positions[kind]
+    const x = drawn[kind]
     const state = active === kind ? ' bs-display-histogram__handle--active' : hover === kind ? ' bs-display-histogram__handle--hover' : ''
     const { w, h } = HANDLE_GLYPH
     return (

@@ -475,7 +475,7 @@ function CropCard({ anno, image }: CropCardProps): JSX.Element | null {
   return (
     <>
     <CropSection locked={locked} onToggleLock={() => void anno.toggleLock(a.id)} openRequest={anno.proteinFocusRequest}>
-    <div className="bs-crop-card">
+    <div className="bs-crop-card" data-crop-section={a.id}>
       <div className="bs-crop-channel-metadata-list">
         {metadataRows.map(({ annotation, channel }) => (
           <ChannelMetadataRow key={annotation.id} annotation={annotation} channel={channel} anno={anno} />

@@ -80,7 +80,8 @@
 /* Quantify mode, in two beats: (1) the Crop and MW marker pickers collapse and Quantify slides to the bar's left
    border; (2) only THEN does the sub-bar expand rightwards. Leaving reverses it: the sub-bar retracts first,
    then the pickers return. A state's transition is the one used when ENTERING it, so each expanded state waits
-   200 ms (the other part's collapse) before it starts; collapsed states start at once. --bs-dur-max each, the move curve;
+   200 ms (--bs-delay-fold: the other part's collapse) before it starts; collapsed states start at once. The delay is never slowed (AS-2, Prompt 338: at Slow the other
+   part is nearly gone by then, and nobody waits longer for the next tools). --bs-dur-max in, --bs-dur-fold out, the move curve;
    instant with Motion Reduced / Off. Collapsed content is visibility:hidden (not clickable or focusable).
    MOT-2 allow-list (Prompt 276): max-width and margin are transitioned because the bar itself changes length (the neighbours must close up while the
    pickers fold away); a transform would leave the gap. The parts hold only buttons, so there is no text reflow inside them. */
@@ -91,7 +92,7 @@
   max-width: 760px;
   opacity: 1;
   visibility: visible;
-  transition: max-width var(--bs-dur-max) var(--bs-ease-move) var(--bs-dur-max), opacity var(--bs-dur-max) var(--bs-ease-move) var(--bs-dur-max), margin var(--bs-dur-max) var(--bs-ease-move) var(--bs-dur-max), visibility 0s linear 0s;
+  transition: max-width var(--bs-dur-max) var(--bs-ease-move) var(--bs-delay-fold), opacity var(--bs-dur-max) var(--bs-ease-move) var(--bs-delay-fold), margin var(--bs-dur-max) var(--bs-ease-move) var(--bs-delay-fold), visibility 0s linear 0s;
 }
 
 .bs-toolbar-collapsible--collapsed {
@@ -100,7 +101,7 @@
   overflow: hidden;
   visibility: hidden;
   pointer-events: none;
-  transition: max-width var(--bs-dur-max) var(--bs-ease-move) 0s, opacity var(--bs-dur-max) var(--bs-ease-move) 0s, margin var(--bs-dur-max) var(--bs-ease-move) 0s, visibility 0s linear var(--bs-dur-max);
+  transition: max-width var(--bs-dur-fold) var(--bs-ease-move) 0s, opacity var(--bs-dur-fold) var(--bs-ease-move) 0s, margin var(--bs-dur-fold) var(--bs-ease-move) 0s, visibility 0s linear var(--bs-dur-fold);
 }
 
 .bs-toolbar-subbar {
@@ -332,8 +333,8 @@
   padding: 0;
   overflow: hidden;
   animation: bs-picker-fan var(--bs-dur-fast) var(--bs-ease-enter);
-  /* The slide is quick (--bs-dur-exit, 90 ms); the unused rows retract into the chosen one a little slower (--bs-dur-fast, 120 ms = RETRACT_MS). */
-  transition: transform var(--bs-dur-exit) var(--bs-ease-move), clip-path var(--bs-dur-fast) var(--bs-ease-move);
+  /* The slide is quick (--bs-dur-exit, 90 ms); the unused rows retract into the chosen one a little slower (4/3 of it, 120 ms = RETRACT_MS; ToolPicker.tsx waits for the same time). */
+  transition: transform var(--bs-dur-exit) var(--bs-ease-move), clip-path calc(var(--bs-dur-exit) * 4 / 3) var(--bs-ease-move);
 }
 
 /* After a choice the list slides into line with the bar while the unused rows retract into it; it ignores the pointer meanwhile. */

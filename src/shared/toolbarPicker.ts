@@ -39,7 +39,7 @@ export const CLOSE_GRACE_MS = 150
 export const MODE_ANIMATION_MS = 200
 // After a choice the list slides (quickly) so the chosen row lines up with the bar while the unused rows RETRACT
 // into it (a little slower, so the disappearance is not abrupt); the list is removed when the retraction ends.
-// MOT-1 (Prompt 276): the two match the motion tokens --bs-dur-exit (90 ms) and --bs-dur-fast (120 ms; was 150) in CropToolbar.css
+// MOT-1 (Prompt 276): the times at the Standard animation speed; CropToolbar.css uses --bs-dur-exit and 4/3 of it (Prompt 338: both follow the speed, as something that closes)
 export const SLIDE_MS = 90
 export const RETRACT_MS = 120
 export const SETTLE_MS = RETRACT_MS

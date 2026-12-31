@@ -206,7 +206,8 @@ assert(!isLadderExitKey('Enter', 'mwMark', false) && !isLadderExitKey('Escape', 
   assert(!/top:\s*(52|96)px/.test(css), 'no hard-coded top offsets in the toolbar stylesheet')
   const rule = (selector: string): string => new RegExp(`${selector.replace(/[.]/g, '\\.')}[^{]*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
   // the list is a free-floating overlay, not clipped by the canvas
-  assert(/\.bs-tool-picker__list \{[^}]*transition: transform var\(--bs-dur-exit\) var\(--bs-ease-move\), clip-path var\(--bs-dur-fast\)/.test(css), 'CSS: 90 ms slide (--bs-dur-exit), 120 ms retraction (--bs-dur-fast)')
+  // Prompt 338 CHANGED THIS CHECK (AS-2): the retraction closes the list, so it follows the closing speed: 4/3 of --bs-dur-exit (120 ms at Standard)
+  assert(/\.bs-tool-picker__list \{[^}]*transition: transform var\(--bs-dur-exit\) var\(--bs-ease-move\), clip-path calc\(var\(--bs-dur-exit\) \* 4 \/ 3\)/.test(css), 'CSS: 90 ms slide (--bs-dur-exit), 120 ms retraction (4/3 of it)')
   // soft blue for every toggled-on button; Quantify has its own, different colour
   // Prompt 278 (BTN-2) CHANGED THIS CHECK: a toggled-on tool button carries the shared `bs-btn--on` (accent-soft, styles/buttons.css) beside its `--active` marker
   assert(/--bs-tool-on-bg: (#dbeafe|var\(--bs-accent-soft\))/.test(css) && /bs-crop-toolbar-btn--active bs-btn--on/.test(barTsx) && /\.bs-btn--on,[^{]*\{[^}]*--bs-btn-bg: var\(--bs-accent-soft\)/.test(btnCss), 'toggled-on buttons use the soft blue')
@@ -217,8 +218,9 @@ assert(!isLadderExitKey('Enter', 'mwMark', false) && !isLadderExitKey('Escape', 
   // UQ-2 (Prompt 313): an image with regions shows the same orange outline (no dot); still no dotted / dashed variant
   assert(!/--edited/.test(css) && !/dotted|dashed/.test(css) && !/quantify-dot/.test(css) && /\.bs-crop-toolbar-btn--quantify-regions \{[^}]*inset 0 0 0 2px var\(--bs-quant-accent\)/.test(css), 'no dotted/dashed variant; "has regions" is the orange outline')
   // the two-beat Quantify animation: an expanded part waits 200 ms for the other part to collapse
-  assert(/\.bs-toolbar-collapsible \{[^}]*transition: max-width var\(--bs-dur-max\) var\(--bs-ease-move\) var\(--bs-dur-max\)/.test(css), 'an expanding part starts after the other has collapsed (200 ms delay)')
-  assert(/\.bs-toolbar-collapsible--collapsed \{[^}]*transition: max-width var\(--bs-dur-max\) var\(--bs-ease-move\) 0s/.test(css), 'a collapsing part starts at once')
+  // Prompt 338 CHANGED THESE TWO (AS-2): the 200 ms wait is never slowed (--bs-delay-fold) and folding away has the closing speed (--bs-dur-fold)
+  assert(/--bs-delay-fold: 200ms/.test(readFileSync(join(__dirname, '..', '..', 'src', 'renderer', 'src', 'styles', 'tokens.css'), 'utf8')) && /\.bs-toolbar-collapsible \{[^}]*transition: max-width var\(--bs-dur-max\) var\(--bs-ease-move\) var\(--bs-delay-fold\)/.test(css), 'an expanding part starts after the other has collapsed (200 ms delay)')
+  assert(/\.bs-toolbar-collapsible--collapsed \{[^}]*transition: max-width var\(--bs-dur-fold\) var\(--bs-ease-move\) 0s/.test(css), 'a collapsing part starts at once')
   assert(/\.bs-toolbar-divider \{[^}]*width: 1px/.test(css), 'thin vertical dividers between options')
   assert(/\.bs-tool-picker__prefix \{/.test(css) && !/\.bs-tool-picker__prefix[^{]*\{[^}]*cursor: pointer/.test(css), 'the prefix is plain text, not a button')
   // the Signal | Background switch: one sliding thumb, no divider between the options

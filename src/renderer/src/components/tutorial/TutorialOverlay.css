@@ -15,7 +15,7 @@
   /* MOT-2 allow-list (Prompt 276): the step ring follows its control, whose box is polled a few times a second; the short tween joins the polled positions so
      the ring glides rather than jumps. A new step's ring is drawn afresh (no tween between steps). It is an empty fixed box on its own layer, so the layout
      cost is nil, and it is never the thing being dragged. */
-  transition: left var(--bs-dur-fast) var(--bs-ease-move), top var(--bs-dur-fast) var(--bs-ease-move), width var(--bs-dur-fast) var(--bs-ease-move), height var(--bs-dur-fast) var(--bs-ease-move);
+  transition: left var(--bs-dur-quick) var(--bs-ease-move), top var(--bs-dur-quick) var(--bs-ease-move), width var(--bs-dur-quick) var(--bs-ease-move), height var(--bs-dur-quick) var(--bs-ease-move);
 }
 :root[data-motion='reduced'] .bs-tutorial-ring,
 :root[data-motion='off'] .bs-tutorial-ring {
@@ -281,13 +281,13 @@
 }
 
 /* Prompt 199 (TU-11): the demonstration cursor. An original pointer (white, outlined in the accent colour), in the tutorial layer, never takes a press.
-   Its position is set on every animation frame, so it has no transition on left / top; only the opacity fades (--bs-dur-fast). */
+   Its position is set on every animation frame, so it has no transition on left / top; only the opacity fades (--bs-dur-quick). */
 .bs-tutorial-demo {
   position: fixed;
   width: 0;
   height: 0;
   pointer-events: none;
-  transition: opacity var(--bs-dur-fast) var(--bs-ease-move);
+  transition: opacity var(--bs-dur-quick) var(--bs-ease-move);
 }
 /* Prompt 210 (TU-27): a 32 px arrow (the 24-unit drawing at 4/3), white fill, a 2 px near-black outline, a 1 px white halo outside it and a soft shadow: it reads on
    light and dark blots. Its tip (3, 2 in the drawing) is the point it shows. */
@@ -348,7 +348,7 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  transition: opacity var(--bs-dur-fast) var(--bs-ease-move);
+  transition: opacity var(--bs-dur-quick) var(--bs-ease-move);
 }
 .bs-tutorial-trail polyline {
   fill: none;
@@ -437,7 +437,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity var(--bs-dur-fast) var(--bs-ease-move);
+  transition: opacity var(--bs-dur-quick) var(--bs-ease-move);
 }
 /* Prompt 330B: repaired (the selector had lost its end and brace, with a stray `ite;` below, so this rule and the ring rule after it were dropped) */
 .bs-tutorial-press-number {

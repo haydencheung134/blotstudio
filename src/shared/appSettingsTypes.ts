@@ -106,6 +106,8 @@ export interface AppSettings {
   shareLastFolder: string | null
   // MOT-3 (Prompt 276, spec Rev 328): Settings > Appearance `Motion`: `Follow Windows` (default) / `Reduced` / `Off`. Only exactly `reduced` or `off` is that; anything else follows Windows.
   motion: MotionSetting
+  // AS-1 (Prompt 338, spec Rev 354): Settings > Appearance `Animation speed`: `Standard` / `Relaxed` (default) / `Slow`. Motion Reduced or Off wins.
+  animationSpeed: AnimationSpeed
   // K-4 (Prompt 285, spec Rev 330): Settings > Appearance `Figure editor background`: `White, classic` (default: the editor's surround as before Prompt 277) or
   // `Grey, themed` (the theme's page grey, Prompt 277). Only exactly `themed` is grey. The editor only: figures and exports never change.
   figureEditorBackground: FigureEditorBackground
@@ -125,6 +127,10 @@ export interface AppSettings {
 export type MotionSetting = 'follow' | 'reduced' | 'off'
 export const normalizeMotionSetting = (value: unknown): MotionSetting => (value === 'reduced' || value === 'off' ? value : 'follow')
 export const MOTION_SETTING_LABELS: Record<MotionSetting, string> = { follow: 'Follow Windows', reduced: 'Reduced', off: 'Off' }
+
+export type AnimationSpeed = 'standard' | 'relaxed' | 'slow'
+export const normalizeAnimationSpeed = (value: unknown): AnimationSpeed => (value === 'standard' || value === 'slow' ? value : 'relaxed')
+export const ANIMATION_SPEED_LABELS: Record<AnimationSpeed, string> = { standard: 'Standard', relaxed: 'Relaxed', slow: 'Slow' }
 
 export type FigureEditorBackground = 'classic' | 'themed'
 export const normalizeFigureEditorBackground = (value: unknown): FigureEditorBackground => (value === 'themed' ? 'themed' : 'classic')
@@ -187,6 +193,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   keepFiguresFolder: true,
   shareLastFolder: null,
   motion: 'follow',
+  animationSpeed: 'relaxed',
   figureEditorBackground: 'classic',
   watchFolders: {},
   signExports: true,

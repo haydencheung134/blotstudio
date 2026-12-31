@@ -1,4 +1,6 @@
+/* overflow-x: AS-4 (Prompt 338): a page sliding in from the side starts outside the window */
 .bs-app {
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   height: 100%;

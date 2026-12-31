@@ -16,7 +16,7 @@ import { normalizeGreetingMemory } from '../../shared/welcomeGreetings'
 import { app } from 'electron'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { DEFAULT_SETTINGS, normalizeAiAllow, normalizeFigureBackground, normalizeFigureEditorBackground, normalizeMotionSetting, normalizePdfPageSize, withRecentLibrary, withRecentReviewPackage, type AppSettings, type RecentLibraryEntry } from '../../shared/appSettingsTypes'
+import { DEFAULT_SETTINGS, normalizeAiAllow, normalizeAnimationSpeed, normalizeFigureBackground, normalizeFigureEditorBackground, normalizeMotionSetting, normalizePdfPageSize, withRecentLibrary, withRecentReviewPackage, type AppSettings, type RecentLibraryEntry } from '../../shared/appSettingsTypes'
 
 export type { AppSettings, LastOpenedItemIdsByLibrary, RecentLibraryEntry } from '../../shared/appSettingsTypes'
 export { DEFAULT_SETTINGS, withLastOpenedFigure, withLastOpenedImage, withRecentFolder, withRecentLibrary, withRecentReviewPackage } from '../../shared/appSettingsTypes'
@@ -77,12 +77,16 @@ function lastOpenedIds(value: unknown): AppSettings['lastOpenedImageId'] {
   return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
 }
 
+// AS-1 (Prompt 338): the speed of a profile that has none stored: Relaxed. The real-app tests set BS_ANIMATION_SPEED=standard (scripts/helpers/realApp.ts), so they run at
+// the times they were written for; a stored choice always wins.
+const unsetAnimationSpeed = (): string | undefined => process.env['BS_ANIMATION_SPEED']
+
 // Settings are user-editable and predate several fields. A syntactically-valid JSON value is not
 // necessarily an AppSettings value, so validate every persisted field before it reaches launch or
 // renderer IPC. Invalid individual fields fall back independently rather than poisoning the whole
 // file or crashing startup.
 function normalizeSettings(value: unknown): AppSettings {
-  if (!isRecord(value)) return { ...DEFAULT_SETTINGS, recentFolders: [], recentLibraries: [], lastOpenedImageId: {}, lastOpenedFigureId: {}, recentColors: [], textPrediction: defaultTextPrediction(), cropBrowserViewMode: normalizeCropBrowserViewMode(undefined), gallery: normalizeGallerySettings(undefined), flatViews: normalizeFlatViews(undefined), experimentalInstrumentFormats: false, saveAsNewImageMode: 'raw', showDisplayDetails: false, displayShowHistogram: DEFAULT_DISPLAY_SECTIONS.histogram, displayShowBrightnessContrast: DEFAULT_DISPLAY_SECTIONS.brightnessContrast, cacheLimitGb: null, theme: DEFAULT_THEME_ID, reviewPackageOpenReview: false, reviewPackageEveryChannel: true, importShowHiddenFolders: false, aiAccessEnabled: false, aiAllow: normalizeAiAllow(undefined), splitCopiesDismissed: {}, watchFolders: {} }
+  if (!isRecord(value)) return { ...DEFAULT_SETTINGS, animationSpeed: normalizeAnimationSpeed(unsetAnimationSpeed()), recentFolders: [], recentLibraries: [], lastOpenedImageId: {}, lastOpenedFigureId: {}, recentColors: [], textPrediction: defaultTextPrediction(), cropBrowserViewMode: normalizeCropBrowserViewMode(undefined), gallery: normalizeGallerySettings(undefined), flatViews: normalizeFlatViews(undefined), experimentalInstrumentFormats: false, saveAsNewImageMode: 'raw', showDisplayDetails: false, displayShowHistogram: DEFAULT_DISPLAY_SECTIONS.histogram, displayShowBrightnessContrast: DEFAULT_DISPLAY_SECTIONS.brightnessContrast, cacheLimitGb: null, theme: DEFAULT_THEME_ID, reviewPackageOpenReview: false, reviewPackageEveryChannel: true, importShowHiddenFolders: false, aiAccessEnabled: false, aiAllow: normalizeAiAllow(undefined), splitCopiesDismissed: {}, watchFolders: {} }
   // DP-30: the two Display checkboxes; an old `adjustmentStyle` is migrated here and, not being an AppSettings key any more, is dropped by the next write
   const sections = normalizeDisplaySections(value)
   return {
@@ -123,6 +127,7 @@ function normalizeSettings(value: unknown): AppSettings {
     keepFiguresFolder: value.keepFiguresFolder !== false, // FF-1 (Prompt 272)
     shareLastFolder: stringOrNull(value.shareLastFolder), // SH-2 (Prompt 273)
     motion: normalizeMotionSetting(value.motion), // MOT-3 (Prompt 276)
+    animationSpeed: normalizeAnimationSpeed(value.animationSpeed ?? unsetAnimationSpeed()), // AS-1 (Prompt 338)
     figureEditorBackground: normalizeFigureEditorBackground(value.figureEditorBackground), // K-4 (Prompt 285)
     watchFolders: normalizeWatchFolders(value.watchFolders), // K-19 (Prompt 286)
     signExports: value.signExports !== false, // OB-S3 (Prompt 298)
@@ -140,7 +145,7 @@ export async function readSettings(): Promise<AppSettings> {
     raw = await fs.readFile(settingsPath(), 'utf-8')
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
-      return { ...DEFAULT_SETTINGS, textPrediction: defaultTextPrediction() }
+      return { ...DEFAULT_SETTINGS, textPrediction: defaultTextPrediction(), animationSpeed: normalizeAnimationSpeed(unsetAnimationSpeed()) }
     }
     throw err
   }
