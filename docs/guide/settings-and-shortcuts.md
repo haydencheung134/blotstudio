@@ -1,6 +1,6 @@
 # Settings and shortcuts
 
-`Settings` holds the choices that apply to the whole app: the welcome page's greeting, the look, what a save writes, signing, the display panel, storage, instrument formats, the antibody catalogue, AI access, the tutorial and text prediction. It also lists every keyboard shortcut.
+`Settings` holds the choices that apply to the whole app: the welcome page's greeting, the look and animation speed, what a save writes, signing, the display panel, storage, instrument formats, the antibody catalogue, the ladder list, AI access, the tutorial and text prediction. It also lists every keyboard shortcut.
 
 Open it with the gear in the top bar. The pages are listed on the left; click one, or use the Up and Down arrow keys (Home and End jump to the first and last). The first time in a session it opens at `Appearance`, later at the page you used last. `Close` or Esc closes it. Changes apply at once; there is no save button.
 
@@ -8,11 +8,15 @@ Open it with the gear in the top bar. The pages are listed on the left; click on
 
 ## General
 
-`General` has one setting. `Playful greetings` (on by default) lets the welcome page show a different line at each start of BlotStudio; off, it always says `Welcome to BlotStudio.` See [Home and the welcome page](welcome.md).
+`General` shows the version, who made BlotStudio, a `GitHub` link, the licence and the statement to put in a paper. It has one setting: `Playful greetings` (on by default) lets the welcome page show a different line at each start of BlotStudio; off, it always says `Welcome to BlotStudio.` See [Home and the welcome page](welcome.md).
 
 ## Appearance
 
 Choose a theme: `Light Modern`, `Dark Modern`, `Light+`, `Dark+` or `System` (follows your computer's light or dark setting). The theme changes the app's colours only. Figures, exports and image pixels are never themed.
+
+`Motion` turns movements on, down or off. `Animation speed` under it sets how long movements take: `Standard`, `Relaxed` (the default, slower) or `Slow`. Choose `Standard` to make them fast. With `Motion` set to `Reduced` or `Off`, the speed is greyed because it has no effect. Hover colours, dragging, zoom, typing and the image itself are never slowed.
+
+BlotStudio draws no spelling underlines.
 
 ## Save
 
@@ -54,6 +58,10 @@ Your own list of antibodies, kept on this computer and shared by every library. 
 - `Import list (CSV)` adds a CSV file with a header row: antibody (or name, target), product code (or catalogue number), supplier (or vendor).
 - `Replace` loads a CSV file in place of the whole list.
 - `Clear` empties it after you confirm.
+
+## Ladders
+
+The ladders the ladder list shows. Tick a ladder to list it; search by name, maker or code, or filter with `All`, `Protein`, `DNA` and `RNA`; click a row to see it beside the table. "Use the default 10" goes back to the first ten. See [Choose which ladders are listed](mw-markers.md#choose-which-ladders-are-listed).
 
 ## AI assistants
 

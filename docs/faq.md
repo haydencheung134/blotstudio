@@ -6,11 +6,11 @@ Short answers to the questions new users ask most, grouped by topic. Each answer
 - [Install and library](#install-and-library) (9)
 - [Images and files](#images-and-files) (9)
 - [Crops and display](#crops-and-display) (4)
-- [Quantification and MW markers](#quantification-and-mw-markers) (7)
+- [Quantification and MW markers](#quantification-and-mw-markers) (10)
 - [Figures and export](#figures-and-export) (16)
 - [Sharing and review](#sharing-and-review) (4)
 - [AI assistants](#ai-assistants) (3)
-- [Settings and help](#settings-and-help) (3)
+- [Settings and help](#settings-and-help) (4)
 - [Troubleshooting](#troubleshooting) (3)
 
 ## About BlotStudio
@@ -21,7 +21,7 @@ It takes raw gel, blot and microscopy scans to publication-ready figures on your
 
 ### Does BlotStudio send my data anywhere?
 
-No. BlotStudio makes no network connections: no update check, no telemetry, no crash reports. Your images, library and figures stay on your computer, or in a synced folder you chose yourself. The one exception is AI assistant access, which is off until you turn it on. It then answers only the AI app on your computer that you connected. See [Privacy](../README.md#privacy).
+No. BlotStudio makes no network connections: no update check, no telemetry, no crash reports, and no spelling dictionary download (it draws no spelling underlines). Your images, library and figures stay on your computer, or in a synced folder you chose yourself. The one exception is AI assistant access, which is off until you turn it on. It then answers only the AI app on your computer that you connected. See [Privacy](../README.md#privacy).
 
 ### Does it run on a Mac or on Linux?
 
@@ -155,13 +155,25 @@ Yes. Give the lanes a group name (select their rows in the `Quantification resul
 
 Yes. In `Statistics`, press `Add another blot…` and pick another quantified image that uses the same group names. Each group's `n` grows, and with a `Control group` chosen every value is first divided by the control mean on its own blot, so blots with different exposures pool fairly.
 
+### Where did the other ladders go?
+
+The ladder list shows the ladders you have ticked, and the one in use. Ten are ticked at first. Press `Choose ladders in Settings` at the end of the list, or open `Settings > Ladders`, and tick the ones you want. See [Choose which ladders are listed](guide/mw-markers.md#choose-which-ladders-are-listed).
+
+### How do I show kb instead of bp?
+
+Click the number on one of the marks, press the unit button inside the label and choose `kb`. Every mark of the image changes and the sizes stay the same; Ctrl+Z brings bp back. See [Units](guide/mw-markers.md#units).
+
+### How do I print the unit in a figure?
+
+New figures write it once beside the size labels. For an older figure, or to move it, right-click a size label cell and choose `Size unit`. See [Size unit](guide/figures.md#size-unit).
+
 ### My ladder is not in the list. How do I mark it?
 
-Place the marks by hand. Hold the pointer on `MW marker`, choose `Manual`, click the band on the blot, type its size (in kDa, bp or nt) and press Enter. Repeat for each band you want labelled. The list holds protein ladders from Bio-Rad, LI-COR, NEB and Thermo Fisher, DNA ladders from Bio-Rad, NEB and Thermo Fisher, and RNA ladders from Thermo Fisher. See [Place single marks by hand](guide/mw-markers.md#place-single-marks-by-hand).
+Check `Settings > Ladders` first: it may only need ticking. If BlotStudio does not have it, place the marks by hand. Hold the pointer on `MW marker`, choose `Manual`, click the band on the blot, type its size and press Enter. Repeat for each band you want labelled. BlotStudio has protein ladders from Bio-Rad, LI-COR, NEB and Thermo Fisher, DNA ladders from Bio-Rad, NEB and Thermo Fisher, and RNA ladders from Thermo Fisher. See [Place single marks by hand](guide/mw-markers.md#place-single-marks-by-hand).
 
 ### Can I use BlotStudio for DNA or RNA gels?
 
-Yes, for size marks: the list has DNA ladders (bp, kb) and RNA ladders (nt), and you can type a size by hand. The rest of the app still uses blot words, such as `MW marker` and `Molecular weight ladder`. An image holds one unit only. See [Molecular weight markers](guide/mw-markers.md#units).
+Yes, for size marks: there are DNA ladders (bp, kb) and RNA ladders (nt), and you can type a size by hand. The rest of the app still uses blot words, such as `MW marker` and `Molecular weight ladder`. An image holds one unit family only. See [Molecular weight markers](guide/mw-markers.md#units).
 
 ## Figures and export
 
@@ -274,6 +286,10 @@ In `Settings > Keyboard shortcuts`, grouped by where each key works. The same li
 ### Where can I learn the basics quickly?
 
 Press the `?` button at the right end of the top bar, or `Start the tutorial` on the welcome page, and choose a tour. The tours use a sample library of made-up blots, and your own library opens again, unchanged, when you leave. Every tour is also written out, step by step, in the [Tutorial](tutorial.md).
+
+### How do I make animations faster?
+
+Open `Settings > Appearance` and set `Animation speed` to `Standard`. `Motion` set to `Reduced` or `Off` takes most movement away. See [Settings and shortcuts](guide/settings-and-shortcuts.md#appearance).
 
 ## Troubleshooting
 

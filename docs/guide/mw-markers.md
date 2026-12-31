@@ -1,6 +1,6 @@
 # Molecular weight markers
 
-Molecular weight (MW) marks record where the bands of a ladder sit on a blot or gel: protein sizes in kDa, DNA sizes in bp and RNA sizes in nt. BlotStudio keeps each mark with the crops beside it, so when you place a crop in a figure its MW labels come with it and stay in the right place.
+Molecular weight (MW) marks record where the bands of a ladder sit on a blot or gel: protein sizes in kDa, DNA sizes in bp or kb and RNA sizes in nt. BlotStudio keeps each mark with the crops beside it, so when you place a crop in a figure its MW labels come with it and stay in the right place.
 
 You place marks on the `Prepare` tab, on the open image, with the `MW marker` tool in the toolbar above it.
 
@@ -8,79 +8,104 @@ You place marks on the `Prepare` tab, on the open image, with the `MW marker` to
 
 1. Open the image that holds the ladder lane.
 2. Hold the pointer on `MW marker` until its list opens, and choose `Ladder`.
-3. The first time, a list of ladders opens (`Choose a ladder`). Click the ladder you ran, for example `Bio-Rad Precision Plus Protein All Blue`. Its sizes come with it, largest first.
-4. The ladder window shows the sizes. Click the top band of the ladder on the blot: the first size is placed there.
-5. Click the next band down, and the next. Each click places the next size in the list.
+3. The first time, the ladder list opens. It has the groups `Protein`, `DNA` and `RNA`, and each row shows a small picture of the lane, the ladder's name, its maker and its range of sizes. Click the ladder you ran, for example `Precision Plus All Blue`.
+4. The ladder window shows the sizes, largest at the top, with the unit once above them. Click the top band of the ladder on the blot: the first size is placed there.
+5. Click the next band down, and the next. Each click places the next size in the list. You can click quickly; you do not have to wait.
 6. Press `Done` (or Enter) when the marks you need are placed. The tool turns off; the marks stay.
 
-To place a size out of order, click it in the ladder window first, then click its band. To change the ladder, use the ladder window's title (`Choose another ladder`). When every size is placed, BlotStudio says `All marks placed.`; another click then drops an empty mark whose value you type yourself.
+The window counts what you have done, such as 3 of 14 placed. A placed size has a blue outline, a green dot and a line to it; a size still to place is a plain number with a hollow circle; the next one is solid blue.
+
+To place a size out of order, click it in the ladder window first, then click its band. To change the ladder, click the window's title, which shows the maker and the ladder's name; the title also moves the window when you drag it. When every size is placed, BlotStudio says `All marks placed.`; another click then drops an empty mark whose value you type yourself.
 
 A ladder that is not in the list can be marked by hand.
 
-## The ladders in the list
+## Choose which ladders are listed
 
-The list has three groups. Each group has one unit.
+The ladder list shows the ladders you have ticked, and the one in use. To begin with, ten are ticked: the seven Bio-Rad, LI-COR and NEB protein ladders and the NEB 100 bp, 1 kb and 1 kb Plus DNA ladders.
 
-### Protein ladders (kDa)
+1. In the ladder list, press `Choose ladders in Settings` at the end (it also says how many of the ladders are shown). Or open `Settings > Ladders`.
+2. Type in the search box (name, maker, product code or type), or press `All`, `Protein`, `DNA` or `RNA`.
+3. Tick a ladder to put it in the list, or untick it to take it out. Click a row to see the ladder beside the table. Click a column heading to sort.
+4. "Use the default 10" goes back to the first ten.
 
-- `Bio-Rad Precision Plus Protein All Blue`
-- `Bio-Rad Precision Plus Protein Dual Color`
-- `Bio-Rad Precision Plus Protein Kaleidoscope`
-- `LI-COR Chameleon Duo Pre-stained`
-- `NEB Blue Prestained, Broad Range (11–250 kDa)`
-- `NEB Color Prestained, Broad Range (10–250 kDa)`
-- `NEB Unstained, Broad Range (10–200 kDa)`
-- `Thermo Fisher HiMark Pre-stained`
-- `Thermo Fisher HiMark Unstained`
-- `Thermo Fisher iBright Prestained (LC5615)`
-- `Thermo Fisher MagicMark XP Western`
-- `Thermo Fisher PageRuler Plus Prestained (10–250 kDa)`
-- `Thermo Fisher PageRuler Unstained (26614)`
-- `Thermo Fisher PageRuler Unstained Broad Range (26630)`
-- `Thermo Fisher SeeBlue Pre-stained (LC5625)`
-- `Thermo Fisher Spectra Multicolor Broad Range`
+The choice is kept on this computer. With no ladder ticked, the list says `No ladders chosen`.
 
-### DNA ladders (bp, shown as kb from 1000 bp)
+## The ladders
 
-- `Bio-Rad 1 kb Molecular Ruler`
-- `Bio-Rad 100 bp Molecular Ruler`
-- `Bio-Rad EZ Load 1 kb Molecular Ruler`
-- `Bio-Rad EZ Load 100 bp Molecular Ruler`
-- `NEB 1 kb DNA Ladder`
-- `NEB 1 kb Plus DNA Ladder`
-- `NEB 100 bp DNA Ladder`
-- `NEB Quick-Load 1 kb Extend DNA Ladder`
-- `NEB Quick-Load 100 bp DNA Ladder`
-- `Thermo Fisher GeneRuler 1 kb (ready-to-use)`
-- `Thermo Fisher GeneRuler 1 kb Plus`
-- `Thermo Fisher GeneRuler 100 bp`
-- `Thermo Fisher GeneRuler 100 bp Plus`
-- `Thermo Fisher GeneRuler 50 bp`
-- `Thermo Fisher GeneRuler Low Range`
-- `Thermo Fisher GeneRuler Ultra Low Range`
+Some Thermo Fisher ladders are also sold under the Invitrogen name; their maker reads Thermo Fisher (Invitrogen), and a search finds either name.
 
-The two `EZ Load` rulers use the same drawing as the plain ruler of the same range.
+### Protein
 
-### RNA ladders (nt)
+| Ladder | Maker | Code | Unit | Ticked at first |
+| --- | --- | --- | --- | --- |
+| Precision Plus All Blue | Bio-Rad | 1610373 | kDa | yes |
+| Precision Plus Dual Color | Bio-Rad | 1610374 | kDa | yes |
+| Precision Plus Kaleidoscope | Bio-Rad | 1610375 | kDa | yes |
+| Chameleon Duo Pre-stained | LI-COR | 928-60000 | kDa | yes |
+| Blue Prestained, Broad Range | NEB | P7718 | kDa | yes |
+| Color Prestained, Broad Range | NEB | P7719 | kDa | yes |
+| Unstained, Broad Range | NEB | P7717 | kDa | yes |
+| HiMark Pre-stained | Thermo Fisher (Invitrogen) | LC5699 | kDa |  |
+| HiMark Unstained | Thermo Fisher (Invitrogen) | LC5688 | kDa |  |
+| iBright Prestained | Thermo Fisher (Invitrogen) | LC5615 | kDa |  |
+| MagicMark XP Western | Thermo Fisher (Invitrogen) | LC5602 | kDa |  |
+| PageRuler Plus Prestained | Thermo Fisher | 26619 | kDa |  |
+| PageRuler Unstained | Thermo Fisher | 26614 | kDa |  |
+| PageRuler Unstained Broad Range | Thermo Fisher | 26630 | kDa |  |
+| SeeBlue Pre-stained | Thermo Fisher (Invitrogen) | LC5625 | kDa |  |
+| Spectra Multicolor Broad Range | Thermo Fisher | 26634 | kDa |  |
 
-- `Thermo Fisher RiboRuler High Range`
-- `Thermo Fisher RiboRuler Low Range`
+### DNA
+
+| Ladder | Maker | Code | Unit | Ticked at first |
+| --- | --- | --- | --- | --- |
+| 1 kb Molecular Ruler | Bio-Rad | 1708204 | kb |  |
+| 100 bp Molecular Ruler | Bio-Rad | 1708202 | bp |  |
+| EZ Load 1 kb Molecular Ruler | Bio-Rad | 1708355 | kb |  |
+| EZ Load 100 bp Molecular Ruler | Bio-Rad | 1708352 | bp |  |
+| 1 kb DNA Ladder | NEB | N3232 | kb | yes |
+| 1 kb Plus DNA Ladder | NEB | N3200 | kb | yes |
+| 100 bp DNA Ladder | NEB | N3231 | bp | yes |
+| Quick-Load 1 kb Extend DNA Ladder | NEB | N3239 | kb |  |
+| Quick-Load 100 bp DNA Ladder | NEB | N0467 | bp |  |
+| GeneRuler 1 kb | Thermo Fisher | SM0313 | bp |  |
+| GeneRuler 1 kb Plus | Thermo Fisher | SM1333 | bp |  |
+| GeneRuler 100 bp | Thermo Fisher | SM0243 | bp |  |
+| GeneRuler 100 bp Plus | Thermo Fisher | SM0323 | bp |  |
+| GeneRuler 50 bp | Thermo Fisher | SM0373 | bp |  |
+| GeneRuler Low Range | Thermo Fisher | SM1193 | bp |  |
+| GeneRuler Ultra Low Range | Thermo Fisher | SM1213 | bp |  |
+
+### RNA
+
+| Ladder | Maker | Code | Unit | Ticked at first |
+| --- | --- | --- | --- | --- |
+| RiboRuler High Range | Thermo Fisher | SM1821 | nt |  |
+| RiboRuler Low Range | Thermo Fisher | SM1831 | nt |  |
 
 ## Units
 
-- **kDa** for proteins, shown as before.
-- **bp and kb** for DNA. Below 1000 a size reads in bp (`500 bp`); from 1000 it reads in kb with up to two decimals (`1.5 kb`, `10 kb`).
-- **nt** for RNA, always in nt (`6000 nt`).
+Each ladder has one unit, the one printed on its reference sheet:
 
-The same form is used in the value box, in figures and exports and in passports and reports. In the ladder window and in a figure's MW labels, a kDa size is the number alone.
+- **kDa** for proteins.
+- **kb** for the Bio-Rad 1 kb rulers and the NEB 1 kb ladders. **bp** for every other DNA ladder, the Thermo Fisher 1 kb ones included.
+- **nt** for RNA.
 
-**One unit per image.** Once an image has marks of one unit, the ladders of the other units are greyed out on it, with a line such as "This image has bp marks". A DNA image therefore greys the protein and RNA ladders. BlotStudio does not mix units on one image and does not convert between them.
+A size is shown in that unit and never switches part-way. kb is exact, with no trailing zeros: 1.517 kb, 1.5 kb, 10 kb, 0.5 kb.
+
+**One unit per image.** bp and kb are one family: on a bp image a mark from a kb ladder is shown in bp, and the other way round, so you can use both kinds of ladder there. kDa, nt and the bp / kb family never mix: the ladders that do not fit are greyed out, with a line such as "This image has bp marks". The same rule holds when you paste marks. Marks linked across the channels of an image set keep one unit.
+
+**Change bp to kb (or back).** Click the number on a mark, press the unit button inside the label and choose `kb` or `bp`. Every mark of the image changes, and one Ctrl+Z brings them all back. The sizes themselves do not change. You can choose another family only while no other mark on the image has a value.
 
 ## Place single marks by hand
 
 1. Hold the pointer on `MW marker` and choose `Manual`.
-2. Click on the blot where the band is. A small box opens next to the mark.
-3. Type the size and press Enter. On an image with no marks yet, choose `kDa`, `bp` or `nt` beside the number (kDa unless you change it); after that the image keeps its unit. Typing `1.5 kb` means 1500 bp.
+2. Click on the blot where the band is. A label opens next to the mark.
+3. Type the size and press Enter (Escape cancels). The unit button inside the label lists `kDa`, `kb`, `bp` and `nt`; on an image with no marks yet, choose any (kDa unless you change it). On an image that has marks, a number without a unit is in the image's unit: 1.5 on a kb image means 1.5 kb. A typed unit of the same family is converted, so 1.5 kb typed on a bp image becomes 1500 bp. A unit of another family is refused.
+
+## Labels on the blot
+
+A label holds only its number. The unit stands once above each column of labels. An empty mark reads `No size`. Click the number to type a new one; click the edge of the label to select it, then press Delete to remove the mark. Drag a label to move it. A label follows its band, and labels that would overlap are spread apart.
 
 Use this for a ladder that is not in the list, or to add a single reference size.
 
@@ -98,7 +123,7 @@ To move a mark and a crop as one, select both, right-click and choose `Group MW 
 ## Show MW labels in a figure
 
 1. In `Assemble`, drag a crop that has MW marks into a cell of the figure.
-2. The MW labels appear in the cell beside the crop, at the heights of the marks.
+2. The MW labels appear in the cell beside the crop, at the heights of the marks. A new figure writes the unit once beside them; see [Size unit](figures.md#size-unit).
 3. Drag the cell's alignment handles to line the crop up in the cell; dragging the left one up tilts the crop. The labels follow.
 
 To add labels to a cell by hand, right-click the cell and choose `Insert MW label`. Other entries of the same menu:

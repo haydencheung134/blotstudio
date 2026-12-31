@@ -65,7 +65,7 @@ BlotStudio has a tutorial that walks you through a sample library, step by step.
 
 ## Privacy
 
-BlotStudio keeps everything on your computer. In the code, BlotStudio makes no network connections: there is no update check, no telemetry, no crash reporting and no web request of any kind, and the app's pages are not allowed to load anything from the internet. The only code that reaches outside the app is this:
+BlotStudio keeps everything on your computer. In the code, BlotStudio makes no network connections: there is no update check, no telemetry, no crash reporting and no web request of any kind, and the app's pages are not allowed to load anything from the internet. Spelling underlines are off, so no dictionary is downloaded, and BlotStudio does not look for a proxy at start. The only code that reaches outside the app is this:
 
 - If a link inside the app opens a web page, your normal browser opens it (the browser, not BlotStudio, then connects).
 - AI assistant access is off until you turn it on in `Settings`, under `AI assistants`. It is a small read-only helper program that your AI app starts on your computer and talks to through standard input and output. It opens no network port. What is sent on to the AI app is whatever the assistant asks for and you have allowed, and that is then between you and that AI app.
@@ -76,7 +76,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for what you need, how to build and run t
 
 ## Status
 
-Version 0.3.12, on the [releases page](https://github.com/haydencheung134/blotstudio/releases). BlotStudio is early software. It is tested on Windows only. The library format may still change; when a newer BlotStudio opens an older library it upgrades it automatically, and saves a backup copy of the database next to it first when the upgrade changes it. Keep your own backups of your originals and your library folder as well. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Version 0.3.13, on the [releases page](https://github.com/haydencheung134/blotstudio/releases). BlotStudio is early software. It is tested on Windows only. The library format may still change; when a newer BlotStudio opens an older library it upgrades it automatically, and saves a backup copy of the database next to it first when the upgrade changes it. Keep your own backups of your originals and your library folder as well. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Licence
 

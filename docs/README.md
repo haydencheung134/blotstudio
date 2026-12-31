@@ -1,6 +1,6 @@
 # <img src="images/logo.svg" alt="" width="36" height="36" align="absmiddle"> <img src="images/wordmark.svg" alt="BlotStudio" height="28" align="absmiddle"> help
 
-These pages explain BlotStudio for a scientist who wants to get from raw scans to a finished figure. They describe BlotStudio 0.3.12. Names of buttons, tabs and menu entries are written exactly as they appear on screen, in `code style`.
+These pages explain BlotStudio for a scientist who wants to get from raw scans to a finished figure. They describe BlotStudio 0.3.13. Names of buttons, tabs and menu entries are written exactly as they appear on screen, in `code style`.
 
 Read them in this order, or jump to the one you need.
 
@@ -22,7 +22,7 @@ Read them in this order, or jump to the one you need.
 | [AI assistants](guide/ai-assistants.md) | Letting an AI assistant read your library, what it can see, and how to connect one. |
 | [AI assistant tools](guide/ai-tools.md) | The list of what an assistant can ask for, tool by tool, and what each one returns. |
 | [Settings and shortcuts](guide/settings-and-shortcuts.md) | Every page of `Settings` and the keyboard shortcuts. |
-| [Questions and answers](faq.md) | About 60 short answers in ten topics: privacy, install and libraries, OneDrive and two computers, import and files, display, quantification and MW marks, figures and export, sharing and review, AI assistants, settings, troubleshooting. |
+| [Questions and answers](faq.md) | About 70 short answers in ten topics: privacy, install and libraries, OneDrive and two computers, import and files, display, quantification and MW marks, figures and export, sharing and review, AI assistants, settings, troubleshooting. |
 
 Other files in the repository: the [README](../README.md) gives the overview, the [CHANGELOG](../CHANGELOG.md) lists what changed in each version, and [CONTRIBUTING](../CONTRIBUTING.md) is for people who want to build BlotStudio from source.
 
