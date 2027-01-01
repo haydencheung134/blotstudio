@@ -27,7 +27,7 @@ function check(cond: boolean, label: string, detail = ''): void {
 }
 
 const LINE = 'Include names, comments and file paths' // Prompt 343: a row with a description; it was one line ending in `(open review)`
-const LINE_NOTE = 'Leave this off for a blinded review.'
+const LINE_NOTE = 'Leave this off for a blinded review: the package’s records then leave out folder paths in file names, the scanner user name, scan comments and raw instrument metadata. The original files are packed unchanged.' // R-2 (Prompt 348)
 const PICTURES = process.env['BS237_SHOTS'] ?? path.resolve('qa-shots/237')
 const SIZES: Array<[number, number]> = [[1280, 800], [1100, 750]]
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-237-visual-'))

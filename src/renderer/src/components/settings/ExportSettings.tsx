@@ -111,7 +111,7 @@ function ExportSettings({ viewOnly, writeAll }: { viewOnly: boolean; writeAll: W
       </SettingsGroup>
       {/* RP-2 (Prompt 169), IR-6 (Prompt 237): read by main at every package; private unless the author opts in */}
       <SettingsGroup title="Review packages">
-        <SwitchRow name="package-open-review" label="Include names, comments and file paths" note="Leave this off for a blinded review." checked={settings.reviewPackageOpenReview} onChange={(on) => void write({ reviewPackageOpenReview: on })} />
+        <SwitchRow name="package-open-review" label="Include names, comments and file paths" note="Leave this off for a blinded review: the package’s records then leave out folder paths in file names, the scanner user name, scan comments and raw instrument metadata. The original files are packed unchanged." checked={settings.reviewPackageOpenReview} onChange={(on) => void write({ reviewPackageOpenReview: on })} />
         <SwitchRow name="package-every-channel" label="Include every channel" note="Off packs only the channels your figures need." checked={settings.reviewPackageEveryChannel} onChange={(on) => void write({ reviewPackageEveryChannel: on })} />
       </SettingsGroup>
     </>

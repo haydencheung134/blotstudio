@@ -129,6 +129,15 @@
 .bs-settings-section:not([hidden]) ~ .bs-settings-section {
   margin-top: calc(var(--bs-space-16) + var(--bs-space-16));
 }
+/* R-8: a line between the keyboard shortcut topics, as much room above it as below. Only after a group that shows something, so a search leaves none over or doubled. */
+#bs-settings-shortcuts .bs-settings-group + .bs-settings-group {
+  margin-top: 0;
+}
+#bs-settings-shortcuts .bs-settings-group:has([data-find]:not([hidden])) ~ .bs-settings-group {
+  margin-top: calc(var(--bs-space-16) - var(--bs-space-4)); /* the row above ends with 4 px of its own */
+  padding-top: var(--bs-space-16);
+  border-top: 1px solid var(--bs-divider);
+}
 .bs-settings-group-title {
   margin: 0 0 var(--bs-space-4);
   font-size: var(--bs-font-13);
