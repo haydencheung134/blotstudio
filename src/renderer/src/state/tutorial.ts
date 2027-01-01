@@ -15,6 +15,7 @@ let session: TutorialSession | null = null
 export interface TutorialStartRequest {
   step: number
   flow: string
+  fromSettings?: boolean // R-1 (Prompt 347): the `Start` of a tour's row in Settings > Tutorials
 }
 let startRequest: TutorialStartRequest | null = null // the step and tour the start confirmation is asking about (null = closed)
 const listeners = new Set<() => void>()
@@ -44,8 +45,8 @@ export function tutorialShowsAllFiles(current: TutorialSession | null = session)
 }
 
 // `?` (title bar; K-3, Prompt 282: the text `Tutorial` button is gone) and `Start tutorial` (Settings) ask first: starting closes this library and relaunches
-export function requestTutorialStart(step = 0, flow: string = DEFAULT_TUTORIAL_FLOW): void {
-  startRequest = { step, flow }
+export function requestTutorialStart(step = 0, flow: string = DEFAULT_TUTORIAL_FLOW, fromSettings = false): void {
+  startRequest = { step, flow, fromSettings }
   emit()
 }
 export function closeTutorialStartRequest(): void {

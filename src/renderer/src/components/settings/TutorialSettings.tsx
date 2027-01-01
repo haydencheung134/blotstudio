@@ -33,7 +33,7 @@ function TutorialSettings({ viewOnly, onClose }: { viewOnly: boolean; onClose: (
               title={viewOnly ? TUTORIAL_IN_PACKAGE : undefined}
               onClick={() => {
                 onClose()
-                requestTutorialStart(basics ? startAt : 0, flow.id)
+                requestTutorialStart(basics ? startAt : 0, flow.id, true)
               }}
             >
               Start
