@@ -4,8 +4,6 @@ BlotStudio is an offline desktop app that takes raw gel, blot and microscopy sca
 
 [Download BlotStudio for Windows](https://github.com/haydencheung134/blotstudio/releases)
 
-The newest download is 0.3.11. This page describes 0.3.14, which is coming soon.
-
 [Code signing policy](docs/code-signing.md)
 
 ![BlotStudio: from raw blot to finished figure, every band traceable. Crop, label, measure and lay out Western blots in one desktop app](docs/images/promo/hero.png)
