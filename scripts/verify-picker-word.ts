@@ -125,7 +125,7 @@ async function phase1(): Promise<void> {
   await showSettingsPage(a, 'Tutorials')
   await a.js(`(() => { const s = document.querySelector('[data-settings-row="tour-${TUTORIAL_FLOWS[0].id}"] select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, '2'); s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
   await startFromSettings(a, TUTORIAL_FLOWS[0].id)
-  check((await footer(a)) === 'Cancel|Start all|Start*', 'R-1: from Settings `Start` the primary is `Start`, `Start all` beside it', await footer(a))
+  check((await footer(a)) === 'Start all|Cancel|Start*', 'R-1: from Settings `Start` the primary is `Start`, `Start all` an ordinary button left of `Cancel` (BTN-4)', await footer(a))
   await closeSettings(a)
   if (SHOTS) await a.shot(path.join(SHOTS, 'start-question.png'))
   await a.clickEl(`(b) => b.textContent.trim() === 'Start'`, '.bs-delete-crop-modal-actions button')
@@ -140,7 +140,7 @@ async function phase2(): Promise<void> {
   await a.size(1280, 800)
   const flow = TUTORIAL_FLOWS.find((f) => f.id === 'drawing')!
   await startFromSettings(a, flow.id)
-  check((await footer(a)) === 'Cancel|Start all|Start*', 'R-1: the same for another tour', await footer(a))
+  check((await footer(a)) === 'Start all|Cancel|Start*', 'R-1: the same for another tour', await footer(a))
   a.win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Enter' })
   a.win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' })
   check(await kicker(a, `Step 1 of ${flow.steps.length}`), 'R-1: Enter starts the marked tour', await session(a))

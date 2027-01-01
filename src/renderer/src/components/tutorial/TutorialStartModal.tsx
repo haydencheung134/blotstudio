@@ -4,7 +4,8 @@
 // Prompt 200 (TU-12): the tours are rows - title, one line, step count, `optional` for the optional one; a row starts that tour. A second start while the first is on its way
 // is ignored (the app relaunches once).
 // Prompt 204 (TU-19): the footer's one primary button is `Start all`: every tour in the picker's order, one after another (Enter starts it too).
-// R-1 (Prompt 347): asked by a tour's `Start` in Settings (`oneTour`): the primary button is `Start` and it and Enter start that tour; `Start all` stands beside it.
+// R-1 (Prompt 347): asked by a tour's `Start` in Settings (`oneTour`): the primary button is `Start` and it and Enter start that tour; `Start all` is an ordinary button,
+// left of `Cancel` (BTN-4: Cancel just before the main action).
 import { useEffect, useRef } from 'react'
 import { TUTORIAL_FLOWS, TUTORIAL_START_ALL, tutorialFlowFor, tutorialStepCountLabel } from '../../../../shared/tutorialSteps'
 import { CONVERT_HELP_TITLE } from '../../../../shared/newFigureProposal'
@@ -93,17 +94,17 @@ function TutorialStartModal({ step, flow, restarting, oneTour, onCancel, onStart
           {CONVERT_HELP_TITLE}
         </button>
         <div className="bs-delete-crop-modal-actions">
+          {oneTour && (
+            <button type="button" className="bs-btn bs-delete-crop-modal-btn" onClick={startAll}>
+              {TUTORIAL_START_ALL}
+            </button>
+          )}
           <button type="button" className="bs-btn bs-delete-crop-modal-btn" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className={`bs-btn bs-delete-crop-modal-btn${oneTour ? '' : ' bs-btn--primary bs-open-files-import'}`} onClick={startAll}>
-            {TUTORIAL_START_ALL}
+          <button type="button" className="bs-btn bs-btn--primary bs-delete-crop-modal-btn bs-open-files-import" onClick={oneTour ? () => startRow(chosen.id) : startAll}>
+            {oneTour ? 'Start' : TUTORIAL_START_ALL}
           </button>
-          {oneTour && (
-            <button type="button" className="bs-btn bs-btn--primary bs-delete-crop-modal-btn bs-open-files-import" onClick={() => startRow(chosen.id)}>
-              Start
-            </button>
-          )}
         </div>
       </div>
     </div>
