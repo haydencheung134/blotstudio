@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
 
 export default tseslint.config(
-  { ignores: ['out/', 'out-scripts/', 'out-scripts-*/', 'release/', 'node_modules/', 'test-corpus/', 'Raw file examples/', 'floorplan/', '.claude/'] },
+  { ignores: ['out/', 'out-scripts/', 'out-scripts-*/', 'release/', 'node_modules/', 'test-corpus/', 'Raw file examples/', 'floorplan/', '.claude/', 'archive/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
