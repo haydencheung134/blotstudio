@@ -132,7 +132,7 @@ To add labels to a cell by hand, right-click the cell and choose `Insert MW labe
 - `Reset MW-label formatting` puts back the default font and size.
 - `Insert protein-name label` adds the protein name beside the crop.
 
-![A figure with a cropped band in a grid of labelled cells](../images/figure-builder.png)
+![A figure with Control and EGF lanes, size marks and three proteins, in a grid with the Finish button at the top](../images/figure-builder.png)
 
 ## Good to know
 

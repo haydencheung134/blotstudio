@@ -1,6 +1,6 @@
 # AI assistants
 
-BlotStudio can let an AI assistant on your computer (Claude Desktop, Codex and the ChatGPT desktop app, GitHub Copilot, Cursor or Gemini CLI) read your library, so you can ask it questions such as "Summarise the blots in my latest folder." The assistant can read; it can never change anything.
+BlotStudio can let an AI assistant on your computer (Claude Desktop, Codex and the ChatGPT desktop app, GitHub Copilot, Cursor or Gemini CLI) read your library, so you can ask it questions such as "Summarise the blots in my latest folder." The assistant can read, but it cannot change your library. If you allow it, it can suggest a change, and nothing changes until you accept it (see [Suggested changes](#suggested-changes)).
 
 Access is off until you turn it on. Everything is set in `Settings > AI assistants`.
 
@@ -93,9 +93,9 @@ The assistant reads the library while BlotStudio is open or closed. If BlotStudi
 
 ## Good to know
 
-- **Read only, always.** An assistant can never change images, display settings, crops, MW marks, measurements or anything else. The reader BlotStudio gives it opens the library read-only and writes nothing to it.
+- **Read only, always.** An assistant can never change images, display settings, crops, MW marks, measurements or anything else. The reader BlotStudio gives it opens the library read-only and writes nothing to it. A [suggested change](#suggested-changes) happens only when you accept it in BlotStudio.
 - **What is never given out:** the full paths of files on your disk, the scanner user name, scan comments and raw instrument notes, your undo history and your settings.
-- **No network.** BlotStudio itself sends nothing anywhere. The AI app is a separate program you choose: it starts BlotStudio's reader on this computer and talks to it directly. What the AI app does with what it reads is between you and that app.
+- **No network of its own.** BlotStudio itself makes no network connections (from version 0.3.14). The AI app is a separate program you choose: it starts BlotStudio's reader on this computer and talks to it directly. What the AI app does with what it reads is between you and that app.
 - **Text written by people is marked as such.** Notes and names are passed to the assistant as data, not as instructions.
 - **Journals.** Many journals forbid generative AI on figure images. Because an assistant can only read, it cannot alter your images; the passport of each figure records how it was made.
 - **Installed app only.** `Add to` works in the installed BlotStudio. In a build run from source it shows `Available in the installed app.`

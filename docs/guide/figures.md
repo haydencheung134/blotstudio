@@ -4,7 +4,7 @@ A figure in BlotStudio is a grid of cells, much like a spreadsheet: crops go int
 
 The tab has three parts: the `Figure library` on the left (your figures, folders and templates), the crop pane (`Crops` and `Shapes`) next to it, and the figure grid in the middle, with the figure's `Notes`, `Tags` and `Dates` on the right.
 
-![A figure being built: a cropped band in a grid of labelled cells, with the Finish button at the top](../images/figure-builder.png)
+![A figure with Control and EGF lanes, size marks and three proteins, in a grid with the Finish button at the top](../images/figure-builder.png)
 
 ## Make a new figure
 

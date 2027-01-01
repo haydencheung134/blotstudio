@@ -21,7 +21,7 @@ It takes raw gel, blot and microscopy scans to publication-ready figures on your
 
 ### Does BlotStudio send my data anywhere?
 
-No. BlotStudio makes no network connections: no update check, no telemetry, no crash reports, and no spelling dictionary download (it draws no spelling underlines). Your images, library and figures stay on your computer, or in a synced folder you chose yourself. The one exception is AI assistant access, which is off until you turn it on. It then answers only the AI app on your computer that you connected. See [Privacy](../README.md#privacy).
+No. From version 0.3.14, BlotStudio makes no network connections of its own: no update check, no telemetry, no crash reports, and no spelling dictionary download (it draws no spelling underlines). Version 0.3.11 and older also have no telemetry and need no account, but they can download a spelling dictionary and look for a network proxy at start. A link you press still opens your web browser. Your images, library and figures stay on your computer, or in a synced folder you chose yourself. The one exception is AI assistant access, which is off until you turn it on. It then answers only the AI app on your computer that you connected. See [Privacy](../README.md#privacy).
 
 ### Does it run on a Mac or on Linux?
 
@@ -227,7 +227,7 @@ It is one `.openblot.zip` file that holds a figure and everything needed to chec
 
 ### Does a signature prove who I am?
 
-No. A signature proves that the files are unchanged since signing and that they were signed with your key. It does not prove who owns the key: the name and ORCID iD are what you typed. To tie the key to you, publish its fingerprint where people know it is yours, such as your lab page or ORCID profile, so a reader can compare it. See [Share the fingerprint](guide/publishing.md#share-the-fingerprint).
+No. A signature shows that the files are unchanged since signing and that they were signed with your key. It does not show who owns the key: the name and ORCID iD are what you typed. To tie the key to you, publish its fingerprint where people know it is yours, such as your lab page or ORCID profile, so a reader can compare it. See [Share the fingerprint](guide/publishing.md#share-the-fingerprint).
 
 ### Can a journal check my figure without BlotStudio?
 

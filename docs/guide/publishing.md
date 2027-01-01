@@ -138,7 +138,7 @@ Neither page sends anything over the network.
 
 ## What a signature does not prove
 
-It proves that the files are as they were when signed and that the owner of the key signed them. It does not prove who owns the key, that the experiment was done as described or that the clock of the signer was right. The fingerprint you published, and the person who compares it, close the first gap. Nothing here replaces the journal's own checks.
+It shows that the files are as they were when signed and that the owner of the key signed them. It does not prove who owns the key, that the experiment was done as described or that the clock of the signer was right. The fingerprint you published, and the person who compares it, close the first gap. Nothing here replaces the journal's own checks.
 
 ## See also
 

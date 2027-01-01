@@ -2,7 +2,7 @@
 
 [Tutorial contents](index.md) · Part 2: everything else
 
-An AI app on your computer (Claude Desktop, Claude Code, Codex and the ChatGPT desktop app, GitHub Copilot, Cursor or Gemini CLI) can read your library and answer questions about it. It can never change anything. Access is off until you turn it on.
+An AI app on your computer (Claude Desktop, Claude Code, Codex and the ChatGPT desktop app, GitHub Copilot, Cursor or Gemini CLI) can read your library and answer questions about it. It cannot change your library. If you allow it, it can suggest a change, and nothing changes until you accept it. Access is off until you turn it on.
 
 **Turn it on**
 

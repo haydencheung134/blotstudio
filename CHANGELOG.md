@@ -27,7 +27,7 @@ A library opened in 0.3.14 is upgraded (database version 37) and from then on ne
 - One unit family per image: kDa, nt and bp / kb do not mix on one image, and the ladders that do not fit are greyed out.
 - New figures write the unit once beside their size labels. Figures you already have look as before until you choose a `Size unit`.
 - The citation now reads `Created in BlotStudio <version>.`
-- Releases are now built by GitHub Actions from the public source code.
+- A release workflow on GitHub (`.github/workflows/release.yml`) can build the installer from the public source code.
 - Contributions are licensed under GPL-3.0 only, like the project.
 
 ### Fixed
