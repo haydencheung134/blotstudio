@@ -2,7 +2,7 @@
 
 All notable changes to BlotStudio are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are the day the installer was built; where a version's boundary is unclear the date is marked `(approximate)`.
 
-## [0.3.14] - 2026-12-31
+## [0.3.14] - 2027-01-01
 
 A library opened in 0.3.14 is upgraded (database version 37) and from then on needs 0.3.14 or newer. BlotStudio first saves a backup of the database as it was (`project.sqlite.pre-v37.bak`) next to it. A library from 0.3.11 also gets a second copy, `project.sqlite.pre-v36.bak`; keep the `pre-v37` one if you want to go back.
 
