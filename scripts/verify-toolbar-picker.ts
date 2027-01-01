@@ -230,12 +230,16 @@ assert(!isLadderExitKey('Enter', 'mwMark', false) && !isLadderExitKey('Escape', 
   const entryPad = /\.bs-tool-picker__entry \{[^}]*padding: (0 [^;]+);/.exec(css)?.[1]
   const rowPad = /\.bs-tool-picker__row \{[^}]*padding: (0 [^;]+);/.exec(css)?.[1]
   assert(entryPad !== undefined && entryPad === rowPad, 'the bar entry has exactly the list row padding')
-  assert(/\.bs-tool-picker__sizer \{[^}]*visibility: hidden/.test(css), 'the entry is sized to the widest list row')
+  assert(/\.bs-tool-picker__sizer \{[^}]*visibility: hidden/.test(css), 'the sizer copies are not seen')
   const toolbarSource = readFileSync(join(__dirname, '..', '..', 'src', 'renderer', 'src', 'components', 'canvas', 'CropToolbar.tsx'), 'utf8')
   // (the className became a template string in §8.9.15 so the switch can be greyed out: match either form)
   const switchSource = /className=(?:"bs-switch"|\{`bs-switch)[\s\S]*?<\/div>/.exec(toolbarSource)?.[0] ?? ''
   assert(switchSource.includes('Signal') && switchSource.includes('Background') && !switchSource.includes('divider'), 'no divider between Signal and Background')
   const pickerSource = readFileSync(join(__dirname, '..', '..', 'src', 'renderer', 'src', 'components', 'canvas', 'ToolPicker.tsx'), 'utf8')
+  // Prompt 347 CHANGED THIS (R-4): with the triangle the entry is as wide as its word; a room with the rows (the row's padding) keeps the picker's and the list's width
+  const roomPad = /\.bs-tool-picker__room \{[^}]*padding: (0 [^;]+);/.exec(css)?.[1]
+  assert(roomPad === rowPad && /ref=\{roomRef\} className="bs-tool-picker__room"[^>]*>\s*\{sizers\}/.test(pickerSource) && /roomRef\.current\?\.getBoundingClientRect\(\)/.test(pickerSource), 'the room is sized to the widest list row and the open list takes its width from it')
+  assert(/\.bs-tool-picker__line \{[^}]*width: 0/.test(css), 'the word and the triangle add no width: the bar keeps its width when the choice changes')
   const segment = /className=\{`bs-tool-picker\$\{[\s\S]*?<span className="bs-tool-picker__prefix">/.exec(pickerSource)?.[0] ?? ''
   assert(segment.includes('onPointerDown') && segment.includes('onClick'), 'the pointer handlers are on the whole segment, so the prefix is part of the hit box')
   // constant dimensions: nothing changes size when an option is switched or marked

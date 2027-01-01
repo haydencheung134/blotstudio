@@ -78,6 +78,7 @@ export function closePickerForDemo(group: PickerGroup): void {
 function ToolPicker({ group, prefix, entry, currentId, barActive, dot, rows, toggleChecked, toggleDisabled, onQuickClick, onChoose, onToggle, disabled = false, disabledTitle, title, arrow = false }: ToolPickerProps): JSX.Element {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLButtonElement>(null)
+  const roomRef = useRef<HTMLSpanElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const rowRefs = useRef<Array<HTMLButtonElement | null>>([])
   const hoverTimer = useRef<number | null>(null)
@@ -130,7 +131,9 @@ function ToolPicker({ group, prefix, entry, currentId, barActive, dot, rows, tog
       paneHeight: window.innerHeight
     })
     const top = rect.top + placement.offsetFromBar
-    setBox({ left: rect.left, top, width: rect.width, originY: rect.top - top + ROW_HEIGHT / 2 })
+    // R-4: with the triangle the entry is only as wide as its word; the list keeps the width of the widest row
+    const column = roomRef.current?.getBoundingClientRect() ?? rect
+    setBox({ left: column.left, top, width: column.width, originY: rect.top - top + ROW_HEIGHT / 2 })
     setHighlight(mode === 'keyboard' ? currentIndex : null)
     if (!fromDemo) noteTutorialToolList() // Prompt 204 (TU-20): drawing tour step 1 is done when the list opens (a demo's open does not count)
     demoOwned.current = fromDemo // Prompt 210: the demo closes only a list it opened itself (a user's own open list is left alone)
@@ -321,6 +324,44 @@ function ToolPicker({ group, prefix, entry, currentId, barActive, dot, rows, tog
     else activateRow(index)
   }
 
+  // Hidden copies of every row, with the row's padding: they give the list's width, so the open list lines up with the word and never sticks out over its neighbours.
+  const sizers = rows.map((row) => (
+    <span key={row.id} className="bs-tool-picker__sizer" aria-hidden="true">
+      {row.label}
+      {row.kind === 'toggle' && <span>✓</span>}
+    </span>
+  ))
+  const entryButton = (
+    <button
+      ref={barRef}
+      type="button"
+      className={`bs-btn-bare bs-tool-picker__entry${entry === null ? ' bs-tool-picker__entry--none' : ''}`}
+      aria-haspopup="menu"
+      aria-expanded={open !== null}
+      disabled={disabled}
+      onPointerEnter={() => {
+        if (disabled) return
+        keepOpen()
+        if (open === null && !holding.current && hoverTimer.current === null) hoverTimer.current = window.setTimeout(() => { hoverTimer.current = null; openList('hover') }, HOVER_OPEN_MS)
+      }}
+      onPointerLeave={() => {
+        if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current)
+        hoverTimer.current = null
+      }}
+      onKeyDown={(event) => {
+        if (!disabled && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+          event.preventDefault()
+          openList('keyboard')
+        }
+      }}
+    >
+      {!arrow && sizers}
+      <span key={entry ?? 'none'} className="bs-tool-picker__label" style={{ ['--bs-picker-slide-from' as string]: `${slideFrom * 100}%` }}>
+        {entry ?? 'none'}
+      </span>
+    </button>
+  )
+
   // Everything between the dividers is the hit box: the prefix and the entry are one target.
   return (
     <div
@@ -356,63 +397,39 @@ function ToolPicker({ group, prefix, entry, currentId, barActive, dot, rows, tog
         {prefix}
         {dot && <span className="bs-tool-picker__dot" aria-label="Full image is on" title="Full image is on" />}
       </span>
-      <button
-        ref={barRef}
-        type="button"
-        className={`bs-btn-bare bs-tool-picker__entry${entry === null ? ' bs-tool-picker__entry--none' : ''}`}
-        aria-haspopup="menu"
-        aria-expanded={open !== null}
-        disabled={disabled}
-        onPointerEnter={() => {
-          if (disabled) return
-          keepOpen()
-          if (open === null && !holding.current && hoverTimer.current === null) hoverTimer.current = window.setTimeout(() => { hoverTimer.current = null; openList('hover') }, HOVER_OPEN_MS)
-        }}
-        onPointerLeave={() => {
-          if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current)
-          hoverTimer.current = null
-        }}
-        onKeyDown={(event) => {
-          if (!disabled && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-            event.preventDefault()
-            openList('keyboard')
-          }
-        }}
-      >
-        {/* Hidden copies of every row size the entry to the list's own width, with the same padding, so the open
-            list lines up with it exactly and never sticks out over its neighbours. */}
-        {rows.map((row) => (
-          <span key={row.id} className="bs-tool-picker__sizer" aria-hidden="true">
-            {row.label}
-            {row.kind === 'toggle' && <span>✓</span>}
+      {!arrow ? (
+        entryButton
+      ) : (
+        // R-4: the slot keeps the width of the widest row plus the triangle; the triangle follows the word and the spare width comes after it
+        <span className="bs-tool-picker__slot">
+          <span ref={roomRef} className="bs-tool-picker__room" aria-hidden="true">
+            {sizers}
           </span>
-        ))}
-        <span key={entry ?? 'none'} className="bs-tool-picker__label" style={{ ['--bs-picker-slide-from' as string]: `${slideFrom * 100}%` }}>
-          {entry ?? 'none'}
+          <span className="bs-tool-picker__line">
+            {entryButton}
+            <button
+              type="button"
+              className="bs-btn-bare bs-tool-picker__more"
+              data-tool-more={group}
+              aria-label={`${GROUP_BAR_PREFIX[group]} shapes`}
+              aria-haspopup="menu"
+              aria-expanded={open !== null}
+              disabled={disabled}
+              title="Show the list"
+              // it must never act as a quick click on the bar (that switches the tool on or off) or start the hold timer
+              onPointerDown={(event) => event.stopPropagation()}
+              onPointerUp={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation()
+                if (disabled) return
+                if (open !== null) close(false)
+                else openList('hover')
+              }}
+            >
+              ▾
+            </button>
+          </span>
         </span>
-      </button>
-      {arrow && (
-        <button
-          type="button"
-          className="bs-btn-bare bs-tool-picker__more"
-          data-tool-more={group}
-          aria-label={`${GROUP_BAR_PREFIX[group]} shapes`}
-          aria-haspopup="menu"
-          aria-expanded={open !== null}
-          disabled={disabled}
-          title="Show the list"
-          // it must never act as a quick click on the bar (that switches the tool on or off) or start the hold timer
-          onPointerDown={(event) => event.stopPropagation()}
-          onPointerUp={(event) => event.stopPropagation()}
-          onClick={(event) => {
-            event.stopPropagation()
-            if (disabled) return
-            if (open !== null) close(false)
-            else openList('hover')
-          }}
-        >
-          ▾
-        </button>
       )}
       {list}
     </div>

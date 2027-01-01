@@ -927,6 +927,7 @@ function MainAppShell({ libraryName, libraryPath, onOpenLibraryChooser }: MainAp
           step={tutorialStartStep}
           flow={tutorialStart!.flow}
           restarting={tutorial !== null}
+          oneTour={tutorialStart!.fromSettings === true && tutorial === null}
           onCancel={closeTutorialStartRequest}
           onStart={(flow, allTours) => void (tutorial !== null ? switchTutorialTour(flow, tutorialStartStep, allTours) : startTutorial(tutorialStartStep, flow, allTours))}
         />

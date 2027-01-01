@@ -4,6 +4,7 @@
 // Prompt 200 (TU-12): the tours are rows - title, one line, step count, `optional` for the optional one; a row starts that tour. A second start while the first is on its way
 // is ignored (the app relaunches once).
 // Prompt 204 (TU-19): the footer's one primary button is `Start all`: every tour in the picker's order, one after another (Enter starts it too).
+// R-1 (Prompt 347): asked by a tour's `Start` in Settings (`oneTour`): the primary button is `Start` and it and Enter start that tour; `Start all` stands beside it.
 import { useEffect, useRef } from 'react'
 import { TUTORIAL_FLOWS, TUTORIAL_START_ALL, tutorialFlowFor, tutorialStepCountLabel } from '../../../../shared/tutorialSteps'
 import { CONVERT_HELP_TITLE } from '../../../../shared/newFigureProposal'
@@ -14,13 +15,14 @@ import './TutorialOverlay.css'
 
 interface TutorialStartModalProps {
   step: number
-  flow: string // the tour preselected (its id): Enter and `Start` start it
+  flow: string // the tour preselected (its id): with `oneTour`, Enter and `Start` start it
   restarting: boolean // a tutorial is already running: Start makes a fresh sample
+  oneTour: boolean // opened by a tour's own `Start` (Settings), no tour running
   onCancel: () => void
   onStart: (flow: string, allTours: boolean) => void // starts the tour with this id; `allTours` = `Start all` (the first tour, then every next one)
 }
 
-function TutorialStartModal({ step, flow, restarting, onCancel, onStart }: TutorialStartModalProps): JSX.Element {
+function TutorialStartModal({ step, flow, restarting, oneTour, onCancel, onStart }: TutorialStartModalProps): JSX.Element {
   const chosen = tutorialFlowFor(flow)
   const stepTitle = chosen.steps[Math.min(step, chosen.steps.length - 1)]?.title ?? ''
   const startedRef = useRef(false)
@@ -33,7 +35,8 @@ function TutorialStartModal({ step, flow, restarting, onCancel, onStart }: Tutor
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key === 'Enter') {
         event.preventDefault()
-        startOnce(TUTORIAL_FLOWS[0].id, true)
+        if (oneTour) startOnce(chosen.id, false)
+        else startOnce(TUTORIAL_FLOWS[0].id, true)
       } else if (event.key === 'Escape') {
         event.preventDefault()
         onCancel()
@@ -41,7 +44,7 @@ function TutorialStartModal({ step, flow, restarting, onCancel, onStart }: Tutor
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onCancel, onStart, chosen.id])
+  }, [onCancel, onStart, chosen.id, oneTour])
 
   const startRow = (id: string): void => {
     if (startedRef.current) return
@@ -93,9 +96,14 @@ function TutorialStartModal({ step, flow, restarting, onCancel, onStart }: Tutor
           <button type="button" className="bs-btn bs-delete-crop-modal-btn" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className="bs-btn bs-btn--primary bs-delete-crop-modal-btn bs-open-files-import" onClick={startAll}>
+          <button type="button" className={`bs-btn bs-delete-crop-modal-btn${oneTour ? '' : ' bs-btn--primary bs-open-files-import'}`} onClick={startAll}>
             {TUTORIAL_START_ALL}
           </button>
+          {oneTour && (
+            <button type="button" className="bs-btn bs-btn--primary bs-delete-crop-modal-btn bs-open-files-import" onClick={() => startRow(chosen.id)}>
+              Start
+            </button>
+          )}
         </div>
       </div>
     </div>
