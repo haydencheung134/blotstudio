@@ -2,7 +2,8 @@
 //   - the title bar names the maker above the short name and opens the list; the unit stands once above the sizes, no label holds it; `3 of 14 placed` just above the divider,
 //     `Done` (the blue primary button) under it as wide as the window's inner width, light and dark;
 //   - one protein, one DNA and one RNA ladder: every tick line ends at a dot that touches the lane (0.5 px);
-//   - EVERY ladder of the list: labels in order and not overlapping, each as wide as its number, one lane width (Chameleon Duo wider), the drawing's own outline cut off;
+//   - EVERY ladder of the list: labels in order and not overlapping, each as wide as its number; each picture at its own proportions in a lane that fits it, the drawing's
+//     own outline cut off, the window as wide for the narrowest as for the widest (R-3, Prompt 346);
 //   - a low window: the column gets smaller or scrolls, the count and Done stay in view; the title bar drags the window and does not open the list then;
 //   - the list: a solid card under the title bar, groups Protein, DNA, RNA, a lane picture, name, maker and sizes per row, the ladder in use marked, other families greyed.
 // BS336_SHOTS=<folder>: also save the pictures.  Needs `npm run build` first.
@@ -11,7 +12,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { buildFixture } from './helpers/qaFixture'
-import { chooseLadder, clickOn, holdFocus, listedLadders, openImage, PANEL, placeAt, rectOf, setTheme, takeLadderTool, tickEveryLadder } from './helpers/ladderKit'
+import { chooseLadder, clickOn, holdFocus, ladderDrawing, listedLadders, openImage, PANEL, placeAt, rectOf, setTheme, takeLadderTool, tickEveryLadder } from './helpers/ladderKit'
 import { buildProblem, contrastRatio, launchRealApp, parseColour, prepareRealApp, type RealApp } from './helpers/realApp'
 
 const log: string[] = []
@@ -25,16 +26,19 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bs-330b-'))
 prepareRealApp(path.join(root, 'ud-normal'))
 
 interface Column {
-  maker: string; name: string; units: string[]; laneWidth: number; laneHeight: number; imgOver: number; aria: string[]
+  maker: string; name: string; units: string[]; laneWidth: number; laneHeight: number; laneInside: boolean; img: { w: number; h: number; src: string; left: number; right: number; bottom: number }; panel: string; panelWidth: number; aria: string[]
   rows: Array<{ text: string; textWidth: number; left: number; right: number; top: number; bottom: number; dotGap: number; lineGap: number; lineStart: number }>
 }
 // dotGap: from the dot's right edge to the lane; lineGap: how far the line's end lies outside the dot; lineStart: from the label's right edge to the line's start
 const COLUMN = `(() => {
-  const p = document.querySelector('${PANEL}'), lane = p.querySelector('.bs-ladder-lane').getBoundingClientRect(), img = p.querySelector('.bs-ladder-lane img').getBoundingClientRect()
+  const p = document.querySelector('${PANEL}'), lane = p.querySelector('.bs-ladder-lane').getBoundingClientRect(), pic = p.querySelector('.bs-ladder-lane img'), img = pic.getBoundingClientRect()
   const dots = [...p.querySelectorAll('.bs-size-dot')], lines = [...p.querySelectorAll('.bs-size-line')]
   return {
     maker: p.querySelector('.bs-ladder-title-label small').textContent, name: p.querySelector('.bs-ladder-title-label b').textContent, units: [...p.querySelectorAll('.bs-size-unit')].map((e) => e.textContent),
-    laneWidth: lane.width, laneHeight: lane.height, imgOver: Math.min(lane.left - img.left, img.right - lane.right), aria: [...p.querySelectorAll('.bs-ladder-value')].map((e) => e.getAttribute('aria-label')),
+    laneWidth: lane.width, laneHeight: lane.height, panelWidth: p.getBoundingClientRect().width,
+    laneInside: lane.right <= p.querySelector('.bs-ladder-view').getBoundingClientRect().left + p.querySelector('.bs-ladder-view').clientWidth,
+    img: { w: img.width, h: img.height, src: pic.src, left: lane.left - img.left, right: img.right - lane.right, bottom: img.bottom - lane.bottom },
+    panel: [p.getBoundingClientRect().top, p.getBoundingClientRect().height, lane.top].map((n) => Math.round(n)).join(), aria: [...p.querySelectorAll('.bs-ladder-value')].map((e) => e.getAttribute('aria-label')),
     rows: [...p.querySelectorAll('.bs-ladder-value')].map((e, i) => {
       const b = e.getBoundingClientRect(), d = dots[i].getBoundingClientRect(), l = lines[i], m = l.getScreenCTM()
       const at = (n) => { const q = l.getPointAtLength(n); return { x: q.x + m.e, y: q.y + m.f } }
@@ -69,14 +73,14 @@ async function themeChecks(a: RealApp, theme: string): Promise<void> {
     const s = getComputedStyle(k), rows = [...k.querySelectorAll('.bs-ladder-picker-row')]
     return { top: k.getBoundingClientRect().top - document.querySelector('.bs-ladder-title-picker').getBoundingClientRect().bottom, bg: s.backgroundColor, border: parseFloat(s.borderTopWidth), shadow: s.boxShadow,
       types: [...k.querySelectorAll('[data-type]')].map((e) => e.textContent), greyedTypes: [...k.querySelectorAll('[data-type]:disabled')].map((e) => e.textContent + ': ' + e.title), rows: rows.length,
-      bad: rows.filter((r) => { const i = r.querySelector('.bs-ladder-lane').getBoundingClientRect(), t = r.children[2].textContent; return i.width !== 14 || i.height !== 36 || !/^[0-9.]+ to [0-9.]+ (kDa|kb|bp|nt)$/.test(t) || r.scrollWidth > r.clientWidth }).map((r) => r.textContent),
+      bad: rows.filter((r) => { const i = r.querySelector('.bs-ladder-lane').getBoundingClientRect(), p = r.querySelector('img'), g = p.getBoundingClientRect(), t = r.children[2].textContent; return i.width !== 14 || i.height !== 36 || Math.abs(g.width - g.height * p.naturalWidth / p.naturalHeight) > 0.2 || Math.abs(g.left + g.right - i.left - i.right) > 0.2 || !/^[0-9.]+ to [0-9.]+ (kDa|kb|bp|nt)$/.test(t) || r.scrollWidth > r.clientWidth }).map((r) => r.textContent),
       current: rows.filter((r) => r.getAttribute('aria-current')).map((r) => r.textContent), note: k.querySelector('.bs-ladder-picker-note').textContent, first: rows[0].textContent }
   })()`)
   check(l !== null, `${theme}: the title bar opens the list`)
   if (l) {
     check(parseColour(l.bg)[3] === 1 && l.border >= 1 && l.shadow !== 'none' && l.top >= 0, `${theme}: the list is a solid card with border and shadow under the title bar (${l.bg}, ${l.top} px under it)`)
     check(l.types.join() === 'Protein,DNA,RNA', `${theme}: the types are Protein, DNA, RNA (${l.types.join()})`)
-    check(l.rows >= 16 && l.bad.length === 0, `${theme}: every one of the ${l.rows} DNA rows has its lane picture and its sizes, nothing cut off (${l.bad.join('; ') || 'none bad'})`)
+    check(l.rows >= 16 && l.bad.length === 0, `${theme}: every one of the ${l.rows} DNA rows has its lane picture, in proportion and centred, and its sizes, nothing cut off (${l.bad.join('; ') || 'none bad'})`)
     check(/^[^|]+(Bio-Rad|NEB|Thermo Fisher)[0-9.]+ to [0-9.]+ (kb|bp)$/.test(l.first), `${theme}: a row is name, maker, sizes (${l.first})`)
     check(l.current.length === 1 && l.current[0].startsWith('GeneRuler 100 bp Plus'), `${theme}: the ladder in use is marked (${l.current.join()})`)
     check(l.greyedTypes.join() === 'Protein: This image has bp marks,RNA: This image has bp marks' && l.note === 'This image has bp marks', `${theme}: Protein and RNA are greyed with the reason (${l.greyedTypes.join('; ')}; ${l.note})`)
@@ -86,6 +90,16 @@ async function themeChecks(a: RealApp, theme: string): Promise<void> {
   check(await a.waitFor(`!document.querySelector('.bs-ladder-picker')`, 4000), `${theme}: the title bar closes the list again`)
 }
 
+// R-3: the picture in proportion, and the lane as wide as what shows of it: 3.75 % is cut off on each side, more where the outline is thicker (iBright, SeeBlue)
+function laneChecks(c: Column, at: string): void {
+  const { w, h, left, right } = c.img
+  const { ratio, outlineX, outlineBottom } = ladderDrawing(c.img.src)
+  const cut = Math.max(0.0375, outlineX)
+  check(Math.abs(w - h * ratio) <= 0.5, `${at}: the picture keeps its proportions (${w.toFixed(1)} x ${h.toFixed(1)}, drawn ${ratio.toFixed(4)})`)
+  check(Math.abs(c.laneWidth - h * ratio * (1 - 2 * cut)) <= 1 && Math.min(left, right) + 1.3 >= outlineX * w && c.img.bottom + 1.3 >= outlineBottom * h && Math.abs(left - right) <= 0.1, `${at}: the lane fits its picture, the outline cut off (at most 0.3 px left, under the lane's 1 px border) (${c.laneWidth} px, ${left.toFixed(1)} and ${right.toFixed(1)} px cut)`)
+  check(c.laneInside, `${at}: the whole lane is in view`)
+}
+
 function columnChecks(c: Column, precise: boolean): void {
   const at = `${c.maker} ${c.name}`
   check(c.units.length === 1 && c.rows.every((r) => /^[0-9.]+$/.test(r.text)), `${at}: the unit stands once as a heading, the labels hold only numbers (${c.units.join()}; ${c.rows.map((r) => r.text).join()})`)
@@ -93,10 +107,15 @@ function columnChecks(c: Column, precise: boolean): void {
   check(over.length === 0, `${at}: no two labels overlap (${over.map((r) => r.text).join() || 'none'})`)
   const widths = c.rows.map((r) => r.right - r.left - r.textWidth)
   check(Math.max(...widths) - Math.min(...widths) <= 1 && Math.max(...widths) <= 20, `${at}: every label is as wide as its number (${Math.min(...widths).toFixed(1)} to ${Math.max(...widths).toFixed(1)} px more)`)
-  const wide = c.name.startsWith('Chameleon Duo')
-  check(c.laneWidth === (wide ? 112 : 78) && c.laneHeight === 470 && c.imgOver >= 1, `${at}: the lane is ${wide ? 112 : 78} px wide and 470 high, the drawing's edge cut off (${c.laneWidth} x ${c.laneHeight}, ${c.imgOver.toFixed(1)} px)`)
+  check(c.laneHeight === 470, `${at}: the lane is 470 px high (${c.laneHeight})`)
+  laneChecks(c, at)
   check(c.rows.every((r) => Math.abs(r.dotGap) <= 0.5), `${at}: every dot touches the lane (${precise ? c.rows.map((r) => r.dotGap.toFixed(2)).join() : 'all within 0.5 px'})`)
   check(c.rows.every((r) => r.lineGap <= 0.5 && Math.abs(r.lineStart) <= 0.5), `${at}: every tick line runs from its label to its dot (0.5 px)`)
+}
+
+async function openedList(a: RealApp): Promise<string[]> {
+  await clickOn(a, `${PANEL} .bs-ladder-title-picker`, 300)
+  return listedLadders(a)
 }
 
 async function run(): Promise<void> {
@@ -116,11 +135,35 @@ async function run(): Promise<void> {
   // every ladder of the list, on an image without marks
   const names = await listedLadders(a)
   check(names.length >= 34, `the list has ${names.length} ladders`)
+  const columns: Column[] = []
   const precise = new Set(['Precision Plus All Blue', '1 kb Plus DNA Ladder', 'RiboRuler High Range'])
   for (const name of names) {
     check(await chooseLadder(a, name), `${name} can be chosen`)
-    columnChecks(await a.js<Column>(COLUMN), precise.has(name))
+    const c = await a.js<Column>(COLUMN)
+    columns.push(c)
+    columnChecks(c, precise.has(name))
+    if (SHOTS) await a.shot(path.join(SHOTS, `ladder-${String(columns.length).padStart(2, '0')}.png`))
   }
+
+  columns.sort((x, y) => x.laneWidth - y.laneWidth)
+  const narrowest = columns[0]
+  const widest = columns[columns.length - 1]
+  check(new Set(columns.map((c) => c.panelWidth)).size === 1 && widest.laneWidth > narrowest.laneWidth + 50, `the window is ${narrowest.panelWidth} px wide for every ladder, from ${narrowest.name} (${narrowest.laneWidth} px) to ${widest.name} (${widest.laneWidth} px)`)
+
+  check(new Set(columns.map((c) => c.panel)).size === 1, `choosing another ladder moves nothing: window top, height and lane top ${[...new Set(columns.map((c) => c.panel))].join(' / ')}`)
+
+  // a low window: every ladder whole in the one width, also beside the scrollbar
+  for (const h of [640, 480]) {
+    await a.size(1000, h)
+    await a.sleep(300)
+    for (const name of await openedList(a)) {
+      await chooseLadder(a, name)
+      const c = await a.js<Column>(COLUMN)
+      laneChecks(c, `${h} px high, ${name}`)
+      check(c.panelWidth === widest.panelWidth, `${h} px high, ${name}: the window keeps its width (${c.panelWidth})`)
+    }
+  }
+  await a.size(1280, 800)
 
   // three marks: the states' accessible names; light and dark; the pictures
   for (const [name, shot] of [['Precision Plus All Blue', 'all-blue'], ['1 kb Plus DNA Ladder', 'neb-1kb-plus'], ['RiboRuler High Range', 'riboruler'], ['GeneRuler 100 bp Plus', 'generuler-100bp-plus']] as const) {

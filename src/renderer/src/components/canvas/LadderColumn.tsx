@@ -1,18 +1,14 @@
 import { useState } from 'react'
 import type { LadderDefinition } from '../../data/ladderDefinitions'
-import { mwNumberText } from '../../../../shared/mwUnits'
-import { columnLayout, laneRange, laneWidth, SIZE_DOT, SIZE_LABEL_HEIGHT, SIZE_LABEL_SIDES, textWidth } from './ladderLayout'
+import { columnLayout, labelsWidth, lanePicture, outlineCut, SIZE_DOT, SIZE_LABEL_HEIGHT, SIZE_LABEL_SIDES, sizeTexts, textWidth } from './ladderLayout'
 import './SizeLabel.css'
 import './LadderColumn.css'
-
-// every lane has the same width, so the drawing is stretched to its box
-const stretched = (ladder: LadderDefinition): string => `${ladder.referenceImage}#svgView(preserveAspectRatio(none))`
 
 // a ladder's lane at the size of a list row
 export function LadderLanePicture({ ladder }: { ladder: LadderDefinition }): JSX.Element {
   return (
     <span className="bs-ladder-lane bs-ladder-lane--small" aria-hidden="true">
-      <img src={stretched(ladder)} alt="" draggable={false} />
+      <img src={ladder.referenceImage} alt="" draggable={false} style={{ clipPath: `inset(0 ${outlineCut(ladder) * 100}%)` }} />
     </span>
   )
 }
@@ -30,10 +26,10 @@ interface LadderColumnProps {
 // updates, so a new state is a change of class. Use key={ladder.id}: another ladder is another column.
 function LadderColumn({ ladder, height, placed, fresh, next = -1, onPick }: LadderColumnProps): JSX.Element {
   const { bands, labels, gap, bend } = columnLayout(ladder, height)
-  const texts = ladder.values.map((entry) => mwNumberText(entry.value, ladder.unit))
-  const labelsWidth = Math.max(20, ...texts.map((text) => textWidth(text))) + SIZE_LABEL_SIDES
-  const width = labelsWidth + gap
-  const { from, to } = laneRange(ladder)
+  const texts = sizeTexts(ladder)
+  const lineStart = labelsWidth(texts)
+  const width = lineStart + gap
+  const picture = lanePicture(ladder, height)
   const [at, setAt] = useState(Math.max(0, next)) // where the marker is; it stays there and fades out once every size is placed
   if (next >= 0 && next !== at) setAt(next)
   const Label = onPick ? 'button' : 'div'
@@ -44,7 +40,7 @@ function LadderColumn({ ladder, height, placed, fresh, next = -1, onPick }: Ladd
       <div className="bs-ladder-column__labels" style={{ width, height }}>
         <svg className="bs-ladder-column__lines" aria-hidden="true">
           {labels.map((top, index) => (
-            <path key={index} className="bs-size-line" d={`M${labelsWidth} ${top}L${labelsWidth + bend} ${top}L${width - SIZE_DOT + 1} ${bands[index]}`} />
+            <path key={index} className="bs-size-line" d={`M${lineStart} ${top}L${lineStart + bend} ${top}L${width - SIZE_DOT + 1} ${bands[index]}`} />
           ))}
         </svg>
         {onPick && (
@@ -79,8 +75,9 @@ function LadderColumn({ ladder, height, placed, fresh, next = -1, onPick }: Ladd
           return <i key={index} className={`bs-size-dot${state}`} style={{ top: bands[index] - SIZE_DOT / 2 }} aria-hidden="true" />
         })}
       </div>
-      <div className="bs-ladder-lane" style={{ width: laneWidth(ladder), height }}>
-        <img src={stretched(ladder)} alt="" draggable={false} style={{ height: height / (to - from), top: (-from * height) / (to - from) - 1 }} />
+      <div className="bs-ladder-lane" style={{ width: picture.laneWidth, height }}>
+        {/* centred on the lane; the 1 px is the lane's border */}
+        <img src={ladder.referenceImage} alt="" draggable={false} style={{ width: picture.width, height: picture.height, left: (picture.laneWidth - picture.width) / 2 - 1, top: picture.top - 1 }} />
       </div>
     </div>
   )

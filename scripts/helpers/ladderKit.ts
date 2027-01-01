@@ -21,6 +21,23 @@ export function tickEveryLadder(userData: string): void {
   fs.writeFileSync(file, JSON.stringify({ ...(JSON.parse(fs.readFileSync(file, 'utf8')) as object), shownLadders: ids }))
 }
 
+// Prompt 346 (R-3): width / height of a ladder's drawing and how much of it the drawn outline takes (fractions, its left and its bottom side), from its file (an <img>'s
+// natural size is rounded to whole px). `src` is the built file: name-hash.svg
+export function ladderDrawing(src: string): { ratio: number; outlineX: number; outlineBottom: number } {
+  const name = path.basename(new URL(src).pathname).replace(/-.{8}\.svg$/, '.svg')
+  const svg = fs.readFileSync(path.resolve('src/renderer/src/assets/ladders', name), 'utf8')
+  const [left, top, w, h] = /viewBox="([^"]+)"/.exec(svg)![1].split(/[\s,]+/).map(Number)
+  let outlineX = 0
+  let outlineBottom = 0
+  for (const [tag] of svg.matchAll(/<rect[^>]*outline[^>]*>/g)) {
+    const of = (name: string): number => Number(new RegExp(`\\s${name}="([\\d.]+)"`).exec(tag)?.[1] ?? 0)
+    if (of('x') < left - 1 || of('stroke-width') === 0) continue // another lane of the same file, or no line round it
+    outlineX = (of('x') + of('stroke-width') / 2 - left) / w
+    outlineBottom = (top + h - (of('y') + of('height') - of('stroke-width') / 2)) / h
+  }
+  return { ratio: w / h, outlineX, outlineBottom }
+}
+
 export async function setTheme(a: RealApp, id: string): Promise<void> {
   const theme = resolveTheme(id, false)
   const tokens = completeTokens(theme)

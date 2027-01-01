@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { SAMPLE_LADDER_NAME } from '../src/shared/tutorialSample'
 import { buildFixture } from './helpers/qaFixture'
-import { chooseLadder, clickOn, holdFocus, listedLadders, openImage, PANEL, press, setTheme, showLadderType, takeLadderTool } from './helpers/ladderKit'
+import { chooseLadder, clickOn, holdFocus, ladderDrawing, listedLadders, openImage, PANEL, press, setTheme, showLadderType, takeLadderTool } from './helpers/ladderKit'
 import { buildProblem, clickSettingsChoice, closeSettings, drawnTextProblems, launchRealApp, prepareRealApp, showSettingsPage, type RealApp } from './helpers/realApp'
 
 const SHOTS = process.env['BS337_SHOTS'] ?? ''
@@ -99,6 +99,20 @@ async function look(a: RealApp): Promise<void> {
       const problems = (await drawnTextProblems(a, '.bs-settings-body')).filter((x) => !x.includes('is not inside the window'))
       check(problems.length === 0, `${at}: text 12 px or larger, 4.5:1, not cut off (${problems.join('; ') || 'no problem'})`)
       if (SHOTS) await a.shot(path.join(SHOTS, `page-${theme}-${w}.png`))
+      if (!hasPreview || theme !== 'lightModern') continue
+      // R-3 (Prompt 346): every ladder's preview is in proportion and whole
+      const seen = await a.js<Array<{ id: string; cut: boolean; lane: number; w: number; h: number; src: string }>>(`(async () => {
+        const out = []
+        for (const row of document.querySelectorAll('.bs-ladder-table tr[data-ladder]')) {
+          row.click(); await new Promise((r) => setTimeout(r, 60))
+          const c = document.querySelector('.bs-ladder-preview__column'), lane = c.querySelector('.bs-ladder-lane').getBoundingClientRect(), img = c.querySelector('.bs-ladder-lane img'), g = img.getBoundingClientRect()
+          out.push({ id: row.dataset.ladder, cut: c.scrollWidth > c.clientWidth || lane.right > c.getBoundingClientRect().left + c.clientWidth, lane: lane.width, w: g.width, h: g.height, src: img.src })
+        }
+        document.querySelector('.bs-ladder-table tr[data-ladder]').click()
+        return out
+      })()`)
+      const bad = seen.filter((p) => p.cut || Math.abs(p.w - p.h * ladderDrawing(p.src).ratio) > 0.5 || Math.abs(p.lane - p.w * (1 - 2 * Math.max(0.0375, ladderDrawing(p.src).outlineX))) > 1).map((p) => `${p.id} ${p.lane} px`)
+      check(seen.length === 34 && bad.length === 0, `${at}: R-3: the preview of every ladder is in proportion and fits its room (${bad.join('; ') || 'all'})`)
     }
   }
   await setTheme(a, 'lightModern')

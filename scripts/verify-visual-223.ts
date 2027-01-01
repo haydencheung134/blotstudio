@@ -162,7 +162,7 @@ async function armLadder(a: RealApp): Promise<void> {
   if (at) await clickAt(a, at.x, at.y)
   await a.sleep(500)
   if (await a.js<boolean>(`!!document.querySelector('.bs-ladder-chooser')`)) {
-    await a.js(`(() => { const b = document.querySelector('.bs-ladder-chooser button'); if (b) b.click() })()`)
+    await a.js(`(() => { const b = document.querySelector('.bs-ladder-chooser .bs-ladder-picker-row'); if (b) b.click() })()`)
     await a.sleep(700)
   }
 }

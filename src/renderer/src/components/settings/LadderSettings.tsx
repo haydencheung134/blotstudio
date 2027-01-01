@@ -3,7 +3,7 @@ import { LADDERS, type LadderDefinition } from '../../data/ladderDefinitions'
 import { LADDER_GROUPS, ladderMaker, ladderRange, ladderShortName } from '../../data/ladderText'
 import { DEFAULT_LADDER_IDS, LADDER_SEARCH_ID, resetShownLadders, showLadder, shownLadders, useShownLadders } from '../../state/shownLadders'
 import LadderColumn, { LadderLanePicture } from '../canvas/LadderColumn'
-import { LADDER_HEIGHT, SIZE_LABEL_PITCH } from '../canvas/ladderLayout'
+import { fittingHeight } from '../canvas/ladderLayout'
 import { SegmentedChoice, SettingsGroup, SettingsRow } from './settingsControls'
 import './LadderSettings.css'
 
@@ -39,16 +39,16 @@ function matches(ladder: LadderDefinition, query: string): boolean {
 
 function LadderPreview({ ladder }: { ladder: LadderDefinition }): JSX.Element {
   const roomRef = useRef<HTMLDivElement>(null)
-  const [room, setRoom] = useState(0)
+  const [room, setRoom] = useState({ width: 0, height: 0 })
   useLayoutEffect(() => {
     const el = roomRef.current
     if (!el) return
-    const observer = new ResizeObserver(() => setRoom(el.clientHeight))
+    const measure = (): void => setRoom({ width: el.clientWidth, height: el.clientHeight - UNIT_HEADING })
+    const observer = new ResizeObserver(measure)
     observer.observe(el)
-    setRoom(el.clientHeight)
+    measure()
     return () => observer.disconnect()
   }, [])
-  const height = Math.max(ladder.values.length * SIZE_LABEL_PITCH, Math.min(LADDER_HEIGHT, room - UNIT_HEADING))
   return (
     <div className="bs-ladder-preview" role="group" aria-label={`Preview of ${ladder.name}`}>
       <b className="bs-ladder-preview__name">{ladderShortName(ladder)}</b>
@@ -57,7 +57,7 @@ function LadderPreview({ ladder }: { ladder: LadderDefinition }): JSX.Element {
         <br />
         {ladder.values.length} sizes
       </small>
-      <div ref={roomRef} className="bs-ladder-preview__column">{room > 0 && <LadderColumn key={ladder.id} ladder={ladder} height={height} />}</div>
+      <div ref={roomRef} className="bs-ladder-preview__column">{room.width > 0 && <LadderColumn key={ladder.id} ladder={ladder} height={fittingHeight(ladder, room)} />}</div>
     </div>
   )
 }
