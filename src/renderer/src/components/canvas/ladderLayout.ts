@@ -1,4 +1,5 @@
-import type { LadderDefinition } from '../../data/ladderDefinitions'
+import { LADDERS, type LadderDefinition } from '../../data/ladderDefinitions'
+import { mwNumberText } from '../../../../shared/mwUnits'
 
 // LW-1..LW-4 (Prompt 336, spec Rev 354): where the parts of a ladder's label-and-lane column go, as in mock-up 4. Pure numbers: LadderColumn.tsx draws them, and the same
 // label sizes are used on the blot (MwValueBubble.tsx, mwUnitHeading.ts).
@@ -8,19 +9,25 @@ export const SIZE_LABEL_PITCH = 23 // the closest two labels may come
 export const SIZE_LABEL_SIDES = 19 // px a label is wider than its number (padding and border)
 export const SIZE_DOT = 7 // `.bs-size-dot`
 export const LADDER_HEIGHT = 470
-const LANE_WIDTH = 78
-const WIDE_LANE_WIDTH = 112 // two channels side by side
+const OUTLINE_ENDS = 0.005 // of the drawing's height: the outline at its top and bottom is never shown
+// The outline drawn round a lane is cut off (LW-4): this part of the drawing's width on each side. Two outlines are thicker than the others.
+const OUTLINE_SIDES = 0.0375
+const THICK_OUTLINES: Readonly<Record<string, number>> = { 'thermo-ibright-prestained': 0.045, 'thermo-seeblue-prestained': 0.08 }
+export const outlineCut = (ladder: Pick<LadderDefinition, 'id'>): number => THICK_OUTLINES[ladder.id] ?? OUTLINE_SIDES
 const LANE_MARGIN = 0.045 // of the drawing, kept above the first band and below the last
-const LADDERS_WITH_WIDE_LANE = new Set(['licor-chameleon-duo'])
-
-export function laneWidth(ladder: Pick<LadderDefinition, 'id'>): number {
-  return LADDERS_WITH_WIDE_LANE.has(ladder.id) ? WIDE_LANE_WIDTH : LANE_WIDTH
-}
 
 // the part of the drawing's height that is shown (fractions)
 export function laneRange(ladder: Pick<LadderDefinition, 'values'>): { from: number; to: number } {
   const at = ladder.values.map((entry) => entry.labelYFrac)
-  return { from: Math.max(0, Math.min(...at) - LANE_MARGIN), to: Math.min(1, Math.max(...at) + LANE_MARGIN) }
+  return { from: Math.max(OUTLINE_ENDS, Math.min(...at) - LANE_MARGIN), to: Math.min(1 - OUTLINE_ENDS, Math.max(...at) + LANE_MARGIN) }
+}
+
+// R-3 (Prompt 346, spec Rev 360): the picture keeps its own proportions: its height follows from the lane's, its width from its height, and the lane is as wide as what shows of it
+export function lanePicture(ladder: Pick<LadderDefinition, 'id' | 'values' | 'referenceCrop'>, height: number): { width: number; height: number; top: number; laneWidth: number } {
+  const { from, to } = laneRange(ladder)
+  const full = height / (to - from)
+  const width = (full * ladder.referenceCrop.width) / ladder.referenceCrop.height
+  return { width, height: full, top: -from * full, laneWidth: Math.round(width * (1 - 2 * outlineCut(ladder))) }
 }
 
 export function bandTops(ladder: Pick<LadderDefinition, 'values'>, height: number): number[] {
@@ -60,6 +67,24 @@ export function columnLayout(ladder: Pick<LadderDefinition, 'values'>, height: n
   const labels = spreadLabels(bands, height)
   const off = Math.max(0, ...bands.map((band, i) => Math.abs(band - labels[i])))
   return { bands, labels, gap: off < 2 ? 14 : Math.round(Math.min(34, 18 + off * 0.5)), bend: off < 2 ? 1 : 5 }
+}
+
+export const sizeTexts = (ladder: LadderDefinition): string[] => ladder.values.map((entry) => mwNumberText(entry.value, ladder.unit))
+export const labelsWidth = (texts: readonly string[]): number => Math.max(20, ...texts.map((text) => textWidth(text))) + SIZE_LABEL_SIDES
+
+export function columnWidth(ladder: LadderDefinition, height: number): number {
+  return labelsWidth(sizeTexts(ladder)) + columnLayout(ladder, height).gap + lanePicture(ladder, height).laneWidth
+}
+
+// the room that fits every ladder: the ladder window keeps this one width
+export const widestColumn = (): number => Math.max(...LADDERS.map((ladder) => columnWidth(ladder, LADDER_HEIGHT)))
+
+// the lane's height in a room: never more than LADDER_HEIGHT, never less than its labels need; lower where the lane would be too wide for the room
+export function fittingHeight(ladder: LadderDefinition, room: { width: number; height: number }): number {
+  const least = ladder.values.length * SIZE_LABEL_PITCH
+  let height = Math.max(least, Math.min(LADDER_HEIGHT, room.height))
+  while (height > least && columnWidth(ladder, height) > room.width) height--
+  return height
 }
 
 // the size that comes after `from`: the next one without a mark, else the first one without; -1 when every size has one

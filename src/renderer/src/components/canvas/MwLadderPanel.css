@@ -1,12 +1,9 @@
 /* LW-1 (Prompt 336, spec Rev 354, mock-up 4): the ladder window. The sizes, their tick lines and the lane are LadderColumn.css and SizeLabel.css. */
-.bs-mw-ladder-panel {
-  min-width: 206px;
-}
 
 /* the whole title bar is the button that opens the list; moved, it drags the window (DraggableFloatingPanel.tsx) */
 .bs-ladder-title-picker {
   width: 100%;
-  min-height: 53px;
+  min-height: 66px; /* a name of two lines fits, so the window keeps its height too (R-3) */
   display: flex;
   align-items: center;
   gap: var(--bs-space-8);
@@ -55,7 +52,6 @@
 
 .bs-ladder-view {
   display: flex;
-  justify-content: center;
   box-sizing: border-box;
   overflow: hidden auto;
   padding: var(--bs-space-12) var(--bs-space-16) var(--bs-space-8);
@@ -96,7 +92,7 @@
 }
 /* FX-5 (Prompt 341, spec Rev 358): Protein | DNA | RNA, the toolbar's switch (CropToolbar.css) with three places; it stays at the top while the ladders scroll */
 .bs-ladder-types {
-  --bs-tool-on-bg: var(--bs-accent-soft);
+  --bs-tool-on-bg: var(--bs-accent-soft-3); /* R-9 (Prompt 346): fainter than the toolbar's switch */
   --bs-tool-on-border: var(--bs-accent-border);
   --bs-tool-on-fg: var(--bs-accent-text);
   position: sticky;

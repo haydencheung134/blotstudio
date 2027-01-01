@@ -79,7 +79,7 @@ button.bs-ladder-value:hover {
   transition: none;
 }
 
-/* LW-4: one border for every lane. The picture is a little wider than its box, so the outline drawn in it is cut off. */
+/* LW-4: one border for every lane. The picture is a little wider than its lane (lanePicture in ladderLayout.ts), so the outline drawn in it is cut off. */
 .bs-ladder-lane {
   position: relative;
   overflow: hidden;
@@ -94,8 +94,6 @@ button.bs-ladder-value:hover {
 }
 .bs-ladder-lane img {
   position: absolute;
-  left: -4%;
-  width: 108%;
   max-width: none;
   pointer-events: none;
   user-select: none;
@@ -107,5 +105,8 @@ button.bs-ladder-value:hover {
 }
 .bs-ladder-lane--small img {
   top: -2%;
-  height: 104%;
+  right: 0;
+  left: 0;
+  height: 104%; /* its width follows (R-3) */
+  margin: 0 auto;
 }

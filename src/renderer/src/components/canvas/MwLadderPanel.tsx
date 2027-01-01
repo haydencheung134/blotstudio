@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { LADDERS, LADDER_UNITS, type LadderCategory, type LadderDefinition } from '../../data/ladderDefinitions'
 import { LADDER_GROUPS, ladderMaker, ladderRange, ladderShortName } from '../../data/ladderText'
@@ -9,7 +9,7 @@ import { useTutorialSession } from '../../state/tutorial'
 import { SAMPLE_LADDER_NAME } from '../../../../shared/tutorialSample'
 import DraggableFloatingPanel, { type FloatingPanelPoint } from '../common/DraggableFloatingPanel'
 import LadderColumn, { LadderLanePicture } from './LadderColumn'
-import { LADDER_HEIGHT, SIZE_LABEL_PITCH } from './ladderLayout'
+import { fittingHeight, LADDER_HEIGHT, SIZE_LABEL_PITCH, widestColumn } from './ladderLayout'
 import { LADDER_CHOOSER_WIDTH } from './ladderPanelPlacement'
 import './MwLadderPanel.css'
 
@@ -31,9 +31,10 @@ interface MwLadderPanelProps {
   onDone: () => void
 }
 
-const HEAD_HEIGHT = 55 // the title bar and the window's border
+const HEAD_HEIGHT = 68 // the title bar and the window's border
 const FOOT_HEIGHT = 84 // the count and Done, and the window's border
 const COLUMN_EXTRA = 56 // the unit heading and the space round the column
+const COLUMN_SIDES = 32 // the space left and right of the column; a scrollbar fits in the right half
 const MIN_COLUMN_VIEW = 120
 export const MW_LADDER_PANEL_HEIGHT = HEAD_HEIGHT + COLUMN_EXTRA + LADDER_HEIGHT + FOOT_HEIGHT
 export const MW_LADDER_PANEL_MIN_HEIGHT = HEAD_HEIGHT + MIN_COLUMN_VIEW + FOOT_HEIGHT
@@ -161,7 +162,7 @@ export function MwLadderChooser({ position, width, imageUnit, reason, onSelect, 
 // under the panel's title bar, its left edge on the panel's. Inside the panel it was a child of the panel's box, so the tutorial's frame round the panel ran through the part that
 // reaches past the panel, and the dim covered it. The layer keeps the panel's tutorial zone (`ladder-panel`, and `data-tutorial-ring-part`, so the tutorial's frame goes round the
 // panel AND the list) and stays inside the window. Its place follows the panel (moved, scrolled) on every frame while it is open.
-const LIST_TOP_OFFSET = 58 // px below the panel's top: under its title bar
+const LIST_TOP_OFFSET = 71 // px below the panel's top: under its title bar
 const LIST_MAX_HEIGHT = 440
 const LIST_EDGE = 8
 function PanelLadderList({ anchorRef, current, width, imageUnit, onSelect, onClose }: { anchorRef: React.RefObject<HTMLElement>; current: string; width?: number; imageUnit: MwUnit | null; onSelect: (ladder: LadderDefinition) => void; onClose: () => void }): JSX.Element | null {
@@ -214,7 +215,8 @@ function MwLadderPanel({
   const viewRef = useRef<HTMLDivElement>(null)
   // On a low screen the lane gets smaller, down to what its labels need; then the column scrolls. The title, the count and Done are always there.
   const viewHeight = Math.max(MIN_COLUMN_VIEW, maxHeight - HEAD_HEIGHT - FOOT_HEIGHT)
-  const height = Math.max(ladder.values.length * SIZE_LABEL_PITCH, Math.min(LADDER_HEIGHT, viewHeight - COLUMN_EXTRA))
+  const columnRoom = useMemo(() => widestColumn(), []) // R-3: one window width for every ladder; a narrow one leaves space on its right
+  const height = fittingHeight(ladder, { width: columnRoom, height: viewHeight - COLUMN_EXTRA })
 
   // a scrolled column brings the next size into view
   useEffect(() => {
@@ -261,7 +263,7 @@ function MwLadderPanel({
       className="bs-mw-ladder-panel"
       tutorialName="ladder-panel"
     >
-      <div ref={viewRef} className="bs-ladder-view" style={{ maxHeight: viewHeight }}>
+      <div ref={viewRef} className="bs-ladder-view" style={{ width: columnRoom + COLUMN_SIDES, maxHeight: viewHeight }}>
         <LadderColumn key={ladder.id} ladder={ladder} height={height} placed={placedValues} fresh={freshValues} next={activeIndex} onPick={onSelectValue} />
       </div>
       <div className={`bs-ladder-count${reason ? ' bs-ladder-reason' : ''}`} role="status" aria-live="polite">{reason || (placedCount === total ? `All ${total} placed` : `${placedCount} of ${total} placed`)}</div>
