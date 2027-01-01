@@ -2,7 +2,7 @@
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
 
-BlotStudio plans to apply to SignPath Foundation. Until the application is approved, releases are not code-signed.
+BlotStudio has applied to SignPath Foundation. Until the application is approved, releases are not code-signed.
 
 ## How a release is built and signed
 
