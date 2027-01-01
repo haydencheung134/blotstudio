@@ -327,7 +327,7 @@ async function run(a: RealApp, dialogCalls: string[]): Promise<void> {
   check((await licence('.bs-settings-modal')).join('|') === LICENCE_LINE, 'SF-2: Settings > General states the licence once', (await licence('.bs-settings-modal')).join('|'))
   const rights = (scope: string): Promise<string> => a.js<string>(`[...document.querySelectorAll(${JSON.stringify(`${scope} [data-licence-rights]`)})].map((e) => e.textContent.trim()).join('|')`)
   check((await rights('.bs-settings-modal')) === LICENCE_RIGHTS, 'CL-3: under it, once, what the licence means', await rights('.bs-settings-modal'))
-  check((await drawnTextProblems(a, '.bs-about')).length === 0, 'SF-2: the about block is not cut off')
+  check((await drawnTextProblems(a, '#bs-settings-general .bs-settings-lead')).length === 0, 'SF-2: the about block and the licence are not cut off')
   await key(a, 'Escape')
   await a.waitFor(`document.querySelector('.bs-settings-modal') === null`, 3000)
   await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Cite BlotStudio'`, 'button')

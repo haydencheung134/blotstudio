@@ -17,6 +17,11 @@
   margin: 0 0 var(--bs-space-12);
 }
 
+.bs-cite-modal .bs-cite-github {
+  margin-bottom: var(--bs-space-12);
+  font-size: inherit;
+}
+
 .bs-cite-modal-header {
   display: flex;
   align-items: center;

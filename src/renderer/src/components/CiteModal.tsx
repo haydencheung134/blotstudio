@@ -1,4 +1,4 @@
-import CiteStatement from './CiteStatement'
+import CiteStatement, { GitHubLink } from './CiteStatement'
 import { LICENCE_LINE, LICENCE_RIGHTS } from '../../../shared/citeStatement'
 import './CiteModal.css'
 
@@ -28,6 +28,7 @@ function CiteModal({ isOpen, onClose }: CiteModalProps): JSX.Element | null {
         <CiteStatement />
         <p data-licence-line>{LICENCE_LINE}</p>
         <p data-licence-rights>{LICENCE_RIGHTS}</p>
+        <GitHubLink />
         <p>BlotStudio does not verify or enforce citation practices — this is general guidance, not a requirement.</p>
         <p>When publishing a figure created with BlotStudio, consider noting:</p>
         <ul className="bs-cite-modal-list">

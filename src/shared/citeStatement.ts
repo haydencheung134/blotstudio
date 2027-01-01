@@ -10,6 +10,7 @@ export const createdByLine = (): string => `Created by ${CITE_AUTHOR_LOGIN}`
 // CL-1: what `Copy citation` copies, whole
 export const createdWithLine = (version: string): string => `Created in BlotStudio ${version}.`
 // CL-2: two examples of where it can stand; shown, never copied
+export const CITE_EXAMPLES_HEADING = 'Examples'
 export const citeExamples = (version: string): Array<{ label: string; text: string }> => [
   { label: 'In the methods', text: `Figures were cropped, labelled and assembled from the original scans. ${createdWithLine(version)}` },
   { label: 'In a figure caption', text: `Figure 1. Western blot of protein X in treated and untreated cells. ${createdWithLine(version)}` }

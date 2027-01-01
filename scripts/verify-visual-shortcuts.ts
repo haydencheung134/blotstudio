@@ -44,6 +44,23 @@ async function run(): Promise<void> {
   check(cut.length === 0, `no key or description is cut off (${cut.length} cut${cut.length ? `: ${cut[0]}` : ''})`)
   const keyBoxes = await a.js<number>(`[...document.querySelectorAll('#bs-settings-shortcuts kbd')].filter((k) => { const b = k.getBoundingClientRect(); return b.width > 0 && b.height > 0 }).length`)
   check(keyBoxes === KEYBOARD_SHORTCUTS.length, `each key is drawn in its own box (${keyBoxes})`)
+  // R-8 (Prompt 348): a line between the topic groups, as much room above it as below; while searching none is left over a first shown group
+  const lineState = (): Promise<{ lines: number[]; above: number[]; below: number[] }> =>
+    a.js(`(() => { const shown = [...document.querySelectorAll('#bs-settings-shortcuts .bs-settings-group')].filter((g) => g.offsetParent); const px = (v) => parseFloat(v); const lines = shown.map((g) => px(getComputedStyle(g).borderTopWidth)); const above = [], below = []; shown.slice(1).forEach((g, i) => { const line = g.getBoundingClientRect().top; const last = Math.max(...[...shown[i].querySelectorAll('.bs-shortcut-row')].filter((r) => r.offsetParent).map((r) => r.querySelector('span').getBoundingClientRect().bottom)); above.push(line - last); below.push(g.querySelector('h3').getBoundingClientRect().top - line - px(getComputedStyle(g).borderTopWidth)) }); return { lines, above, below } })()`)
+  const search = async (text: string): Promise<void> => {
+    await a.js(`(() => { const i = document.querySelector('.bs-settings-find'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, ${JSON.stringify(text)}); i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+    await a.sleep(300)
+  }
+  const s = await lineState()
+  check(s.lines.join() === ['0', ...SHORTCUT_PLACES.slice(1).map(() => '1')].join(), `R-8: a line above every group but the first (${s.lines.join()})`)
+  check(s.above.every((gap, i) => Math.abs(gap - s.below[i]) <= 2), `R-8: equal room above and below each line (above ${s.above.join()}, below ${s.below.join()})`)
+  await search('Ctrl+B')
+  const one = await lineState()
+  check(one.lines.join() === '0', `R-8: one group found, no line (${one.lines.join()})`)
+  await search('Ctrl+Shift')
+  const apart = await lineState()
+  check(apart.lines.length > 1 && apart.lines[0] === 0 && apart.lines.slice(1).every((w) => w === 1), `R-8: groups apart from each other keep one line between them (${apart.lines.join()})`)
+  await search('')
   if (SHOTS !== '') {
     fs.mkdirSync(SHOTS, { recursive: true })
     const box = await a.js<{ left: number; top: number; width: number; height: number } | null>(`(() => { const s = document.getElementById('bs-settings-shortcuts'); if (!s) return null; const b = s.getBoundingClientRect(); return { left: b.left, top: b.top, width: b.width, height: Math.min(b.height, 760) } })()`)

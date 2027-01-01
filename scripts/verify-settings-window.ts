@@ -243,7 +243,15 @@ async function citing(a: RealApp): Promise<void> {
   const row = await a.js<string>(`['label', 'note'].map((c) => document.querySelector('[data-settings-row="cite"] .bs-settings-row-' + c).textContent).join('|')`)
   check(row === 'Cite BlotStudio|Used it in a paper, poster, thesis or talk? A citation helps others find it.', 'ST-12: the row `Cite BlotStudio`', row)
   const about = await a.js<string>(`document.querySelector('.bs-about').innerText`)
-  check(about.includes(`Version ${version} · Created by haydencheung134`) && about.includes('GitHub'), 'ST-12: name, version, author login and the GitHub link', about)
+  check(about.includes(`Version ${version} · Created by haydencheung134`), 'ST-12: name, version and author login', about)
+  const address = 'https://github.com/haydencheung134/blotstudio'
+  // R-5..R-7: the order of General, the licence and address over the whole column, the sentence and its button on one line
+  const general = await a.js<{ order: string; link: string; wide: boolean; oneLine: boolean }>(`(() => { const s = document.querySelector('${MODAL} #bs-settings-general'); const q = (x) => s.querySelector(x); const parts = ['.bs-about', '[data-licence-line]', '[data-licence-rights]', '.bs-cite-github', '[data-settings-row="cite"] .bs-settings-row-label', '[data-settings-row="cite"] .bs-settings-row-note', '.bs-cite-statement-row', '.bs-cite-examples-heading', '.bs-cite-examples', '[data-settings-row="playful-greetings"]']; const tops = parts.map((p) => q(p) ? q(p).getBoundingClientRect().top : NaN); const line = q('.bs-cite-statement-line').getBoundingClientRect(); const button = q('.bs-cite-statement-row button').getBoundingClientRect(); return { order: tops.every((t, i) => i === 0 || t > tops[i - 1]) ? 'ok' : tops.join(), link: q('.bs-cite-github').textContent.trim(), wide: ['[data-licence-line]', '[data-licence-rights]'].every((p) => Math.abs(q(p).getBoundingClientRect().width - q('.bs-settings-lead').getBoundingClientRect().width) < 1), oneLine: button.left > line.right && line.top < button.bottom && line.bottom > button.top } })()`)
+  check(general.order === 'ok', 'R-7: General reads about, licence, address, cite, sentence, bar, Examples, greetings', general.order)
+  check(general.link === address, 'R-5: the GitHub link shows the full address', general.link)
+  check(general.wide, 'R-5: the licence lines run the width of the column')
+  check(general.oneLine, 'R-6: the sentence and `Copy citation` share one line')
+  check((await drawnTextProblems(a, `${MODAL} #bs-settings-general`)).length === 0, 'General: nothing cut off', (await drawnTextProblems(a, `${MODAL} #bs-settings-general`)).join('; '))
   check((await settingsSwitch(a, 'Playful greetings'))?.note === 'A different line on the welcome page at each start.', 'ST-12: the switch `Playful greetings`')
   await copies(MODAL, 'General')
   await closeSettings(a)
@@ -251,12 +259,24 @@ async function citing(a: RealApp): Promise<void> {
   check(await a.waitFor(`document.querySelector('.bs-cite-modal') !== null`, 4000), 'the Cite window opens')
   s = await shown('.bs-cite-modal')
   check(s.line === sentence && s.examples === examples && s.licence === licence && s.rights === rights, 'CL-1..CL-3: the Cite window shows the same sentence, examples and licence texts', s)
-  const order = await a.js<string>(`[...document.querySelectorAll('.bs-cite-modal .bs-cite-statement-text, .bs-cite-modal .bs-cite-statement-line, .bs-cite-modal .bs-cite-statement-row button, .bs-cite-modal dl, .bs-cite-modal [data-licence-line], .bs-cite-modal [data-licence-rights]')].map((e) => e.tagName.toLowerCase()).join()`)
-  check(order === 'p,span,button,dl,p,p', 'ST-12: the statement, the sentence, the button, the examples, the licence, what it means, in this order', order)
+  const order = await a.js<string>(`[...document.querySelectorAll('.bs-cite-modal .bs-cite-statement-text, .bs-cite-modal .bs-cite-statement-line, .bs-cite-modal .bs-cite-statement-row button, .bs-cite-modal dl, .bs-cite-modal [data-licence-line], .bs-cite-modal [data-licence-rights], .bs-cite-modal h3, .bs-cite-modal .bs-cite-github')].map((e) => e.tagName.toLowerCase()).join()`)
+  check(order === 'p,span,button,h3,dl,p,p,p', 'ST-12, R-5, R-7: the statement, the sentence, the button, Examples, the examples, the licence, what it means, the address, in this order', order)
+  check((await a.js<string>(`document.querySelector('.bs-cite-modal .bs-cite-github').textContent.trim()`)) === address, 'R-5: the Cite window shows the full GitHub address')
   const problems = await drawnTextProblems(a, '.bs-cite-modal')
   check(problems.length === 0, 'the Cite window: text 12 px or larger, 4.5:1, nothing cut off', problems.join('; '))
   await copies('.bs-cite-modal', 'the Cite window')
-  if (SHOTS) await a.shot(path.join(SHOTS, 'cite.png'))
+  if (SHOTS) {
+    for (const theme of ['lightModern', 'darkModern']) {
+      await setTheme(a, theme)
+      for (const [w, h] of [[1280, 800], [800, 600]] as const) {
+        await a.size(w, h)
+        await a.sleep(300)
+        await a.shot(path.join(SHOTS, `cite-${theme === 'darkModern' ? 'dark' : 'light'}-${w}.png`))
+      }
+    }
+    await setTheme(a, 'lightModern')
+    await a.size(1280, 800)
+  }
   await a.clickEl(`(b) => b.getAttribute('aria-label') === 'Close'`, '.bs-cite-modal button')
 }
 
