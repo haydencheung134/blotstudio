@@ -12,31 +12,21 @@ BlotStudio is an offline desktop app that takes raw gel, blot and microscopy sca
 
 ![An animation of BlotStudio: a blot with its size ladder and crop, the measurements, a finished figure, the Finish menu and the Gallery](docs/images/screens/walkthrough.gif)
 
-The screenshots show version 0.3.14. The blots in them are made-up example data.
+The animation shows version 0.3.14. The blots in it are made-up example data.
 
 ## A quick look
 
-The coloured pictures are drawings that show the idea. The plain pictures under them are screenshots.
+These pictures are drawings that show the idea.
 
 ![Prepare: crop a tilted blot, click the ladder and measure each band from the original pixels](docs/images/promo/prepare.png)
 
-![Screenshot: a blot in Prepare with size marks on the ladder and a crop around the bands](docs/images/screens/prepare.png)
-
-![Screenshot: Quantify with a region on each band, a results table and profile plots](docs/images/screens/quantify.png)
-
 ![Assemble: drop crops into a grid like a spreadsheet, and size labels and protein names come with them](docs/images/promo/assemble.png)
-
-![Screenshot: a finished figure with treatment labels, size marks and three proteins](docs/images/screens/assemble.png)
 
 ![Traceable: every band in a figure leads back to its raw scan, which is never changed](docs/images/promo/traceable.png)
 
 ![Gallery: search proteins, tags, notes and figure text, then compare up to four figures](docs/images/promo/gallery.png)
 
-![Screenshot: the Gallery showing five figures, with filters for tags and proteins](docs/images/screens/gallery.png)
-
 ![Share: send the figure with its Figure Passport to co-authors and reviewers, or export it for slides and papers](docs/images/promo/share.png)
-
-![Screenshot: the Finish menu, with save, copy, review package, share and export choices](docs/images/screens/finish.png)
 
 ## What it does
 
