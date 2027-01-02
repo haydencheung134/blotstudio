@@ -1,26 +1,26 @@
 # <img src="docs/images/logo.svg" alt="" width="36" height="36" align="absmiddle"> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg"><img src="docs/images/wordmark.svg" alt="BlotStudio" height="28" align="absmiddle"></picture>
 
-BlotStudio is an offline desktop app that takes raw gel, blot and microscopy scans to publication-ready figures: you import the instrument files, crop and label them, build a figure grid and export it at 300 dpi, all on your own computer.
+**From raw blot to finished figure, with every band traceable.** BlotStudio is a free, open-source Windows app for Western blots and gels. Crop, label, measure and lay out your scans in one place, on your own computer. Your original files are never changed.
 
-[Download BlotStudio for Windows](https://github.com/haydencheung134/blotstudio/releases)
-
-[Code signing policy](docs/code-signing.md)
-
-![BlotStudio: from raw blot to finished figure, every band traceable. Crop, label, measure and lay out Western blots in one desktop app](docs/images/promo/hero.png)
-
-## See it work
-
-![A recording of BlotStudio: marking the size ladder, cropping, two channels, measuring bands, and adjusting a crop inside a figure](docs/images/screens/seeitwork.gif)
-
-The animation shows version 0.3.14. The blots in it are made-up example data.
-
-## A quick look
-
-These pictures are drawings that show the idea.
+[Download BlotStudio for Windows](https://github.com/haydencheung134/blotstudio/releases) | [Code signing policy](docs/code-signing.md)
 
 ![A slide show of six drawings: BlotStudio, Prepare, Assemble, tracing a band back to its raw scan, the Gallery, and sharing with a Figure Passport](docs/images/promo/slideshow.gif)
 
-## What it does
+The slide show is drawn to explain the idea: prepare a scan, build the figure, trace a band back, find it again and share it.
+
+## From ladder to figure, in the app
+
+1. **Mark the ladder.** Pick it from the list and click each band.
+2. **Crop a tilted row.** Drag a line along the bands, then set the width.
+3. **Handle two channels together.** Show or hide each one, set its contrast and draw one crop for both. Each goes into the figure as its own grey panel.
+4. **Measure the bands.** Move a region onto its band and watch the profile plots; the table and bar chart update when you let go.
+5. **Fine-tune inside the figure.** Drag an edge to show more of the blot and the size labels follow. Drag a side handle to turn or zoom.
+
+![A recording of BlotStudio: marking the size ladder, cropping, two channels, measuring bands, and adjusting a crop inside a figure](docs/images/screens/seeitwork.gif)
+
+The recording is version 0.3.14, sped up. The blots in it are made-up example data.
+
+## Everything it does
 
 - **Import instrument files.** Bring in scanner files and ordinary images, one at a time or as a whole folder. Files that hold several channels become one image set.
 - **Crop and adjust without changing the original.** Draw crops with the band tools, adjust black and white points and gamma, tint channels. The original file is never altered, and every change can be undone.
